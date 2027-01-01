@@ -163,6 +163,32 @@ pub(super) struct Catalogue {
     uses: BTreeMap<Digest, BTreeMap<Digest, Use>>,
 }
 
+impl Catalogue {
+    pub(super) fn protected(
+        &self,
+        consumer: Digest,
+        projections: &BTreeSet<Digest>,
+        now: u64,
+        attached: bool,
+    ) -> bool {
+        projections.iter().all(|projection| {
+            let Some(Release::Active { proof, .. }) = self.releases.get(projection) else {
+                return false;
+            };
+            proof.valid_until > now
+                && self
+                    .uses
+                    .get(projection)
+                    .and_then(|uses| uses.get(&consumer))
+                    .is_some_and(|edge| {
+                        edge.epoch == proof.epoch
+                            && (edge.state == UseState::Active
+                                || (!attached && edge.state == UseState::Pending))
+                    })
+        })
+    }
+}
+
 impl<S: ConditionalStore> History<S> {
     /// Preview a complete shared closure before starting any owner operation.
     ///

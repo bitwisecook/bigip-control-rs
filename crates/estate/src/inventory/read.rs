@@ -63,7 +63,7 @@ impl fmt::Debug for Query {
 
 /// Presence and completeness are distinct. The only inventory fact a partial
 /// result can prove is an observation within the rows and facets it supplies.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Copy, Debug, Eq, PartialEq, serde::Serialize)]
 pub enum Coverage {
     Complete,
     Partial,

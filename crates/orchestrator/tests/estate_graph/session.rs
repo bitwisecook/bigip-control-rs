@@ -1,0 +1,393 @@
+// Copyright (C) 2027 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use std::sync::{Arc, Mutex};
+
+use bigip_call::{Call, Class as ProblemClass, Delivery, Error, Problem};
+use bigip_orchestrator::estate::{
+    decision::{Action, Candidate, Limits, State},
+    history::{
+        Accept, Attempt, Claim, Command, ConditionalStore, Event, History, HistoryError, Outcome,
+        Release, SettlementRequest, StorageError, Work,
+    },
+    session::{
+        Access, Authorizer, Cursor, DriverMode, Executor, Qualification, Session, SessionError,
+    },
+};
+
+use super::{
+    BTreeMap, BTreeSet, Class, Contract, Coverage, Cut, Desired, Digest, Expectation, Facet,
+    FixturePack, Graph, Reading, Time, digest, fixture, json, placement, source,
+};
+
+#[derive(Clone, Default)]
+struct Memory(Arc<Mutex<Option<Vec<u8>>>>);
+
+impl ConditionalStore for Memory {
+    fn read(&mut self) -> Result<Option<Vec<u8>>, StorageError> {
+        Ok(self.0.lock().unwrap().clone())
+    }
+
+    fn compare_and_commit(
+        &mut self,
+        prior: Option<&[u8]>,
+        image: &[u8],
+    ) -> Result<bool, StorageError> {
+        let mut bytes = self.0.lock().unwrap();
+        if bytes.as_deref() != prior {
+            return Ok(false);
+        }
+        *bytes = Some(image.to_vec());
+        Ok(true)
+    }
+}
+
+struct Auth(u64);
+
+impl Authorizer for Auth {
+    fn allows(&self, principal: &str, _: Access) -> bool {
+        principal == "operator"
+    }
+
+    fn now(&self) -> u64 {
+        self.0
+    }
+}
+
+fn session(memory: Memory, principal: &str, now: u64) -> Session<Memory, Auth> {
+    Session::open(
+        principal.into(),
+        Auth(now),
+        History::open("fixture".into(), memory).unwrap(),
+    )
+}
+
+#[derive(Default)]
+struct FixtureExecutor {
+    sends: Vec<Digest>,
+    inspected: Vec<Digest>,
+    lose_reply: bool,
+}
+
+impl Executor for FixtureExecutor {
+    fn qualify(&mut self, _: &Call, work: &Work) -> Result<Qualification, Error> {
+        Ok(Qualification {
+            exact_effect: work.exact_effect,
+            target_generation: work.target_generation,
+            writer_epoch: work.writer_epoch,
+            evidence: digest("fresh-native-proof"),
+            facts: work.facts.clone(),
+        })
+    }
+
+    fn submit(&mut self, _: &Call, work: &Work, attempt: &Attempt) -> Result<Event, Error> {
+        self.sends.push(attempt.id);
+        if self.lose_reply {
+            return Err(Problem::new(
+                ProblemClass::Unavailable,
+                "bigip.commit.unknown",
+                "lost original reply",
+            )
+            .delivered(Delivery::MaybeDelivered)
+            .into());
+        }
+        Ok(verified(work, attempt))
+    }
+
+    fn inspect(
+        &mut self,
+        _: &Call,
+        work: &Work,
+        attempt: &Attempt,
+        _: Option<Digest>,
+    ) -> Result<Event, Error> {
+        self.inspected.push(attempt.id);
+        Ok(verified(work, attempt))
+    }
+}
+
+fn verified(work: &Work, attempt: &Attempt) -> Event {
+    Event {
+        id: digest("applied-on-both-peers"),
+        attempt: attempt.id,
+        scope: work.exact_effect,
+        outcome: Outcome::Verified,
+        task: None,
+        evidence: digest("qualified-policy-state"),
+        outputs: BTreeMap::new(),
+    }
+}
+
+fn accepted() -> Accept {
+    Accept {
+        deployment: digest("pair"),
+        request: digest("deploy-waf"),
+        expected_head: None,
+        revision: "7".into(),
+        desired: digest("shop@7"),
+    }
+}
+
+fn limits() -> Limits {
+    Limits {
+        now: 0,
+        deadline: 100,
+        transitions_left: 8,
+        pause_dispatch: false,
+        allow_inspection: true,
+        worker: Some("fixture-worker".into()),
+        facts: BTreeSet::new(),
+    }
+}
+
+fn owner_rules() -> (Graph, Contract) {
+    let mut program = fixture();
+    program
+        .declarations
+        .retain(|declaration| declaration.class == Class::Shared);
+    program.relationships.clear();
+    program.joins.clear();
+    let graph = Graph::compile(&program, &placement("public", "web"), Some(&FixturePack)).unwrap();
+    let contract = Contract::freeze(
+        &graph,
+        [Expectation {
+            unit: "waf".into(),
+            facet: Facet::Running,
+            name: "configuration".into(),
+            field: "/mode".into(),
+            wanted: Desired::Common(json!("blocking")),
+            source_instance: "fixture-peer".into(),
+            max_age_seconds: 10,
+            source: source("/contract/waf"),
+        }],
+        [],
+    )
+    .unwrap();
+    (graph, contract)
+}
+
+fn admit(
+    session: &mut Session<Memory, Auth>,
+    mode: DriverMode,
+    graph: &Graph,
+    contract: &Contract,
+) -> Cursor {
+    let cursor = session.accept(&accepted(), mode).unwrap();
+    let candidate = Candidate::from_contract(
+        cursor.run,
+        graph,
+        contract,
+        BTreeSet::new(),
+        &BTreeMap::new(),
+    )
+    .unwrap();
+    let exact = candidate.digest();
+    session
+        .admit(
+            cursor,
+            candidate.admit(exact, digest("approved"), 90).unwrap(),
+        )
+        .unwrap()
+}
+
+fn cut_and_readings(contract: &Contract) -> (Cut, Vec<Reading>) {
+    let cut = Cut {
+        graph: contract.graph(),
+        accepted: accepted().desired,
+        fence: digest("cut"),
+        opened: Time(12),
+        closed: Time(14),
+    };
+    let readings = contract
+        .obligations()
+        .map(|key| Reading {
+            key: key.clone(),
+            cut: cut.fence,
+            source: "fixture-peer".into(),
+            evidence: format!("peer-proof-{:?}", key.subject.member),
+            observed: Time(13),
+            current_until: Time(20),
+            coverage: Coverage::Complete,
+            value: json!({"mode": "blocking"}),
+        })
+        .collect();
+    (cut, readings)
+}
+
+fn submit_controlled(
+    runner: &mut Session<Memory, Auth>,
+    cursor: Cursor,
+    operation: Digest,
+    call: &Call,
+    appliance: &mut FixtureExecutor,
+) -> SessionError {
+    let paused = Limits {
+        pause_dispatch: true,
+        ..limits()
+    };
+    assert_eq!(
+        runner.advance(cursor, &paused).unwrap().state,
+        State::Paused
+    );
+    let cursor = runner
+        .advance_local(
+            cursor,
+            &Command::Release(Release {
+                operation,
+                facts: BTreeSet::new(),
+            }),
+        )
+        .unwrap();
+    let cursor = runner
+        .advance_local(
+            cursor,
+            &Command::Claim(Claim {
+                operation,
+                worker: "fixture-worker".into(),
+                epoch: 1,
+                expires: 100,
+            }),
+        )
+        .unwrap();
+    runner
+        .dispatch(cursor, operation, "fixture-worker", call, appliance)
+        .unwrap_err()
+}
+
+#[test]
+fn direct_and_controlled_share_the_attempt_and_accepted_report() {
+    let (graph, contract) = owner_rules();
+    let call = Call::new();
+    let (cut, readings) = cut_and_readings(&contract);
+    let mut outcomes = Vec::new();
+    for mode in [DriverMode::Direct, DriverMode::Controlled] {
+        let memory = Memory::default();
+        let mut runner = session(memory.clone(), "operator", 11);
+        let cursor = admit(&mut runner, mode, &graph, &contract);
+        let operation = runner
+            .inspect(cursor.run)
+            .unwrap()
+            .work
+            .keys()
+            .next()
+            .copied()
+            .unwrap();
+        let mut appliance = FixtureExecutor {
+            lose_reply: true,
+            ..FixtureExecutor::default()
+        };
+        let error = if mode == DriverMode::Direct {
+            runner
+                .continue_deployment(cursor, limits(), 2, &call, &mut appliance)
+                .unwrap_err()
+        } else {
+            assert!(matches!(
+                runner.continue_deployment(cursor, limits(), 2, &call, &mut appliance),
+                Err(SessionError::Action)
+            ));
+            submit_controlled(&mut runner, cursor, operation, &call, &mut appliance)
+        };
+        assert!(matches!(error, SessionError::Execution(_)));
+        let mut reopened = session(memory.clone(), "operator", 12);
+        let cursor = reopened.accept(&accepted(), mode).unwrap();
+        assert!(matches!(
+            reopened.advance(cursor, &limits()).unwrap().action,
+            Some(Action::Inspect { .. })
+        ));
+        let cursor = reopened
+            .inspect_attempt(cursor, operation, &call, &mut appliance)
+            .unwrap();
+        assert_eq!(appliance.sends, appliance.inspected);
+        assert_eq!(appliance.sends.len(), 1);
+        let mut reopened = session(memory, "operator", 14);
+        assert_eq!(
+            reopened.advance(cursor, &limits()).unwrap().action,
+            Some(Action::Settle)
+        );
+        let request = SettlementRequest {
+            run: cursor.run,
+            contract: &contract,
+            cut: cut.clone(),
+            readings: &readings,
+            facts: &BTreeSet::new(),
+            now: Time(14),
+        };
+        let incomplete = SettlementRequest {
+            readings: &readings[..1],
+            ..request.clone()
+        };
+        assert!(matches!(
+            reopened.settle(cursor, &incomplete),
+            Err(SessionError::History(HistoryError::Ineligible))
+        ));
+        let cursor = reopened.settle(cursor, &request).unwrap();
+        assert!(matches!(
+            reopened.advance(cursor, &limits()).unwrap().state,
+            State::Succeeded { .. }
+        ));
+        outcomes.push((
+            appliance.sends,
+            reopened.inspect(cursor.run).unwrap().settlement.unwrap(),
+        ));
+    }
+    assert_eq!(outcomes[0], outcomes[1]);
+}
+
+#[test]
+fn settlement_fences_new_desired_heads_and_reauthorizes_replays() {
+    let (graph, contract) = owner_rules();
+    let memory = Memory::default();
+    let mut runner = session(memory.clone(), "operator", 11);
+    let cursor = admit(&mut runner, DriverMode::Direct, &graph, &contract);
+    let applied = runner
+        .continue_deployment(
+            cursor,
+            limits(),
+            2,
+            &Call::new(),
+            &mut FixtureExecutor::default(),
+        )
+        .unwrap();
+    assert_eq!(applied.decision.action, Some(Action::Settle));
+    let mut runner = session(memory.clone(), "operator", 14);
+    let accepted_version = runner.inspect(cursor.run).unwrap().accepted;
+    let successor = Accept {
+        revision: "8".into(),
+        request: digest("deploy-new-waf"),
+        desired: digest("shop@8"),
+        expected_head: Some(accepted_version),
+        ..accepted()
+    };
+    let new = runner.accept(&successor, DriverMode::Direct).unwrap();
+    let (cut, readings) = cut_and_readings(&contract);
+    let request = SettlementRequest {
+        run: cursor.run,
+        contract: &contract,
+        cut,
+        readings: &readings,
+        facts: &BTreeSet::new(),
+        now: Time(14),
+    };
+    assert!(matches!(
+        runner.settle(applied.cursor, &request),
+        Err(SessionError::History(HistoryError::Stale))
+    ));
+    let current_checkpoint = Cursor {
+        run: cursor.run,
+        version: new.version,
+    };
+    assert!(matches!(
+        runner.settle(current_checkpoint, &request),
+        Err(SessionError::History(HistoryError::Superseded))
+    ));
+    assert!(runner.inspect(cursor.run).unwrap().settlement.is_none());
+    let mut denied = session(memory, "former-operator", 14);
+    assert!(matches!(
+        denied.accept(&accepted(), DriverMode::Direct),
+        Err(SessionError::Denied)
+    ));
+    assert!(matches!(
+        denied.inspect(cursor.run),
+        Err(SessionError::Denied)
+    ));
+}

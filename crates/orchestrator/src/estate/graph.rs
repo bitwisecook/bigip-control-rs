@@ -31,7 +31,7 @@ pub enum Class {
 }
 
 impl Class {
-    fn needs_shared(self) -> bool {
+    pub(super) fn needs_shared(self) -> bool {
         matches!(
             self,
             Self::Private | Self::Service | Self::Ingress | Self::Publication

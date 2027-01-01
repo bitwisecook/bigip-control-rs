@@ -129,6 +129,8 @@ fn fixture(run: Digest) -> Vec<Command> {
         Command::Admit(Admission {
             run,
             graph,
+            contract: None,
+            shared_projections: BTreeSet::new(),
             candidate,
             approval: digest("approval"),
             expires: 200,
@@ -1033,6 +1035,8 @@ fn authorise_waf(runner: &mut History<FakeStore>) -> Need {
                 run: owner_run,
                 candidate,
                 graph,
+                contract: None,
+                shared_projections: BTreeSet::new(),
                 approval: digest("owner-approval"),
                 expires: 140,
                 work,
@@ -1283,5 +1287,95 @@ fn shared_promotion_checks_peer_proof_and_fences_retirement_with_a_pending_use()
     assert!(matches!(
         runner.begin_shared_retirement(version + 2, digest("retire-waf"), &retirement, 100),
         Err(HistoryError::Conflict)
+    ));
+}
+
+#[test]
+fn no_consumer_can_release_until_the_entire_approved_shared_set_is_protected() {
+    let mut runner = History::open("east".into(), FakeStore::default()).unwrap();
+    let consumer = run_id(runner.accept(0, &request()).unwrap());
+    let needs = [("profile", "http@4"), ("protection", "waf@12")].map(|(export, material)| {
+        let projection = release_projection(digest(export), export, material);
+        let proof = proof_for(&projection);
+        let version = runner.version().unwrap();
+        runner
+            .reuse_shared(version, digest(export), &projection, &proof, 100)
+            .unwrap();
+        Need {
+            evidence: Inspection::Present(proof),
+            ..demand(projection, Mode::Preinstalled)
+        }
+    });
+    let projections: BTreeSet<_> = needs
+        .iter()
+        .map(|need| need.projection.identity().unwrap())
+        .collect();
+    let graph = digest("shop-graph");
+    let contract = digest("shop-contract");
+    let operation = digest("deploy-shop");
+    let Command::Admit(mut admission) = fixture(consumer).remove(0) else {
+        panic!("expected admission");
+    };
+    admission.work.retain(|key, _| *key == operation);
+    let deploy = admission.work.get_mut(&operation).unwrap();
+    deploy.predecessors.clear();
+    deploy.consumes.clear();
+    deploy.approved_values.clear();
+    admission.graph = graph;
+    admission.contract = Some(contract);
+    admission.shared_projections = projections;
+    admission.candidate = Digest::of(
+        "estate.admitted-work",
+        &(
+            consumer,
+            graph,
+            contract,
+            &admission.shared_projections,
+            &admission.work,
+        ),
+    )
+    .unwrap();
+    let release = Command::Release(Release {
+        operation,
+        facts: BTreeSet::new(),
+    });
+    runner
+        .advance(3, digest("admit-shop"), &Command::Admit(admission), 100)
+        .unwrap();
+    for (index, scope) in [&needs[..1], &needs[..]].into_iter().enumerate() {
+        let version = runner.version().unwrap();
+        assert!(matches!(
+            runner.advance(version, digest("release-shop"), &release, 100),
+            Err(HistoryError::Ineligible)
+        ));
+        assert_eq!(
+            runner.work(operation).unwrap().unwrap().progress,
+            Progress::Admitted
+        );
+        runner
+            .protect_shared(version, transition(20 + index), consumer, scope, true, 100)
+            .unwrap();
+    }
+    let version = runner.version().unwrap();
+    let proposed = bigip_orchestrator::estate::decision::decide(
+        &runner.run_at(consumer, 100).unwrap(),
+        &limits(),
+    );
+    assert_eq!(
+        proposed.action,
+        Some(bigip_orchestrator::estate::decision::Action::Release { operation })
+    );
+    runner
+        .advance(version, digest("release-shop"), &release, 100)
+        .unwrap();
+    let claim = Command::Claim(Claim {
+        operation,
+        worker: "east".into(),
+        epoch: 1,
+        expires: 190,
+    });
+    assert!(matches!(
+        runner.advance(version + 1, digest("claim-expired-shared"), &claim, 150),
+        Err(HistoryError::Ineligible)
     ));
 }

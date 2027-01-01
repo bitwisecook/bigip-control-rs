@@ -609,3 +609,6 @@ fn consistent_local_facets_cannot_hide_a_wrong_site_handoff() {
     );
     assert!(!report.all_matched());
 }
+
+#[path = "estate_graph/session.rs"]
+mod session;

@@ -314,3 +314,32 @@ peers and there is no second send.
 The complete group delta in this fixture is supplied by the recording backend.
 A live appliance delta reader and live activation and save evidence are still
 required for the pair gate.
+
+## T14 session and final settlement fixtures
+
+The authorised session persists the selected driver mode. Direct and controlled
+calls use the same release, claim, qualification, attempt and receipt. The
+fixture drives the same owner operation both ways, loses the reply, reopens the
+history, verifies the original attempt on inspection and compares the two
+accepted reports. Each path sends once. Direct continuation refuses a controlled
+run, and a principal that loses access cannot reopen or inspect the result.
+
+The settlement transaction checks the latest desired head, the admitted CARS
+contract, all successful work and complete scoped observations. One peer is
+insufficient. A new accepted desired head blocks the older run even with a
+current checkpoint and a matching observation cut for that older graph.
+
+For shared prerequisites the approval binds the projection set. Every member
+of that set needs a protected consumer use before work can be released. Removing
+this check lets the fixture release the consumer with no protected edge. Once
+restored, protecting only one of two releases still cannot release the consumer.
+Expired owner evidence also prevents a later claim.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_driver --test estate_graph` | 26 passed, including the direct and controlled comparison, desired-head race and shared-closure guard. |
+| `python3 tools/check-layers.py` and `python3 tools/check-errors.py` | Passed. |
+
+The end-to-end session fixture covers one owner operation. The full Shop pair
+trace, native executor, conditional publication adapter and live cut are still
+needed for gate 2. Binding implementation is deferred until the Rust lab gate.

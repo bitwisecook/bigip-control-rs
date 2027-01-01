@@ -7,7 +7,9 @@ pub mod identity;
 #[cfg(unix)]
 mod local;
 pub mod reservation;
+mod settlement;
 pub mod shared;
+pub use settlement::{Settlement, SettlementRequest};
 mod transitions;
 
 use super::graph::Class;
@@ -23,6 +25,7 @@ use thiserror::Error;
 
 #[cfg(unix)]
 pub use local::LocalStore;
+pub(super) use transitions::admitted_material;
 pub use transitions::{Admission, BindOutput, Claim, Command, QualifiedAttempt, Release};
 
 const FORMAT: u16 = 1;
@@ -71,6 +74,14 @@ pub struct Head {
     pub revision: String,
     pub desired: Digest,
     pub run: Digest,
+}
+
+/// The chosen driver for an accepted run.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+pub enum DriverMode {
+    #[default]
+    Direct,
+    Controlled,
 }
 
 /// Request data bound to one authenticated deployment and incarnation.
@@ -170,6 +181,8 @@ pub struct WorkRecord {
     pub run: Digest,
     pub work: Work,
     pub progress: Progress,
+    #[serde(default)]
+    pub verified_at: Option<u64>,
 }
 
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -185,9 +198,17 @@ pub struct ClaimedRight {
 #[serde(deny_unknown_fields)]
 struct Run {
     deployment: Digest,
+    #[serde(default)]
+    mode: DriverMode,
     accepted: u64,
     candidate: Option<Digest>,
     graph: Option<Digest>,
+    #[serde(default)]
+    contract: Option<Digest>,
+    #[serde(default)]
+    shared_projections: BTreeSet<Digest>,
+    #[serde(default)]
+    settlement: Option<Settlement>,
     approved_until: Option<u64>,
     approval: Option<Digest>,
     operations: BTreeSet<Digest>,
@@ -293,9 +314,14 @@ pub struct RunView {
     pub version: u64,
     pub run: Digest,
     pub current_head: bool,
+    pub mode: DriverMode,
     pub accepted: u64,
     pub candidate: Option<Digest>,
     pub graph: Option<Digest>,
+    pub settlement: Option<Settlement>,
+    pub shared_projections: BTreeSet<Digest>,
+    pub shared_protected: bool,
+    pub shared_attached: bool,
     pub approved_until: Option<u64>,
     pub work: BTreeMap<Digest, WorkRecord>,
 }
@@ -358,6 +384,14 @@ impl<S: ConditionalStore> History<S> {
     ///
     /// Fails for a missing run or unknown committed state.
     pub fn run(&mut self, identity: Digest) -> Result<RunView, HistoryError> {
+        self.run_at(identity, 0)
+    }
+
+    /// Read one run and compare shared evidence to the authority's current time.
+    ///
+    /// # Errors
+    /// As [`Self::run`].
+    pub fn run_at(&mut self, identity: Digest, now: u64) -> Result<RunView, HistoryError> {
         let (_, image) = self.read_image()?;
         let run = image.runs.get(&identity).ok_or(HistoryError::UnknownRun)?;
         let current_head = image
@@ -376,9 +410,18 @@ impl<S: ConditionalStore> History<S> {
             version: image.version,
             run: identity,
             current_head,
+            mode: run.mode,
             accepted: run.accepted,
             candidate: run.candidate,
             graph: run.graph,
+            settlement: run.settlement.clone(),
+            shared_projections: run.shared_projections.clone(),
+            shared_protected: image
+                .shared
+                .protected(identity, &run.shared_projections, now, false),
+            shared_attached: image
+                .shared
+                .protected(identity, &run.shared_projections, now, true),
             approved_until: run.approved_until,
             work,
         })
@@ -409,12 +452,30 @@ impl<S: ConditionalStore> History<S> {
     /// Rejects stale checkpoint or desired-head versions and conflicting
     /// replays of a request ID.
     pub fn accept(&mut self, version: u64, request: &Accept) -> Result<Committed, HistoryError> {
+        self.accept_with_mode(version, request, DriverMode::Direct)
+    }
+
+    /// Accept a request with an explicit driver. A retry must retain its mode.
+    ///
+    /// # Errors
+    /// As [`Self::accept`], or if this request already belongs to another mode.
+    pub fn accept_with_mode(
+        &mut self,
+        version: u64,
+        request: &Accept,
+        mode: DriverMode,
+    ) -> Result<Committed, HistoryError> {
         let identity = fingerprint("estate.request-id", &(request.deployment, request.request))?;
+        let material = match mode {
+            DriverMode::Direct => serde_json::to_value(request),
+            DriverMode::Controlled => serde_json::to_value((request, mode)),
+        }
+        .map_err(|_| HistoryError::Image)?;
         self.commit(
             version,
             identity,
             "estate.accept",
-            request,
+            &material,
             |image, next| {
                 if request.revision.is_empty() {
                     return Err(HistoryError::Image);
@@ -441,9 +502,13 @@ impl<S: ConditionalStore> History<S> {
                     run,
                     Run {
                         deployment: request.deployment,
+                        mode,
                         accepted: next,
                         candidate: None,
                         graph: None,
+                        contract: None,
+                        shared_projections: BTreeSet::new(),
+                        settlement: None,
                         approved_until: None,
                         approval: None,
                         operations: BTreeSet::new(),

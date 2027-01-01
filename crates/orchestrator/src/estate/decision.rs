@@ -11,6 +11,7 @@ use std::{
 use bigip_estate::definitions::Digest;
 
 use super::{
+    consistency::Contract,
     graph::{Dependency, Graph},
     history::{Admission, Attempt, HistoryError, Progress, RunView, Work, WorkRecord},
 };
@@ -21,6 +22,7 @@ pub enum Blocker {
     Producer(Digest),
     ProducerFailed(Digest),
     MissingFact(Digest),
+    SharedProtection,
     MissingOutput { operation: Digest, name: String },
     ChangedOutput { operation: Digest, name: String },
     ConflictingEvidence(Digest),
@@ -54,6 +56,7 @@ pub enum State {
     Proposed,
     NeedsAdmission,
     NeedsApproval,
+    NeedsDependency(Blocker),
     NeedsInputs(Blocker),
     NeedsSuccessor(Blocker),
     WaitingForDispatch,
@@ -63,6 +66,7 @@ pub enum State {
     Paused,
     Budget,
     Superseded,
+    Succeeded { accepted: u64, report: Digest },
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -117,12 +121,6 @@ pub fn decide(run: &RunView, limits: &Limits) -> Decision {
             choice(State::WaitingForEvidence(attempt.clone()), None, Vec::new())
         };
     }
-    if !run.current_head {
-        return choice(State::Superseded, None, Vec::new());
-    }
-    if run.candidate.is_none() || run.graph.is_none() {
-        return choice(State::NeedsAdmission, None, Vec::new());
-    }
     for (operation, item) in &ordered {
         match &item.progress {
             Progress::Failed { .. } => return choice(State::Failed(**operation), None, Vec::new()),
@@ -139,6 +137,22 @@ pub fn decide(run: &RunView, limits: &Limits) -> Decision {
             | Progress::Outstanding { .. }
             | Progress::Succeeded { .. } => {}
         }
+    }
+    if let Some(settlement) = &run.settlement {
+        return choice(
+            State::Succeeded {
+                accepted: run.accepted,
+                report: settlement.report,
+            },
+            None,
+            Vec::new(),
+        );
+    }
+    if !run.current_head {
+        return choice(State::Superseded, None, Vec::new());
+    }
+    if run.candidate.is_none() || run.graph.is_none() {
+        return choice(State::NeedsAdmission, None, Vec::new());
     }
     if run
         .approved_until
@@ -178,6 +192,10 @@ fn select_ready(run: &RunView, limits: &Limits, ordered: Vec<(&Digest, &WorkReco
             continue;
         }
         all_complete = false;
+        if item.work.class.needs_shared() && !run.shared_protected {
+            first_issue.get_or_insert(Blocker::SharedProtection);
+            continue;
+        }
         match dependencies(&item.work, &run.work, &limits.facts) {
             Ok(()) => {
                 eligible.push(*operation);
@@ -191,7 +209,15 @@ fn select_ready(run: &RunView, limits: &Limits, ordered: Vec<(&Digest, &WorkReco
         }
     }
     if all_complete {
-        return choice(State::Proposed, Some(Action::Settle), eligible);
+        return if run.shared_attached {
+            choice(State::Proposed, Some(Action::Settle), eligible)
+        } else {
+            choice(
+                State::NeedsDependency(Blocker::SharedProtection),
+                None,
+                eligible,
+            )
+        };
     }
     if limits.pause_dispatch && !eligible.is_empty() {
         return choice(State::Paused, None, eligible);
@@ -203,6 +229,7 @@ fn select_ready(run: &RunView, limits: &Limits, ordered: Vec<(&Digest, &WorkReco
         return choice(State::WaitingForDispatch, None, eligible);
     }
     let state = match first_issue {
+        Some(blocker @ Blocker::SharedProtection) => State::NeedsDependency(blocker),
         Some(blocker @ Blocker::ChangedOutput { .. }) => State::NeedsSuccessor(blocker),
         Some(blocker @ (Blocker::ProducerFailed(_) | Blocker::ConflictingEvidence(_))) => {
             State::Blocked(blocker)
@@ -307,6 +334,8 @@ pub type BoundValues = BTreeMap<String, BTreeMap<String, BTreeMap<String, Digest
 pub struct Candidate {
     run: Digest,
     graph: Digest,
+    contract: Option<Digest>,
+    shared_projections: BTreeSet<Digest>,
     fingerprint: Digest,
     work: BTreeMap<Digest, Work>,
 }
@@ -329,6 +358,47 @@ impl Candidate {
     pub fn from_graph(
         run: Digest,
         graph: &Graph,
+        values: &BoundValues,
+    ) -> Result<Self, HistoryError> {
+        Self::compile(run, graph, None, BTreeSet::new(), values)
+    }
+
+    /// Freeze work and exact comparison rules under a single approval digest.
+    ///
+    /// # Errors
+    /// The contract belongs to another graph, or work material is invalid.
+    pub fn from_contract(
+        run: Digest,
+        graph: &Graph,
+        contract: &Contract,
+        shared_projections: BTreeSet<Digest>,
+        values: &BoundValues,
+    ) -> Result<Self, HistoryError> {
+        if contract.graph() != graph.digest() {
+            return Err(HistoryError::Ineligible);
+        }
+        let shared_in_graph = graph
+            .units()
+            .values()
+            .any(|unit| unit.class == super::graph::Class::Shared);
+        let has_consumer = graph.units().values().any(|unit| unit.class.needs_shared());
+        if shared_in_graph && has_consumer && shared_projections.is_empty() {
+            return Err(HistoryError::Ineligible);
+        }
+        Self::compile(
+            run,
+            graph,
+            Some(contract.digest()),
+            shared_projections,
+            values,
+        )
+    }
+
+    fn compile(
+        run: Digest,
+        graph: &Graph,
+        contract: Option<Digest>,
+        shared_projections: BTreeSet<Digest>,
         values: &BoundValues,
     ) -> Result<Self, HistoryError> {
         let operations: BTreeMap<_, _> = graph
@@ -400,11 +470,18 @@ impl Candidate {
             }
             work.insert(operations[name], item);
         }
-        let candidate = Digest::of("estate.admitted-work", &(run, graph.digest(), &work))
-            .map_err(|_| HistoryError::Image)?;
+        let candidate = super::history::admitted_material(
+            run,
+            graph.digest(),
+            contract,
+            &shared_projections,
+            &work,
+        )?;
         Ok(Self {
             run,
             graph: graph.digest(),
+            contract,
+            shared_projections,
             fingerprint: candidate,
             work,
         })
@@ -433,6 +510,8 @@ impl Candidate {
             run: self.run,
             candidate: self.fingerprint,
             graph: self.graph,
+            contract: self.contract,
+            shared_projections: self.shared_projections,
             work: self.work,
             approval,
             expires,

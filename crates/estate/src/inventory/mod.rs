@@ -47,7 +47,7 @@ pub struct Key {
 }
 
 /// Time in seconds from the Unix epoch, provided by the caller.
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize, Serialize)]
 pub struct Time(pub u64);
 
 /// Identity and applicable evidence period of one acquisition.

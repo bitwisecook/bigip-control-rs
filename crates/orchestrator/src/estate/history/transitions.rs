@@ -20,6 +20,10 @@ pub struct Admission {
     pub run: Digest,
     pub candidate: Digest,
     pub graph: Digest,
+    #[serde(default)]
+    pub contract: Option<Digest>,
+    #[serde(default)]
+    pub shared_projections: BTreeSet<Digest>,
     pub approval: Digest,
     pub expires: u64,
     pub work: BTreeMap<Digest, Work>,
@@ -112,8 +116,8 @@ impl<S: ConditionalStore> History<S> {
                     Command::Release(proposal) => release(image, proposal, now)?,
                     Command::Claim(claim) => claim_work(image, claim, now)?,
                     Command::Begin(qualified) => begin(image, qualified, now)?,
-                    Command::Observe(event) => observe(image, event)?,
-                    Command::BindOutput(value) => bind_output(image, value)?,
+                    Command::Observe(event) => observe(image, event, now)?,
+                    Command::BindOutput(value) => bind_output(image, value, now)?,
                     Command::Retain(right) => retain(image, right)?,
                 };
                 Ok(ReceiptKind::Updated(subject))
@@ -131,9 +135,12 @@ fn admit(image: &mut Image, admission: &Admission, now: u64) -> Result<Digest, H
     {
         return Err(HistoryError::Ineligible);
     }
-    let material = fingerprint(
-        "estate.admitted-work",
-        &(admission.run, admission.graph, &admission.work),
+    let material = admitted_material(
+        admission.run,
+        admission.graph,
+        admission.contract,
+        &admission.shared_projections,
+        &admission.work,
     )?;
     if material != admission.candidate {
         return Err(HistoryError::Ineligible);
@@ -175,6 +182,9 @@ fn admit(image: &mut Image, admission: &Admission, now: u64) -> Result<Digest, H
         .ok_or(HistoryError::UnknownRun)?;
     run.candidate = Some(admission.candidate);
     run.graph = Some(admission.graph);
+    run.contract = admission.contract;
+    run.shared_projections
+        .clone_from(&admission.shared_projections);
     run.approved_until = Some(admission.expires);
     run.approval = Some(admission.approval);
     run.operations.extend(admission.work.keys().copied());
@@ -185,6 +195,7 @@ fn admit(image: &mut Image, admission: &Admission, now: u64) -> Result<Digest, H
                 run: admission.run,
                 work: work.clone(),
                 progress: Progress::Admitted,
+                verified_at: None,
             },
         );
     }
@@ -294,6 +305,13 @@ fn eligible<'a>(
 ) -> Result<&'a WorkRecord, HistoryError> {
     let record = image.work.get(operation).ok_or(HistoryError::Ineligible)?;
     let run = image.current(&record.run)?;
+    if record.work.class.needs_shared()
+        && !image
+            .shared
+            .protected(record.run, &run.shared_projections, now, false)
+    {
+        return Err(HistoryError::Ineligible);
+    }
     if run.approved_until.is_none_or(|expires| now >= expires)
         || record
             .work
@@ -306,7 +324,7 @@ fn eligible<'a>(
     Ok(record)
 }
 
-fn observe(image: &mut Image, event: &Event) -> Result<Digest, HistoryError> {
+fn observe(image: &mut Image, event: &Event, now: u64) -> Result<Digest, HistoryError> {
     let operation = image
         .attempts
         .get(&event.attempt)
@@ -347,7 +365,13 @@ fn observe(image: &mut Image, event: &Event) -> Result<Digest, HistoryError> {
     {
         return Err(HistoryError::Ineligible);
     }
-    record.progress = next_progress(&record.progress, event)?;
+    let next = next_progress(&record.progress, event)?;
+    if matches!(next, Progress::Succeeded { .. })
+        && !matches!(record.progress, Progress::Succeeded { .. })
+    {
+        record.verified_at = Some(now);
+    }
+    record.progress = next;
     image.events.insert(event.id, event.clone());
     Ok(operation)
 }
@@ -427,7 +451,7 @@ fn next_progress(progress: &Progress, event: &Event) -> Result<Progress, History
     }
 }
 
-fn bind_output(image: &mut Image, output: &BindOutput) -> Result<Digest, HistoryError> {
+fn bind_output(image: &mut Image, output: &BindOutput, now: u64) -> Result<Digest, HistoryError> {
     let operation = image
         .attempts
         .get(&output.attempt)
@@ -454,6 +478,7 @@ fn bind_output(image: &mut Image, output: &BindOutput) -> Result<Digest, History
         }
     } else {
         outputs.insert(output.name.clone(), output.value);
+        record.verified_at = Some(record.verified_at.map_or(now, |previous| previous.max(now)));
     }
     image
         .late_outputs
@@ -475,4 +500,24 @@ fn retain(image: &mut Image, right: &ClaimedRight) -> Result<Digest, HistoryErro
     }
     image.retained.insert(right.slot.clone(), right.clone());
     Ok(right.owner)
+}
+
+// Older low-level admissions had no independently frozen comparison rules.
+pub(in crate::estate) fn admitted_material(
+    run: Digest,
+    graph: Digest,
+    contract: Option<Digest>,
+    projections: &BTreeSet<Digest>,
+    work: &BTreeMap<Digest, Work>,
+) -> Result<Digest, HistoryError> {
+    if let Some(contract) = contract {
+        fingerprint(
+            "estate.admitted-work",
+            &(run, graph, contract, projections, work),
+        )
+    } else if projections.is_empty() {
+        fingerprint("estate.admitted-work", &(run, graph, work))
+    } else {
+        Err(HistoryError::Ineligible)
+    }
 }

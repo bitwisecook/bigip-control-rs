@@ -24,6 +24,7 @@ mod plan;
 mod preview;
 mod retirement;
 mod router;
+pub mod session;
 
 pub use bigip_adaptor::projection::ObservationSource;
 #[doc(inline)]

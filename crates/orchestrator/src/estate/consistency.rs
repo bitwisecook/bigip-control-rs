@@ -12,13 +12,13 @@ use bigip_estate::{
     definitions::{Digest, Location},
     inventory::{Coverage, Time},
 };
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use thiserror::Error;
 
 use super::graph::{Class, Graph, Unit};
 
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Deserialize, Serialize)]
 pub enum Facet {
     Running,
     Active,
@@ -26,7 +26,7 @@ pub enum Facet {
     Publication,
 }
 
-#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Deserialize, Serialize)]
 pub struct Subject {
     pub authority: String,
     /// Physical member incarnation or exact provider binding when there is no
@@ -36,7 +36,7 @@ pub struct Subject {
     pub epoch: u64,
 }
 
-#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Deserialize, Serialize)]
 pub enum Member {
     Physical {
         identity: String,
@@ -45,7 +45,7 @@ pub enum Member {
     Provider(Digest),
 }
 
-#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Deserialize, Serialize)]
 pub struct ObligationKey {
     pub unit: String,
     pub subject: Subject,
@@ -145,7 +145,7 @@ pub enum ContractError {
 
 /// One scoped coherent observation window. The final job settlement must
 /// separately compare this cut with the latest accepted intent.
-#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Deserialize, Serialize)]
 pub struct Cut {
     pub graph: Digest,
     pub accepted: Digest,
@@ -154,7 +154,7 @@ pub struct Cut {
     pub closed: Time,
 }
 
-#[derive(Clone, Eq, PartialEq)]
+#[derive(Clone, Eq, PartialEq, Serialize)]
 pub struct Reading {
     pub key: ObligationKey,
     pub cut: Digest,
@@ -336,6 +336,18 @@ impl Contract {
             required,
             relations: relationships,
         })
+    }
+
+    /// The independently frozen comparison rules admitted with this graph.
+    #[must_use]
+    pub const fn digest(&self) -> Digest {
+        self.digest
+    }
+
+    /// The graph this comparison contract qualifies.
+    #[must_use]
+    pub const fn graph(&self) -> Digest {
+        self.graph
     }
 
     /// The exact subjects and facets an authorised reader has to prove.

@@ -3,13 +3,16 @@
 
 //! Read-only SDK composition of a checked estate graph and scoped observations.
 
-use std::fmt;
+use std::{collections::BTreeSet, fmt};
 
 use bigip_orchestrator::estate::{
     consistency::{
         Contract, ContractError, Cut, Expectation, ObligationKey, Reading, Relation, Report,
     },
+    decision::{BoundValues, Candidate},
+    definitions::Digest,
     graph::{Graph, GraphError, Pack, Program},
+    history::HistoryError,
     inventory::Time,
     qualification::Qualified,
 };
@@ -71,6 +74,32 @@ impl EstatePreview {
     #[must_use]
     pub const fn graph(&self) -> &Graph {
         &self.graph
+    }
+
+    /// The frozen observation rules for final conditional settlement.
+    #[must_use]
+    pub const fn contract(&self) -> &Contract {
+        &self.consistency
+    }
+
+    /// Bind the native effects, comparison rules and exact installed imports
+    /// into a candidate for the session's approval and admission.
+    ///
+    /// # Errors
+    /// Inconsistent material, incomplete shared requirements or an invalid graph.
+    pub fn candidate(
+        &self,
+        run: Digest,
+        shared_projections: BTreeSet<Digest>,
+        values: &BoundValues,
+    ) -> Result<Candidate, HistoryError> {
+        Candidate::from_contract(
+            run,
+            &self.graph,
+            &self.consistency,
+            shared_projections,
+            values,
+        )
     }
 
     /// The exact subjects and facets an authorised reader needs to inspect.
