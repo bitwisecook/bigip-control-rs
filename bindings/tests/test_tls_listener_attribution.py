@@ -25,11 +25,6 @@ def check(command, keep_path=False):
     latest = None
 
     class Listener(ProbeRecorder):
-        def setup(self):
-            super().setup()
-            with lock:
-                live.add(self.client_address)
-
         def finish(self):
             try:
                 super().finish()
@@ -40,7 +35,9 @@ def check(command, keep_path=False):
     def handshake(socket, name, _context):
         nonlocal latest
         with lock:
+            # The handler can start after the client sends its first queries.
             latest = socket.getpeername()
+            live.add(latest)
             names.append(name)
 
     with TemporaryDirectory() as work:
