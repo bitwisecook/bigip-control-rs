@@ -66,6 +66,12 @@ Blocked preview: bigip.activation.kind
 Native writes: 0
 ```
 
+## Record stable diagnostics
+
+Record the stable code, class, delivery and retry advice. Include the run or
+stage ID when needed for recovery. Keep native request bodies, credentials
+and secret values out of routine logs.
+
 ## Recover after a lost commit reply
 
 An [InDoubtException](../../../java-api/io/github/bitwisecook/bigip/errors/InDoubtException.html)

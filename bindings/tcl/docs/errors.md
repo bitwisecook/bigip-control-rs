@@ -13,6 +13,40 @@ conditions your program handles. The fourth item is a dictionary. Use its
 [In doubt](../../../docs/glossary.rst#term-In-doubt) ·
 [Recover an admitted run](../../../docs/design/async-calls.md#recovering-an-admitted-run)
 
+## Choose the next action
+
+| Evidence | Decision |
+| --- | --- |
+| The preview has `blockers` | Correct the draft or its evidence, then preview again. |
+| The error is settled | Use `::bigip::retryable` before you repeat the same call. |
+| `BIGIP IN-DOUBT` | Save the run ID and [open the same run](#recover-after-a-lost-commit-reply). |
+| `BIGIP PARTIAL` | Inspect each participant in the fields before another change. |
+| `BIGIP CANCELLED bigip.wait.timeout` | [Find the admitted run](#handle-a-stopped-wait). It can still continue. |
+
+### Read the blockers of a preview
+
+`$tx preview` gives a dictionary. An unread baseline can give `ready` 0 with
+an empty `blockers` list, so load the baseline first. Each blocker is a
+dictionary with a `code`. A preview does not admit a run or send a change.
+
+<a id="tcl-preview-blockers"></a>
+
+```tcl
+$tx load
+set preview [$tx preview]
+if {![dict get $preview ready]} {
+    foreach blocker [dict get $preview blockers] {
+        puts [dict get $blocker code]
+    }
+}
+```
+
+## Record stable diagnostics
+
+Record the stable code, class, delivery and retry advice. Include the run or
+stage ID when needed for recovery. Keep native request bodies, credentials
+and secret values out of routine logs.
+
 ## Recover after a lost commit reply
 
 For `BIGIP IN-DOUBT`, save the run ID from the fields dictionary.

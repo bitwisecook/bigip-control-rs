@@ -30,6 +30,12 @@ A nil error for an entry records success.
   decision. Use the supported recovery for that stage before another
   change.
 
+## Record stable diagnostics
+
+Record the stable code, class, delivery and retry advice. Include the run or
+stage ID when needed for recovery. Keep native request bodies, credentials
+and secret values out of routine logs.
+
 ## Open the original run
 
 A cancelled wait throws `CancellationError`. If `tx.run` holds an admitted

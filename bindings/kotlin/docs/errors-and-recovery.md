@@ -30,6 +30,12 @@ per-participant outcomes. Inspect those records before another change.
   decision. Use the supported recovery for that stage before another
   change.
 
+## Record stable diagnostics
+
+Record the stable code, class, delivery and retry advice. Include the run or
+stage ID when needed for recovery. Keep native request bodies, credentials
+and secret values out of routine logs.
+
 ## Open the original run
 
 Cancellation of the coroutine stops its wait. If `tx.run` holds an
