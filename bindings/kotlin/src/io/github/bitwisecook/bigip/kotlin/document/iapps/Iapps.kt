@@ -25,7 +25,7 @@ import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.ValueOrText
 
 /** Reads a block of the documents of classic iApps that is not in a whole document. */
-inline fun <reified T : Block> parseBlock(json: String): Document<T> =
+inline fun <reified T : Block> parseIapps(json: String): Document<T> =
     IappsDocuments.parse(json, T::class.java)
 
 /** Only the engine sets it. */

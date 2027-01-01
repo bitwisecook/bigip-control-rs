@@ -17,6 +17,7 @@ The package has one target and one library for each layer:
 | `BigipDriver` | driver | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver`, `ArchiveFormat`, `TmuiDriver` and `DriverOrder` |
 | `BigipAdaptor` | adaptor | `Adaptor`, `Device`, `Transaction`, `Run`, the views and the values |
 | `BigipModel` | model | The generated structs of each kind |
+| `BigipDocument` | document | The generated classes of AS3, DO, FAST, iApps and Declarative API documents |
 | `BigipApplication` | application | The offline release plan and its traffic targets |
 | `BigipEstate` | estate | Read-only previews with native steps and failed-read diagnostics |
 
@@ -315,6 +316,40 @@ application. AS3 deploys it with the other applications of the tenant. The
 [guide](../../docs/guides/managed-appliance.md) has the rules for secrets, a
 lost reply and an undo. A deployment needs a lab record for the exact versions of
 AS3 and of BIG-IP.
+
+## Read an AS3, FAST or DO document
+
+The library `BigipDocument` has a namespace for each engine: `As3`, `Onboarding` (DO), `Fast`, `Iapps`, `IappsLx`
+and `DeclarativeApi`. Each block of a document is an object of its class, and each property has its type. No
+call here uses a device.
+
+```swift
+import BigipDocument
+
+// Read the declaration, and show what does not follow the types of AS3.
+let declaration = try As3.parse(json)
+for finding in declaration.findings { print(finding) }
+
+// Find each HTTPS service, in all tenants and applications, and follow its link to a pool.
+for service in declaration.all(As3.ServiceHttps.self) {
+    switch try service.pool {
+    case .block(let pool): print("\(pool.node): \(try pool.loadBalancingMode)")
+    case .device(let link): print("on the device: \(link)")
+    default: print("no pool")
+    }
+}
+```
+
+- A property has the same name as in the document. A name that Swift needs has `_` at its end: `class_`.
+- A property that is not there gives its default, or `nil`. `block.node.isGiven("label")` tells if the document gives it.
+- A read of a value of a wrong type throws `BigipError.invalid`, and a read of a link to nothing throws `BigipError.notFound`.
+- `node` has the place of a block: `path`, `name`, `parent`, `json` and `usedBy`. `tenant.objects.of(As3.Application.self)` has the objects of one class with free names.
+- A property with values of more than one form is a `DocumentValue`. Its documentation names the forms.
+- `link.find(in: view)` gives the object of a `DeviceLink` in a view that you loaded.
+- `block.object` of a DO document, and `resource.object` of a Declarative API document, is the native object that the block sets.
+- `As3.parse(json, as: As3.Pool.self)` reads one block that is not in a whole document.
+
+[Example](Examples/Consumer/Sources/As3Service/main.swift)
 
 ## Calls and cancellation
 

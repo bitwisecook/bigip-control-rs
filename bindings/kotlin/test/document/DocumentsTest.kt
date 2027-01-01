@@ -26,8 +26,8 @@ import io.github.bitwisecook.bigip.kotlin.errors.code
 import io.github.bitwisecook.bigip.kotlin.model.name
 import io.github.bitwisecook.bigip.model.ValueOrText
 import java.nio.file.Path
-import java.time.Instant
 import kotlin.io.path.readText
+import kotlin.time.Instant
 
 fun same(found: Any?, want: Any?) {
     if (found != want) throw AssertionError("$found is not $want")
@@ -60,7 +60,7 @@ fun main(args: Array<String>) {
     same(as3.root.controls?.archiveTimestamp, Instant.parse("2026-12-24T18:30:00Z"))
 
     val monitor = """{"class": "Monitor", "monitorType": "http"}"""
-    check(parseBlock<Monitor>(monitor).root is MonitorHttp)
+    check(parseAs3<Monitor>(monitor).root is MonitorHttp)
 
     // A block gives its native object, and a wrong value is an error at its read.
     val own = OnboardingDocuments.parse(fixture("do.json")).all<SelfIp>().first()

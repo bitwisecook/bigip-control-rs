@@ -121,7 +121,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText
 import kotlin.time.Instant
 
 /** Reads a block of the documents of FAST that is not in a whole document. */
-inline fun <reified T : Block> parseBlock(json: String): Document<T> =
+inline fun <reified T : Block> parseFast(json: String): Document<T> =
     FastDocuments.parse(json, T::class.java)
 
 /** `release`. */

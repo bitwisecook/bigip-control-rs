@@ -228,7 +228,6 @@ import io.github.bitwisecook.bigip.model.security.AnalyticsSettings
 import io.github.bitwisecook.bigip.model.security.DosDeviceConfig
 import io.github.bitwisecook.bigip.model.security.FirewallManagementIpRules
 import io.github.bitwisecook.bigip.model.sys.DiskDirectory
-import io.github.bitwisecook.bigip.model.sys.GlobalSettings
 import io.github.bitwisecook.bigip.model.sys.Snmp
 import io.github.bitwisecook.bigip.model.sys.SnmpCommunities
 import io.github.bitwisecook.bigip.model.sys.SnmpTraps
@@ -236,7 +235,7 @@ import io.github.bitwisecook.bigip.model.sys.SnmpUsers
 import io.github.bitwisecook.bigip.model.sys.Syslog
 
 /** Reads a block of the documents of Declarative Onboarding that is not in a whole document. */
-inline fun <reified T : Block> parseBlock(json: String): Document<T> =
+inline fun <reified T : Block> parseOnboarding(json: String): Document<T> =
     OnboardingDocuments.parse(json, T::class.java)
 
 /** The native object that the block sets, with its types and its links. */
@@ -3224,7 +3223,7 @@ val SyslogRemoteServer.remotePort: Long
     get() = remotePort()
 
 /** The native object that the block sets, with its types and its links. */
-val System.`object`: GlobalSettings
+val System.`object`: io.github.bitwisecook.bigip.model.sys.GlobalSettings
     get() = `object`()
 
 /** Each native object that the block sets, the main one first. */

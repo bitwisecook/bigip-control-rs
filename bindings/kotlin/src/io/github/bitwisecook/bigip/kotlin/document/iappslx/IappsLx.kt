@@ -23,7 +23,7 @@ import io.github.bitwisecook.bigip.kotlin.model.orNull
 import io.github.bitwisecook.bigip.model.ValueOrText
 
 /** Reads a block of the documents of iApps LX that is not in a whole document. */
-inline fun <reified T : io.github.bitwisecook.bigip.document.Block> parseBlock(
+inline fun <reified T : io.github.bitwisecook.bigip.document.Block> parseIappsLx(
     json: String,
 ): Document<T> = IappsLxDocuments.parse(json, T::class.java)
 

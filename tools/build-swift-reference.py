@@ -16,9 +16,9 @@ from urllib.parse import unquote, urljoin, urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
     "BigipAdaptor", "BigipApplication", "BigipDriver", "BigipErrors",
-    "BigipEstate", "BigipModel", "BigipSecret", "BigipTransport",
+    "BigipDocument", "BigipEstate", "BigipModel", "BigipSecret", "BigipTransport",
 )
-SYMBOL_TARGETS = ("BigipModel", "BigipApplication", "BigipEstate")
+SYMBOL_TARGETS = ("BigipModel", "BigipDocument", "BigipApplication", "BigipEstate")
 GUIDES = ("gettingstarted", "estate", "workloads", "onboarding", "encrypteducstransfers", "connectionlookups", "persistencecounts", "logevidence",
           "rrdhistory", "rawrrdexport", "projectedinventory", "restinspection")
 TOPICS = (

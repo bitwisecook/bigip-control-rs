@@ -526,6 +526,38 @@ application. AS3 deploys it with the other applications of the tenant. The
 lost reply and an undo. A deployment needs a lab record for the exact versions of
 AS3 and of BIG-IP.
 
+## Read an AS3, FAST or DO document
+
+The package `io.github.bitwisecook.bigip.document` has a package for each engine: `as3`, `onboarding` (DO),
+`fast`, `iapps`, `iappslx` and `declarativeapi`. Each block of a document is an object of its class, and each
+property has its type. No call here uses a device.
+
+```java
+// Read the declaration, and show what does not follow the types of AS3.
+var declaration = As3Documents.parse(Files.readString(Path.of("declaration.json")));
+declaration.findings().forEach(System.out::println);
+
+// Find each HTTPS service, in all tenants and applications, and follow its link to a pool.
+for (var service : declaration.all(ServiceHttps.class)) {
+    service.pool().ifPresent(link -> System.out.println(switch (link) {
+        case Reference.To<Pool>(var pool) -> pool.node() + ": " + pool.loadBalancingMode();
+        case Reference.Device<Pool>(var device) -> "on the device: " + device.path();
+        default -> link.toString();
+    }));
+}
+```
+
+- A property has the same name as in the document. A name that Java needs has `_` at its end: `class_()`.
+- A property that is not there gives its default, or an empty `Optional`. `block.node().isGiven("label")` tells if the document gives it.
+- A read of a value of a wrong type throws an `InvalidException`, and a read of a link to nothing throws a `NotFoundException`.
+- `node()` has the place of a block: `path`, `name`, `parent`, `json` and `usedBy`. `tenant.objects().of(Application.class)` has the objects of one class with free names.
+- A property with values of more than one form is an `Object`. Its documentation names the forms.
+- `DeviceLink.find(view)` gives the object in a view that you loaded.
+- `block.object()` of a DO document, and `resource.object()` of a Declarative API document, is the native object that the block sets.
+- `As3Documents.parse(json, Pool.class)` reads one block that is not in a whole document.
+
+[Example](../examples/document/BigipAs3Service.java)
+
 ## Use secrets
 
 Supply a durable journal and a resolver with `Providers.journal(journal).secrets(resolver)`.

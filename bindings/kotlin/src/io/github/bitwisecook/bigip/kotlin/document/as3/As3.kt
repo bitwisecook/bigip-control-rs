@@ -448,7 +448,7 @@ import io.github.bitwisecook.bigip.model.ValueOrText
 import kotlin.time.Instant
 
 /** Reads a block of the documents of AS3 that is not in a whole document. */
-inline fun <reified T : Block> parseBlock(json: String): Document<T> =
+inline fun <reified T : Block> parseAs3(json: String): Document<T> =
     As3Documents.parse(json, T::class.java)
 
 /** The objects by the names that the document gives. */

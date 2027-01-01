@@ -759,6 +759,37 @@ has all the steps. The [guide](../../../docs/guides/managed-appliance.md) has th
 rules for secrets, a lost reply and an undo. A deployment needs a lab record for
 the exact versions of AS3 and of BIG-IP.
 
+## Read an AS3, FAST or DO document
+
+The headers below `bigip/document/` have the types and the functions of each engine: AS3, DO, FAST, iApps, iApps LX
+and the Declarative API. Each block of a document has its own type, and each property has a function. No call here uses a
+device.
+
+```c
+/* Read the declaration. The document lends every value and every path, so free it last. */
+bigip_document *document = NULL;
+bigip_error *error = NULL;
+if (bigip_as3_parse(json, &document, &error) != BIGIP_SUCCEEDED) {
+    /* Show the error, and free it with bigip_error_free. */
+}
+
+/* Find each HTTPS service, in all tenants and applications, and follow its link to a pool. */
+bigip_as3_service_https service;
+for (size_t at = 0; bigip_as3_service_https_next(document, &at, &service) == BIGIP_GOT_VALUE;) {
+    bigip_as3_pool pool;
+    if (bigip_as3_service_https_get_pool(service, &pool, &error) == BIGIP_GOT_VALUE) {
+        printf("%s uses %s\n", bigip_document_object_path(service.object), bigip_document_object_path(pool.object));
+    }
+}
+bigip_document_free(document);
+```
+
+- A getter gives `BIGIP_GOT_VALUE` for a value or its default, `BIGIP_GOT_EMPTY` for a property that is not there, and `BIGIP_GOT_FAILED` with an error for a value of a wrong type or a link to nothing.
+- `bigip_document_finding_at` gives what does not follow the types of the engine.
+- `bigip_document_find` gives the object of a link to the device, in a view that you loaded.
+
+[Example](../examples/document/as3_service.c)
+
 ## Use secrets
 
 Give the checked transaction's providers a resolver. Your draft carries a

@@ -18,7 +18,7 @@ import io.github.bitwisecook.bigip.model.BigipObject
 import io.github.bitwisecook.bigip.model.ValueOrText
 
 /** Reads a block of the documents of the Declarative API that is not in a whole document. */
-inline fun <reified T : Block> parseBlock(json: String): Document<T> =
+inline fun <reified T : Block> parseDeclarativeApi(json: String): Document<T> =
     DeclarativeApiDocuments.parse(json, T::class.java)
 
 /** The native objects that the document sets, as a view of a device has them. */

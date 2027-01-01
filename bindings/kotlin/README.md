@@ -196,6 +196,35 @@ application. AS3 deploys it with the other applications of the tenant. The
 lost reply and an undo. A deployment needs a lab record for the exact versions of
 AS3 and of BIG-IP.
 
+## Read an AS3, FAST or DO document
+
+Kotlin uses the classes of the Java package `io.github.bitwisecook.bigip.document`, which has a package for each
+engine: `as3`, `onboarding` (DO), `fast`, `iapps`, `iappslx` and `declarativeapi`. The packages below
+`io.github.bitwisecook.bigip.kotlin.document` give a `val` for each property. No call here uses a device.
+
+```kotlin
+// Read the declaration, and show what does not follow the types of AS3.
+val declaration = As3Documents.parse(Path.of("declaration.json").readText())
+declaration.findings.forEach(::println)
+
+// Find each HTTPS service, in all tenants and applications, and follow its link to a pool.
+for (service in declaration.all<ServiceHttps>()) {
+    // The block is null if the pool is already on the device.
+    val pool = service.pool?.blockOrNull ?: continue
+    println("${pool.node}: ${pool.loadBalancingMode}")
+}
+```
+
+- A property that is not there gives its default, or `null`. `block.node.isGiven("label")` tells if the document gives it.
+- A read of a value of a wrong type throws an `InvalidException`, and a read of a link to nothing throws a `NotFoundException`.
+- `node` has the place of a block: `path`, `name`, `parent`, `json` and `usedBy`. `tenant.objects.ofType<Application>()` has the objects of one class with free names.
+- A property with values of more than one form is an `Any`. Its documentation names the forms.
+- `deviceLink?.find(view)` gives the object of a link to the device, in a view that you loaded.
+- ``block.`object` `` of a DO document, or of a resource of the Declarative API, is the native object that the block sets.
+- `parseAs3<Pool>(json)` reads one block that is not in a whole document.
+
+[Example](examples/document/BigipAs3Service.kt)
+
 ## Rules
 
 - **Cancellation.** A `suspend fun` calls `await()` on the future of one wait. A

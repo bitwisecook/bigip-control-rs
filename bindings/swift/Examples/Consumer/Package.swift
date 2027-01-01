@@ -26,6 +26,10 @@ let package = Package(
         .executableTarget(name: "Consumer", dependencies: layers),
         // Goes from a virtual server in an archive to its certificate and key.
         .executableTarget(name: "CertificatePath", dependencies: layers),
+        // Shows the pool and the certificates of each HTTPS service in an AS3 declaration.
+        .executableTarget(name: "As3Service", dependencies: [
+            .product(name: "BigipDocument", package: "BigipControl"),
+        ]),
         // Shows what AS3 changes for one tenant, and deploys the tenant.
         .executableTarget(name: "As3Tenant", dependencies: layers),
         .executableTarget(name: "RESTCatalogueFixture", dependencies: layers),

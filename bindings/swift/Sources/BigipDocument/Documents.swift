@@ -286,7 +286,7 @@ extension Block {
         return result
     }
 
-    final func _entries<T>(_ form: (DocumentValue) -> T?) throws(BigipError) -> [String: T] {
+    final func _entries<T>(_ form: @escaping (DocumentValue) -> T?) throws(BigipError) -> [String: T] {
         guard let value = try node.source.value(node.block.pointee.others) else { return [:] }
         guard let entries = _Form.map(form)(value) else {
             throw .document("type", "\(node): an entry has another type")
@@ -367,13 +367,11 @@ enum _Form {
         }
     }
 
-    static func map<T>(_ each: (DocumentValue) -> T?) -> (DocumentValue) -> [String: T]? {
-        withoutActuallyEscaping(each) { each in
-            { value in
-                guard case .map(let entries) = value else { return nil }
-                let found = entries.compactMapValues(each)
-                return found.count == entries.count ? found : nil
-            }
+    static func map<T>(_ each: @escaping (DocumentValue) -> T?) -> (DocumentValue) -> [String: T]? {
+        {
+            guard case .map(let entries) = $0 else { return nil }
+            let found = entries.compactMapValues(each)
+            return found.count == entries.count ? found : nil
         }
     }
 }

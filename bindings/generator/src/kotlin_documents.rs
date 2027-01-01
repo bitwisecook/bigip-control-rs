@@ -64,7 +64,10 @@ impl Scope<'_> {
     /// has it.
     fn own(&mut self, full: &str) -> String {
         let simple = full.rsplit('.').next().unwrap_or(full);
-        if self.taken.contains(simple) {
+        // Two modules of the model can have a class with the same name.
+        let ends = |other: &&String| other.rsplit('.').next() == Some(simple);
+        let other = self.imports.iter().find(ends);
+        if self.taken.contains(simple) || other.is_some_and(|other| other != full) {
             full.to_owned()
         } else {
             self.imports.insert(full.to_owned());
@@ -92,7 +95,10 @@ impl Scope<'_> {
     /// A type of Kotlin, by its full name if a class of the engine hides it.
     fn kotlin(&self, full: &str) -> String {
         let simple = full.rsplit('.').next().unwrap_or(full);
-        if self.taken.contains(simple) {
+        // Two modules of the model can have a class with the same name.
+        let ends = |other: &&String| other.rsplit('.').next() == Some(simple);
+        let other = self.imports.iter().find(ends);
+        if self.taken.contains(simple) || other.is_some_and(|other| other != full) {
             full
         } else {
             simple
@@ -258,6 +264,7 @@ impl Scope<'_> {
         let read = self.own(&format!("{BASE}.Document"));
         let parser = self.own(&format!("{}.{front}", self.java));
         let text = self.kotlin("kotlin.String");
+        let space = front.trim_end_matches("Documents");
         let mut out = String::from(HEADER);
         let _ = write!(
             out,
@@ -269,7 +276,7 @@ impl Scope<'_> {
         let _ = write!(
             out,
             "\n/** Reads a block of the documents of {title} that is not in a whole document. */\n\
-             inline fun <reified T : {block}> parseBlock(json: {text}): {read}<T> = {parser}.parse(json, T::class.java)\n"
+             inline fun <reified T : {block}> parse{space}(json: {text}): {read}<T> = {parser}.parse(json, T::class.java)\n"
         );
         out.push_str(&self.body);
         out
