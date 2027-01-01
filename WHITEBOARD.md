@@ -481,6 +481,7 @@ Use `Chunk-ID | UTC | from → to | OPEN / ANSWERED / CLOSED | request or decisi
 | f5q-rs | `c8677677` | **Tag `f5q-source-v1`.** A public library opens a file, an archive, a device or an estate through the adaptor, only to read. F5Q uses it, on `bigip-control-v3`. No lab check has run on it |
 | bigip-report | `1e73692c` | It reads a file, an archive, a device or an estate through `f5q-source-v1`. No lab check has run on it |
 | bigip-conf-rs | `fd43f068` | Shared-object tree and current archive pins, not tagged |
+| bigip-control-rs | The commit of this row | The main of 2027-01-01 with `bigip-shared-object-v13`. One quotation mark alone in an iRule no longer moves the end of its stanza, so the objects after it are read and their secrets stay hidden. The tags `bigip-shared-object-v9-traffic-map` and older do not have this. All 2,002 Rust tests pass |
 | f5q-rs | `de6b4199` | 8a query source fixtures and pin upgrade plan |
 
 ## Handoffs
