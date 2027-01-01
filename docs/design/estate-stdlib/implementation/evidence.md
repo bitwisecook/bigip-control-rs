@@ -649,8 +649,13 @@ The cache decoder required the seconds and milliseconds to denote the same
 value and rejected any other effective field change. The receiver had already
 persisted the approved value. The writer required its own native save of the
 isolated partition. Independent saved reads then returned 26 seconds on both
-members under the same converged revision. Other native changes and Shop's
-complete push footprint need their own coverage evidence.
+members under the same converged revision. Another live test staged an HTTP
+monitor timeout and a pool description in one transaction. The reader proved
+the identical two object names in the pending and predecessor records. A
+review omitting the monitor was refused and both receiver values stayed at
+their predecessor. The complete review shipped both values, with independent
+readback and convergence. Other native changes and Shop's complete push
+footprint need their own coverage evidence.
 
 The NetBox 4.7 service reader resolves one explicitly selected physical-device
 service through its address and interface records. It verifies native tenant,

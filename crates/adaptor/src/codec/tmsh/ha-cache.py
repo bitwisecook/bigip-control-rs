@@ -69,7 +69,7 @@ def inspect(root):
     return dict(group=group_name(root), messages=len(root.findall("message")), transactions=transactions)
 
 
-# The script reads two length-prefixed messages as Tcl lists. The messages
+# The script reads length-prefixed messages as Tcl lists. The messages
 # are never interpreted as Tcl scripts or substituted into the script text.
 NATIVE_CHANGES = b"""
 fconfigure stdin -encoding binary -translation binary
@@ -95,9 +95,7 @@ proc native_fields {} {
 proc emit_change {field previous pending} {
     binary scan [encoding convertto utf-8 $previous] H* before_hex
     binary scan [encoding convertto utf-8 $pending] H* after_hex
-    puts $field
-    puts $before_hex
-    puts $after_hex
+    puts "field $field $before_hex $after_hex"
 }
 proc http_timeout {fields} {
     # Native seconds and milliseconds are two representations of one value.
@@ -117,9 +115,12 @@ proc monitor_changes {before after} {
     }
     set previous [http_timeout $before]
     set pending [http_timeout $after]
-    if {$previous ne $pending} { emit_change timeout $previous $pending }
+    if {$previous eq $pending} { return 0 }
+    emit_change timeout $previous $pending
+    return 1
 }
 proc pool_changes {before after} {
+    set count 0
     set modes [dict create 0 round-robin 2 least-connections-member]
     foreach key [lsort [dict keys $before]] {
         set previous [dict get $before $key]
@@ -138,18 +139,38 @@ proc pool_changes {before after} {
             default { exit 1 }
         }
         emit_change $field $previous $pending
+        incr count
     }
+    return $count
 }
-lassign [native_fields] old_kind before
-lassign [native_fields] kind after
-if {$old_kind ne $kind || [lsort [dict keys $before]] ne [lsort [dict keys $after]]} { exit 1 }
-set object [dict get $after ${kind}_name]
-if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $object]} { exit 1 }
-puts $kind
-puts $object
-switch -exact -- $kind {
-    pool { pool_changes $before $after }
-    monitor { monitor_changes $before $after }
+proc record_set {count} {
+    set records [dict create]
+    for {set index 0} {$index < $count} {incr index} {
+        lassign [native_fields] kind fields
+        set object [dict get $fields ${kind}_name]
+        if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $object]} { exit 1 }
+        set key [list $kind $object]
+        if {[dict exists $records $key]} { exit 1 }
+        dict set records $key $fields
+    }
+    return $records
+}
+if {[gets stdin count] < 1 || $count ni {1 2}} { exit 1 }
+set prior [record_set $count]
+set pending [record_set $count]
+set roots [lsort [dict keys $prior]]
+if {$roots ne [lsort [dict keys $pending]]} { exit 1 }
+foreach key $roots {
+    lassign $key kind object
+    set before [dict get $prior $key]
+    set after [dict get $pending $key]
+    if {[lsort [dict keys $before]] ne [lsort [dict keys $after]]} { exit 1 }
+    puts "object $kind $object"
+    switch -exact -- $kind {
+        pool { set fields [pool_changes $before $after] }
+        monitor { set fields [monitor_changes $before $after] }
+    }
+    if {$fields == 0} { exit 1 }
 }
 """
 
@@ -159,10 +180,11 @@ def native_fields(before, after):
     try:
         with os.fdopen(write_end, "wb") as program:
             program.write(NATIVE_CHANGES)
-        inputs = [entry.encode("utf-8") for entry in (before, after)]
+        inputs = [entry.encode("utf-8") for entry in before + after]
         if any(len(entry) > 4096 for entry in inputs):
             return None
-        data = b"".join(str(len(entry)).encode("ascii") + b"\n" + entry for entry in inputs)
+        data = str(len(before)).encode("ascii") + b"\n"
+        data += b"".join(str(len(entry)).encode("ascii") + b"\n" + entry for entry in inputs)
         with open("/dev/null", "wb") as diagnostics:
             interpreter = subprocess.Popen(
                 ["/bin/tclsh", "/dev/fd/" + str(read_end)],
@@ -179,16 +201,21 @@ def native_fields(before, after):
                 return None
         if interpreter.returncode != 0:
             return None
-        items = output.decode("ascii").splitlines()
-        if len(items) < 3:
-            return None
-        kind, object_name, lines = items[0], items[1], items[2:]
-        if not lines or len(lines) % 3:
-            return None
         digest = lambda value: list(hashlib.sha256(bytes(bytearray.fromhex(value))).digest())
-        changes = [dict(field=field, before=digest(previous), after=digest(pending))
-                   for field, previous, pending in zip(lines[::3], lines[1::3], lines[2::3])]
-        return dict(kind=kind, object=object_name, changes=changes)
+        records = []
+        for line in output.decode("ascii").splitlines():
+            record = line.split(" ")
+            if record[0] == "object" and len(record) == 3:
+                kind, name = record[1:]
+                records.append(dict(kind=kind, object=name, changes=[]))
+            elif record[0] == "field" and len(record) == 4 and records:
+                field, previous, pending = record[1:]
+                records[-1]["changes"].append(dict(field=field, before=digest(previous), after=digest(pending)))
+            else:
+                return None
+        if len(records) != len(before) or not all(item["changes"] for item in records):
+            return None
+        return records
     finally:
         os.close(read_end)
 
@@ -223,7 +250,7 @@ def compare_native(cache, configuration, intent):
     if entries is None or len(entries) < 2:
         return None
     (before, before_messages), (after, after_messages) = entries[-2:]
-    if len(before_messages) != 1 or len(after_messages) != 1:
+    if len(before_messages) not in (1, 2) or len(before_messages) != len(after_messages):
         return None
     previous = intent["previous"]
     if not (
@@ -232,7 +259,7 @@ def compare_native(cache, configuration, intent):
         and matches(revision(after.find("commit_id")), intent["target"]["expected"])
     ):
         return None
-    return native_fields(before_messages[0], after_messages[0])
+    return native_fields(before_messages, after_messages)
 
 
 try:
