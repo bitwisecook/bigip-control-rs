@@ -27,7 +27,7 @@ const driver = new ArchiveDriver(Connection.file("fixtures/archive-objects.scf")
 const adaptor = await Adaptor.open({ archive: driver });
 const device = adaptor.device("archive");
 const view = await device.load({ kind: "ltm/virtual", follow: ["default-pool.monitor", "rules"] });
-const listener = Virtual.find(view, "/Tenant/App/checkout");
+const listener = view.get(Virtual, "/Tenant/App/checkout");
 console.log(listener?.defaultPool?.name);
 await adaptor.close();
 ```
@@ -47,7 +47,7 @@ shows how the starting evidence also relates to execution.
 
 ## Distinguish missing data from an empty collection
 
-`view.get(key)` returns `undefined` when the view has no matching
+`view.observation(key)` returns `undefined` when the view has no matching
 observation. Check an existing observation's `presence` for evidence of
 absence. A present pool with a known empty membership has no members.
 An unread membership supplies insufficient evidence. Use `fieldState()`

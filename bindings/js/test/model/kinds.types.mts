@@ -5,6 +5,7 @@
 
 import { Adaptor, Connection, FixtureDevice, RestDriver, SecretToken, type Key, type View } from "bigip-control";
 import * as sync from "bigip-control/sync";
+import type * as apm from "bigip-control/model/apm";
 import * as ltm from "bigip-control/model/ltm";
 import type * as net from "bigip-control/model/net";
 import type * as sys from "bigip-control/model/sys";
@@ -124,3 +125,15 @@ function ranges(variable: import("bigip-control/model/sys").Db) {
   if (typeof variable.typedValue === "boolean") variable.typedValue satisfies boolean;
 }
 void ranges;
+
+/** Each nested block has its class, and its fields have types. This function only compiles. */
+export function nested(profile: ltm.ProfileHttp, resolver: net.DnsResolver, item: apm.PolicyPolicyItem) {
+  const proxy: ltm.ProfileHttpExplicitProxy | null = profile.explicitProxy;
+  const tunnel: net.TunnelsTunnel | null | undefined = proxy?.tunnelName;
+  const owner: ltm.ProfileHttp | undefined = proxy?.parent;
+  const zones: ReadonlyMap<string, net.DnsResolverForwardZone> = resolver.forwardZones;
+  const rules: readonly apm.PolicyPolicyItemRule[] = item.rules;
+  void [tunnel, owner, zones, rules];
+  // @ts-expect-error a block is only for reading
+  void ((edit: ltm.ProfileHttpEdit) => edit.set({ explicitProxy: "{ }" }));
+}

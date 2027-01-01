@@ -1583,11 +1583,11 @@ fn reached(kind: &Kind, step: &str) -> Option<Reached> {
         Some(form) if !form.targets().is_empty() => {
             return Some(Reached::Links(form.targets().to_vec()));
         }
-        _ => {
-            codec::text_entries(kind)
-                .chain(codec::read_entries(kind))
-                .find(|(field, _)| *field == step)?
-                .1
+        form => {
+            let entries = codec::text_entries(kind).chain(codec::read_entries(kind));
+            let mut found = entries.filter(|(field, _)| *field == step);
+            let part = found.next().map(|(_, part)| part);
+            part.or_else(|| form.and_then(Form::block).cloned())?
         }
     };
     // An entry with the name of its target is a link with settings, so the step

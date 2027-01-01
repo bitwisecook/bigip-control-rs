@@ -10,8 +10,8 @@ const device = adaptor.device("snapshot");
 const key = Virtual.keyOf(device, "/Tenant/App/checkout");
 const view = await device.load({ keys: [key], follow: ["default-pool"] });
 
-const observation = view.get(key);
-const listener = Virtual.find(view, key);
+const observation = view.observation(key);
+const listener = view.get(Virtual, key);
 // #endregion load-saved-listener
 if (observation?.presence !== "present" || !listener?.defaultPool) {
   throw new Error("expected the saved listener with its pool");

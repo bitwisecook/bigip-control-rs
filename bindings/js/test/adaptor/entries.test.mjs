@@ -67,7 +67,7 @@ test("the native protocol and adaptor work with child processes disabled", { ski
       const key = device.key("ltm/pool", "/P/pool");
       const view = await device.load({ keys: [key] });
       assert.equal(view.size, 1);
-      assert.equal(view.get(key).presence, "present");
+      assert.equal(view.observation(key).presence, "present");
       await adaptor.close();
     }
     assert.equal(wire.commits, 0);

@@ -11,7 +11,7 @@ const key = Pool.keyOf(device, "/Common/web");
 
 async function ratio() {
   const view = await device.load({ keys: [key] });
-  return Pool.find(view, key)?.members.get(member)?.ratio;
+  return view.get(Pool, key)?.members.get(member)?.ratio;
 }
 
 await using transaction = device.transaction({ requestId: "fixture-member-ratio" });
