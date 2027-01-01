@@ -16,9 +16,9 @@ use crate::ffi::Out;
 
 use super::call::{CallHandle, wait};
 use super::device::DeviceHandle;
-use super::error::{ErrorOut, Outcome, borrowed, done, invalid, status, text};
+use super::error::{ErrorOut, Outcome, borrowed, invalid, status, text};
 use super::run::RunHandle;
-use super::transaction::{TransactionHandle, draft, io, request_id_of};
+use super::transaction::{TransactionHandle, request_id_of};
 use super::value::text_in;
 
 /// An application that FAST rendered, with a token in place of each secret.
