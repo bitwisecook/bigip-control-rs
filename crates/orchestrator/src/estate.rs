@@ -19,12 +19,14 @@ mod fence;
 pub mod fixture;
 pub mod graph;
 pub mod history;
+pub mod onboarding;
 mod placed;
 mod plan;
 mod preview;
 mod retirement;
 mod router;
 pub mod session;
+pub mod topology;
 
 pub use bigip_adaptor::projection::ObservationSource;
 #[doc(inline)]

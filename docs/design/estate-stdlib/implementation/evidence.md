@@ -343,3 +343,39 @@ Expired owner evidence also prevents a later claim.
 The end-to-end session fixture covers one owner operation. The full Shop pair
 trace, native executor, conditional publication adapter and live cut are still
 needed for gate 2. Binding implementation is deferred until the Rust lab gate.
+
+## T16 onboarding scopes and replacement fixtures
+
+The fixture reads the documented onboarding and assignment definitions. The
+pair has independent checks for both physical members and common group
+requirements. An independent authority has only local checks. Verify returns
+observed drift without a write proposal. Converge proposes one reviewed
+managed attachment, while an external authority rejects that same request.
+Removing the management boundary makes the external write assertion fail.
+
+Bootstrap requires an out-of-band route and pinned identity. Replacing only
+one member invalidates proofs from the previous authority generation. A
+replacement proposal requires evidence of the old member's isolation and
+applies only to the scoped new member and group.
+
+## T17 twelve portable projections
+
+The shape fixture uses the three workload definitions, four estate definitions
+and their inventory populations. Its synthetic proposals bind each assignment
+independently. The twelve projections agree with the documented listener, VIP,
+site and physical-view counts. All 135 physical views retain exact member
+identity and writer or receiver role. The checks include ports, private source
+classes, same-site handoff addresses and zero application work for dormant and
+external members. An assignment cannot consume a selection qualified for a
+previous revision.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph onboarding` | 2 passed. |
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph topology` | 2 passed. |
+
+These are portable projections. Native fields and provider operations for the
+whole matrix, alternate floating and remote-private evidence, and live
+qualification remain open. Read-only lab discovery reached BIG-IP 21.1.0.4
+build 0.0.3 on the first guest. Its `control-ha` group currently has one
+member. The second guest was stopped. This inventory check is not a lab gate.

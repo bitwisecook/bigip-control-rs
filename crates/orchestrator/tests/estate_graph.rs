@@ -612,3 +612,9 @@ fn consistent_local_facets_cannot_hide_a_wrong_site_handoff() {
 
 #[path = "estate_graph/session.rs"]
 mod session;
+
+#[path = "estate_graph/onboarding.rs"]
+mod onboarding;
+
+#[path = "estate_graph/topology.rs"]
+mod topology;

@@ -136,6 +136,7 @@ pub struct Proposal {
 #[derive(Clone, Debug)]
 pub struct Qualified {
     proposal: Proposal,
+    slots: BTreeMap<String, Slot>,
     paths: Vec<PathProof>,
     digest: Digest,
 }
@@ -144,6 +145,12 @@ impl Qualified {
     #[must_use]
     pub const fn proposal(&self) -> &Proposal {
         &self.proposal
+    }
+
+    /// The requirements whose authority selection was qualified.
+    #[must_use]
+    pub const fn slots(&self) -> &BTreeMap<String, Slot> {
+        &self.slots
     }
 
     #[must_use]
@@ -290,6 +297,7 @@ impl Requirements {
         .map_err(|_| QualificationError::Encoding)?;
         Ok(Qualified {
             proposal,
+            slots: self.slots.clone(),
             paths,
             digest,
         })
