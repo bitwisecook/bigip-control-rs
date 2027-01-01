@@ -12,11 +12,13 @@
 pub(crate) mod allocation;
 pub mod consistency;
 mod coordinator;
+pub mod decision;
 #[cfg(unix)]
 mod durable;
 mod fence;
 pub mod fixture;
 pub mod graph;
+pub mod history;
 mod placed;
 mod plan;
 mod preview;

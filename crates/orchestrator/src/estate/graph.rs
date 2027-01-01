@@ -14,13 +14,13 @@ use bigip_estate::{
     placement::qualification::{AuthorityStamp, Qualified},
 };
 use bigip_object::ObjectId;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use thiserror::Error;
 
 use super::consistency::Facet;
 
 /// Unit type determines the reference serial tie-break among ready units.
-#[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 pub enum Class {
     Prepare,
     Shared,

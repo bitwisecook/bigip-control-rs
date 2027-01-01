@@ -70,6 +70,12 @@ pub enum Checkpoint {
     Update,
 }
 
+#[derive(Clone, Copy)]
+enum RecordCheck<'a> {
+    Unconditional,
+    Expected(Option<&'a [u8]>),
+}
+
 /// The reason that a journal did not open or did not write a checkpoint. The
 /// text does not contain the source, so a report must include both.
 #[derive(Debug, thiserror::Error)]
@@ -142,23 +148,7 @@ impl Store {
         let journal;
         {
             let mut records = transaction.open_table(RECORDS).map_err(database_error)?;
-            let empty_store = match records.get(KEY_CHECK).map_err(database_error)? {
-                Some(check) => {
-                    let decoded = self.decrypt(KEY_CHECK, check.value())?;
-                    if decoded.as_slice() != STORE_LABEL {
-                        return Err(JournalError::Authentication);
-                    }
-                    false
-                }
-                None if records.is_empty().map_err(database_error)? => true,
-                None => return Err(JournalError::Authentication),
-            };
-            if empty_store {
-                let check = self.encrypt(KEY_CHECK, STORE_LABEL.to_vec())?;
-                records
-                    .insert(KEY_CHECK, check.as_slice())
-                    .map_err(database_error)?;
-            }
+            self.authenticate(&mut records)?;
             journal = records
                 .get(self.identity.as_str())
                 .map_err(database_error)?
@@ -181,11 +171,63 @@ impl Store {
         terminal: bool,
         checkpoint: Checkpoint,
     ) -> Result<(), JournalError> {
-        let result = self.write(payload, terminal, checkpoint);
+        let result = self.write(payload, terminal, checkpoint, RecordCheck::Unconditional);
         if checkpoint == Checkpoint::Update {
             self.failed = result.is_err();
         }
+        result.map(|_| ())
+    }
+
+    /// Check the exact prior plaintext and commit the new record with the
+    /// configured authority claims in one transaction. A mismatch has no effect.
+    ///
+    /// # Errors
+    ///
+    /// Fails if the store cannot prove its committed state. After a storage
+    /// error, reopen before using an observation or attempting another commit.
+    pub fn commit_if(
+        &mut self,
+        expected: Option<&[u8]>,
+        payload: &[u8],
+        terminal: bool,
+    ) -> Result<bool, JournalError> {
+        if self.failed {
+            return Err(JournalError::InvalidCheckpoint);
+        }
+        let checkpoint = if expected.is_some() {
+            Checkpoint::Update
+        } else {
+            Checkpoint::OpenNew
+        };
+        let result = self.write(
+            payload,
+            terminal,
+            checkpoint,
+            RecordCheck::Expected(expected),
+        );
+        self.failed = result.is_err();
         result
+    }
+
+    fn authenticate(&self, records: &mut redb::Table<'_, &str, &[u8]>) -> Result<(), JournalError> {
+        let empty_store = match records.get(KEY_CHECK).map_err(database_error)? {
+            Some(check) => {
+                let decoded = self.decrypt(KEY_CHECK, check.value())?;
+                if decoded.as_slice() != STORE_LABEL {
+                    return Err(JournalError::Authentication);
+                }
+                false
+            }
+            None if records.is_empty().map_err(database_error)? => true,
+            None => return Err(JournalError::Authentication),
+        };
+        if empty_store {
+            let check = self.encrypt(KEY_CHECK, STORE_LABEL.to_vec())?;
+            records
+                .insert(KEY_CHECK, check.as_slice())
+                .map_err(database_error)?;
+        }
+        Ok(())
     }
 
     fn write(
@@ -193,7 +235,8 @@ impl Store {
         payload: &[u8],
         terminal: bool,
         checkpoint: Checkpoint,
-    ) -> Result<(), JournalError> {
+        record_check: RecordCheck<'_>,
+    ) -> Result<bool, JournalError> {
         let encoded = if checkpoint == Checkpoint::Resume {
             None
         } else {
@@ -204,6 +247,18 @@ impl Store {
             .set_durability(Durability::Immediate)
             .map_err(database_error)?;
         {
+            if let RecordCheck::Expected(expected) = record_check {
+                let mut records = transaction.open_table(RECORDS).map_err(database_error)?;
+                self.authenticate(&mut records)?;
+                let current = records
+                    .get(self.identity.as_str())
+                    .map_err(database_error)?
+                    .map(|record| self.decrypt(&self.identity, record.value()))
+                    .transpose()?;
+                if current.as_ref().map(|bytes| bytes.as_slice()) != expected {
+                    return Ok(false);
+                }
+            }
             let mut claims = transaction.open_table(CLAIMS).map_err(database_error)?;
             for (authority, key) in &self.authorities {
                 let claimant = claims.get(key.as_str()).map_err(database_error)?;
@@ -234,7 +289,8 @@ impl Store {
                     .map_err(database_error)?;
             }
         }
-        transaction.commit().map_err(database_error)
+        transaction.commit().map_err(database_error)?;
+        Ok(true)
     }
 
     fn encrypt(&self, label: &str, plaintext: Vec<u8>) -> Result<Zeroizing<Vec<u8>>, JournalError> {

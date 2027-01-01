@@ -11,7 +11,7 @@ mod yaml;
 use std::collections::BTreeMap;
 use std::fmt;
 
-use serde::{Serialize, Serializer};
+use serde::{Deserialize, Deserializer, Serialize, Serializer, de::Error as _};
 use serde_json::Value;
 use thiserror::Error;
 
@@ -121,6 +121,32 @@ impl fmt::Display for Digest {
 impl Serialize for Digest {
     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
         serializer.collect_str(self)
+    }
+}
+
+impl<'de> Deserialize<'de> for Digest {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        let wire = String::deserialize(deserializer)?;
+        let mut bytes = [0; 32];
+        if wire.len() != 64
+            || !wire
+                .bytes()
+                .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+        {
+            return Err(D::Error::custom("expected a lower-case SHA-256 digest"));
+        }
+        let (pairs, _) = wire.as_bytes().as_chunks::<2>();
+        for (byte, pair) in bytes.iter_mut().zip(pairs) {
+            let digit = |n: u8| {
+                if n.is_ascii_digit() {
+                    n - b'0'
+                } else {
+                    n - b'a' + 10
+                }
+            };
+            *byte = (digit(pair[0]) << 4) | digit(pair[1]);
+        }
+        Ok(Self(bytes))
     }
 }
 

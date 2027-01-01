@@ -201,3 +201,43 @@ The SDK test is a fixture-only preview. It sends zero device or service writes.
 It does not certify the live Gate 1 run or a complete Shop projection. Exact
 settlement, real pack qualification, captured inventory and lab runs remain
 separate. T08 is eligible for the conditional history foundation.
+
+## T08 conditional history
+
+T07 at `a36f7beaa` supplies the read-only graph and consistency contract.
+The history fixtures exercise I07, I08 and I11 for A41's conditional commits,
+outbox state and dispatch boundaries. Without the uncertainty fence, a store
+error let the existing session continue after a commit with an unknown
+outcome. With the fence restored, that session has to reopen.
+
+The crash test injects a failure before and after each of seven checkpoint
+transitions. Reopening retains one attempt. A crash after permit consumption
+and before any send leaves it outstanding. The test stops at that state
+without fabricating a deployment result. The Unix process test reopens the
+encrypted journal in another process and confirms a replay cannot create a
+second attempt. A stale conditional write creates no outbox or attempt.
+
+## T09 bounded decisions and late material
+
+The reducer keeps accepted and uncertain work associated with its original
+task and attempt. It can return one inspection, release, claim, qualification
+or settlement proposal. A controller pause retains the same eligible set.
+A newer head fences new work while permitting evidence for an older outstanding
+effect. Replaying a verified event leaves the checkpoint version unchanged.
+A contrary receipt quarantines the scope.
+
+With the approved material check removed, a late result at another policy
+revision incorrectly released the old candidate. The restored check requires
+a successor candidate. These cases exercise I05–I08 and cover the pure
+decision portions of A13 and A62–A65.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_driver` | 8 passed, including 14 before- and after-commit injections within one fixture. |
+| `cargo +1.101.0 clippy --locked --offline -p bigip-orchestrator -p bigip-journal --all-targets -- -D warnings` | Passed. |
+
+Faults and outcomes use synthetic effect receipts. One case uses a real Unix
+journal and a fresh process. Neither run contacts an appliance. The public
+direct loop, native effect qualification, complete crash matrix through actual
+provider calls, and final conditional CARS settlement still require their
+implementation and evidence. T10 is eligible for stable identity records.
