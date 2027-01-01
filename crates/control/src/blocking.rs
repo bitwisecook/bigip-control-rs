@@ -4432,6 +4432,52 @@ impl Estate {
         })
     }
 
+    /// Reads the selected writer's native cache headers between independent
+    /// peer precondition reads. The result establishes a contiguous revision
+    /// window. An exact reviewed push also requires a complete change delta.
+    ///
+    /// # Errors
+    /// Changed peers, incomplete cache evidence, or an unqualified writer.
+    pub fn preview_config_sync_cache(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+    ) -> Result<crate::baseline::ha::CacheStatus, Error> {
+        let stale = || {
+            Problem::new(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                "the exact pending revision window was not established on the selected peers",
+            )
+        };
+        let before = self.preview_config_sync(call, intent)?;
+        if !before.ready() {
+            return Err(stale().into());
+        }
+        let appliance = self.adaptor.appliance(&intent.writer)?;
+        let (writer, _) = appliance.qualify_config_sync_writer(call)?;
+        let cache = writer
+            .pending_cache(call, &intent.target.group)?
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    "the ConfigSync route cannot read the group's native cache headers",
+                )
+            })?;
+        let after = self.preview_config_sync(call, intent)?;
+        if cache.group != intent.target.group
+            || cache
+                .window(&intent.previous, &intent.target.expected)
+                .is_none()
+            || !after.ready()
+            || before.evidence != after.evidence
+        {
+            return Err(stale().into());
+        }
+        Ok(cache)
+    }
+
     /// The transaction of one stage of a release.
     #[must_use]
     pub fn transaction(&self, release: &str, stage: &Stage) -> EstateTransaction {

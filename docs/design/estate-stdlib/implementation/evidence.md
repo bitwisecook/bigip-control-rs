@@ -516,7 +516,8 @@ The blocking and async SDK expose the reviewed `ConfigSync` delta route.
 The SDK fixture rejected an extra field before a send, lost a reply to the
 exact reviewed push and inspected both peers with one send. Qualification
 requires a complete delta from the selected writer connection. The stock
-tmsh ConfigSync reader currently supplies membership and revision only.
+tmsh codec supplies membership and revision evidence. The whole-group delta
+still needs native coverage evidence.
 
 The literal reader requires a changed desired selector for removals and
 records no reachability claim. The Kubernetes reader qualifies the Service
@@ -531,8 +532,8 @@ fixture results for core/v1 Services and discovery/v1 EndpointSlices.
 | `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph --test estate_driver -p bigip-estate --test estate_endpoints -p bigip-control --test estate_pilot --features bigip-control/document-types,bigip-control/ssh` | 58 passed. |
 | `cargo +1.101.0 test --locked --offline -p bigip-control --lib --features document-types,ssh reviewed_group_push_uses_complete_delta_and_inspects_the_same_request` | 1 passed. |
 
-Live Kubernetes evidence, a stock whole-group delta reader, positive
-ConfigSync and full Shop 1 service and publication evidence remain open.
+Live Kubernetes evidence, a stock whole-group delta reader and full Shop 1
+service and publication evidence remain open.
 
 The Consul v1 Health adapter qualifies the default namespace and partition.
 It reads a pinned datacentre and service without a server-side health filter,
@@ -562,6 +563,15 @@ journalled action. The fixture loses the update response and reopens the
 original attempt from disk. An exact record read without attempt correlation
 leaves the action pending. The correlated authoritative observation allows
 settlement without resending. The fixture uses an injected DNS provider.
+
+The OpenBao KV v2 resolver binds a worker-held text credential to its source,
+mount, path, field and exact version. It reads through a protected HTTP route
+only when the worker resolves the token. Fixtures reject a different
+version, a version marked for deletion, a leased result and duplicate values
+for the selected field. The KV response and its transport credential stay
+outside the estate journal. This covers static text values with no deletion
+time in the returned metadata. Live OpenBao and lease inspection require
+separate evidence.
 
 ## Live onboarding of the estate lab pair
 
@@ -593,6 +603,29 @@ reported lab2 active and lab3 standby. The `standby` catalogue entry is
 limited to the tested route and build. These checks cover member roles and
 configuration convergence. Service traffic continuity requires its own live
 trace.
+
+A second live fixture paired nominal LTM, GTM, ASM and APM with minimum AFM.
+It included an HTTP health monitor, weighted backend pool, TLS profile, a
+disabled HTTPS virtual with an AFM rule-list policy, a published ASM policy
+and an APM policy with a deny ending. The first sync encountered a conflict
+after provisioning. The donor save and a newer commit made lab2 the source
+recommended by both appliances. The next normal sync converged the DSC
+revision and the four local traffic and security modules. The GTM wide IP,
+pool, server and datacenter were then configured through each device's own
+DNS scope. The independent reads agreed on the tested objects on both devices.
+The paired captures record provisioning, ConfigSync and failover alongside
+device exports. The fixture's listener remains disabled for offline analysis.
+The Rust archive reader recovered all eight selected fixture objects and the
+disabled listener state from each SCF, UCS and QKView. The QKViews opened with
+an explicit 2 GiB decompression budget.
+
+After the exports, the SDK observed the cache headers for one scratch pool
+description change. Both peer views agreed on the predecessor and the pending
+revision before and after the cache read. The live preview refused a changed
+predecessor. A separate whole-group request reconciled the authorised scratch
+revision and both devices reported convergence. The cache report contains
+revision headers only. Full change attribution remains an independent
+qualification requirement.
 
 The floating handoff fixture keeps its two public port projections on the
 same authority across a writer change, updates the receiver views, and

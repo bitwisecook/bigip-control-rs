@@ -874,6 +874,41 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         }
         Ok(())
     }
+
+    fn pending_cache(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<Option<crate::baseline::ha::CacheStatus>, Problem> {
+        use crate::baseline::ha;
+        use crate::codec::zonerunner::Shell as _;
+        use base64::Engine as _;
+
+        ha::validate_group(group)?;
+        if !self.driver.carrier().protects_replies() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.connection.carrier",
+                "the ConfigSync cache requires protected device replies",
+            ));
+        }
+        let tmsh = format!(
+            "show /cm device-group {} incremental-config-sync-cache",
+            quote(group)
+        );
+        let encoded = base64::engine::general_purpose::STANDARD.encode(tmsh);
+        let command = format!("/usr/bin/python -Es - {encoded}");
+        let reply = ViaTmsh(&self.driver).sh(
+            call,
+            &command,
+            Some(include_str!("tmsh/ha-cache.py")),
+            crate::steps::TMSH_READ.class,
+        )?;
+        if reply.exit != Some(0) || !reply.stderr.is_empty() {
+            return Err(ha::incomplete());
+        }
+        ha::decode_cache(group, &reply.stdout).map(Some)
+    }
 }
 
 /// Whether a stanza is the folder. tmsh gives its name relative to `/`.

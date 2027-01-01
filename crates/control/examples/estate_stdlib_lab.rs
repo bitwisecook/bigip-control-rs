@@ -19,12 +19,14 @@ use bigip_control::baseline::{
     ha::{GroupAudit, GroupSync, TrafficStatus},
     trust::{AddPeer, Authority},
 };
-use bigip_control::blocking::{Adaptor, Device, Estate, Providers};
+use bigip_control::blocking::{Adaptor, Device, Driver, Estate, Providers};
+use bigip_control::driver::archive::{ArchiveDriver, Limits, parse_format};
 use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::estate::definitions::Digest;
 use bigip_control::secret::{SecretValue, SuppliedSecrets};
 use bigip_control::transport::{Connection, TmshCarrier, TmshReply, TmshRequest};
-use bigip_control::{Call, Class, Problem};
+use bigip_control::{Call, Class, Problem, Read, Value};
+use bigip_object::ObjectRef;
 use bigip_secrets::zeroize::Zeroizing;
 use serde_json::json;
 use support::{Shell, ShellTmsh};
@@ -186,15 +188,21 @@ fn sync_lab(
     call: &Call,
     adaptor: Adaptor,
     peers: &BTreeMap<String, String>,
-    request: &str,
+    request: Option<&str>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let intent: GroupSync = serde_json::from_reader(std::io::stdin().lock())?;
     assert_eq!(intent.writer, "a");
     assert_eq!(intent.target.group, GROUP);
     assert_eq!(&intent.target.peers, peers);
-    // The lab trace covers the whole group, including the receiving save.
-    let outcome = Estate::new(adaptor, vec![]).apply_config_sync(call, request, &intent, true)?;
-    println!("{}", serde_json::to_string(&outcome)?);
+    let estate = Estate::new(adaptor, vec![]);
+    if let Some(request) = request {
+        // The lab trace covers the whole group, including the receiving save.
+        let outcome = estate.apply_config_sync(call, request, &intent, true)?;
+        println!("{}", serde_json::to_string(&outcome)?);
+    } else {
+        let cache = estate.preview_config_sync_cache(call, &intent)?;
+        println!("{}", serde_json::to_string(&cache)?);
+    }
     Ok(())
 }
 
@@ -308,12 +316,19 @@ fn provision(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             }
             ensure_group(&call, &a, members)
         }
-        [mode, request] if mode == "sync" => sync_lab(
-            &call,
-            adaptor,
-            &BTreeMap::from([("a".into(), a_before.local), ("b".into(), b_before.local)]),
-            request,
-        ),
+        [mode, tail @ ..] if matches!(mode.as_str(), "sync" | "cache") => {
+            let request = match (mode.as_str(), tail) {
+                ("sync", [request]) => Some(request.as_str()),
+                ("cache", []) => None,
+                _ => return Err("expected sync REQUEST or cache".into()),
+            };
+            sync_lab(
+                &call,
+                adaptor,
+                &BTreeMap::from([("a".into(), a_before.local), ("b".into(), b_before.local)]),
+                request,
+            )
+        }
         [mode, target, request] if mode == "failover" => failover_lab(
             &call,
             [(&a, &a_before.local), (&b, &b_before.local)],
@@ -321,14 +336,74 @@ fn provision(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             request,
         ),
         _ => Err(
-            "expected trust PEER ADDRESS SHA1 USER, group, sync REQUEST or failover TARGET REQUEST"
+            "expected trust PEER ADDRESS SHA1 USER, group, cache, sync REQUEST or failover TARGET REQUEST"
                 .into(),
         ),
     }
 }
 
+fn inspect_archive(
+    format: &str,
+    path: &str,
+    expanded: Option<u64>,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let mut limits = Limits::default();
+    if let Some(expanded) = expanded {
+        limits.expanded = expanded;
+    }
+    let driver = ArchiveDriver::new(Connection::file(path)).with_limits(limits);
+    let driver = Driver::archive(&driver, Some(parse_format(format)?), None);
+    let adaptor = Adaptor::open([("capture", driver)], Providers::in_memory())?;
+    let fixture = [
+        ("virtual", "ltm/virtual", "/EstateStdlibLab/shop_virtual"),
+        ("pool", "ltm/pool", "/EstateStdlibLab/shop_pool"),
+        (
+            "monitor",
+            "ltm/monitor/http",
+            "/EstateStdlibLab/shop_health",
+        ),
+        ("tls", "ltm/profile/client-ssl", "/EstateStdlibLab/shop_tls"),
+        (
+            "firewall",
+            "security/firewall/policy",
+            "/EstateStdlibLab/shop_firewall",
+        ),
+        ("waf", "asm/policy", "/EstateStdlibLab/shop_waf"),
+        (
+            "access",
+            "apm/profile/access",
+            "/EstateStdlibLab/shop_access",
+        ),
+        ("dns", "gtm/wideip/a", "/Common/estate-stdlib-shop.lab.test"),
+    ];
+    let keys = fixture.map(|(label, kind, name)| (label, ObjectRef::new(kind, name)));
+    let read = Read::keys(keys.iter().map(|(_, key)| key.clone()));
+    let view = adaptor.device("capture")?.load(&Call::new(), read)?;
+    let listener_disabled = view.observation(&keys[0].1).and_then(|item| {
+        item.field("enabled")
+            .value()
+            .map(|enabled| enabled == &Value::Flag(false))
+    });
+    let loaded: BTreeMap<_, _> = keys
+        .into_iter()
+        .map(|(label, key)| (label, view.observation(&key).is_some()))
+        .collect();
+    println!(
+        "{}",
+        json!({"loaded": loaded, "listenerDisabled": listener_disabled})
+    );
+    Ok(())
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
+    match args.as_slice() {
+        [mode, format, path] if mode == "archive" => return inspect_archive(format, path, None),
+        [mode, format, path, expanded] if mode == "archive" => {
+            return inspect_archive(format, path, Some(expanded.parse()?));
+        }
+        _ => {}
+    }
     if !args.is_empty() {
         return provision(&args);
     }

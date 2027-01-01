@@ -69,7 +69,8 @@ bigip-secrets.workspace = true
 bigip-transport.workspace = true
 bigip-transport-file.workspace = true
 http.workspace = true
-serde_json.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
 bigip-orchestrator.workspace = true
 bigip-profiler.workspace = true
 
@@ -93,7 +94,6 @@ bigip-transport-fixture.workspace = true
 flate2 = "1"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 rustls = { version = "0.23", default-features = false, features = ["std"] }
-serde.workspace = true
 serde_json.workspace = true
 tar = "0.4"
 

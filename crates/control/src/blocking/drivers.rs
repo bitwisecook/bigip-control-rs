@@ -20,7 +20,7 @@ use bigip_adaptor::{Bound, CacheOptions, Cached, Changes, Source, Writes, stats}
 use bigip_call::credential::{CredentialProvider, Owner};
 use bigip_call::secret::SecretToken;
 use bigip_call::{Class, Error, Problem};
-use bigip_driver_archive::{ArchiveDriver, Format};
+use bigip_driver_archive::{ArchiveDriver, Format, Limits};
 use bigip_driver_rest::RestDriver;
 use bigip_driver_tmctl::TmctlDriver;
 use bigip_driver_tmsh::TmshDriver;
@@ -152,6 +152,7 @@ enum Route {
         connection: Connection,
         format: Option<Format>,
         passphrase: Option<SecretToken>,
+        limits: Limits,
     },
 }
 
@@ -347,6 +348,7 @@ impl Driver {
             connection: driver.source().clone(),
             format,
             passphrase,
+            limits: driver.limits(),
         })
     }
 
@@ -657,6 +659,7 @@ impl Leaf {
             connection,
             format,
             passphrase,
+            limits,
         } = &self.route
         else {
             return Err(Problem::new(
@@ -665,7 +668,8 @@ impl Leaf {
                 "the driver does not read archives",
             ));
         };
-        let mut codec = ArchiveCodec::new(connection.byte_source("the archive driver")?);
+        let mut codec =
+            ArchiveCodec::new(connection.byte_source("the archive driver")?).with_limits(*limits);
         if let Some(format) = format {
             codec = codec.format(*format);
         }
@@ -839,6 +843,7 @@ impl From<Connection> for Driver {
                 connection,
                 format: None,
                 passphrase: None,
+                limits: Limits::default(),
             },
         })
     }

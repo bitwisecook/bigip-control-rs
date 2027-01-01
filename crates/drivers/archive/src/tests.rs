@@ -63,6 +63,28 @@ fn each_file_of_an_archive_keeps_its_scope() {
 }
 
 #[test]
+fn one_archive_can_use_an_explicit_expanded_budget() {
+    let bytes = gzip_tar(&[("config/bigip.conf", b"ltm pool /Common/p { }\n")]);
+    let driver = ArchiveDriver::new(Bytes::new("capture.qkview", bytes)).with_limits(Limits {
+        expanded: 1024,
+        ..Limits::default()
+    });
+    assert!(driver.open(&Call::new(), Open::default()).is_err());
+    let driver = driver.with_limits(Limits {
+        expanded: 4096,
+        ..Limits::default()
+    });
+    assert_eq!(
+        driver
+            .open(&Call::new(), Open::default())
+            .unwrap()
+            .set
+            .format,
+        Format::Qkview
+    );
+}
+
+#[test]
 fn each_failure_of_the_archive_has_its_class() {
     let call = Call::new();
     let encrypted = Bytes::new("e.ucs", vec![0x8C, 0x0D, 0x04, 0x09]);

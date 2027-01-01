@@ -401,8 +401,8 @@ pub mod estate {
     pub mod providers {
         pub use crate::estate_providers::{
             CertificateValidationError, ConsulHttp, ConsulScope, DockerHttp, DockerScope,
-            ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope,
-            certificate_public_key, validate_imported_certificate,
+            ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope, OpenBaoKv,
+            OpenBaoScope, certificate_public_key, validate_imported_certificate,
         };
     }
 }

@@ -183,6 +183,22 @@ impl Estate {
         pool::run(move || estate.preview_config_sync(&call, &intent)).await
     }
 
+    /// Reads the selected writer's native cache headers for the pending revision.
+    ///
+    /// # Errors
+    /// As [`blocking::Estate::preview_config_sync_cache`].
+    pub async fn preview_config_sync_cache(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+    ) -> Result<crate::baseline::ha::CacheStatus, Error> {
+        if self.adaptor.0.has_caller_sources() {
+            return self.inner.preview_config_sync_cache(call, intent);
+        }
+        let (estate, call, intent) = (self.inner.clone(), call.clone(), intent.clone());
+        pool::run(move || estate.preview_config_sync_cache(&call, &intent)).await
+    }
+
     /// Applies or resumes a reviewed manual `ConfigSync` push.
     ///
     /// # Errors

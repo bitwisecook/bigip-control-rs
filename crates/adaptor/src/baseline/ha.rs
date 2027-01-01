@@ -29,6 +29,19 @@ pub trait GroupWriter: crate::Source {
     /// Invalid group, or the problem of the driver, including delivery.
     fn push(&self, call: &bigip_call::Call, group: &str) -> Result<(), Problem>;
 
+    /// Reads the selected group's native cache headers for revision-window evidence.
+    /// The whole change delta is observed separately.
+    ///
+    /// # Errors
+    /// Invalid group, untrustworthy report or a problem reading the cache.
+    fn pending_cache(
+        &self,
+        _call: &bigip_call::Call,
+        _group: &str,
+    ) -> Result<Option<CacheStatus>, Problem> {
+        Ok(None)
+    }
+
     /// Read all changes pending on this exact connection. A carrier with only
     /// membership and revision diagnostics has no complete delta capability.
     ///
@@ -116,6 +129,86 @@ impl Revision {
     pub(crate) fn known(&self) -> bool {
         full_name(&self.originator) && self.id != 0 && self.timestamp != 0
     }
+}
+
+/// A commit as shown by the native incremental cache. `GroupStatus` also
+/// supplies the independent device data identifier.
+#[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheRevision {
+    pub originator: String,
+    pub id: u64,
+    pub timestamp: u64,
+}
+
+impl CacheRevision {
+    fn matches(&self, revision: &Revision) -> bool {
+        self.originator == revision.originator
+            && self.id == revision.id
+            && self.timestamp == revision.timestamp
+    }
+
+    fn known(&self) -> bool {
+        full_name(&self.originator) && self.id != 0 && self.timestamp != 0
+    }
+}
+
+/// The two commit headers associated with a transaction in the cache.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheTransaction {
+    pub previous: Option<CacheRevision>,
+    pub pending: CacheRevision,
+}
+
+/// Redacted native transaction headers for exactly one group. Message
+/// payloads stay on the appliance.
+#[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct CacheStatus {
+    pub group: String,
+    pub messages: usize,
+    pub transactions: Vec<CacheTransaction>,
+}
+
+impl CacheStatus {
+    /// The contiguous native cache suffix from the reviewed predecessor to
+    /// the exact pending revision. Verify the group status independently before
+    /// using this diagnostic. A reviewed push also needs complete change
+    /// evidence and must account for native full-load fallback.
+    #[must_use]
+    pub fn window(&self, previous: &Revision, pending: &Revision) -> Option<&[CacheTransaction]> {
+        let start = self.transactions.iter().position(|entry| {
+            entry
+                .previous
+                .as_ref()
+                .is_some_and(|mark| mark.matches(previous))
+        })?;
+        let suffix = &self.transactions[start..];
+        (suffix.last()?.pending.matches(pending)
+            && suffix
+                .windows(2)
+                .all(|adjacent| adjacent[1].previous.as_ref() == Some(&adjacent[0].pending)))
+        .then_some(suffix)
+    }
+}
+
+pub(crate) fn decode_cache(group: &str, data: &[u8]) -> Result<CacheStatus, Problem> {
+    let report: CacheStatus = serde_json::from_slice(data).map_err(|_| incomplete())?;
+    let mut commits = BTreeSet::new();
+    if report.group != group
+        || report.transactions.iter().any(|entry| {
+            !entry.pending.known()
+                || !commits.insert(&entry.pending)
+                || entry
+                    .previous
+                    .as_ref()
+                    .is_some_and(|prior| !prior.known() || prior == &entry.pending)
+        })
+    {
+        return Err(incomplete());
+    }
+    Ok(report)
 }
 
 /// One management endpoint's view of a selected `ConfigSync` group.
@@ -603,4 +696,66 @@ pub(crate) fn decode(group: &str, bytes: &[u8]) -> Result<GroupStatus, Problem> 
         kind: configured.kind,
         members,
     })
+}
+
+#[cfg(test)]
+mod cache_tests {
+    use super::*;
+
+    const GROUP: &str = "/Common/control-ha";
+
+    fn observed(id: u64) -> Revision {
+        Revision {
+            originator: "/Common/device".into(),
+            id,
+            device_data_id: 0,
+            timestamp: 100 + id,
+        }
+    }
+
+    fn headers() -> CacheStatus {
+        let revision = |id| CacheRevision {
+            originator: "/Common/device".into(),
+            id,
+            timestamp: 100 + id,
+        };
+        CacheStatus {
+            group: GROUP.into(),
+            messages: 3,
+            transactions: vec![
+                CacheTransaction {
+                    previous: None,
+                    pending: revision(1),
+                },
+                CacheTransaction {
+                    previous: Some(revision(1)),
+                    pending: revision(8),
+                },
+                CacheTransaction {
+                    previous: Some(revision(8)),
+                    pending: revision(64),
+                },
+            ],
+        }
+    }
+
+    #[test]
+    fn cache_window_needs_the_exact_predecessor_and_unchanged_pending_tail() {
+        let mut cache = headers();
+        assert_eq!(cache.window(&observed(1), &observed(64)).unwrap().len(), 2);
+        assert!(cache.window(&observed(1), &observed(8)).is_none());
+        assert!(cache.window(&observed(7), &observed(64)).is_none());
+        cache.transactions.remove(1);
+        assert!(cache.window(&observed(1), &observed(64)).is_none());
+    }
+
+    #[test]
+    fn cache_headers_refuse_foreign_groups_and_duplicate_commits() {
+        let mut cache = headers();
+        let data = serde_json::to_vec(&cache).unwrap();
+        assert_eq!(decode_cache(GROUP, &data).unwrap(), cache);
+        assert!(decode_cache("/Common/foreign", &data).is_err());
+        cache.transactions.push(cache.transactions[2].clone());
+        assert!(decode_cache(GROUP, &serde_json::to_vec(&cache).unwrap()).is_err());
+    }
 }
