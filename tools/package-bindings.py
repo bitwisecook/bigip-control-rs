@@ -57,6 +57,11 @@ def run(*args, cwd=ROOT, env=None, capture=False, input=None):
     ).stdout
 
 
+def kotlinc(*args):
+    """Run the Kotlin compiler. The generated model needs more than its 512 MB."""
+    run("kotlinc", *args, env={"JAVA_OPTS": "-Xmx2g", **os.environ})
+
+
 def tcl_shell():
     return next((shell for shell, _ in tcl_binding.shells()), None)
 
@@ -546,7 +551,7 @@ def kotlin_package(package, scratch, env):
     coroutines = libraries / "kotlinx-coroutines-core-jvm.jar"
     java_jar = package / f"{NAME}.jar"
     jar = package / f"{NAME}-kotlin.jar"
-    run("kotlinc", "-jvm-target", "21", "-cp", os.pathsep.join(map(str, (java_jar, coroutines))), "-d", jar,
+    kotlinc("-jvm-target", "21", "-cp", os.pathsep.join(map(str, (java_jar, coroutines))), "-d", jar,
         BINDING / "kotlin/src")
     run("jar", "--update", "--file", jar, "-C", ROOT, "LICENSE")
     tests = scratch / "kotlin-tests"
@@ -555,7 +560,7 @@ def kotlin_package(package, scratch, env):
         BINDING / "java/test/adaptor/EncryptedUcsTest.java")
     # The tests are separate programs that use some names two times.
     for test in sorted((BINDING / "kotlin/test").rglob("*.kt")):
-        run("kotlinc", "-jvm-target", "21", "-cp", os.pathsep.join((classpath, str(tests))), "-d", tests, test)
+        kotlinc("-jvm-target", "21", "-cp", os.pathsep.join((classpath, str(tests))), "-d", tests, test)
     runtime = os.pathsep.join((classpath, str(tests), str(libraries / "kotlin-stdlib.jar")))
     options = ("--enable-native-access=ALL-UNNAMED", "-Xcheck:jni", "-ea", f"-Djava.library.path={package}")
     java = ("java", *options, "-cp", runtime)
@@ -596,7 +601,7 @@ def kotlin_package(package, scratch, env):
     check_fault_table("kotlin", *java, "ErrorMatrixKt", env=env)
 
     examples = scratch / "kotlin-estate-examples"
-    run("kotlinc", "-jvm-target", "21", "-cp", classpath, "-d", examples,
+    kotlinc("-jvm-target", "21", "-cp", classpath, "-d", examples,
         BINDING / "kotlin/examples/application/BigipRollout.kt",
         BINDING / "kotlin/examples/estate/BigipEstateReaders.kt")
     estate_java = ("java", *options, "-cp", os.pathsep.join((runtime, str(examples))))

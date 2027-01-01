@@ -309,6 +309,7 @@ for language in "$@"; do
                 swift run -q --package-path bindings/swift/Tests/ErrorMatrix >&2
             ;;
         kotlin)
+            export JAVA_OPTS="${JAVA_OPTS:--Xmx2g}"
             library="${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a"
             kotlin_home=$(dirname "$(dirname "$(readlink -f "$(command -v kotlinc)")")")
             kotlin_lib="$kotlin_home/lib"

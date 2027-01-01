@@ -303,6 +303,7 @@ device.
 ```sh
 python3 tools/java_binding.py "$scratch/java" "$scratch/jni" target/debug/libbigip_control_c.a
 coroutines=/path/to/kotlinx-coroutines-core-jvm.jar
+export JAVA_OPTS=-Xmx2g
 kotlinc -jvm-target 21 -cp "$scratch/java:$coroutines" -d "$scratch/kotlin" bindings/kotlin/src
 kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-test" \
     bindings/kotlin/test/adaptor/AdaptorTest.kt

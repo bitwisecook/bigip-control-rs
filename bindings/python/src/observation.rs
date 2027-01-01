@@ -274,7 +274,7 @@ impl PyObservation {
     /// The nested blocks of each field that has some, in the order of the source.
     #[getter]
     fn blocks(&self) -> BTreeMap<String, Vec<Self>> {
-        let all = |blocks: &Vec<_>| blocks.iter().cloned().map(Self).collect();
+        let all = |blocks: &Vec<_>| blocks.iter().cloned().map(Self::from).collect();
         let blocks = self.0.blocks.iter();
         blocks.map(|(k, v)| (k.to_string(), all(v))).collect()
     }
