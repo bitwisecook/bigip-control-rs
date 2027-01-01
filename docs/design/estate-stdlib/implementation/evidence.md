@@ -27,3 +27,33 @@ The expected attempt sequence in P05 stays HTTP, then WAF. The recorder detects 
 extra native call even without a Shop submission. These tests are harness
 qualification. A real decision loop, durable state, crash recovery, CARS
 settlement and lab behavior require their own evidence. T01 is eligible.
+
+## T01 portable inputs and exact pins
+
+Target and companion pins are the T00 revisions. The prerequisite is the T00
+fixture harness at `24d729764`. Tests cover I01 and I12 and the authoring
+portion of A43. The first corpus assertion failed on `portable-roots`, where
+the empty reader returned zero documents instead of four.
+
+The reader parses every YAML stream listed in the examples. It attaches a file,
+one-based document index and line and column to JSON pointer paths. It rejects
+duplicate and ambiguous YAML before interpreting record roles. The canonical
+digest preserves opaque string revisions and normalises declared assignment
+sets. The catalogue rejects differing content under the same namespace and
+exact revision. An assignment grant supplies the expected immutable content
+and accountable owner for each usable definition. The Store and Help test
+checks their independent assignments and shared estate. A second test resolves
+three unchanged Shop definitions through four estate selections.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-estate --test estate_contract` | 18 passed, including 10 definition and catalogue cases. |
+| `cargo +1.101.0 clippy --locked --offline -p bigip-estate --all-targets -- -D warnings` | Passed. |
+| `python3 tools/check-layers.py` and `python3 tools/check-errors.py` | 110 edges and 398 error codes passed. |
+| `python3 tools/check-links.py` | 3,907 links checked with zero broken before this evidence entry. |
+
+The tests use only synthetic inputs and make zero provider or device calls.
+A43's address and projection-edge assertions require later allocation and
+shared release work. Registered payload schemas, expression interpretation and
+mandate intersection belong to the subsequent compiler and registry passes.
+T02 is eligible.

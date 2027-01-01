@@ -33,6 +33,7 @@
 mod address;
 mod call;
 mod change;
+pub mod definitions;
 mod error;
 mod field;
 mod item;

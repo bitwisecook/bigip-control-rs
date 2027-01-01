@@ -164,3 +164,5 @@ fn recorder_rejects_peer_success_without_a_read_attempt() {
         })
     );
 }
+
+mod definitions;
