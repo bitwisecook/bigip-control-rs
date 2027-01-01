@@ -332,7 +332,7 @@ fn snapshot() -> Artefact {
 }
 
 #[test]
-fn an_upload_and_a_removal_empty_the_caches_of_the_device() {
+fn a_change_of_a_file_and_a_save_empty_the_caches_of_the_device() {
     let (device, _) = fixture("admin");
     let call = Call::new();
     let entries = || {
@@ -360,6 +360,9 @@ fn an_upload_and_a_removal_empty_the_caches_of_the_device() {
     load();
     assert_eq!(entries(), 1);
     transfer.remove(&call, &staged.file).unwrap();
+    assert_eq!(entries(), 0);
+    load();
+    device.save_partitions(&call, &["tenant-a"]).unwrap();
     assert_eq!(entries(), 0);
 }
 

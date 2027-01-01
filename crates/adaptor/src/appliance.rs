@@ -426,6 +426,7 @@ impl Appliance {
         partitions: &BTreeSet<Box<str>>,
     ) -> Result<(), Problem> {
         let (session, access) = self.file_session(call)?;
+        let _writes = self.changes.during("save");
         session.save(call, access, partitions)
     }
 
