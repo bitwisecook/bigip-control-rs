@@ -32,6 +32,11 @@ templates_path = ["_templates"]
 html_static_path = ["_static"]
 html_theme = "bigip"
 html_theme_path = ["_themes"]
+# The index has more than 900 entries. A menu of all of them on each generated page takes most of the build time.
+html_sidebars = {
+    pattern: ["about.html", "searchfield.html", "localtoc.html", "relations.html"]
+    for pattern in ("api/**", "catalogue/**")
+}
 
 # The published site sets bigip_manual_root to a relative path. A separate build links to the web.
 def configure_catalogue_links(app, config):
