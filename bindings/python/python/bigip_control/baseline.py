@@ -1,21 +1,75 @@
 # Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 # SPDX-License-Identifier: MIT
 
-"""What a device tells about Declarative Onboarding (DO), and what a document would do to it.
+"""What a device tells about its software, its management network and Declarative Onboarding (DO).
 
-``Device.onboarding_extension``, ``onboarding_preview``, ``onboarding_changes`` and
-``onboarding_task`` give these classes.
+``Device.software_inventory``, ``network_settings``, ``onboarding_extension``, ``onboarding_preview``,
+``onboarding_changes`` and ``onboarding_task`` give these classes.
 """
 
 from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from ipaddress import IPv4Address, IPv6Address, ip_address
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Literal, TypeAlias
 
 if TYPE_CHECKING:
     from bigip_control import FieldState, Key
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class DnsSettings:
+    """The DNS lists of the management network. In a change, ``None`` leaves a list as it is."""
+
+    name_servers: tuple[IPv4Address | IPv6Address, ...] | None = None
+    search: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NtpSettings:
+    """The NTP servers of the management network, by address or by name."""
+
+    servers: tuple[str, ...] | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class SoftwareRelease:
+    product: str
+    version: str
+    build: str
+
+
+@dataclass(frozen=True, slots=True)
+class SoftwareImage:
+    """An ISO file on the device."""
+
+    name: str
+    release: SoftwareRelease | None
+    #: Whether the device verified the file.
+    verified: bool | None
+
+
+@dataclass(frozen=True, slots=True)
+class SoftwareVolume:
+    """A boot volume, and its last installation."""
+
+    name: str
+    #: Whether the device runs from it.
+    active: bool | None
+    release: SoftwareRelease | None
+    empty: bool
+    #: The status of the last installation, in the words of the device.
+    status: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class SoftwareInventory:
+    """The ISO files and the boot volumes of a device."""
+
+    images: tuple[SoftwareImage, ...]
+    volumes: tuple[SoftwareVolume, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,6 +245,44 @@ def _side_effect(effect: dict[str, Any]) -> OnboardingSideEffect:
 
 
 # The native module calls these functions with the report of the library.
+
+
+def _network_settings(report: dict[str, Any]) -> DnsSettings | NtpSettings:
+    def words(name: str) -> tuple[str, ...] | None:
+        return None if report.get(name) is None else tuple(report[name])
+
+    if report["service"] == "ntp":
+        return NtpSettings(servers=words("servers"))
+    addresses = words("name_servers")
+    return DnsSettings(
+        name_servers=None if addresses is None else tuple(map(ip_address, addresses)), search=words("search")
+    )
+
+
+def _network_change(settings: DnsSettings | NtpSettings) -> dict[str, Any]:
+    match settings:
+        case DnsSettings():
+            lists = {"service": "dns", "name_servers": settings.name_servers, "search": settings.search}
+        case NtpSettings():
+            lists = {"service": "ntp", "servers": settings.servers}
+        case _:
+            raise TypeError("expected DnsSettings or NtpSettings")
+    return {
+        name: value if isinstance(value, str) else [str(item) for item in value]
+        for name, value in lists.items()
+        if value is not None
+    }
+
+
+def _software_inventory(report: dict[str, Any]) -> SoftwareInventory:
+    def release(one: dict[str, Any]) -> dict[str, Any]:
+        found = one["release"]
+        return {**one, "release": None if found is None else SoftwareRelease(**found)}
+
+    return SoftwareInventory(
+        tuple(SoftwareImage(**release(one)) for one in report["images"]),
+        tuple(SoftwareVolume(**release(one)) for one in report["volumes"]),
+    )
 
 
 def _onboarding_preview(report: dict[str, Any]) -> OnboardingPreview:

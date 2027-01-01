@@ -59,9 +59,9 @@ def inspect_refusal() -> None:
         assert "no capability record" in reasons["bigip.qualify.capability"]
         # The preview also shows the old name and the new name.
         (change,) = preview.changes
-        assert change["path"] == ["external-file-name"]
-        assert change["before"] == "/P/regions-v1" and change["edit"]["value"] == "/P/regions-v2"
-        print(f"Draft file reference: {change['before']} -> {change['edit']['value']}")
+        assert change.path == ("external-file-name",)
+        assert change.before.value == "/P/regions-v1" and change.value == "/P/regions-v2"
+        print(f"Draft file reference: {change.before.value} -> {change.value}")
         print("Preview blocker: bigip.units.field; external-file-name is creation-only")
         print("Fixture capability blocker: bigip.qualify.capability")
         print("No run or writes")

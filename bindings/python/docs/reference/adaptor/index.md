@@ -107,19 +107,21 @@ an `AsyncDevice`. Missing fields are `None` and the dates use the device's
 format.
 
 `device.network_settings("dns")` or `device.network_settings("ntp")` reads the
-running management lists. Await it on an `AsyncDevice`.
-`device.network_baseline({"service": "dns", "search": ["example.net"]})` drafts
-replacements of the supplied lists. An empty list clears the field. Omitted
-lists stay unmanaged.
+running management lists as `DnsSettings` or `NtpSettings` of
+`bigip_control.baseline`. Await it on an `AsyncDevice`.
+`device.network_baseline(DnsSettings(search=("example.net",)))` drafts
+replacements of the supplied lists. An empty tuple clears the field. A list
+that is `None` stays unmanaged.
 
 `device.config_sync_group("/Common/edge")` reads one management endpoint's
-view of a ConfigSync group through a protected tmsh carrier. To audit a known
-commit across the group, pass its revision and an authority-to-device mapping
-to `Estate.audit_config_sync(group, peers, expected)`. Each endpoint must
-report the expected local device, group membership and revision.
+view of a ConfigSync group through a protected tmsh carrier. The result is a
+`ConfigSyncGroup` of `bigip_control.config_sync`, with the commit of each
+device. To audit a known commit across the group, pass a
+`ConfigSyncTarget(group, peers, expected)` to `Estate.audit_config_sync`. Each
+endpoint must report the expected local device, group membership and revision.
 
 `Estate.preview_config_sync(intent)` reviews a manual group push. The
-intent contains `writer`, `previous` and `target`. The target supplies
+`ConfigSyncIntent` contains `writer`, `previous` and `target`. The target supplies
 `group`, the authority-to-device mapping in `peers`, and the writer commit
 in `expected`. Apply with `Estate.apply_config_sync(request_id, intent,
 accept_receiving_save=True)` after reviewing the preview. The push uses a
@@ -129,7 +131,7 @@ call again with the same request ID and intent to observe convergence.
 
 For an estate stage, set `tx.policy = "hold"` and attach the group to its
 writer with `tx.sync_group(writer, before, accept_receiving_save=True)`.
-The `before` map contains the group path, the peer authority-to-device map,
+The `before` target contains the group path, the peer authority-to-device map,
 and the reviewed prior revision in `expected`. Supply `traffic_group` for
 a sync-failover group. `tx.preview_sync_groups()` reads the prior group
 evidence. The estate reserves the whole group through its shared journal,
@@ -149,7 +151,7 @@ answer: the message of `first_failure` then names that device, and each device
 that keeps a change, with the objects.
 
 `device.software_inventory()` reads staged ISO images and boot volume status
-through tmsh. Await it on an `AsyncDevice`.
+through tmsh, as a `SoftwareInventory`. Await it on an `AsyncDevice`.
 `device.software_install(image, sha256, volume, request_id)` drafts an install
 on the inactive volume. Use a qualified route and durable journal to apply.
 Booting the target volume is a separate operation.

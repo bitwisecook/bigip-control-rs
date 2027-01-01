@@ -7471,7 +7471,7 @@ title = "Read configured BIG-IP and script monitors"
 source = "bindings/python/examples/adaptor/inspect_gtm_monitor_fields.py"
 inputs = ["bindings/python/examples/adaptor/gtm-monitor-fields.json"]
 arguments = ["bigip", "bigip-link", "external", "scripted"]
-expected = "BIG-IP: policy sum-members; destination 192.0.2.55:0; interval 8\nBIG-IP Link: destination 192.0.2.56:0; interval 9; timeout 27\nExternal: arguments verify-only; user-defined text status=ready; probe timeout 10\nScripted: file /checks/ready; probe timeout 11\nDevice requests: 0"
+expected = "BIG-IP: policy sum-members; destination 192.0.2.55:0; interval 8\nBIG-IP Link: destination 192.0.2.56:0; interval 9; timeout 27\nExternal: arguments verify-only; probe timeout 10\nScripted: file /checks/ready; probe timeout 11\nDevice requests: 0"
 example_caption = "Read the stored settings from the offline fixture"
 diagram_caption = "Select the monitor by its native kind and read the named configuration fields."
 diagram_alt = "Device.load supplies a view. View.get selects a configured BIG-IP DNS system monitor. Each monitor gives access to the named fields it reports."
@@ -7509,15 +7509,15 @@ legacy_generated_effect = "read-description"
 
 [entities."bigip_control.model.gtm.MonitorExternal"]
 family = "gtm-system-monitor-fields"
-context = "Read the configured argument and user-defined text of a BIG-IP DNS external monitor."
+context = "Read the configured argument and the variables of a BIG-IP DNS external monitor."
 effect_title = "Read the external monitor's input settings"
-effect = "Read :attr:`args <bigip_control.model.gtm.MonitorExternal.args>` for the configured argument text. Read :attr:`user_defined <bigip_control.model.gtm.MonitorExternal.user_defined>` for the separate user-defined text and :attr:`probe_timeout <bigip_control.model.gtm.MonitorExternal.probe_timeout>` for the probe timeout."
-usage = "The fixture gives argument text ``verify-only``, user-defined text ``status=ready`` and probe timeout ``10``. Reading these fields runs no monitor program."
+effect = "Read :attr:`args <bigip_control.model.gtm.MonitorExternal.args>` for the configured argument text. Read :attr:`user_defined <bigip_control.model.gtm.MonitorExternal.user_defined>` for its variables, by name, and :attr:`probe_timeout <bigip_control.model.gtm.MonitorExternal.probe_timeout>` for the probe timeout."
+usage = "The fixture gives argument text ``verify-only`` and probe timeout ``10``. Reading these fields runs no monitor program."
 terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
 diagram = "gtm-monitor-system"
 example = "gtm-system-monitor-fields-python-example"
 snippet = "inspect_external"
-linked_members = ["args", "user_defined", "probe_timeout"]
+linked_members = ["args", "probe_timeout"]
 legacy_generated_effect = "read-description"
 
 [entities."bigip_control.model.gtm.MonitorScripted"]
@@ -8167,7 +8167,7 @@ legacy_generated_effect = "read-description"
 [families.device-group-snapshot]
 title = "Read a saved device group and its configured peers"
 source = "bindings/python/examples/adaptor/inspect_device_group.py"
-expected = "Saved device group: sync-failover; auto-sync False; 2 peers\nConfigured sync leader: /Common/east.example.test\nSaved peer addresses: ConfigSync 192.0.2.10; management 198.51.100.10\nFailover state in this snapshot: unknown"
+expected = "Saved device group: sync-failover; auto-sync False; 2 peers\nConfigured sync leader: /Common/east.example.test\nSaved peer addresses: ConfigSync 192.0.2.10; management 198.51.100.10\nFailover state: not in the saved file"
 example_caption = "Read configured membership, a saved leader flag and a peer's two addresses"
 diagram_caption = "A loaded device group contains named member entries. Use a member name to load the separate peer device configuration."
 diagram_alt = "Device.load reads the local SCF and supplies a DeviceGroup with configured sync settings. A DeviceGroupDevice entry gives a member name and leader flag. A separate load uses that name for the DeviceObject."

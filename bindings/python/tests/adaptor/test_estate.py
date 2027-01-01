@@ -5,6 +5,7 @@
 
 import json
 import unittest
+from datetime import UTC, datetime, timedelta
 
 from bigip_control import (
     Adaptor,
@@ -161,8 +162,8 @@ components:
         status = estate.close(estate_id, actor="dana", reason="keep 6 on east", timeout=10)
         self.assertEqual(status.state, "partial")
         assert status.closed is not None
-        self.assertEqual((status.closed["actor"], status.closed["reason"]), ("dana", "keep 6 on east"))
-        self.assertGreater(status.closed["at"], 0)
+        self.assertEqual((status.closed.actor, status.closed.reason), ("dana", "keep 6 on east"))
+        self.assertLess(abs(datetime.now(UTC) - status.closed.at), timedelta(minutes=5))
         self.assertEqual(estate.status(estate_id).closed, status.closed)
         self.assertEqual((east.ratio(POOL, WEB1), west.ratio(POOL, WEB1)), (6, 2))
         self.assertEqual((east.locks, west.locks), (0, 0))

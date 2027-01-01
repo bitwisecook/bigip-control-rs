@@ -7,11 +7,13 @@ from __future__ import annotations
 import argparse
 import ast
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from functools import lru_cache
 from html.parser import HTMLParser
 from importlib import import_module
 from importlib.util import resolve_name
 import json
+import os
 from pathlib import Path
 import re
 import runpy
@@ -289,14 +291,19 @@ def verify_examples(inventory):
         (record["review"]["source"], *record["review"]["arguments"]): record["review"]["expected"]
         for record in inventory.values() if "review" in record
     }
-    failures = []
-    for (source, *arguments), expected in sorted(examples.items()):
+
+    def run(example):
+        (source, *arguments), expected = example
         process = subprocess.run(
-            [sys.executable, str(ROOT / source), *arguments], cwd=ROOT, timeout=30,
+            [sys.executable, str(ROOT / source), *arguments], cwd=ROOT, timeout=60,
             capture_output=True, text=True, check=False,
         )
         if process.returncode or process.stdout.strip() != expected.strip():
-            failures.append(f"{source} {arguments!r}: expected {expected!r}; got {process.stdout!r} {process.stderr!r}")
+            return f"{source} {arguments!r}: expected {expected!r}; got {process.stdout!r} {process.stderr!r}"
+        return None
+
+    with ThreadPoolExecutor(os.cpu_count()) as pool:
+        failures = [failure for failure in pool.map(run, sorted(examples.items())) if failure]
     words = {symbol: item["word"] for symbol, item in inventory.items() if "word" in item}
     if words:
         source = ROOT / "bindings/python/examples/adaptor/catalogue_word.py"

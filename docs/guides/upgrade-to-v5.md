@@ -1,7 +1,6 @@
 # Change a program from `bigip-control-v4` to `bigip-control-v5`
 
-The version v5 has no tag yet. This page collects what changes for a program on the
-main branch.
+This page tells what changes for a program.
 
 ## All languages
 

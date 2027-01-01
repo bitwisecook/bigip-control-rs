@@ -6,7 +6,6 @@
 pub(crate) mod extension;
 mod release;
 
-use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, PoisonError};
 
 use bigip_control::application::native::{Document, Placement, compile_estate};
@@ -27,6 +26,7 @@ use crate::device::read_of_kinds;
 use crate::error::{core, raise};
 use crate::key::{Kinds, PyKey};
 use crate::preview::PyPreview;
+use crate::report::{config_sync, input, made};
 use crate::run::PyCommitOutcome;
 use crate::transaction::{PyTransaction, shared};
 use crate::view::PyView;
@@ -238,21 +238,14 @@ impl PyEstate {
     }
 
     /// Audits one expected `ConfigSync` commit against every named peer.
-    #[pyo3(signature = (group, peers, expected, *, timeout = None))]
+    #[pyo3(signature = (target, *, timeout = None))]
     fn audit_config_sync<'py>(
         &self,
         py: Python<'py>,
-        group: String,
-        peers: BTreeMap<String, String>,
-        expected: &Bound<'_, PyDict>,
+        target: &Bound<'_, PyAny>,
         timeout: Option<f64>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let expected = sync_input(py, expected)?;
-        let audit = GroupAudit {
-            group,
-            peers,
-            expected,
-        };
+        let audit: GroupAudit = sync_input(target)?;
         let estate = self.0.clone();
         let caller = sync_uses_caller(&estate, &audit);
         let result = wait(
@@ -262,7 +255,7 @@ impl PyEstate {
             || None,
             move |call| estate.audit_config_sync(call, &audit),
         )?;
-        crate::value::py_json(py, &serde_json::json!(result))
+        config_sync(py, "ConfigSyncEvidence", &result)
     }
 
     /// Previews one manual `ConfigSync` push from an explicitly named writer.
@@ -270,10 +263,10 @@ impl PyEstate {
     fn preview_config_sync<'py>(
         &self,
         py: Python<'py>,
-        intent: &Bound<'_, PyDict>,
+        intent: &Bound<'_, PyAny>,
         timeout: Option<f64>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let intent: GroupSync = sync_input(py, intent)?;
+        let intent: GroupSync = sync_input(intent)?;
         let estate = self.0.clone();
         let caller = sync_uses_caller(&estate, &intent.target);
         let result = wait(
@@ -285,7 +278,7 @@ impl PyEstate {
         )?;
         let mut report = serde_json::json!(result);
         report["ready"] = result.ready().into();
-        crate::value::py_json(py, &report)
+        config_sync(py, "ConfigSyncPreview", &report)
     }
 
     /// Applies or resumes a reviewed manual `ConfigSync` push.
@@ -294,11 +287,11 @@ impl PyEstate {
         &self,
         py: Python<'py>,
         request_id: String,
-        intent: &Bound<'_, PyDict>,
+        intent: &Bound<'_, PyAny>,
         accept_receiving_save: bool,
         timeout: Option<f64>,
     ) -> PyResult<Bound<'py, PyAny>> {
-        let intent: GroupSync = sync_input(py, intent)?;
+        let intent: GroupSync = sync_input(intent)?;
         let estate = self.0.clone();
         let caller = sync_uses_caller(&estate, &intent.target);
         let result = wait(
@@ -308,7 +301,7 @@ impl PyEstate {
             || None,
             move |call| estate.apply_config_sync(call, &request_id, &intent, accept_receiving_save),
         )?;
-        crate::value::py_json(py, &serde_json::json!(result))
+        config_sync(py, "ConfigSyncRecord", &result)
     }
 
     /// Reads this request's durable execution record.
@@ -316,9 +309,11 @@ impl PyEstate {
         &self,
         py: Python<'py>,
         request_id: &str,
-    ) -> PyResult<Bound<'py, PyAny>> {
+    ) -> PyResult<Option<Bound<'py, PyAny>>> {
         let result = core(py, self.0.config_sync_status(request_id))?;
-        crate::value::py_json(py, &serde_json::json!(result))
+        result
+            .map(|record| config_sync(py, "ConfigSyncRecord", &record))
+            .transpose()
     }
 
     /// Takes each estate transaction of the journal that has no final state:
@@ -438,16 +433,25 @@ impl PyEstate {
     }
 }
 
-fn sync_input<T: serde::de::DeserializeOwned>(
-    py: Python<'_>,
-    value: &Bound<'_, PyDict>,
-) -> PyResult<T> {
-    let encoded = py
-        .import("json")?
-        .call_method1("dumps", (value,))?
-        .extract::<String>()?;
-    serde_json::from_str(&encoded)
-        .map_err(|error| pyo3::exceptions::PyValueError::new_err(error.to_string()))
+/// A target or an intent of `bigip_control.config_sync`.
+fn sync_input<T: serde::de::DeserializeOwned>(value: &Bound<'_, PyAny>) -> PyResult<T> {
+    let wire = value.getattr("_wire").map_err(|_| {
+        pyo3::exceptions::PyTypeError::new_err("expected a class of bigip_control.config_sync")
+    })?;
+    input(&wire.call0()?)
+}
+
+/// Gives each value by its name, as the class of `bigip_control.config_sync`.
+fn sync_reports<'py>(
+    py: Python<'py>,
+    class: &str,
+    reports: impl IntoIterator<Item = (String, impl serde::Serialize)>,
+) -> PyResult<Bound<'py, PyDict>> {
+    let out = PyDict::new(py);
+    for (name, report) in reports {
+        out.set_item(name, config_sync(py, class, &report)?)?;
+    }
+    Ok(out)
 }
 
 fn sync_uses_caller(estate: &Estate, audit: &GroupAudit) -> bool {
@@ -492,8 +496,8 @@ impl PyEstateStatus {
 
     /// Each group reservation and the last verified serving peer.
     #[getter]
-    fn config_sync<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
-        crate::value::py_json(py, &serde_json::json!(self.0.sync_groups))
+    fn config_sync<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyDict>> {
+        sync_reports(py, "ConfigSyncReservation", self.0.sync_groups.clone())
     }
 
     /// Each participant with its phase, in the order of the release.
@@ -512,13 +516,16 @@ impl PyEstateStatus {
         self.0.first_failure.clone()
     }
 
-    /// The person who ended the stage with `Estate.close`: `actor`, `reason`
-    /// and `at`, in seconds since 1970.
+    /// The person who ended the stage with `Estate.close`, the reason and the
+    /// time.
     #[getter]
     fn closed<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
         let closed = self.0.closed.as_ref();
         closed
-            .map(|closed| crate::value::py_json(py, &serde_json::json!(closed)))
+            .map(|one| {
+                let fields = (&one.actor, &one.reason, one.at);
+                made(py, "bigip_control.estate", "_closure", fields)
+            })
             .transpose()
     }
 
@@ -672,11 +679,11 @@ impl PyEstateTransaction {
         &self,
         py: Python<'_>,
         writer: &str,
-        before: &Bound<'_, PyDict>,
+        before: &Bound<'_, PyAny>,
         traffic_group: Option<String>,
         accept_receiving_save: bool,
     ) -> PyResult<()> {
-        let before = sync_input(py, before)?;
+        let before = sync_input(before)?;
         core(
             py,
             self.tx
@@ -692,7 +699,7 @@ impl PyEstateTransaction {
         &self,
         py: Python<'py>,
         timeout: Option<f64>,
-    ) -> PyResult<Bound<'py, PyAny>> {
+    ) -> PyResult<Bound<'py, PyDict>> {
         let tx = Arc::clone(&self.tx);
         let caller = false;
         let previews = wait(
@@ -706,8 +713,7 @@ impl PyEstateTransaction {
                     .preview_sync_groups(call)
             },
         )?;
-        let previews: BTreeMap<_, _> = previews.into_iter().collect();
-        crate::value::py_json(py, &serde_json::json!(previews))
+        sync_reports(py, "ConfigSyncEvidence", previews)
     }
 
     /// Calls `edit(authority, tx)` for each device of the stage, with the
@@ -748,7 +754,7 @@ impl PyEstateTransaction {
         &self,
         py: Python<'py>,
         timeout: Option<f64>,
-    ) -> PyResult<(Bound<'py, PyDict>, Bound<'py, PyAny>)> {
+    ) -> PyResult<(Bound<'py, PyDict>, Bound<'py, PyDict>)> {
         let tx = Arc::clone(&self.tx);
         let reviewed = wait(
             py,
@@ -765,8 +771,8 @@ impl PyEstateTransaction {
         for (authority, preview) in reviewed.participants {
             out.set_item(authority, PyPreview(preview))?;
         }
-        let groups: BTreeMap<_, _> = reviewed.config_sync.into_iter().collect();
-        Ok((out, crate::value::py_json(py, &serde_json::json!(groups))?))
+        let groups = sync_reports(py, "ConfigSyncEvidence", reviewed.config_sync)?;
+        Ok((out, groups))
     }
 
     /// Which cohort of each serving path gets the traffic now. The edits

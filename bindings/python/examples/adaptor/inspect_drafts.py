@@ -76,7 +76,7 @@ def check_pending() -> None:
         waiting.converge(key, {"description": pending})
         # The preview shows the field as "pending", and the change cannot start.
         waiting.load()
-        assert waiting.preview().changes[0]["classification"] == "pending"
+        assert waiting.preview().changes[0].classification == "pending"
         try:
             waiting.qualify()
         except BigipError as error:

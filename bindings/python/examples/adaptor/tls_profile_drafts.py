@@ -66,10 +66,10 @@ def preview_profile_edits() -> None:
         reads = len(fixture.calls)
         preview = transaction.preview()
         # One preview shows the two changes.
-        targets = {change["key"]["name"]: (change["path"], change["edit"]["value"]) for change in preview.changes}
+        targets = {change.key.name: (change.path, change.value) for change in preview.changes}
         assert targets == {
-            FRONT: (["server-name"], "web-new.example.test"),
-            BACK: (["authenticate-name"], "new-backend.example.test"),
+            FRONT: (("server-name",), "web-new.example.test"),
+            BACK: (("authenticate-name",), "new-backend.example.test"),
         }
         assert preview.is_ready() and transaction.run is None and len(fixture.calls) == reads
         print("Client draft: server-name web-new.example.test")

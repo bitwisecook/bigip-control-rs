@@ -36,7 +36,7 @@ from bigip_control import (
 )
 from bigip_control.errors import CancelledError, DeniedError, UnsupportedError
 import bigip_control
-from bigip_control import adaptor as managed, transport
+from bigip_control import adaptor as managed, baseline, transport
 from bigip_control.transport import Request
 from bigip_control.driver import CachedDriver, ListDriver
 from bigip_control.driver.rest import Response
@@ -305,10 +305,12 @@ class AdaptorTest(unittest.TestCase):
 
         connection = Connection.shell_over_rest(Connection.exchange(NetworkExchange()))
         drivers = {"edge": TmshDriver(connection)}
-        change = {"service": "dns", "search": []}
+        change = baseline.DnsSettings(search=())
         with Adaptor.open(drivers) as adaptor:
             device = adaptor.device("edge")
-            self.assertEqual(device.network_settings("dns")["name_servers"], [])
+            self.assertEqual(device.network_settings("dns").name_servers, ())
+            with self.assertRaises(TypeError):
+                device.network_baseline({"service": "dns", "search": []})
             tx = device.network_baseline(change)
             tx.load()
             self.assertEqual(tx.preview().as_dict()["units"][0]["footprint"], ["device.management.dns.search"])
@@ -316,7 +318,7 @@ class AdaptorTest(unittest.TestCase):
         async def check_async():
             async with AsyncAdaptor.open(drivers) as adaptor:
                 device = adaptor.device("edge")
-                self.assertEqual((await device.network_settings("dns"))["search"], ["old.example"])
+                self.assertEqual((await device.network_settings("dns")).search, ("old.example",))
                 tx = device.network_baseline(change)
                 await tx.load()
                 self.assertEqual(tx.preview().blockers, [])
@@ -397,7 +399,7 @@ class AdaptorTest(unittest.TestCase):
         digest = "0123456789abcdef" * 4
         with Adaptor.open(drivers) as adaptor:
             device = adaptor.device("edge")
-            self.assertEqual(device.software_inventory()["images"][0]["name"], image)
+            self.assertEqual(device.software_inventory().images[0].name, image)
             tx = device.software_install(image, digest, "HD1.2")
             tx.load()
             self.assertEqual(tx.preview().blockers, [])
@@ -406,7 +408,9 @@ class AdaptorTest(unittest.TestCase):
             async with AsyncAdaptor.open(drivers) as adaptor:
                 device = adaptor.device("edge")
                 inventory = await device.software_inventory()
-                self.assertIs(inventory["volumes"][1]["active"], False)
+                self.assertIs(inventory.volumes[1].active, False)
+                self.assertEqual(inventory.images[0].release, baseline.SoftwareRelease("BIG-IP", "21.1.0.4", "0.0.3"))
+                self.assertIsNone(inventory.volumes[1].release)
                 tx = device.software_install(image, digest, "HD1.2")
                 await tx.load()
                 self.assertEqual(tx.preview().blockers, [])
@@ -710,12 +714,12 @@ components:
         self.assertEqual(wrong_device.exception.code, "bigip.preview.path")
         change = device.workload(document, placement={"edge": "east-a"}, request_id="checkout")
         unread = change.preview()
-        self.assertEqual(unread.as_dict()["requirements"], unread.requirements)
-        self.assertTrue(unread.requirements)
+        self.assertEqual(len(unread.as_dict()["requirements"]), len(unread.requirements))
+        self.assertIn(pool("/P/backend"), unread.requirements)
         change.load()
         preview = change.preview()
         self.assertNotIn("requirements", preview.as_dict())
-        self.assertEqual([unit["writes"] for unit in preview.units], [["/P/backend"]])
+        self.assertEqual([unit.writes for unit in preview.units], [("/P/backend",)])
         change.set_audit("always")
         outcome = change.commit()
         self.assertTrue(outcome.committed)
@@ -857,8 +861,8 @@ components:
             tx.load()
             preview = tx.preview()
             self.assertEqual(preview.as_dict(), expected.preview().as_dict())
-            self.assertEqual(preview.units[0]["writes"], [f"{POOL}.members.{WEB1}"])
-            self.assertEqual(preview.changes[0]["path"], ["members", WEB1, "ratio"])
+            self.assertEqual(preview.units[0].writes, (f"{POOL}.members.{WEB1}",))
+            self.assertEqual(preview.changes[0].path, ("members", WEB1, "ratio"))
             outcome = tx.commit()
         self.assertTrue(outcome.committed)
         self.assertEqual((device.ratio(POOL, WEB1), device.ratio(POOL, WEB2)), (5, 1))

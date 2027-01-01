@@ -83,8 +83,8 @@ def preview_timeout(device: Device, child: ltm.ProfileUdp) -> None:
     # The preview shows the old value and the new value. It also has a blocker, because no lab
     # record permits this write.
     (change,) = preview.changes
-    assert change["path"] == ["idle-timeout"]
-    assert change["before"] == 45 and change["edit"]["value"] == 90
+    assert change.path == ("idle-timeout",)
+    assert change.before.value == 45 and change.value == 90
     assert len(preview.units) == 1
     assert preview.blocker_codes == ["bigip.qualify.capability"]
     try:
@@ -92,7 +92,7 @@ def preview_timeout(device: Device, child: ltm.ProfileUdp) -> None:
         tx.qualify()
     except BigipError as error:
         assert error.code == "bigip.qualify.capability"
-        print(f"Proposed timeout: {change['before']} -> {draft.idle_timeout}; qualification {error.code}")
+        print(f"Proposed timeout: {change.before.value} -> {draft.idle_timeout}; qualification {error.code}")
     else:
         raise AssertionError("Expected this fixture to lack the write capability")
     # The object from the first load keeps its value.

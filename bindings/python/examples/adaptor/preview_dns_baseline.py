@@ -5,6 +5,7 @@
 import json
 
 from bigip_control import Adaptor, Connection, TmshDriver
+from bigip_control.baseline import DnsSettings
 from bigip_control.driver.rest import Response
 from bigip_control.transport import Exchange, Request
 
@@ -39,13 +40,13 @@ def preview_dns() -> None:
         device = adaptor.device("edge")
         # Read the present settings of the management DNS.
         before = device.network_settings("dns")
-        assert before["search"] == ["old.example"]
-        assert before["name_servers"] == []
-        print(f"Current DNS search list: {before['search']}")
+        assert before.search == ("old.example",)
+        assert before.name_servers == ()
+        print(f"Current DNS search list: {', '.join(before.search)}")
 
         request_id = "fixture-dns-preview"
         # Ask for an empty search list. The other fields of the DNS settings stay as they are.
-        tx = device.network_baseline({"service": "dns", "search": []}, request_id=request_id)
+        tx = device.network_baseline(DnsSettings(search=()), request_id=request_id)
         assert tx.request_id == request_id and tx.run is None
         assert reports.commands == ["list /sys dns all-properties"]
         tx.load()
@@ -53,17 +54,16 @@ def preview_dns() -> None:
         # The preview sends nothing. It uses the state that `load` read.
         plan = tx.preview()
         assert len(reports.commands) == reads_at_preview
-        fields = plan.as_dict()
-        assert plan.is_ready() and not fields["blockers"]
+        assert plan.is_ready() and not plan.blockers
         # The change has one step, and the footprint tells which setting it owns.
-        unit, = fields["units"]
-        assert unit["footprint"] == ["device.management.dns.search"]
-        assert unit["steps"] == [{"tmsh": "modify /sys dns search none"}]
+        (unit,) = plan.units
+        assert unit.writes == ("device.management.dns.search",)
+        assert "modify /sys dns search none" in unit.native
         # The library cannot take this change back by itself, and the preview tells this.
-        warning, = fields["irreversible"]
-        assert warning["code"] == "bigip.preview.irreversible"
-        print(f"Proposed DNS search list: []; scope {unit['footprint'][0]}")
-        print(f"Warning: {warning['reason']}")
+        (warning,) = plan.irreversible
+        assert warning.code == "bigip.preview.irreversible"
+        print(f"Proposed DNS search list: []; scope {unit.writes[0]}")
+        print(f"Warning: {warning.reason}")
         assert tx.run is None
 
     assert reports.commands == ["list /sys dns all-properties", "list /sys dns all-properties", "show sys version"]

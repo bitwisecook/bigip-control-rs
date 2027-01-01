@@ -17,6 +17,7 @@ use crate::call::wait;
 use crate::connection::cache_age;
 use crate::error::core;
 use crate::key::{KindName, Kinds, PyKey};
+use crate::report::{baseline, config_sync, made};
 use crate::rrd_archive;
 use crate::statistics::PyStatistics;
 use crate::transaction::{PyTransaction, audit_policy, shared};
@@ -547,7 +548,7 @@ impl PyDevice {
             || None,
             move |call| device.config_sync_group(call, &group),
         )?;
-        crate::value::py_json(py, &serde_json::json!(report))
+        config_sync(py, "ConfigSyncGroup", &report)
     }
 
     /// Reads the management DNS or NTP lists through tmsh.
@@ -568,7 +569,7 @@ impl PyDevice {
             || None,
             move |call| device.network_settings(call, service),
         )?;
-        crate::value::py_json(py, &serde_json::json!(report))
+        baseline(py, "_network_settings", &report)
     }
 
     /// Drafts replacements of the supplied management DNS or NTP lists. No I/O.
@@ -598,7 +599,7 @@ impl PyDevice {
             || None,
             move |call| device.software_inventory(call),
         )?;
-        crate::value::py_json(py, &serde_json::json!(report))
+        baseline(py, "_software_inventory", &report)
     }
 
     /// Drafts installation of a staged ISO on an inactive volume. No I/O.
@@ -1182,12 +1183,8 @@ pub(crate) fn network_baseline(
     settings: &Bound<'_, PyAny>,
     request_id: Option<&str>,
 ) -> PyResult<blocking::Transaction> {
-    let text: String = py
-        .import("json")?
-        .call_method1("dumps", (settings,))?
-        .extract()?;
-    let settings = serde_json::from_str(&text)
-        .map_err(|_| PyValueError::new_err("expected management DNS or NTP settings"))?;
+    let change = made(py, "bigip_control.baseline", "_network_change", (settings,))?;
+    let settings = crate::report::input(&change)?;
     core(py, device.network_baseline(&settings, request_id))
 }
 

@@ -5,7 +5,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from bigip_control import Adaptor, ArchiveDriver, Connection, Device
+from bigip_control import Adaptor, ArchiveDriver, Connection, Device, UnsupportedError
 from bigip_control.model import cm
 
 CONFIGURATION = """
@@ -62,11 +62,16 @@ def inspect_device(device: Device, member: cm.DeviceGroupDevice) -> None:
     peer = view.get(cm.DeviceObject, member.name)
     assert peer is not None and peer.hostname == "east.example.test"
     assert str(peer.configsync_ip) == "192.0.2.10" and str(peer.management_ip) == "198.51.100.10"
-    # A file cannot tell which device is active, so the state is unknown. Ask a live device for
-    # it.
-    assert peer.failover_state == "unknown"
     print(f"Saved peer addresses: ConfigSync {peer.configsync_ip}; management {peer.management_ip}")
-    print(f"Failover state in this snapshot: {peer.failover_state}")
+    # A file cannot tell which device is active. The library raises an error and does not guess.
+    # Ask a live device for the state.
+    try:
+        state = peer.failover_state
+    except UnsupportedError as error:
+        assert error.code == "bigip.view.not-provided"
+        print("Failover state: not in the saved file")
+    else:
+        raise AssertionError(f"expected no state from a saved file, got {state}")
 
 
 if __name__ == "__main__":

@@ -64,7 +64,7 @@ def preview_http(device: Device, exchange: Profiles) -> None:
     reads = tuple(exchange.gets)
     preview = transaction.preview()
     (change,) = preview.changes
-    assert change["path"] == ["request-chunking"] and change["edit"]["value"] == "rechunk"
+    assert change.path == ("request-chunking",) and change.value == "rechunk"
     assert preview.is_ready() and tuple(exchange.gets) == reads and transaction.run is None
     print("HTTP draft: request chunking rechunk; preview ready")
 
@@ -82,8 +82,8 @@ def preview_http2(device: Device, exchange: Profiles) -> None:
     reads = tuple(exchange.gets)
     preview = transaction.preview()
     (change,) = preview.changes
-    assert change["path"] == ["concurrent-streams-per-connection"]
-    assert change["before"] == 24 and change["edit"]["value"] == 32
+    assert change.path == ("concurrent-streams-per-connection",)
+    assert change.before.value == 24 and change.value == 32
     # The library has no lab record for this field, so the preview has a blocker.
     (blocker,) = preview.blockers
     assert blocker.code == "bigip.qualify.capability"
@@ -105,9 +105,9 @@ def preview_attachment(device: Device, exchange: Profiles) -> None:
     reads = tuple(exchange.gets)
     preview = transaction.preview()
     (change,) = preview.changes
-    assert change["key"]["name"] == LISTENER
-    assert change["path"] == ["profiles", HTTP2, "context"]
-    assert change["before"] == "clientside" and change["edit"]["value"] == "serverside"
+    assert change.key.name == LISTENER
+    assert change.path == ("profiles", HTTP2, "context")
+    assert change.before.value == "clientside" and change.value == "serverside"
     assert preview.is_ready() and tuple(exchange.gets) == reads and transaction.run is None
     print("Attachment draft: /P/edge-h2, clientside -> serverside")
 

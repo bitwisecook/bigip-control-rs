@@ -7,6 +7,7 @@ import asyncio
 import unittest
 
 from bigip_control import Adaptor, AsyncAdaptor, Connection, RestDriver, pool
+from bigip_control.preview import AuditedField, CommitAudit
 from bigip_control.transport.fixture import FixtureDevice
 
 POOL = "/P/checkout"
@@ -17,8 +18,8 @@ def fixture() -> FixtureDevice:
     return FixtureDevice.with_pool(POOL, [(WEB1, 2), ("/P/web2:8443", 1)])
 
 
-def ratio_audit(audit: dict) -> dict:
-    [field] = [f for f in audit["fields"] if f["path"].endswith("ratio")]
+def ratio_audit(audit: CommitAudit) -> AuditedField:
+    [field] = [f for f in audit.fields if f.path.endswith("ratio")]
     return field
 
 
@@ -32,20 +33,24 @@ class AuditPolicyTest(unittest.TestCase):
         tx = east.transaction(audit="always")
         tx.edit(pool(POOL)).members["web1:8443"].ratio = 6
         audit = tx.commit().audit
-        self.assertEqual(audit["verdict"], "committed")
-        self.assertEqual(ratio_audit(audit)["standing"], "after")
+        assert audit is not None
+        self.assertEqual(audit.verdict, "committed")
+        self.assertEqual(audit.key, pool(POOL))
+        self.assertEqual(ratio_audit(audit).standing, "after")
 
         with self.assertRaises(ValueError):
             east.transaction(audit="never")
 
     def test_the_async_outcome_gives_the_audit(self) -> None:
-        async def run() -> dict:
+        async def run() -> CommitAudit | None:
             async with AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}) as adaptor:
                 tx = adaptor.device("east-a").transaction(audit="always")
                 tx.edit(pool(POOL)).members["web1:8443"].ratio = 5
                 return (await tx.commit()).audit
 
-        self.assertEqual(asyncio.run(run())["verdict"], "committed")
+        audit = asyncio.run(run())
+        assert audit is not None
+        self.assertEqual(audit.verdict, "committed")
 
 
 if __name__ == "__main__":

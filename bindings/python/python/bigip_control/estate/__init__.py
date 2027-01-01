@@ -7,6 +7,7 @@ import json
 
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass, field, fields
+from datetime import UTC, datetime
 from enum import Enum
 from ipaddress import IPv4Address, IPv4Network, IPv6Address, IPv6Network
 from typing import Literal, TypedDict, cast
@@ -23,6 +24,19 @@ class Authority:
     kind: Literal["ltm", "dns", "waf", "firewall"]
     writer: str
     members: Sequence[str]
+
+
+@dataclass(frozen=True, slots=True)
+class EstateClosure:
+    """Who ended a stage with ``Estate.close``, and why. ``EstateStatus.closed`` gives it."""
+
+    actor: str
+    reason: str
+    at: datetime
+
+
+def _closure(actor: str, reason: str, at: int) -> EstateClosure:
+    return EstateClosure(actor, reason, datetime.fromtimestamp(at, UTC))
 
 
 @dataclass(frozen=True)

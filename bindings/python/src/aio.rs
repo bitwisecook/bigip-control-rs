@@ -28,6 +28,7 @@ use crate::device::{PyClaim, PyPresentCopy, read_of};
 use crate::error::{core, raise};
 use crate::key::{KindName, Kinds, PyKey};
 use crate::preview::PyPreview;
+use crate::report::{baseline, config_sync};
 use crate::rrd_archive;
 use crate::run::PyRunStatus;
 use crate::source::{PyPlace, add_source};
@@ -562,15 +563,12 @@ impl AsyncDevice {
         let device = self.0.clone();
         if device.place() == blocking::Place::Caller {
             let report = core(py, device.config_sync_group(&Call::new(), &group))?;
-            return ready(
-                py,
-                crate::value::py_json(py, &serde_json::json!(report))?.unbind(),
-            );
+            return ready(py, config_sync(py, "ConfigSyncGroup", &report)?.unbind());
         }
         spawn(
             py,
             move |call| device.config_sync_group(call, &group),
-            |py, report| Ok(crate::value::py_json(py, &serde_json::json!(report))?.unbind()),
+            |py, report| Ok(config_sync(py, "ConfigSyncGroup", &report)?.unbind()),
         )
     }
 
@@ -580,15 +578,12 @@ impl AsyncDevice {
         let device = self.0.clone();
         if device.place() == blocking::Place::Caller {
             let report = core(py, device.network_settings(&Call::new(), service))?;
-            return ready(
-                py,
-                crate::value::py_json(py, &serde_json::json!(report))?.unbind(),
-            );
+            return ready(py, baseline(py, "_network_settings", &report)?.unbind());
         }
         spawn(
             py,
             move |call| device.network_settings(call, service),
-            |py, report| Ok(crate::value::py_json(py, &serde_json::json!(report))?.unbind()),
+            |py, report| Ok(baseline(py, "_network_settings", &report)?.unbind()),
         )
     }
 
@@ -609,15 +604,12 @@ impl AsyncDevice {
         let device = self.0.clone();
         if device.place() == blocking::Place::Caller {
             let report = core(py, device.software_inventory(&Call::new()))?;
-            return ready(
-                py,
-                crate::value::py_json(py, &serde_json::json!(report))?.unbind(),
-            );
+            return ready(py, baseline(py, "_software_inventory", &report)?.unbind());
         }
         spawn(
             py,
             move |call| device.software_inventory(call),
-            |py, report| Ok(crate::value::py_json(py, &serde_json::json!(report))?.unbind()),
+            |py, report| Ok(baseline(py, "_software_inventory", &report)?.unbind()),
         )
     }
 
@@ -1305,7 +1297,7 @@ impl AsyncOutcome {
     fn audit<'py>(&self, py: Python<'py>) -> PyResult<Option<Bound<'py, PyAny>>> {
         self.get()
             .audit()
-            .map(|a| crate::value::py_json(py, a))
+            .map(|a| crate::preview::audit(py, a))
             .transpose()
     }
 

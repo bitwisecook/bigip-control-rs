@@ -338,7 +338,7 @@ jobs:
       - name: Verify the rendered manuals
         run: |
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
-          python bindings/python/docs/api/audit_coverage.py --html dist/pages/python-api
+          python bindings/python/docs/api/audit_coverage.py --html dist/pages/python-api --run-examples
           for page in index.html docs/guides/README.html docs/design/layers.html \
             docs/design/device-onboarding.html docs/plan.html python-api/glossary.html; do
             test -s "dist/pages/$page"

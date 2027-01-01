@@ -85,8 +85,8 @@ def check_description_preview(tx: Transaction, operation: str) -> None:
     tx.load(timeout=10)
     preview = tx.preview()
     (change,) = preview.changes
-    assert change["path"] == ["description"] and change["before"] == "Saved overlay"
-    assert change["edit"]["op"] == operation
+    assert change.path == ("description",) and change.before.value == "Saved overlay"
+    assert change.operation == operation
     assert len(preview.units) == 1 and not preview.blocker_codes
     try:
         # An archive is read-only, so the check refuses the change.

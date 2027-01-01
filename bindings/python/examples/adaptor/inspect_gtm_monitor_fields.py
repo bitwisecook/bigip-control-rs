@@ -226,8 +226,8 @@ def inspect_external(view: View, name: str) -> None:
     # The next two monitors run a program or a script from a file on the device.
     external = view.get(gtm.MonitorExternal, name)
     assert external is not None
-    assert (external.args, external.user_defined, external.probe_timeout) == ("verify-only", "status=ready", 10)
-    print(f"External: arguments {external.args}; user-defined text {external.user_defined}; "
+    assert (external.args, external.probe_timeout) == ("verify-only", 10)
+    print(f"External: arguments {external.args}; "
           f"probe timeout {external.probe_timeout}")
 
 

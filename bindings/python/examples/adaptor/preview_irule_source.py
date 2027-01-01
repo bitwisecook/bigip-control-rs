@@ -60,9 +60,9 @@ def preview_whitespace(device: Device, rule: ltm.Rule) -> None:
     tx.load(timeout=10)
     preview = tx.preview()
     (change,) = preview.changes
-    assert change["classification"] == "no_change"
+    assert change.classification == "no_change"
     assert not preview.units and not preview.blockers
-    print(f"Outer whitespace: {change['classification']}; units {len(preview.units)}")
+    print(f"Outer whitespace: {change.classification}; units {len(preview.units)}")
 
 
 def preview_source_change(device: Device, rule: ltm.Rule) -> None:
@@ -76,10 +76,10 @@ def preview_source_change(device: Device, rule: ltm.Rule) -> None:
     preview = tx.preview()
     # The preview has the two texts, so the user can compare them.
     (change,) = preview.changes
-    assert change["path"] == ["code"]
-    assert change["before"] == SOURCE and change["edit"]["value"] == UPDATED_SOURCE
+    assert change.path == ("code",)
+    assert change.before.value == SOURCE and change.value == UPDATED_SOURCE
     assert preview.is_ready() and len(preview.units) == 1
-    print(f"Changed source: {change['classification']}; units {len(preview.units)}")
+    print(f"Changed source: {change.classification}; units {len(preview.units)}")
 
 
 if __name__ == "__main__":
