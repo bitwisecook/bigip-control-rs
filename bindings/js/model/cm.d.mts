@@ -290,7 +290,7 @@ export class DeviceGroupDevice extends $kinds.KindObject<
 > {
   static readonly KIND: "cm/device-group/devices";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): DeviceGroup;
   /** set-sync-leader. Default: `false`. */
   get setSyncLeader(): boolean | null;
@@ -464,6 +464,26 @@ export class TrafficGroup extends $kinds.KindObject<
   get unitId(): number | null;
   /** ha-order. */
   get haOrder(): $kinds.Links<DeviceObject>;
+  /** monitor. */
+  get monitor(): TrafficGroupMonitor | null;
+}
+
+/**
+ * cm/traffic-group/monitor.
+ *
+ * Kind `cm/traffic-group/monitor`. Access: read.
+ */
+export class TrafficGroupMonitor extends $kinds.KindObject<
+  "cm/traffic-group/monitor"
+> {
+  static readonly KIND: "cm/traffic-group/monitor";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TrafficGroup;
+  /** ha-group. */
+  get haGroup(): $sys.HaGroup | null;
+  /** The full path that `haGroup` gives, also if the load did not read the object. */
+  get haGroupName(): string | null;
 }
 
 /**
@@ -532,6 +552,40 @@ export class TrustDomain extends $kinds.KindObject<
   get username(): string | null;
   /** delete. */
   get delete(): readonly string[] | null;
+  /** add-device. */
+  get addDevice(): TrustDomainAddDevice | null;
+}
+
+/**
+ * cm/trust-domain/add-device.
+ *
+ * Kind `cm/trust-domain/add-device`. Access: read.
+ */
+export class TrustDomainAddDevice extends $kinds.KindObject<
+  "cm/trust-domain/add-device"
+> {
+  static readonly KIND: "cm/trust-domain/add-device";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TrustDomain;
+  /** ca-device. */
+  get caDevice(): string | null;
+  /** device-ip. */
+  get deviceIp(): string | null;
+  /** device-name. */
+  get deviceName(): string | null;
+  /** device-port. */
+  get devicePort(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
+  /** sha1-fingerprint. */
+  get sha1Fingerprint(): string | null;
+  /** username. */
+  get username(): string | null;
 }
 
 /**

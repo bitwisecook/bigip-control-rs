@@ -142,6 +142,38 @@ export class AfmSweeperScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): AfmSweeperScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/afm-sweeper/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/afm-sweeper/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class AfmSweeperScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/afm-sweeper/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/afm-sweeper/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AfmSweeperScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -174,6 +206,36 @@ export class ApmApiProtectionScheduledReport extends $kinds.KindObject<
   get predefinedReportName(): string | null;
   /** smtp-config. */
   get smtpConfig(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | ApmApiProtectionScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/apm-api-protection/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/apm-api-protection/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class ApmApiProtectionScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/apm-api-protection/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/apm-api-protection/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ApmApiProtectionScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. */
+  get timeDiff(): string | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -286,6 +348,40 @@ export class ApplicationSecurityAnomaliesScheduledReport
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/application-security-anomalies/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security-anomalies/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class ApplicationSecurityAnomaliesScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/application-security-anomalies/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/application-security-anomalies/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ApplicationSecurityAnomaliesScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -446,6 +542,40 @@ export class ApplicationSecurityNetworkScheduledReport
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | ApplicationSecurityNetworkScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/application-security-network/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security-network/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class ApplicationSecurityNetworkScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/application-security-network/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/application-security-network/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ApplicationSecurityNetworkScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -571,6 +701,40 @@ export class ApplicationSecurityScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | ApplicationSecurityScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/application-security/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/application-security/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class ApplicationSecurityScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/application-security/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/application-security/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ApplicationSecurityScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -679,6 +843,38 @@ export class AsmBypassScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): AsmBypassScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/asm-bypass/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-bypass/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class AsmBypassScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/asm-bypass/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/asm-bypass/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AsmBypassScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -785,6 +981,37 @@ export class AsmCpuScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): AsmCpuScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/asm-cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class AsmCpuScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/asm-cpu/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/asm-cpu/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AsmCpuScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -995,6 +1222,38 @@ export class AsmMemoryScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): AsmMemoryScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/asm-memory/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-memory/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class AsmMemoryScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/asm-memory/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/asm-memory/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AsmMemoryScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -1093,6 +1352,60 @@ export class AsmViolationReport extends $kinds.KindObject<
       | "virus"
     >
     | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<AsmViolationReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<AsmViolationReportOrderBy>;
+}
+
+/**
+ * analytics/asm-violation/report/drilldown.
+ *
+ * Kind `analytics/asm-violation/report/drilldown`. Access: read.
+ */
+export class AsmViolationReportDrilldown extends $kinds.KindObject<
+  "analytics/asm-violation/report/drilldown"
+> {
+  static readonly KIND: "analytics/asm-violation/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AsmViolationReport;
+  /** entity. */
+  get entity():
+    | $kinds.Word<
+      | "application"
+      | "attack-type"
+      | "microservice"
+      | "policy"
+      | "protocol"
+      | "request-type"
+      | "severity"
+      | "violation"
+      | "violation-rating"
+      | "virtual"
+      | "virus"
+    >
+    | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/asm-violation/report/order-by.
+ *
+ * Kind `analytics/asm-violation/report/order-by`. Access: read.
+ */
+export class AsmViolationReportOrderBy extends $kinds.KindObject<
+  "analytics/asm-violation/report/order-by"
+> {
+  static readonly KIND: "analytics/asm-violation/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AsmViolationReport;
+  /** measure. */
+  get measure(): $kinds.Word<"occurrences" | "requests"> | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -1133,6 +1446,59 @@ export class AsmViolationScheduledReport extends $kinds.KindObject<
   get smtpConfig(): $sys.SmtpServer | null;
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
+  /** email-addresses. */
+  get emailAddresses(): $kinds.Parts<AsmViolationScheduledReportEmailAddress>;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | AsmViolationScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/asm-violation/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/asm-violation/scheduled-report/email-addresses`. Access: read.
+ */
+export class AsmViolationScheduledReportEmailAddress extends $kinds.KindObject<
+  "analytics/asm-violation/scheduled-report/email-addresses"
+> {
+  static readonly KIND:
+    "analytics/asm-violation/scheduled-report/email-addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AsmViolationScheduledReport;
+  /** email-address. */
+  get emailAddress(): string | null;
+}
+
+/**
+ * analytics/asm-violation/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/asm-violation/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class AsmViolationScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/asm-violation/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/asm-violation/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AsmViolationScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -1188,6 +1554,61 @@ export class BotDefenseEventReport extends $kinds.KindObject<
       | "mobile-app-name"
     >
     | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<BotDefenseEventReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<BotDefenseEventReportOrderBy>;
+}
+
+/**
+ * analytics/bot-defense-event/report/drilldown.
+ *
+ * Kind `analytics/bot-defense-event/report/drilldown`. Access: read.
+ */
+export class BotDefenseEventReportDrilldown extends $kinds.KindObject<
+  "analytics/bot-defense-event/report/drilldown"
+> {
+  static readonly KIND: "analytics/bot-defense-event/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseEventReport;
+  /** entity. */
+  get entity():
+    | $kinds.Word<
+      | "bot-category"
+      | "bot-classification"
+      | "implied-mitigation-action"
+      | "micro-service-type"
+      | "mobile-app-emulation-mode"
+      | "mobile-app-jailbroken"
+      | "mobile-app-version"
+      | "mobile-is-human-behavior"
+      | "profile"
+      | "virtual"
+      | "micro-service-name"
+      | "mobile-app-name"
+    >
+    | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/bot-defense-event/report/order-by.
+ *
+ * Kind `analytics/bot-defense-event/report/order-by`. Access: read.
+ */
+export class BotDefenseEventReportOrderBy extends $kinds.KindObject<
+  "analytics/bot-defense-event/report/order-by"
+> {
+  static readonly KIND: "analytics/bot-defense-event/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseEventReport;
+  /** measure. */
+  get measure(): $kinds.Word<"occurrences"> | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -1220,6 +1641,46 @@ export class CpuPerVipReport extends $kinds.KindObject<
   get smtpConfigOverride(): string | null;
   /** view-by. */
   get viewBy(): $kinds.Word<"slot" | "virtual"> | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<CpuPerVipReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<CpuPerVipReportOrderBy>;
+}
+
+/**
+ * analytics/cpu-per-vip/report/drilldown.
+ *
+ * Kind `analytics/cpu-per-vip/report/drilldown`. Access: read.
+ */
+export class CpuPerVipReportDrilldown extends $kinds.KindObject<
+  "analytics/cpu-per-vip/report/drilldown"
+> {
+  static readonly KIND: "analytics/cpu-per-vip/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): CpuPerVipReport;
+  /** entity. */
+  get entity(): $kinds.Word<"slot" | "virtual"> | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/cpu-per-vip/report/order-by.
+ *
+ * Kind `analytics/cpu-per-vip/report/order-by`. Access: read.
+ */
+export class CpuPerVipReportOrderBy extends $kinds.KindObject<
+  "analytics/cpu-per-vip/report/order-by"
+> {
+  static readonly KIND: "analytics/cpu-per-vip/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): CpuPerVipReport;
+  /** measure. */
+  get measure(): $kinds.Word<"avg-1min" | "avg-5min" | "avg-5sec"> | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -1324,6 +1785,36 @@ export class CpuScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): CpuScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class CpuScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/cpu/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/cpu/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): CpuScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -1372,6 +1863,64 @@ export class DeviceTrafficReport extends $kinds.KindObject<
   get smtpConfigOverride(): string | null;
   /** view-by. */
   get viewBy(): $kinds.Word<"cpu-num" | "slot-id"> | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<DeviceTrafficReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<DeviceTrafficReportOrderBy>;
+}
+
+/**
+ * analytics/device-traffic/report/drilldown.
+ *
+ * Kind `analytics/device-traffic/report/drilldown`. Access: read.
+ */
+export class DeviceTrafficReportDrilldown extends $kinds.KindObject<
+  "analytics/device-traffic/report/drilldown"
+> {
+  static readonly KIND: "analytics/device-traffic/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DeviceTrafficReport;
+  /** entity. */
+  get entity(): $kinds.Word<"cpu-num" | "slot-id"> | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/device-traffic/report/order-by.
+ *
+ * Kind `analytics/device-traffic/report/order-by`. Access: read.
+ */
+export class DeviceTrafficReportOrderBy extends $kinds.KindObject<
+  "analytics/device-traffic/report/order-by"
+> {
+  static readonly KIND: "analytics/device-traffic/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DeviceTrafficReport;
+  /** measure. */
+  get measure():
+    | $kinds.Word<
+      | "avg-client-concurrent-connections"
+      | "avg-server-concurrent-connections"
+      | "client-bits-in"
+      | "client-bits-out"
+      | "client-connections"
+      | "client-packets-in"
+      | "client-packets-out"
+      | "max-client-concurrent-connections"
+      | "max-server-concurrent-connections"
+      | "requests"
+      | "server-bits-in"
+      | "server-bits-out"
+      | "server-connections"
+      | "server-packets-in"
+      | "server-packets-out"
+    >
+    | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -1408,6 +1957,60 @@ export class DeviceTrafficScheduledReport extends $kinds.KindObject<
   get smtpConfig(): $sys.SmtpServer | null;
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
+  /** email-addresses. */
+  get emailAddresses(): DeviceTrafficScheduledReportEmailAddresses | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | DeviceTrafficScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/device-traffic/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/device-traffic/scheduled-report/email-addresses`. Access: read.
+ */
+export class DeviceTrafficScheduledReportEmailAddresses
+  extends $kinds.KindObject<
+    "analytics/device-traffic/scheduled-report/email-addresses"
+  > {
+  static readonly KIND:
+    "analytics/device-traffic/scheduled-report/email-addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DeviceTrafficScheduledReport;
+  /** email-address. */
+  get emailAddress(): string | null;
+}
+
+/**
+ * analytics/device-traffic/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/device-traffic/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class DeviceTrafficScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/device-traffic/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/device-traffic/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DeviceTrafficScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -1524,6 +2127,38 @@ export class DiskInfoScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): DiskInfoScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/disk-info/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/disk-info/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class DiskInfoScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/disk-info/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/disk-info/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DiskInfoScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -1778,6 +2413,57 @@ export class DnsProtocolScheduledReport extends $kinds.KindObject<
   get smtpConfig(): $sys.SmtpServer | null;
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
+  /** email-addresses. */
+  get emailAddresses(): DnsProtocolScheduledReportEmailAddresses | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): DnsProtocolScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/dns-protocol/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/dns-protocol/scheduled-report/email-addresses`. Access: read.
+ */
+export class DnsProtocolScheduledReportEmailAddresses extends $kinds.KindObject<
+  "analytics/dns-protocol/scheduled-report/email-addresses"
+> {
+  static readonly KIND:
+    "analytics/dns-protocol/scheduled-report/email-addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsProtocolScheduledReport;
+  /** email-address. */
+  get emailAddress(): string | null;
+}
+
+/**
+ * analytics/dns-protocol/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dns-protocol/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class DnsProtocolScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/dns-protocol/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/dns-protocol/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsProtocolScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -1808,6 +2494,46 @@ export class DnsRpzReport extends $kinds.KindObject<
   get smtpConfigOverride(): string | null;
   /** view-by. */
   get viewBy(): string | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<DnsRpzReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<DnsRpzReportOrderBy>;
+}
+
+/**
+ * analytics/dns-rpz/report/drilldown.
+ *
+ * Kind `analytics/dns-rpz/report/drilldown`. Access: read.
+ */
+export class DnsRpzReportDrilldown extends $kinds.KindObject<
+  "analytics/dns-rpz/report/drilldown"
+> {
+  static readonly KIND: "analytics/dns-rpz/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsRpzReport;
+  /** entity. */
+  get entity(): string | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/dns-rpz/report/order-by.
+ *
+ * Kind `analytics/dns-rpz/report/order-by`. Access: read.
+ */
+export class DnsRpzReportOrderBy extends $kinds.KindObject<
+  "analytics/dns-rpz/report/order-by"
+> {
+  static readonly KIND: "analytics/dns-rpz/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsRpzReport;
+  /** measure. */
+  get measure(): $kinds.Word<"queries" | "rpz-queries"> | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -1932,6 +2658,36 @@ export class DnsScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): DnsScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/dns/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dns/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class DnsScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/dns/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/dns/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -2068,6 +2824,37 @@ export class DosL3ScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): DosL3ScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/dos-l3/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/dos-l3/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class DosL3ScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/dos-l3/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/dos-l3/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosL3ScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -2459,6 +3246,67 @@ export class FwNatReport extends $kinds.KindObject<
   get smtpConfigOverride(): string | null;
   /** view-by. */
   get viewBy(): string | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<FwNatReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<FwNatReportOrderBy>;
+}
+
+/**
+ * analytics/fw-nat/report/drilldown.
+ *
+ * Kind `analytics/fw-nat/report/drilldown`. Access: read.
+ */
+export class FwNatReportDrilldown extends $kinds.KindObject<
+  "analytics/fw-nat/report/drilldown"
+> {
+  static readonly KIND: "analytics/fw-nat/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FwNatReport;
+  /** entity. */
+  get entity(): string | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/fw-nat/report/order-by.
+ *
+ * Kind `analytics/fw-nat/report/order-by`. Access: read.
+ */
+export class FwNatReportOrderBy extends $kinds.KindObject<
+  "analytics/fw-nat/report/order-by"
+> {
+  static readonly KIND: "analytics/fw-nat/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FwNatReport;
+  /** measure. */
+  get measure():
+    | $kinds.Word<
+      | "avg-source-translation-requests"
+      | "avg-source-translation-request-failures"
+      | "avg-destination-translation-requests"
+      | "avg-destination-translation-request-failures"
+      | "avg-active-translations"
+      | "avg-backup-pool-translations"
+      | "avg-log-attempts"
+      | "avg-log-failures"
+      | "avg-active-port-blocks"
+      | "avg-port-block-allocations"
+      | "avg-port-block-deallocations"
+      | "avg-zombie-port-blocks-created"
+      | "avg-zombie-port-blocks-deleted"
+      | "avg-active-clients-reached-limit"
+      | "avg-clients-reached-limit"
+      | "avg-pcp-request"
+      | "avg-pcp-response"
+      | "avg-pcp-error"
+    >
+    | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -2495,6 +3343,55 @@ export class FwNatScheduledReport extends $kinds.KindObject<
   get smtpConfig(): $sys.SmtpServer | null;
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
+  /** email-addresses. */
+  get emailAddresses(): FwNatScheduledReportEmailAddresses | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): FwNatScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/fw-nat/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/fw-nat/scheduled-report/email-addresses`. Access: read.
+ */
+export class FwNatScheduledReportEmailAddresses extends $kinds.KindObject<
+  "analytics/fw-nat/scheduled-report/email-addresses"
+> {
+  static readonly KIND: "analytics/fw-nat/scheduled-report/email-addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FwNatScheduledReport;
+  /** email-address. */
+  get emailAddress(): string | null;
+}
+
+/**
+ * analytics/fw-nat/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/fw-nat/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class FwNatScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/fw-nat/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/fw-nat/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FwNatScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -2820,6 +3717,36 @@ export class HttpScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): HttpScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/http/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/http/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class HttpScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/http/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/http/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HttpScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -2938,6 +3865,40 @@ export class IpIntelligenceScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | IpIntelligenceScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/ip-intelligence/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ip-intelligence/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class IpIntelligenceScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/ip-intelligence/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/ip-intelligence/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IpIntelligenceScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -3060,6 +4021,37 @@ export class IpLayerScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): IpLayerScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/ip-layer/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ip-layer/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class IpLayerScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/ip-layer/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/ip-layer/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IpLayerScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -3183,6 +4175,37 @@ export class LsnPoolScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): LsnPoolScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/lsn-pool/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/lsn-pool/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class LsnPoolScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/lsn-pool/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/lsn-pool/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnPoolScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -3213,6 +4236,46 @@ export class MemoryPerProcessReport extends $kinds.KindObject<
   get smtpConfigOverride(): string | null;
   /** view-by. */
   get viewBy(): $kinds.Word<"pid" | "slot" | "proc-name"> | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<MemoryPerProcessReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<MemoryPerProcessReportOrderBy>;
+}
+
+/**
+ * analytics/memory-per-process/report/drilldown.
+ *
+ * Kind `analytics/memory-per-process/report/drilldown`. Access: read.
+ */
+export class MemoryPerProcessReportDrilldown extends $kinds.KindObject<
+  "analytics/memory-per-process/report/drilldown"
+> {
+  static readonly KIND: "analytics/memory-per-process/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MemoryPerProcessReport;
+  /** entity. */
+  get entity(): $kinds.Word<"pid" | "slot" | "proc-name"> | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/memory-per-process/report/order-by.
+ *
+ * Kind `analytics/memory-per-process/report/order-by`. Access: read.
+ */
+export class MemoryPerProcessReportOrderBy extends $kinds.KindObject<
+  "analytics/memory-per-process/report/order-by"
+> {
+  static readonly KIND: "analytics/memory-per-process/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MemoryPerProcessReport;
+  /** measure. */
+  get measure(): $kinds.Word<"rss" | "vsz"> | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -3317,6 +4380,37 @@ export class MemoryScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): MemoryScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/memory/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/memory/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class MemoryScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/memory/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/memory/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MemoryScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -3468,6 +4562,37 @@ export class NetworkScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): NetworkScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/network/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/network/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class NetworkScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/network/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/network/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NetworkScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -3625,6 +4750,36 @@ export class PemScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): PemScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/pem/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/pem/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class PemScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/pem/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/pem/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PemScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -3739,6 +4894,38 @@ export class PoolTrafficScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): PoolTrafficScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/pool-traffic/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/pool-traffic/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class PoolTrafficScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/pool-traffic/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/pool-traffic/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolTrafficScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -3893,6 +5080,37 @@ export class ProcCpuScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): ProcCpuScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/proc-cpu/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/proc-cpu/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class ProcCpuScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/proc-cpu/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/proc-cpu/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProcCpuScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -3953,6 +5171,76 @@ export class ProtocolInspectionReport extends $kinds.KindObject<
       | "inspection-name"
     >
     | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<ProtocolInspectionReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<ProtocolInspectionReportOrderBy>;
+}
+
+/**
+ * analytics/protocol-inspection/report/drilldown.
+ *
+ * Kind `analytics/protocol-inspection/report/drilldown`. Access: read.
+ */
+export class ProtocolInspectionReportDrilldown extends $kinds.KindObject<
+  "analytics/protocol-inspection/report/drilldown"
+> {
+  static readonly KIND: "analytics/protocol-inspection/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolInspectionReport;
+  /** entity. */
+  get entity():
+    | $kinds.Word<
+      | "accuracy"
+      | "action"
+      | "attack-type"
+      | "dest-ip"
+      | "dest-port"
+      | "inspection-id"
+      | "perfimpact"
+      | "profile"
+      | "protocol"
+      | "reference"
+      | "risk"
+      | "service"
+      | "source-country"
+      | "src-ip"
+      | "subscriber"
+      | "support-id"
+      | "virtual"
+      | "vlan"
+      | "inspection-name"
+    >
+    | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/protocol-inspection/report/order-by.
+ *
+ * Kind `analytics/protocol-inspection/report/order-by`. Access: read.
+ */
+export class ProtocolInspectionReportOrderBy extends $kinds.KindObject<
+  "analytics/protocol-inspection/report/order-by"
+> {
+  static readonly KIND: "analytics/protocol-inspection/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolInspectionReport;
+  /** measure. */
+  get measure():
+    | $kinds.Word<
+      | "dest-ip-count"
+      | "last-updated"
+      | "occurrences"
+      | "source-ip-count"
+      | "virtual-count"
+    >
+    | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -4061,6 +5349,40 @@ export class ProtocolSecurityHttpScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | ProtocolSecurityHttpScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/protocol-security-http/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/protocol-security-http/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class ProtocolSecurityHttpScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/protocol-security-http/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/protocol-security-http/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolSecurityHttpScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -4174,6 +5496,40 @@ export class ProtocolSecurityScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | ProtocolSecurityScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/protocol-security/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/protocol-security/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class ProtocolSecurityScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/protocol-security/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/protocol-security/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolSecurityScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -4419,6 +5775,37 @@ export class SipDosScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): SipDosScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/sip-dos/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/sip-dos/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class SipDosScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/sip-dos/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/sip-dos/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SipDosScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -4547,6 +5934,36 @@ export class SipScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): SipScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/sip/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/sip/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class SipScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/sip/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/sip/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SipScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -4585,6 +6002,58 @@ export class SslOrchestratorServiceVirtualReport extends $kinds.KindObject<
   get smtpConfigOverride(): string | null;
   /** view-by. */
   get viewBy(): string | null;
+  /** drilldown. */
+  get drilldown(): $kinds.Parts<SslOrchestratorServiceVirtualReportDrilldown>;
+  /** order-by. */
+  get orderBy(): $kinds.Parts<SslOrchestratorServiceVirtualReportOrderBy>;
+}
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/report/drilldown.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/report/drilldown`. Access: read.
+ */
+export class SslOrchestratorServiceVirtualReportDrilldown
+  extends $kinds.KindObject<
+    "analytics/ssl-orchestrator-service-virtual/report/drilldown"
+  > {
+  static readonly KIND:
+    "analytics/ssl-orchestrator-service-virtual/report/drilldown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SslOrchestratorServiceVirtualReport;
+  /** entity. */
+  get entity(): string | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/report/order-by.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/report/order-by`. Access: read.
+ */
+export class SslOrchestratorServiceVirtualReportOrderBy
+  extends $kinds.KindObject<
+    "analytics/ssl-orchestrator-service-virtual/report/order-by"
+  > {
+  static readonly KIND:
+    "analytics/ssl-orchestrator-service-virtual/report/order-by";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SslOrchestratorServiceVirtualReport;
+  /** measure. */
+  get measure():
+    | $kinds.Word<
+      | "avg-server-side-concurrent-conns"
+      | "max-server-side-concurrent-conns"
+      | "server-side-bits-in"
+      | "server-side-bits-out"
+      | "server-side-conns"
+    >
+    | null;
+  /** sort-type. */
+  get sortType(): $kinds.Word<"asc" | "desc"> | null;
 }
 
 /**
@@ -4623,6 +6092,62 @@ export class SslOrchestratorServiceVirtualScheduledReport
   get smtpConfig(): $sys.SmtpServer | null;
   /** The full path that `smtpConfig` gives, also if the load did not read the object. */
   get smtpConfigName(): string | null;
+  /** email-addresses. */
+  get emailAddresses():
+    | SslOrchestratorServiceVirtualScheduledReportEmailAddresses
+    | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses`. Access: read.
+ */
+export class SslOrchestratorServiceVirtualScheduledReportEmailAddresses
+  extends $kinds.KindObject<
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses"
+  > {
+  static readonly KIND:
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report/email-addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SslOrchestratorServiceVirtualScheduledReport;
+  /** email-address. */
+  get emailAddress(): string | null;
+}
+
+/**
+ * analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class SslOrchestratorServiceVirtualScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/ssl-orchestrator-service-virtual/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SslOrchestratorServiceVirtualScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -4759,6 +6284,40 @@ export class SslOrchestratorScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | SslOrchestratorScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/ssl-orchestrator/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/ssl-orchestrator/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class SslOrchestratorScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/ssl-orchestrator/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SslOrchestratorScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -4875,6 +6434,38 @@ export class SwgBlockedScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): SwgBlockedScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/swg-blocked/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/swg-blocked/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class SwgBlockedScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/swg-blocked/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/swg-blocked/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SwgBlockedScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -4991,6 +6582,36 @@ export class SwgScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): SwgScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/swg/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/swg/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class SwgScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/swg/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/swg/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SwgScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -5199,6 +6820,40 @@ export class TcpAnalyticsScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | TcpAnalyticsScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/tcp-analytics/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/tcp-analytics/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class TcpAnalyticsScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/tcp-analytics/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/tcp-analytics/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TcpAnalyticsScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -5323,6 +6978,36 @@ export class TcpScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): TcpScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/tcp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/tcp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class TcpScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/tcp/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/tcp/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TcpScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -5520,6 +7205,40 @@ export class TrafficClassificationScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport():
+    | TrafficClassificationScheduledReportMultiLeveledReport
+    | null;
+}
+
+/**
+ * analytics/traffic-classification/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/traffic-classification/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class TrafficClassificationScheduledReportMultiLeveledReport
+  extends $kinds.KindObject<
+    "analytics/traffic-classification/scheduled-report/multi-leveled-report"
+  > {
+  static readonly KIND:
+    "analytics/traffic-classification/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TrafficClassificationScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -5640,6 +7359,36 @@ export class UdpScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): UdpScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/udp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/udp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class UdpScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/udp/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/udp/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): UdpScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -5819,6 +7568,36 @@ export class VcmpScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): VcmpScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/vcmp/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/vcmp/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class VcmpScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/vcmp/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND: "analytics/vcmp/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VcmpScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }
 
 /**
@@ -5945,4 +7724,35 @@ export class VirtualScheduledReport extends $kinds.KindObject<
   get deviceGroup(): $cm.DeviceGroup | null;
   /** The full path that `deviceGroup` gives, also if the load did not read the object. */
   get deviceGroupName(): string | null;
+  /** multi-leveled-report. */
+  get multiLeveledReport(): VirtualScheduledReportMultiLeveledReport | null;
+}
+
+/**
+ * analytics/virtual/scheduled-report/multi-leveled-report.
+ *
+ * Kind `analytics/virtual/scheduled-report/multi-leveled-report`. Access: read.
+ */
+export class VirtualScheduledReportMultiLeveledReport extends $kinds.KindObject<
+  "analytics/virtual/scheduled-report/multi-leveled-report"
+> {
+  static readonly KIND:
+    "analytics/virtual/scheduled-report/multi-leveled-report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualScheduledReport;
+  /** chart-path. */
+  get chartPath(): readonly string[] | null;
+  /** limit. Default: `10`. */
+  get limit(): number | null;
+  /** measures. */
+  get measures(): readonly string[] | null;
+  /** time-diff. Default: `0`. */
+  get timeDiff():
+    | $kinds.Word<
+      "last-hour" | "last-day" | "last-week" | "last-month" | "last-year"
+    >
+    | null;
+  /** view-by. */
+  get viewBy(): string | null;
 }

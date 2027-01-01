@@ -15,19 +15,30 @@ import { define } from "./_kinds.mjs";
 
 export const {
   AdPolicy,
+  AdPolicyAd,
   Application,
+  ApplicationHost,
   DomainList,
   ObjectType,
+  ObjectTypeExtension,
+  ObjectTypeMimeType,
   Policy,
   PolicyNodes,
   PolicyNodesInvalidations,
   PolicyNodesInvalidationsCacheContent,
+  PolicyNodesInvalidationsCacheContentValue,
   PolicyNodesInvalidationsRequest,
+  PolicyNodesInvalidationsRequestValues,
   PolicyNodesMatching,
+  PolicyNodesMatchingValue,
   PolicyNodesProxy,
   PolicyNodesProxyOverride,
+  PolicyNodesProxyOverrideValues,
+  PolicyNodesProxyValues,
   PolicyNodesSubstitutions,
+  PolicyNodesValue,
   PolicyNodesVariation,
+  PolicyNodesVariationValue,
   ResourceConcatSet,
   ResourceDomainList,
   ResourceUrl,
@@ -40,6 +51,12 @@ export const {
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["description", "description", "text"],
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
+    ["ads", "ads", "block-map", { to: ["wam/ad-policy/ads"], fixed: true }],
+  ]],
+  ["AdPolicyAd", "wam/ad-policy/ads", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["preroll", "preroll", "text", { switch: ["yes", "no"] }],
+    ["url", "url", "text"],
   ]],
   ["Application", "wam/application", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -65,6 +82,14 @@ export const {
     ["roiReportNextTime", "roi-report-next-time", "text"],
     ["roiReportSmtpConfig", "roi-report-smtp-config", "link", { to: ["sys/smtp-server"] }],
     ["sendMetadata", "send-metadata", "text", { words: ["never", "always", "uncompressed"] }],
+    ["hosts", "hosts", "block-map", { to: ["wam/application/hosts"], fixed: true }],
+  ]],
+  ["ApplicationHost", "wam/application/hosts", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["code", "code", "text"],
+    ["subdomainNumberOfHttp", "subdomain-number-of-http", "text"],
+    ["subdomainNumberOfHttps", "subdomain-number-of-https", "text"],
+    ["subdomainPrefix", "subdomain-prefix", "text"],
   ]],
   ["DomainList", "wam/domain/list", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -80,6 +105,14 @@ export const {
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["predefined", "predefined", "text"],
     ["symmetricCompression", "symmetric-compression", "text", { switch: ["enabled", "disabled"] }],
+    ["extensions", "extensions", "block-map", { to: ["wam/object-type/extensions"], fixed: true }],
+    ["mimeTypes", "mime-types", "block-map", { to: ["wam/object-type/mime-types"], fixed: true }],
+  ]],
+  ["ObjectTypeExtension", "wam/object-type/extensions", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+  ]],
+  ["ObjectTypeMimeType", "wam/object-type/mime-types", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
   ]],
   ["Policy", "wam/policy", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -192,6 +225,7 @@ export const {
     ["viewstateCacheSize", "viewstate-cache-size", "integer"],
     ["viewstateTag", "viewstate-tag", "text"],
     ["webpQuality", "webp-quality", "integer"],
+    ["values", "values", "block-map", { to: ["wam/policy/nodes/values"], fixed: true }],
   ]],
   ["PolicyNodesInvalidations", "wam/policy/nodes/invalidations", "read", [
     ["active", "active", "text", { switch: ["yes", "no"] }],
@@ -214,6 +248,13 @@ export const {
     ["requestDataOrdinal", "request-data-ordinal", "integer"],
     ["requestDataType", "request-data-type", "text"],
     ["valueCaseSensitive", "value-case-sensitive", "text", { switch: ["yes", "no"] }],
+    ["values", "values", "block-map", { to: ["wam/policy/nodes/invalidations/cache-content/values"], fixed: true }],
+  ]],
+  ["PolicyNodesInvalidationsCacheContentValue", "wam/policy/nodes/invalidations/cache-content/values", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["canBeEmpty", "can-be-empty", "text", { switch: ["yes", "no"] }],
+    ["canBeMissing", "can-be-missing", "text", { switch: ["yes", "no"] }],
+    ["invertMatch", "invert-match", "text", { switch: ["yes", "no"] }],
   ]],
   ["PolicyNodesInvalidationsRequest", "wam/policy/nodes/invalidations/request", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -223,6 +264,13 @@ export const {
     ["argOrdinal", "arg-ordinal", "integer"],
     ["description", "description", "text"],
     ["valueCaseSensitive", "value-case-sensitive", "text"],
+    ["values", "values", "block", { to: ["wam/policy/nodes/invalidations/request/values"], fixed: true }],
+  ]],
+  ["PolicyNodesInvalidationsRequestValues", "wam/policy/nodes/invalidations/request/values", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["canBeEmpty", "can-be-empty", "text"],
+    ["canBeMissing", "can-be-missing", "text"],
+    ["invertMatch", "invert-match", "text"],
   ]],
   ["PolicyNodesMatching", "wam/policy/nodes/matching", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -232,6 +280,13 @@ export const {
     ["argOrdinal", "arg-ordinal", "integer"],
     ["description", "description", "text"],
     ["valueCaseSensitive", "value-case-sensitive", "text", { switch: ["yes", "no"] }],
+    ["values", "values", "block-map", { to: ["wam/policy/nodes/matching/values"], fixed: true }],
+  ]],
+  ["PolicyNodesMatchingValue", "wam/policy/nodes/matching/values", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["canBeEmpty", "can-be-empty", "text", { switch: ["yes", "no"] }],
+    ["canBeMissing", "can-be-missing", "text", { switch: ["yes", "no"] }],
+    ["invertMatch", "invert-match", "text", { switch: ["yes", "no"] }],
   ]],
   ["PolicyNodesProxy", "wam/policy/nodes/proxy", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -241,6 +296,7 @@ export const {
     ["argOrdinal", "arg-ordinal", "integer"],
     ["description", "description", "text"],
     ["valueCaseSensitive", "value-case-sensitive", "text"],
+    ["values", "values", "block", { to: ["wam/policy/nodes/proxy/values"], fixed: true }],
   ]],
   ["PolicyNodesProxyOverride", "wam/policy/nodes/proxy-override", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -250,6 +306,19 @@ export const {
     ["argOrdinal", "arg-ordinal", "integer"],
     ["description", "description", "text"],
     ["valueCaseSensitive", "value-case-sensitive", "text"],
+    ["values", "values", "block", { to: ["wam/policy/nodes/proxy-override/values"], fixed: true }],
+  ]],
+  ["PolicyNodesProxyOverrideValues", "wam/policy/nodes/proxy-override/values", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["canBeEmpty", "can-be-empty", "text"],
+    ["canBeMissing", "can-be-missing", "text"],
+    ["invertMatch", "invert-match", "text"],
+  ]],
+  ["PolicyNodesProxyValues", "wam/policy/nodes/proxy/values", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["canBeEmpty", "can-be-empty", "text"],
+    ["canBeMissing", "can-be-missing", "text"],
+    ["invertMatch", "invert-match", "text"],
   ]],
   ["PolicyNodesSubstitutions", "wam/policy/nodes/substitutions", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -267,6 +336,12 @@ export const {
     ["srcType", "src-type", "text", { words: ["randomizer", "request-url", "query-param", "unnamed-query-param", "path-segment"] }],
     ["srcUrl", "src-url", "text", { words: ["absolute", "relative"] }],
   ]],
+  ["PolicyNodesValue", "wam/policy/nodes/values", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["canBeEmpty", "can-be-empty", "text", { switch: ["yes", "no"] }],
+    ["canBeMissing", "can-be-missing", "text", { switch: ["yes", "no"] }],
+    ["invertMatch", "invert-match", "text", { switch: ["yes", "no"] }],
+  ]],
   ["PolicyNodesVariation", "wam/policy/nodes/variation", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
     ["argAlias", "arg-alias", "text"],
@@ -277,6 +352,15 @@ export const {
     ["argOrdinal", "arg-ordinal", "integer"],
     ["description", "description", "text"],
     ["valueCaseSensitive", "value-case-sensitive", "text", { switch: ["yes", "no"] }],
+    ["values", "values", "block-map", { to: ["wam/policy/nodes/variation/values"], fixed: true }],
+  ]],
+  ["PolicyNodesVariationValue", "wam/policy/nodes/variation/values", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["cacheAs", "cache-as", "text", { words: ["same", "different"] }],
+    ["canBeEmpty", "can-be-empty", "text", { switch: ["yes", "no"] }],
+    ["canBeMissing", "can-be-missing", "text", { switch: ["yes", "no"] }],
+    ["matchAll", "match-all", "text", { switch: ["yes", "no"] }],
+    ["invertMatch", "invert-match", "text", { switch: ["yes", "no"] }],
   ]],
   ["ResourceConcatSet", "wam/resource/concat-set", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

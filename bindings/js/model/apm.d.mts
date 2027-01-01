@@ -105,6 +105,8 @@ export class AaaActiveDirectory extends $kinds.KindObject<
   get keytabFileObj(): string | null;
   /** service-name. */
   get serviceName(): string | null;
+  /** domain-controllers. */
+  get domainControllers(): $kinds.Parts<AaaActiveDirectoryDomainController>;
 }
 
 /**
@@ -131,6 +133,26 @@ export class AaaActiveDirectoryTrustedDomains extends $kinds.KindObject<
   get rootDomain(): string | null;
   /** trusted-domains. */
   get trustedDomains(): $kinds.Links<AaaActiveDirectory>;
+}
+
+/**
+ * apm/aaa/active-directory/domain-controllers.
+ *
+ * Kind `apm/aaa/active-directory/domain-controllers`. Access: read.
+ */
+export class AaaActiveDirectoryDomainController extends $kinds.KindObject<
+  "apm/aaa/active-directory/domain-controllers"
+> {
+  static readonly KIND: "apm/aaa/active-directory/domain-controllers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaActiveDirectory;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** ip. Default: `any6`. */
+  get ip(): string | null;
 }
 
 /**
@@ -267,6 +289,48 @@ export class AaaEndpointManagementSystem extends $kinds.KindObject<
   get graphUrl(): string | null;
   /** tenant-id. */
   get tenantId(): string | null;
+  /** sync-state. */
+  get syncState(): AaaEndpointManagementSystemSyncState | null;
+}
+
+/**
+ * apm/aaa/endpoint-management-system/sync-state.
+ *
+ * Kind `apm/aaa/endpoint-management-system/sync-state`. Access: read.
+ */
+export class AaaEndpointManagementSystemSyncState extends $kinds.KindObject<
+  "apm/aaa/endpoint-management-system/sync-state"
+> {
+  static readonly KIND: "apm/aaa/endpoint-management-system/sync-state";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaEndpointManagementSystem;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** attempt. */
+  get attempt(): number | null;
+  /** connector-name. */
+  get connectorName(): string | null;
+  /** current-page. */
+  get currentPage(): number | null;
+  /** devices-hidden. */
+  get devicesHidden(): number | null;
+  /** devices-total. */
+  get devicesTotal(): number | null;
+  /** devices-updated. */
+  get devicesUpdated(): number | null;
+  /** last-sync-time. */
+  get lastSyncTime(): string | null;
+  /** next-sync-time. */
+  get nextSyncTime(): string | null;
+  /** progress. */
+  get progress(): string | null;
+  /** start-sync-time. */
+  get startSyncTime(): string | null;
+  /** status. Default: `synchronized`. */
+  get status(): string | null;
 }
 
 /**
@@ -391,6 +455,8 @@ export class AaaHttp extends $kinds.KindObject<
   get formParams(): string | null;
   /** request-timeout. Default: `60`. */
   get requestTimeout(): number | null;
+  /** headers. */
+  get headers(): $kinds.Parts<AaaHttpHeader>;
 }
 
 /**
@@ -461,6 +527,30 @@ export class AaaHttpConnectorTransport extends $kinds.KindObject<
   get targetVsName(): string | null;
   /** timeout. Default: `5`. */
   get timeout(): number | null;
+}
+
+/**
+ * apm/aaa/http/headers.
+ *
+ * Kind `apm/aaa/http/headers`. Access: read.
+ */
+export class AaaHttpHeader extends $kinds.KindObject<
+  "apm/aaa/http/headers"
+> {
+  static readonly KIND: "apm/aaa/http/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaHttp;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** value. */
+  get value(): string | null;
+  /** hname. */
+  get hname(): string | null;
+  /** hvalue. */
+  get hvalue(): string | null;
 }
 
 /**
@@ -607,6 +697,34 @@ export class AaaLdap extends $kinds.KindObject<
   get timeout(): number | null;
   /** use-pool. Default: `enabled`. */
   get usePool(): boolean | null;
+  /** schema-attr. */
+  get schemaAttr(): AaaLdapSchemaAttr | null;
+}
+
+/**
+ * apm/aaa/ldap/schema-attr.
+ *
+ * Kind `apm/aaa/ldap/schema-attr`. Access: read.
+ */
+export class AaaLdapSchemaAttr extends $kinds.KindObject<
+  "apm/aaa/ldap/schema-attr"
+> {
+  static readonly KIND: "apm/aaa/ldap/schema-attr";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaLdap;
+  /** group-member. Default: `member`. */
+  get groupMember(): string | null;
+  /** group-member-value. Default: `dn`. */
+  get groupMemberValue(): string | null;
+  /** group-memberof. Default: `memberOf`. */
+  get groupMemberof(): string | null;
+  /** group-object-class. Default: `group`. */
+  get groupObjectClass(): string | null;
+  /** user-memberof. Default: `memberOf`. */
+  get userMemberof(): string | null;
+  /** user-object-class. Default: `user`. */
+  get userObjectClass(): string | null;
 }
 
 /**
@@ -707,7 +825,7 @@ export class AaaOamAccessgate extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/aaa/oam/accessgates";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): AaaOam;
 }
 
@@ -815,6 +933,61 @@ export class AaaOauthRequest extends $kinds.KindObject<
     | null;
   /** uri. */
   get uri(): string | null;
+  /** headers. */
+  get headers(): $kinds.Parts<AaaOauthRequestHeader>;
+  /** parameters. */
+  get parameters(): $kinds.Parts<AaaOauthRequestParameter>;
+}
+
+/**
+ * apm/aaa/oauth-request/headers.
+ *
+ * Kind `apm/aaa/oauth-request/headers`. Access: read.
+ */
+export class AaaOauthRequestHeader extends $kinds.KindObject<
+  "apm/aaa/oauth-request/headers"
+> {
+  static readonly KIND: "apm/aaa/oauth-request/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaOauthRequest;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * apm/aaa/oauth-request/parameters.
+ *
+ * Kind `apm/aaa/oauth-request/parameters`. Access: read.
+ */
+export class AaaOauthRequestParameter extends $kinds.KindObject<
+  "apm/aaa/oauth-request/parameters"
+> {
+  static readonly KIND: "apm/aaa/oauth-request/parameters";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaOauthRequest;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** type. Default: `custom`. */
+  get type():
+    | $kinds.Word<
+      | "custom"
+      | "client-secret"
+      | "grant-type"
+      | "nonce"
+      | "resource-server-secret"
+      | "vendor-specific"
+    >
+    | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -1248,6 +1421,12 @@ export class AaaSaml extends $kinds.KindObject<
   get defaultAttributeConsumingServiceName(): string | null;
   /** provider-name. */
   get providerName(): string | null;
+  /** idp-connectors. */
+  get idpConnectors(): $kinds.Parts<AaaSamlIdpConnectorEntry>;
+  /** attribute-consuming-services. */
+  get attributeConsumingServices(): $kinds.Parts<
+    AaaSamlAttributeConsumingService
+  >;
 }
 
 /**
@@ -1284,6 +1463,36 @@ export class AaaSamlIdpAutomation extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** connection-properties. */
+  get connectionProperties(): $kinds.Parts<
+    AaaSamlIdpAutomationConnectionProperty
+  >;
+}
+
+/**
+ * apm/aaa/saml-idp-automation/connection-properties.
+ *
+ * Kind `apm/aaa/saml-idp-automation/connection-properties`. Access: read.
+ */
+export class AaaSamlIdpAutomationConnectionProperty extends $kinds.KindObject<
+  "apm/aaa/saml-idp-automation/connection-properties"
+> {
+  static readonly KIND: "apm/aaa/saml-idp-automation/connection-properties";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaSamlIdpAutomation;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** dns-resolver-name. */
+  get dnsResolverName(): $net.DnsResolver | null;
+  /** The full path that `dnsResolverName` gives, also if the load did not read the object. */
+  get dnsResolverNameName(): string | null;
+  /** serverssl-profile-name. */
+  get serversslProfileName(): $ltm.ProfileServerSsl | null;
+  /** The full path that `serversslProfileName` gives, also if the load did not read the object. */
+  get serversslProfileNameName(): string | null;
 }
 
 /**
@@ -1375,6 +1584,40 @@ export class AaaSamlIdpConnector extends $kinds.KindObject<
 }
 
 /**
+ * apm/aaa/saml/attribute-consuming-services.
+ *
+ * Kind `apm/aaa/saml/attribute-consuming-services`. Access: read.
+ */
+export class AaaSamlAttributeConsumingService extends $kinds.KindObject<
+  "apm/aaa/saml/attribute-consuming-services"
+> {
+  static readonly KIND: "apm/aaa/saml/attribute-consuming-services";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaSaml;
+  /** attribute-consuming-service-index. */
+  get attributeConsumingServiceIndex(): number | null;
+}
+
+/**
+ * apm/aaa/saml/idp-connectors.
+ *
+ * Kind `apm/aaa/saml/idp-connectors`. Access: read.
+ */
+export class AaaSamlIdpConnectorEntry extends $kinds.KindObject<
+  "apm/aaa/saml/idp-connectors"
+> {
+  static readonly KIND: "apm/aaa/saml/idp-connectors";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AaaSaml;
+  /** idp-matching-source. */
+  get idpMatchingSource(): string | null;
+  /** idp-matching-value. */
+  get idpMatchingValue(): string | null;
+}
+
+/**
  * apm/aaa/securid.
  *
  * Kind `apm/aaa/securid`. Access: read.
@@ -1412,7 +1655,7 @@ export class AaaSecuridConfigFile extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/aaa/securid/config-files";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): AaaSecurid;
 }
 
@@ -1691,6 +1934,154 @@ export class ClientPackaging extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** mac-ec. */
+  get macEc(): ClientPackagingMacEc | null;
+  /** win-dialup. */
+  get winDialup(): ClientPackagingWinDialup | null;
+  /** win-ec. */
+  get winEc(): ClientPackagingWinEc | null;
+  /** win-feature. */
+  get winFeature(): ClientPackagingWinFeature | null;
+  /** wm-ec. */
+  get wmEc(): ClientPackagingWmEc | null;
+}
+
+/**
+ * apm/client-packaging/mac-ec.
+ *
+ * Kind `apm/client-packaging/mac-ec`. Access: read.
+ */
+export class ClientPackagingMacEc extends $kinds.KindObject<
+  "apm/client-packaging/mac-ec"
+> {
+  static readonly KIND: "apm/client-packaging/mac-ec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ClientPackaging;
+  /** auto-launch. Default: `true`. */
+  get autoLaunch(): boolean | null;
+}
+
+/**
+ * apm/client-packaging/win-dialup.
+ *
+ * Kind `apm/client-packaging/win-dialup`. Access: read.
+ */
+export class ClientPackagingWinDialup extends $kinds.KindObject<
+  "apm/client-packaging/win-dialup"
+> {
+  static readonly KIND: "apm/client-packaging/win-dialup";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ClientPackaging;
+  /** enforce-access-policy. Default: `false`. */
+  get enforceAccessPolicy(): boolean | null;
+  /** include-logon-domain. Default: `false`. */
+  get includeLogonDomain(): boolean | null;
+  /** phonebook-entry. */
+  get phonebookEntry(): string | null;
+  /** promote-alternate-server. Default: `false`. */
+  get promoteAlternateServer(): boolean | null;
+  /** prompt-address. Default: `true`. */
+  get promptAddress(): boolean | null;
+  /**
+   * prompt-user-password. Default: `true`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get promptUserPassword(): never;
+  /** reconnect-attempt. Default: `3`. */
+  get reconnectAttempt(): number | null;
+  /** reconnect-delay. Default: `60`. */
+  get reconnectDelay(): number | null;
+  /** show-dialing-progress. Default: `true`. */
+  get showDialingProgress(): boolean | null;
+  /** show-taskbar-monitor. Default: `true`. */
+  get showTaskbarMonitor(): boolean | null;
+  /** use-alternate-server. Default: `true`. */
+  get useAlternateServer(): boolean | null;
+}
+
+/**
+ * apm/client-packaging/win-ec.
+ *
+ * Kind `apm/client-packaging/win-ec`. Access: read.
+ */
+export class ClientPackagingWinEc extends $kinds.KindObject<
+  "apm/client-packaging/win-ec"
+> {
+  static readonly KIND: "apm/client-packaging/win-ec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ClientPackaging;
+  /** add-virtuals-to-trusted. Default: `true`. */
+  get addVirtualsToTrusted(): boolean | null;
+  /** always-connected-mode-exclusions. */
+  get alwaysConnectedModeExclusions(): readonly string[] | null;
+  /** auto-launch. Default: `true`. */
+  get autoLaunch(): boolean | null;
+  /** disconnected-vpn-traffic-option. Default: `block`. */
+  get disconnectedVpnTrafficOption():
+    | $kinds.Word<"block" | "allow" | "allow-in-enterprise-lan">
+    | null;
+  /** enable-always-connected-mode. Default: `false`. */
+  get enableAlwaysConnectedMode(): boolean | null;
+}
+
+/**
+ * apm/client-packaging/win-feature.
+ *
+ * Kind `apm/client-packaging/win-feature`. Access: read.
+ */
+export class ClientPackagingWinFeature extends $kinds.KindObject<
+  "apm/client-packaging/win-feature"
+> {
+  static readonly KIND: "apm/client-packaging/win-feature";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ClientPackaging;
+  /** client-api. Default: `true`. */
+  get clientApi(): boolean | null;
+  /** dialup-entry. Default: `true`. */
+  get dialupEntry(): boolean | null;
+  /** dns-relay-service. Default: `true`. */
+  get dnsRelayService(): boolean | null;
+  /** endpoint-security. Default: `true`. */
+  get endpointSecurity(): boolean | null;
+  /** installer-service. Default: `true`. */
+  get installerService(): boolean | null;
+  /** logon-credentials-service. Default: `false`. */
+  get logonCredentialsService(): boolean | null;
+  /** standalone-client. Default: `true`. */
+  get standaloneClient(): boolean | null;
+  /** traffic-control-service. Default: `true`. */
+  get trafficControlService(): boolean | null;
+  /** web-client-controls. Default: `true`. */
+  get webClientControls(): boolean | null;
+  /** inspection-host-service. */
+  get inspectionHostService(): boolean | null;
+  /** machine-cert-service. */
+  get machineCertService(): boolean | null;
+  /** machine-tunnel-service. */
+  get machineTunnelService(): boolean | null;
+}
+
+/**
+ * apm/client-packaging/wm-ec.
+ *
+ * Kind `apm/client-packaging/wm-ec`. Access: read.
+ */
+export class ClientPackagingWmEc extends $kinds.KindObject<
+  "apm/client-packaging/wm-ec"
+> {
+  static readonly KIND: "apm/client-packaging/wm-ec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ClientPackaging;
+  /** server. */
+  get server(): string | null;
+  /** work-url-exception-list. */
+  get workUrlExceptionList(): readonly string[] | null;
 }
 
 /**
@@ -1965,7 +2356,7 @@ export class EphemeralAuthRadiusAuthProfileClient extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/ephemeral-auth/radius-auth/profile/clients";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): EphemeralAuthRadiusAuthProfile;
 }
 
@@ -1985,6 +2376,107 @@ export class EphemeralAuthSshSecurityConfig extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
+  /** ciphers. */
+  get ciphers(): $kinds.Parts<EphemeralAuthSshSecurityConfigCipher>;
+  /** compressions. */
+  get compressions(): $kinds.Parts<EphemeralAuthSshSecurityConfigCompression>;
+  /** hmacs. */
+  get hmacs(): $kinds.Parts<EphemeralAuthSshSecurityConfigHmac>;
+  /** kex-methods. */
+  get kexMethods(): $kinds.Parts<EphemeralAuthSshSecurityConfigKexMethod>;
+}
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/ciphers.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/ciphers`. Access: read.
+ */
+export class EphemeralAuthSshSecurityConfigCipher extends $kinds.KindObject<
+  "apm/ephemeral-auth/ssh-security-config/ciphers"
+> {
+  static readonly KIND: "apm/ephemeral-auth/ssh-security-config/ciphers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EphemeralAuthSshSecurityConfig;
+  /** cipher-name. */
+  get cipherName():
+    | $kinds.Word<
+      | "3des-cbc"
+      | "aes128-cbc"
+      | "aes192-cbc"
+      | "aes256-cbc"
+      | "arcfour"
+      | "arcfour128"
+      | "blowfish-cbc"
+      | "cast128-cbc"
+    >
+    | null;
+}
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/compressions.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/compressions`. Access: read.
+ */
+export class EphemeralAuthSshSecurityConfigCompression
+  extends $kinds.KindObject<
+    "apm/ephemeral-auth/ssh-security-config/compressions"
+  > {
+  static readonly KIND: "apm/ephemeral-auth/ssh-security-config/compressions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EphemeralAuthSshSecurityConfig;
+  /** compression-name. */
+  get compressionName(): $kinds.Word<"zlib" | "zlib-openssh"> | null;
+}
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/hmacs.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/hmacs`. Access: read.
+ */
+export class EphemeralAuthSshSecurityConfigHmac extends $kinds.KindObject<
+  "apm/ephemeral-auth/ssh-security-config/hmacs"
+> {
+  static readonly KIND: "apm/ephemeral-auth/ssh-security-config/hmacs";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EphemeralAuthSshSecurityConfig;
+  /** hmac-name. */
+  get hmacName():
+    | $kinds.Word<
+      | "hmac-md5"
+      | "hmac-md5-96"
+      | "hmac-ripemd160"
+      | "hmac-sha1"
+      | "hmac-sha1-96"
+    >
+    | null;
+}
+
+/**
+ * apm/ephemeral-auth/ssh-security-config/kex-methods.
+ *
+ * Kind `apm/ephemeral-auth/ssh-security-config/kex-methods`. Access: read.
+ */
+export class EphemeralAuthSshSecurityConfigKexMethod extends $kinds.KindObject<
+  "apm/ephemeral-auth/ssh-security-config/kex-methods"
+> {
+  static readonly KIND: "apm/ephemeral-auth/ssh-security-config/kex-methods";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EphemeralAuthSshSecurityConfig;
+  /** kex-method-name. */
+  get kexMethodName():
+    | $kinds.Word<
+      | "diffie-hellman-group-exchange-sha1"
+      | "diffie-hellman-group-exchange-sha256"
+      | "diffie-hellman-group1-sha1"
+      | "diffie-hellman-group14-sha1"
+      | "ecdh-sha2-nistp384"
+      | "ecdh-sha2-nistp521"
+    >
+    | null;
 }
 
 /**
@@ -2117,6 +2609,164 @@ export class LogSetting extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** access. */
+  get accessValue(): $kinds.Parts<LogSettingAccess>;
+  /** url-filters. */
+  get urlFilters(): $kinds.Parts<LogSettingUrlFilter>;
+}
+
+/**
+ * apm/log-setting/access.
+ *
+ * Kind `apm/log-setting/access`. Access: read.
+ */
+export class LogSettingAccess extends $kinds.KindObject<
+  "apm/log-setting/access"
+> {
+  static readonly KIND: "apm/log-setting/access";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogSetting;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"access" | "ssl-orchestrator"> | null;
+  /** log-level. */
+  get logLevel(): LogSettingAccessLogLevel | null;
+}
+
+/**
+ * apm/log-setting/access/log-level.
+ *
+ * Kind `apm/log-setting/access/log-level`. Access: read.
+ */
+export class LogSettingAccessLogLevel extends $kinds.KindObject<
+  "apm/log-setting/access/log-level"
+> {
+  static readonly KIND: "apm/log-setting/access/log-level";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogSettingAccess;
+  /** access-control. */
+  get accessControl():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
+  /** access-per-request. */
+  get accessPerRequest():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
+  /** adfs-proxy. */
+  get adfsProxy(): string | null;
+  /** api-protection. */
+  get apiProtection(): string | null;
+  /** apm-acl. */
+  get apmAcl():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
+  /** eca. */
+  get eca():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
+  /** endpoint-management-system. */
+  get endpointManagementSystem(): string | null;
+  /** ftp. */
+  get ftp(): string | null;
+  /** htconnector. */
+  get htconnector(): string | null;
+  /** imap. */
+  get imap(): string | null;
+  /** oauth. */
+  get oauth(): string | null;
+  /** paa. */
+  get paa():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
+  /** pop3. */
+  get pop3(): string | null;
+  /** smtps. */
+  get smtps(): string | null;
+  /** ssl-orchestrator. */
+  get sslOrchestrator(): string | null;
+  /** sso. */
+  get sso():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
+  /** swg. */
+  get swg():
+    | $kinds.Word<
+      "emerg" | "alert" | "crit" | "err" | "warn" | "notice" | "info" | "debug"
+    >
+    | null;
+  /** vdi. */
+  get vdi(): string | null;
+  /** webssh. */
+  get webssh(): string | null;
+}
+
+/**
+ * apm/log-setting/url-filters.
+ *
+ * Kind `apm/log-setting/url-filters`. Access: read.
+ */
+export class LogSettingUrlFilter extends $kinds.KindObject<
+  "apm/log-setting/url-filters"
+> {
+  static readonly KIND: "apm/log-setting/url-filters";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogSetting;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
+  /** filter. */
+  get filter(): LogSettingUrlFilterFilter | null;
+}
+
+/**
+ * apm/log-setting/url-filters/filter.
+ *
+ * Kind `apm/log-setting/url-filters/filter`. Access: read.
+ */
+export class LogSettingUrlFilterFilter extends $kinds.KindObject<
+  "apm/log-setting/url-filters/filter"
+> {
+  static readonly KIND: "apm/log-setting/url-filters/filter";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogSettingUrlFilter;
+  /** log-allowed-url. */
+  get logAllowedUrl(): boolean | null;
+  /** log-blocked-url. */
+  get logBlockedUrl(): boolean | null;
+  /** log-confimed-url. */
+  get logConfimedUrl(): boolean | null;
 }
 
 /**
@@ -2381,6 +3031,8 @@ export class OauthJwtConfig extends $kinds.KindObject<
   get jwtConfig(): string | null;
   /** use-jwt-provider-list-settings. Default: `true`. */
   get useJwtProviderListSettings(): $kinds.Word<"true" | "false"> | null;
+  /** blacklist-access-tokens. */
+  get blacklistAccessTokens(): $kinds.Parts<OauthJwtConfigBlacklistAccessToken>;
 }
 
 /**
@@ -2393,8 +3045,46 @@ export class OauthJwtConfigAllowedKey extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/jwt-config/allowed-keys";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): OauthJwtConfig;
+}
+
+/**
+ * apm/oauth/jwt-config/blacklist-access-tokens.
+ *
+ * Kind `apm/oauth/jwt-config/blacklist-access-tokens`. Access: read.
+ */
+export class OauthJwtConfigBlacklistAccessToken extends $kinds.KindObject<
+  "apm/oauth/jwt-config/blacklist-access-tokens"
+> {
+  static readonly KIND: "apm/oauth/jwt-config/blacklist-access-tokens";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): OauthJwtConfig;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** value-list. */
+  get valueList(): OauthJwtConfigBlacklistAccessTokenValueList | null;
+}
+
+/**
+ * apm/oauth/jwt-config/blacklist-access-tokens/value-list.
+ *
+ * Kind `apm/oauth/jwt-config/blacklist-access-tokens/value-list`. Access: read.
+ */
+export class OauthJwtConfigBlacklistAccessTokenValueList
+  extends $kinds.KindObject<
+    "apm/oauth/jwt-config/blacklist-access-tokens/value-list"
+  > {
+  static readonly KIND:
+    "apm/oauth/jwt-config/blacklist-access-tokens/value-list";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): OauthJwtConfigBlacklistAccessToken;
+  /** name. */
+  get nameValue(): string | null;
 }
 
 /**
@@ -2407,7 +3097,7 @@ export class OauthJwtConfigBlockedKey extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/jwt-config/blocked-keys";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): OauthJwtConfig;
 }
 
@@ -2443,7 +3133,7 @@ export class OauthJwtProviderListProvider extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/jwt-provider-list/providers";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): OauthJwtProviderList;
 }
 
@@ -2611,7 +3301,7 @@ export class OauthOauthClientAppIdTokenClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/id-token-claims";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): OauthOauthClientApp;
 }
 
@@ -2625,7 +3315,7 @@ export class OauthOauthClientAppJwtAccessTokenClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/jwt-access-token-claims";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): OauthOauthClientApp;
 }
 
@@ -2651,7 +3341,7 @@ export class OauthOauthClientAppUserinfoClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/oauth/oauth-client-app/userinfo-claims";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): OauthOauthClientApp;
 }
 
@@ -2838,6 +3528,14 @@ export class PolicyAccessPolicy extends $kinds.KindObject<
     | null;
   /** oneshot-macro. Default: `false`. */
   get oneshotMacro(): boolean | null;
+  /** subroutine-properties. */
+  get subroutineProperties(): $kinds.Parts<
+    PolicyAccessPolicySubroutineProperty
+  >;
+  /** per-req-policy-properties. */
+  get perReqPolicyProperties(): $kinds.Parts<
+    PolicyAccessPolicyPerReqPolicyProperty
+  >;
 }
 
 /** The fields of `apm/policy/access-policy` that an edit can set. */
@@ -2888,6 +3586,48 @@ export class PolicyAccessPolicyEdit extends $kinds.KindEdit<
     key: $kinds.Key<"apm/policy/access-policy">,
     fields?: PolicyAccessPolicyFields,
   ): PolicyAccessPolicyEdit;
+}
+
+/**
+ * apm/policy/access-policy/per-req-policy-properties.
+ *
+ * Kind `apm/policy/access-policy/per-req-policy-properties`. Access: read.
+ */
+export class PolicyAccessPolicyPerReqPolicyProperty extends $kinds.KindObject<
+  "apm/policy/access-policy/per-req-policy-properties"
+> {
+  static readonly KIND: "apm/policy/access-policy/per-req-policy-properties";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAccessPolicy;
+  /** incomplete-action. */
+  get incompleteAction(): $kinds.Word<"allow" | "deny"> | null;
+}
+
+/**
+ * apm/policy/access-policy/subroutine-properties.
+ *
+ * Kind `apm/policy/access-policy/subroutine-properties`. Access: read.
+ */
+export class PolicyAccessPolicySubroutineProperty extends $kinds.KindObject<
+  "apm/policy/access-policy/subroutine-properties"
+> {
+  static readonly KIND: "apm/policy/access-policy/subroutine-properties";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAccessPolicy;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** gating-criteria. */
+  get gatingCriteria(): string | null;
+  /** inactivity-timeout. Default: `300`. */
+  get inactivityTimeout(): number | null;
+  /** max-subsession-lifetime. Default: `900`. */
+  get maxSubsessionLifetime(): number | null;
+  /** subroutine-timeout. Default: `120`. */
+  get subroutineTimeout(): number | null;
 }
 
 /**
@@ -3132,6 +3872,30 @@ export class PolicyAgentAaaLdap extends $kinds.KindObject<
   get type(): $kinds.Word<"query" | "auth" | "modify" | "last"> | null;
   /** user-dn. */
   get userDn(): string | null;
+  /** ldapmod-attributes. */
+  get ldapmodAttributes(): $kinds.Parts<PolicyAgentAaaLdapLdapmodAttribute>;
+}
+
+/**
+ * apm/policy/agent/aaa-ldap/ldapmod-attributes.
+ *
+ * Kind `apm/policy/agent/aaa-ldap/ldapmod-attributes`. Access: read.
+ */
+export class PolicyAgentAaaLdapLdapmodAttribute extends $kinds.KindObject<
+  "apm/policy/agent/aaa-ldap/ldapmod-attributes"
+> {
+  static readonly KIND: "apm/policy/agent/aaa-ldap/ldapmod-attributes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentAaaLdap;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** mod-op. Default: `add`. */
+  get modOp(): string | null;
+  /** mod-values. */
+  get modValues(): string | null;
 }
 
 /**
@@ -3329,6 +4093,28 @@ export class PolicyAgentAaaOauth extends $kinds.KindObject<
   get tokenValidationMode(): $kinds.Word<"external" | "internal"> | null;
   /** using-dynamic-server. Default: `disabled`. */
   get usingDynamicServer(): boolean | null;
+  /** scope-data-request. */
+  get scopeDataRequest(): $kinds.Parts<PolicyAgentAaaOauthScopeDataRequest>;
+}
+
+/**
+ * apm/policy/agent/aaa-oauth/scope-data-request.
+ *
+ * Kind `apm/policy/agent/aaa-oauth/scope-data-request`. Access: read.
+ */
+export class PolicyAgentAaaOauthScopeDataRequest extends $kinds.KindObject<
+  "apm/policy/agent/aaa-oauth/scope-data-request"
+> {
+  static readonly KIND: "apm/policy/agent/aaa-oauth/scope-data-request";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentAaaOauth;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** request. */
+  get request(): string | null;
 }
 
 /**
@@ -3613,6 +4399,32 @@ export class PolicyAgentApiRateLimiting extends $kinds.KindObject<
   get enableWhitelist(): boolean | null;
   /** response. */
   get response(): string | null;
+  /** rate-limiting-configs. */
+  get rateLimitingConfigs(): $kinds.Parts<
+    PolicyAgentApiRateLimitingRateLimitingConfig
+  >;
+}
+
+/**
+ * apm/policy/agent/api-rate-limiting/rate-limiting-configs.
+ *
+ * Kind `apm/policy/agent/api-rate-limiting/rate-limiting-configs`. Access: read.
+ */
+export class PolicyAgentApiRateLimitingRateLimitingConfig
+  extends $kinds.KindObject<
+    "apm/policy/agent/api-rate-limiting/rate-limiting-configs"
+  > {
+  static readonly KIND:
+    "apm/policy/agent/api-rate-limiting/rate-limiting-configs";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentApiRateLimiting;
+  /** rate-limiting-config. */
+  get rateLimitingConfig(): $apiProtection.RateLimitingConfig | null;
+  /** The full path that `rateLimitingConfig` gives, also if the load did not read the object. */
+  get rateLimitingConfigName(): string | null;
+  /** weight. Default: `1`. */
+  get weight(): number | null;
 }
 
 /**
@@ -3781,6 +4593,32 @@ export class PolicyAgentDynamicAcl extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** entries. */
+  get entries(): $kinds.Parts<PolicyAgentDynamicAclEntry>;
+}
+
+/**
+ * apm/policy/agent/dynamic-acl/entries.
+ *
+ * Kind `apm/policy/agent/dynamic-acl/entries`. Access: read.
+ */
+export class PolicyAgentDynamicAclEntry extends $kinds.KindObject<
+  "apm/policy/agent/dynamic-acl/entries"
+> {
+  static readonly KIND: "apm/policy/agent/dynamic-acl/entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentDynamicAcl;
+  /** acl. */
+  get acl(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** format. Default: `f5`. */
+  get format(): $kinds.Word<"f5" | "cisco"> | null;
+  /** source. */
+  get source(): string | null;
 }
 
 /**
@@ -4017,7 +4855,7 @@ export class PolicyAgentEndpointCheckSoftwareItem extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/policy/agent/endpoint-check-software/items";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyAgentEndpointCheckSoftware;
   /** db-age. */
   get dbAge(): number | null;
@@ -4426,6 +5264,64 @@ export class PolicyAgentHttpHeaderModify extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** cookie-entries. */
+  get cookieEntries(): $kinds.Parts<PolicyAgentHttpHeaderModifyCookieEntry>;
+  /** header-entries. */
+  get headerEntries(): $kinds.Parts<PolicyAgentHttpHeaderModifyHeaderEntry>;
+}
+
+/**
+ * apm/policy/agent/http-header-modify/cookie-entries.
+ *
+ * Kind `apm/policy/agent/http-header-modify/cookie-entries`. Access: read.
+ */
+export class PolicyAgentHttpHeaderModifyCookieEntry extends $kinds.KindObject<
+  "apm/policy/agent/http-header-modify/cookie-entries"
+> {
+  static readonly KIND: "apm/policy/agent/http-header-modify/cookie-entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentHttpHeaderModify;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** cookie-name. */
+  get cookieName(): string | null;
+  /** cookie-operation. Default: `cookie-update`. */
+  get cookieOperation(): $kinds.Word<"cookie-delete" | "cookie-update"> | null;
+  /** cookie-value. */
+  get cookieValue(): string | null;
+}
+
+/**
+ * apm/policy/agent/http-header-modify/header-entries.
+ *
+ * Kind `apm/policy/agent/http-header-modify/header-entries`. Access: read.
+ */
+export class PolicyAgentHttpHeaderModifyHeaderEntry extends $kinds.KindObject<
+  "apm/policy/agent/http-header-modify/header-entries"
+> {
+  static readonly KIND: "apm/policy/agent/http-header-modify/header-entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentHttpHeaderModify;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** header-delimiter. */
+  get headerDelimiter(): string | null;
+  /** header-name. */
+  get headerName(): string | null;
+  /** header-operation. Default: `header-insert`. */
+  get headerOperation():
+    | $kinds.Word<
+      "header-append" | "header-insert" | "header-remove" | "header-replace"
+    >
+    | null;
+  /** header-value. */
+  get headerValue(): string | null;
 }
 
 /**
@@ -4570,6 +5466,34 @@ export class PolicyAgentLocaldb extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** user-name. Default: `session.logon.last.username`. */
   get userName(): string | null;
+  /** entries. */
+  get entries(): $kinds.Parts<PolicyAgentLocaldbEntry>;
+}
+
+/**
+ * apm/policy/agent/localdb/entries.
+ *
+ * Kind `apm/policy/agent/localdb/entries`. Access: read.
+ */
+export class PolicyAgentLocaldbEntry extends $kinds.KindObject<
+  "apm/policy/agent/localdb/entries"
+> {
+  static readonly KIND: "apm/policy/agent/localdb/entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentLocaldb;
+  /** action-type. Default: `read`. */
+  get actionType(): $kinds.Word<"read" | "write"> | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** db-property. Default: `login-failures`. */
+  get dbProperty():
+    | $kinds.Word<"login-failures" | "groups" | "locked-out">
+    | null;
+  /** session-var. */
+  get sessionVar(): string | null;
 }
 
 /**
@@ -4828,6 +5752,144 @@ export class PolicyAgentOauthAuthz extends $kinds.KindObject<
   get audience(): readonly string[] | null;
   /** subject. */
   get subject(): string | null;
+  /** entries. */
+  get entries(): $kinds.Parts<PolicyAgentOauthAuthzEntry>;
+}
+
+/**
+ * apm/policy/agent/oauth-authz/entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries`. Access: read.
+ */
+export class PolicyAgentOauthAuthzEntry extends $kinds.KindObject<
+  "apm/policy/agent/oauth-authz/entries"
+> {
+  static readonly KIND: "apm/policy/agent/oauth-authz/entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentOauthAuthz;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** expression. */
+  get expression(): string | null;
+  /** id-token-claim-entries. */
+  get idTokenClaimEntries(): $kinds.Parts<
+    PolicyAgentOauthAuthzEntryIdTokenClaimEntry
+  >;
+  /** jwt-access-token-claim-entries. */
+  get jwtAccessTokenClaimEntries(): $kinds.Parts<
+    PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry
+  >;
+  /** scope-entries. */
+  get scopeEntries(): $kinds.Parts<PolicyAgentOauthAuthzEntryScopeEntry>;
+  /** userinfo-claim-entries. */
+  get userinfoClaimEntries(): $kinds.Parts<
+    PolicyAgentOauthAuthzEntryUserinfoClaimEntry
+  >;
+}
+
+/**
+ * apm/policy/agent/oauth-authz/entries/id-token-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/id-token-claim-entries`. Access: read.
+ */
+export class PolicyAgentOauthAuthzEntryIdTokenClaimEntry
+  extends $kinds.KindObject<
+    "apm/policy/agent/oauth-authz/entries/id-token-claim-entries"
+  > {
+  static readonly KIND:
+    "apm/policy/agent/oauth-authz/entries/id-token-claim-entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentOauthAuthzEntry;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** claim-name. */
+  get claimName(): OauthOauthClaim | null;
+  /** The full path that `claimName` gives, also if the load did not read the object. */
+  get claimNameName(): string | null;
+  /** claim-value. */
+  get claimValue(): string | null;
+}
+
+/**
+ * apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries`. Access: read.
+ */
+export class PolicyAgentOauthAuthzEntryJwtAccessTokenClaimEntry
+  extends $kinds.KindObject<
+    "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries"
+  > {
+  static readonly KIND:
+    "apm/policy/agent/oauth-authz/entries/jwt-access-token-claim-entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentOauthAuthzEntry;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** claim-name. */
+  get claimName(): OauthOauthClaim | null;
+  /** The full path that `claimName` gives, also if the load did not read the object. */
+  get claimNameName(): string | null;
+  /** claim-value. */
+  get claimValue(): string | null;
+}
+
+/**
+ * apm/policy/agent/oauth-authz/entries/scope-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/scope-entries`. Access: read.
+ */
+export class PolicyAgentOauthAuthzEntryScopeEntry extends $kinds.KindObject<
+  "apm/policy/agent/oauth-authz/entries/scope-entries"
+> {
+  static readonly KIND: "apm/policy/agent/oauth-authz/entries/scope-entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentOauthAuthzEntry;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** scope-name. */
+  get scopeName(): OauthOauthScope | null;
+  /** The full path that `scopeName` gives, also if the load did not read the object. */
+  get scopeNameName(): string | null;
+  /** scope-value. */
+  get scopeValue(): string | null;
+}
+
+/**
+ * apm/policy/agent/oauth-authz/entries/userinfo-claim-entries.
+ *
+ * Kind `apm/policy/agent/oauth-authz/entries/userinfo-claim-entries`. Access: read.
+ */
+export class PolicyAgentOauthAuthzEntryUserinfoClaimEntry
+  extends $kinds.KindObject<
+    "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries"
+  > {
+  static readonly KIND:
+    "apm/policy/agent/oauth-authz/entries/userinfo-claim-entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyAgentOauthAuthzEntry;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** claim-name. */
+  get claimName(): OauthOauthClaim | null;
+  /** The full path that `claimName` gives, also if the load did not read the object. */
+  get claimNameName(): string | null;
+  /** claim-value. */
+  get claimValue(): string | null;
 }
 
 /**
@@ -5403,6 +6465,8 @@ export class PolicyCustomizationGroup extends $kinds.KindObject<
   get source(): PolicyCustomizationSource | null;
   /** The full path that `source` gives, also if the load did not read the object. */
   get sourceName(): string | null;
+  /** images. */
+  get images(): $kinds.Parts<PolicyCustomizationGroupImage>;
 }
 
 /**
@@ -5440,6 +6504,24 @@ export class PolicyCustomizationGroupSet extends $kinds.KindObject<
 }
 
 /**
+ * apm/policy/customization-group/images.
+ *
+ * Kind `apm/policy/customization-group/images`. Access: read.
+ */
+export class PolicyCustomizationGroupImage extends $kinds.KindObject<
+  "apm/policy/customization-group/images"
+> {
+  static readonly KIND: "apm/policy/customization-group/images";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyCustomizationGroup;
+  /** locale. */
+  get locale(): string | null;
+  /** property. */
+  get property(): string | null;
+}
+
+/**
  * apm/policy/customization-group/templates.
  *
  * Kind `apm/policy/customization-group/templates`. Access: refer.
@@ -5449,7 +6531,7 @@ export class PolicyCustomizationGroupTemplate extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/policy/customization-group/templates";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyCustomizationGroup;
 }
 
@@ -5570,7 +6652,9 @@ export class PolicyPolicyItem extends $kinds.KindObject<
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
   /** rules. */
-  get rules(): string | null;
+  get rules(): readonly PolicyPolicyItemRule[];
+  /** agents. */
+  get agents(): $kinds.Parts<PolicyPolicyItemAgent>;
 }
 
 /** The fields of `apm/policy/policy-item` that an edit can set. */
@@ -5591,8 +6675,6 @@ export interface PolicyPolicyItemFields {
   macro?: string;
   /** tm-partition. */
   tmPartition?: $kinds.LinkInput<"auth/partition">;
-  /** rules. */
-  rules?: string;
 }
 
 /** The changes to one `apm/policy/policy-item` in a transaction. */
@@ -5608,6 +6690,92 @@ export class PolicyPolicyItemEdit extends $kinds.KindEdit<
     key: $kinds.Key<"apm/policy/policy-item">,
     fields?: PolicyPolicyItemFields,
   ): PolicyPolicyItemEdit;
+}
+
+/**
+ * apm/policy/policy-item/agents.
+ *
+ * Kind `apm/policy/policy-item/agents`. Access: read.
+ */
+export class PolicyPolicyItemAgent extends $kinds.KindObject<
+  "apm/policy/policy-item/agents"
+> {
+  static readonly KIND: "apm/policy/policy-item/agents";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyPolicyItem;
+  /** type. Default: `ending-section`. */
+  get type():
+    | $kinds.Word<
+      | "ending-section"
+      | "aaa-active-directory"
+      | "aaa-client-cert"
+      | "aaa-crldp"
+      | "aaa-f5-mfa-device-registration"
+      | "aaa-f5-mfa-user-verification"
+      | "aaa-http"
+      | "aaa-identity"
+      | "aaa-ldap"
+      | "aaa-localdb"
+      | "aaa-madm"
+      | "aaa-managed-endpoint-notification"
+      | "aaa-managed-endpoint-query"
+      | "aaa-managed-endpoint-status"
+      | "aaa-ntlm"
+      | "aaa-oam"
+      | "aaa-oauth"
+      | "aaa-ocsp"
+      | "aaa-radius"
+      | "aaa-rsa-aa"
+      | "aaa-saml"
+      | "aaa-securid"
+      | "aaa-tacacsplus"
+      | "acct-radius"
+      | "acct-tacacsplus"
+      | "api-authentication"
+      | "api-rate-limiting"
+      | "api-server-selection"
+      | "application-filter-lookup"
+      | "application-lookup"
+      | "category-lookup"
+      | "client-information"
+      | "connectivity-resource"
+      | "decision-box"
+      | "dynamic-acl"
+      | "email"
+      | "ending-abort"
+      | "ending-redirect"
+      | "ending-reject"
+      | "endpoint-check-machine-cert"
+      | "endpoint-check-software"
+      | "endpoint-linux-check-file"
+      | "endpoint-linux-check-process"
+      | "endpoint-mac-check-file"
+      | "endpoint-mac-checkprocess"
+    >
+    | null;
+}
+
+/**
+ * apm/policy/policy-item/rules.
+ *
+ * Kind `apm/policy/policy-item/rules`. Access: read.
+ */
+export class PolicyPolicyItemRule extends $kinds.KindObject<
+  "apm/policy/policy-item/rules"
+> {
+  static readonly KIND: "apm/policy/policy-item/rules";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyPolicyItem;
+  /** caption. */
+  get caption(): string | null;
+  /** expression. */
+  get expression(): string | null;
+  /** next-item. */
+  get nextItem(): PolicyPolicyItem | null;
+  /** The full path that `nextItem` gives, also if the load did not read the object. */
+  get nextItemName(): string | null;
 }
 
 /**
@@ -5971,6 +7139,8 @@ export class ProfileAccess extends $kinds.KindObject<
   get samesiteCookieAttrValue(): $kinds.Word<"lax" | "strict"> | null;
   /** webtop-redirect-on-root-uri. */
   get webtopRedirectOnRootUri(): boolean | null;
+  /** sandboxes. */
+  get sandboxes(): $kinds.Parts<ProfileAccessSandbox>;
 }
 
 /** The fields of `apm/profile/access` that an edit can set. */
@@ -6097,7 +7267,7 @@ export class ProfileAccessDomainGroup extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/access/domain-groups";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileAccess;
   /** httponly-cookie. */
   get httponlyCookie(): boolean | null;
@@ -6109,6 +7279,22 @@ export class ProfileAccessDomainGroup extends $kinds.KindObject<
   get samesiteCookieAttrValue(): $kinds.Word<"lax" | "strict"> | null;
   /** secure-cookie. */
   get secureCookie(): boolean | null;
+}
+
+/**
+ * apm/profile/access/sandboxes.
+ *
+ * Kind `apm/profile/access/sandboxes`. Access: read.
+ */
+export class ProfileAccessSandbox extends $kinds.KindObject<
+  "apm/profile/access/sandboxes"
+> {
+  static readonly KIND: "apm/profile/access/sandboxes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileAccess;
+  /** retain-public-access. Default: `false`. */
+  get retainPublicAccess(): boolean | null;
 }
 
 /**
@@ -6205,10 +7391,335 @@ export class ProfileConnectivityClientPolicy extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/connectivity/client-policy";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileConnectivity;
   /** location-specific. */
   get locationSpecific(): boolean | null;
+  /** android-ec. */
+  get androidEc(): ProfileConnectivityClientPolicyAndroidEc | null;
+  /** android-ep. */
+  get androidEp(): ProfileConnectivityClientPolicyAndroidEp | null;
+  /** chromeos-ec. */
+  get chromeosEc(): ProfileConnectivityClientPolicyChromeosEc | null;
+  /** ec. */
+  get ec(): ProfileConnectivityClientPolicyEc | null;
+  /** ios-ec. */
+  get iosEc(): ProfileConnectivityClientPolicyIosEc | null;
+  /** ios-ep. */
+  get iosEp(): ProfileConnectivityClientPolicyIosEp | null;
+  /** macos-ec. */
+  get macosEc(): ProfileConnectivityClientPolicyMacosEc | null;
+  /** oauth. */
+  get oauth(): ProfileConnectivityClientPolicyOauth | null;
+  /** servers. */
+  get servers(): ProfileConnectivityClientPolicyServers | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/android-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/android-ec`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyAndroidEc extends $kinds.KindObject<
+  "apm/profile/connectivity/client-policy/android-ec"
+> {
+  static readonly KIND: "apm/profile/connectivity/client-policy/android-ec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** device-lock-complexity. Default: `medium`. */
+  get deviceLockComplexity():
+    | $kinds.Word<"none" | "low" | "medium" | "high">
+    | null;
+  /** device-lock-method. Default: `numeric`. */
+  get deviceLockMethod():
+    | $kinds.Word<"alphabetic" | "alphanumeric" | "any" | "numeric">
+    | null;
+  /** enable-mobilesafe. Default: `false`. */
+  get enableMobilesafe(): boolean | null;
+  /** enforce-device-lock. Default: `true`. */
+  get enforceDeviceLock(): boolean | null;
+  /** enforce-logon-mode. Default: `false`. */
+  get enforceLogonMode(): boolean | null;
+  /** logon-mode. Default: `native`. */
+  get logonMode(): $kinds.Word<"native" | "web"> | null;
+  /** max-inactivity-time. Default: `5`. */
+  get maxInactivityTime(): number | null;
+  /** min-passcode-length. Default: `4`. */
+  get minPasscodeLength(): number | null;
+  /** mobilesafe-server. */
+  get mobilesafeServer(): string | null;
+  /** require-device-auth. Default: `false`. */
+  get requireDeviceAuth(): boolean | null;
+  /**
+   * save-password. Default: `false`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get savePassword(): never;
+  /** save-password-method. Default: `disk`. */
+  get savePasswordMethod(): $kinds.Word<"disk" | "memory"> | null;
+  /** save-password-timeout. Default: `240`. */
+  get savePasswordTimeout(): number | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/android-ep.
+ *
+ * Kind `apm/profile/connectivity/client-policy/android-ep`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyAndroidEp extends $kinds.KindObject<
+  "apm/profile/connectivity/client-policy/android-ep"
+> {
+  static readonly KIND: "apm/profile/connectivity/client-policy/android-ep";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** device-lock-method. Default: `numeric`. */
+  get deviceLockMethod():
+    | $kinds.Word<"alphabetic" | "alphanumeric" | "any" | "numeric">
+    | null;
+  /** enable-mobilesafe. Default: `false`. */
+  get enableMobilesafe(): boolean | null;
+  /** enforce-device-lock. Default: `true`. */
+  get enforceDeviceLock(): boolean | null;
+  /** enforce-logon-mode. Default: `false`. */
+  get enforceLogonMode(): boolean | null;
+  /** logon-mode. Default: `native`. */
+  get logonMode(): $kinds.Word<"native" | "web"> | null;
+  /** max-inactivity-time. Default: `5`. */
+  get maxInactivityTime(): number | null;
+  /** min-passcode-length. Default: `4`. */
+  get minPasscodeLength(): number | null;
+  /** mobilesafe-server. */
+  get mobilesafeServer(): string | null;
+  /**
+   * save-password. Default: `false`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get savePassword(): never;
+  /** save-password-method. Default: `disk`. */
+  get savePasswordMethod(): $kinds.Word<"disk" | "memory"> | null;
+  /** save-password-timeout. Default: `240`. */
+  get savePasswordTimeout(): number | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/chromeos-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/chromeos-ec`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyChromeosEc
+  extends $kinds.KindObject<
+    "apm/profile/connectivity/client-policy/chromeos-ec"
+  > {
+  static readonly KIND: "apm/profile/connectivity/client-policy/chromeos-ec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** enforce-logon-mode. Default: `false`. */
+  get enforceLogonMode(): boolean | null;
+  /** logon-mode. Default: `native`. */
+  get logonMode(): $kinds.Word<"native" | "web"> | null;
+  /**
+   * save-password. Default: `false`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get savePassword(): never;
+  /** save-password-method. Default: `disk`. */
+  get savePasswordMethod(): $kinds.Word<"disk" | "memory"> | null;
+  /** save-password-timeout. Default: `240`. */
+  get savePasswordTimeout(): number | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ec`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyEc extends $kinds.KindObject<
+  "apm/profile/connectivity/client-policy/ec"
+> {
+  static readonly KIND: "apm/profile/connectivity/client-policy/ec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** component-update. Default: `yes`. */
+  get componentUpdate(): $kinds.Word<"yes" | "prompt" | "no"> | null;
+  /** enable-system-browser. */
+  get enableSystemBrowser(): boolean | null;
+  /** location-dns. */
+  get locationDns(): readonly string[] | null;
+  /** reuse-winlogon-creds. Default: `false`. */
+  get reuseWinlogonCreds(): boolean | null;
+  /** reuse-winlogon-session. Default: `false`. */
+  get reuseWinlogonSession(): boolean | null;
+  /** run-logoff-script. */
+  get runLogoffScript(): boolean | null;
+  /**
+   * save-password. Default: `false`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get savePassword(): never;
+  /** save-password-method. Default: `disk`. */
+  get savePasswordMethod(): $kinds.Word<"disk" | "memory"> | null;
+  /** save-password-timeout. Default: `240`. */
+  get savePasswordTimeout(): number | null;
+  /** save-servers-on-exit. Default: `true`. */
+  get saveServersOnExit(): boolean | null;
+  /** warn-before-script-launch. Default: `true`. */
+  get warnBeforeScriptLaunch(): boolean | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/ios-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ios-ec`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyIosEc extends $kinds.KindObject<
+  "apm/profile/connectivity/client-policy/ios-ec"
+> {
+  static readonly KIND: "apm/profile/connectivity/client-policy/ios-ec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** enable-mobilesafe. Default: `false`. */
+  get enableMobilesafe(): boolean | null;
+  /** enforce-logon-mode. Default: `false`. */
+  get enforceLogonMode(): boolean | null;
+  /** logon-mode. Default: `native`. */
+  get logonMode(): $kinds.Word<"native" | "web"> | null;
+  /** mobilesafe-server. */
+  get mobilesafeServer(): string | null;
+  /** require-device-auth. Default: `false`. */
+  get requireDeviceAuth(): boolean | null;
+  /**
+   * save-password. Default: `false`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get savePassword(): never;
+  /** save-password-method. Default: `disk`. */
+  get savePasswordMethod(): $kinds.Word<"disk" | "memory"> | null;
+  /** save-password-timeout. Default: `240`. */
+  get savePasswordTimeout(): number | null;
+  /** vod-disconnect-timeout. Default: `2`. */
+  get vodDisconnectTimeout(): number | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/ios-ep.
+ *
+ * Kind `apm/profile/connectivity/client-policy/ios-ep`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyIosEp extends $kinds.KindObject<
+  "apm/profile/connectivity/client-policy/ios-ep"
+> {
+  static readonly KIND: "apm/profile/connectivity/client-policy/ios-ep";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** enable-mobilesafe. Default: `false`. */
+  get enableMobilesafe(): boolean | null;
+  /** enforce-logon-mode. Default: `false`. */
+  get enforceLogonMode(): boolean | null;
+  /** enforce-pin-lock. Default: `true`. */
+  get enforcePinLock(): boolean | null;
+  /** logon-mode. Default: `native`. */
+  get logonMode(): $kinds.Word<"native" | "web"> | null;
+  /** max-grace-period. Default: `2`. */
+  get maxGracePeriod(): number | null;
+  /** mobilesafe-server. */
+  get mobilesafeServer(): string | null;
+  /**
+   * save-password. Default: `false`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get savePassword(): never;
+  /** save-password-method. Default: `disk`. */
+  get savePasswordMethod(): $kinds.Word<"disk" | "memory"> | null;
+  /** save-password-timeout. Default: `240`. */
+  get savePasswordTimeout(): number | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/macos-ec.
+ *
+ * Kind `apm/profile/connectivity/client-policy/macos-ec`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyMacosEc extends $kinds.KindObject<
+  "apm/profile/connectivity/client-policy/macos-ec"
+> {
+  static readonly KIND: "apm/profile/connectivity/client-policy/macos-ec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** component-update. Default: `yes`. */
+  get componentUpdate(): $kinds.Word<"yes" | "prompt" | "no"> | null;
+  /** enforce-logon-mode. Default: `false`. */
+  get enforceLogonMode(): boolean | null;
+  /** location-dns. */
+  get locationDns(): readonly string[] | null;
+  /** logon-mode. Default: `native`. */
+  get logonMode(): $kinds.Word<"native" | "web"> | null;
+  /**
+   * save-password. Default: `false`.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get savePassword(): never;
+  /** save-password-method. Default: `disk`. */
+  get savePasswordMethod(): $kinds.Word<"disk" | "memory"> | null;
+  /** save-password-timeout. Default: `240`. */
+  get savePasswordTimeout(): number | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/oauth.
+ *
+ * Kind `apm/profile/connectivity/client-policy/oauth`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyOauth extends $kinds.KindObject<
+  "apm/profile/connectivity/client-policy/oauth"
+> {
+  static readonly KIND: "apm/profile/connectivity/client-policy/oauth";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** client-id. */
+  get clientId(): string | null;
+  /** done-uri. */
+  get doneUri(): string | null;
+  /** provider-name. */
+  get providerName(): AaaOauthProvider | null;
+  /** The full path that `providerName` gives, also if the load did not read the object. */
+  get providerNameName(): string | null;
+  /** scopes. */
+  get scopes(): OauthOauthScope | null;
+  /** The full path that `scopes` gives, also if the load did not read the object. */
+  get scopesName(): string | null;
+}
+
+/**
+ * apm/profile/connectivity/client-policy/servers.
+ *
+ * Kind `apm/profile/connectivity/client-policy/servers`. Access: read.
+ */
+export class ProfileConnectivityClientPolicyServers extends $kinds.KindObject<
+  "apm/profile/connectivity/client-policy/servers"
+> {
+  static readonly KIND: "apm/profile/connectivity/client-policy/servers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileConnectivityClientPolicy;
+  /** alias. */
+  get alias(): string | null;
+  /** host. */
+  get host(): string | null;
 }
 
 /**
@@ -6497,7 +8008,7 @@ export class ProfileOauthDynamicClientScope extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/dynamic-client-scopes";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileOauth;
 }
 
@@ -6511,7 +8022,7 @@ export class ProfileOauthIatClientApp extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/iat-client-apps";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileOauth;
 }
 
@@ -6525,7 +8036,7 @@ export class ProfileOauthIdTokenClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/id-token-claims";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileOauth;
 }
 
@@ -6539,7 +8050,7 @@ export class ProfileOauthJwtAccessTokenClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/jwt-access-token-claims";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileOauth;
 }
 
@@ -6565,7 +8076,7 @@ export class ProfileOauthRotationKey extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/rotation-keys";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileOauth;
 }
 
@@ -6579,7 +8090,7 @@ export class ProfileOauthUserinfoClaim extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/profile/oauth/userinfo-claims";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileOauth;
 }
 
@@ -6939,7 +8450,7 @@ export class ResourceAppTunnelApp extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/app-tunnel/apps";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ResourceAppTunnel;
   /** compression-adaptive. Default: `true`. */
   get compressionAdaptive(): $kinds.Word<"true"> | null;
@@ -7076,7 +8587,7 @@ export class ResourceClientTrafficClassifierEntry extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/client-traffic-classifier/entries";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ResourceClientTrafficClassifier;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -7126,6 +8637,26 @@ export class ResourceIpv6Leasepool extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** members. */
+  get members(): $kinds.Parts<ResourceIpv6LeasepoolMember>;
+}
+
+/**
+ * apm/resource/ipv6-leasepool/members.
+ *
+ * Kind `apm/resource/ipv6-leasepool/members`. Access: read.
+ */
+export class ResourceIpv6LeasepoolMember extends $kinds.KindObject<
+  "apm/resource/ipv6-leasepool/members"
+> {
+  static readonly KIND: "apm/resource/ipv6-leasepool/members";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ResourceIpv6Leasepool;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -7150,6 +8681,26 @@ export class ResourceLeasepool extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** members. */
+  get members(): $kinds.Parts<ResourceLeasepoolMember>;
+}
+
+/**
+ * apm/resource/leasepool/members.
+ *
+ * Kind `apm/resource/leasepool/members`. Access: read.
+ */
+export class ResourceLeasepoolMember extends $kinds.KindObject<
+  "apm/resource/leasepool/members"
+> {
+  static readonly KIND: "apm/resource/leasepool/members";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ResourceLeasepool;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -7340,7 +8891,7 @@ export class ResourceNetworkAccessAddressSpaceExclude extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/network-access/address-space-exclude";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ResourceNetworkAccess;
 }
 
@@ -7354,7 +8905,7 @@ export class ResourceNetworkAccessAddressSpaceInclude extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/network-access/address-space-include";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ResourceNetworkAccess;
 }
 
@@ -7368,7 +8919,7 @@ export class ResourceNetworkAccessOptimizedApp extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/network-access/optimized-app";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ResourceNetworkAccess;
   /** compression-adaptive. Default: `true`. */
   get compressionAdaptive(): $kinds.Word<"true"> | null;
@@ -7466,7 +9017,7 @@ export class ResourcePortalAccessItem extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/portal-access/items";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ResourcePortalAccess;
   /** client-caching-type. */
   get clientCachingType():
@@ -7658,6 +9209,29 @@ export class ResourceRemoteDesktopQuest extends $kinds.KindObject<
   get port(): string | null;
   /** username-source. */
   get usernameSource(): $kinds.Word<"session.logon.last.username"> | null;
+  /** customization-group. */
+  get customizationGroup(): $kinds.Parts<
+    ResourceRemoteDesktopQuestCustomizationGroup
+  >;
+}
+
+/**
+ * apm/resource/remote-desktop/quest/customization-group.
+ *
+ * Kind `apm/resource/remote-desktop/quest/customization-group`. Access: read.
+ */
+export class ResourceRemoteDesktopQuestCustomizationGroup
+  extends $kinds.KindObject<
+    "apm/resource/remote-desktop/quest/customization-group"
+  > {
+  static readonly KIND: "apm/resource/remote-desktop/quest/customization-group";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ResourceRemoteDesktopQuest;
+  /** caption. */
+  get caption(): string | null;
+  /** detailed-description. */
+  get detailedDescription(): string | null;
 }
 
 /**
@@ -7862,7 +9436,7 @@ export class ResourceSandboxFile extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/resource/sandbox/files";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ResourceSandbox;
   /** content-type. */
   get contentType(): string | null;
@@ -8034,6 +9608,42 @@ export class ResourceWebtopSection extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** sort-resources. Default: `by-priority`. */
   get sortResources(): $kinds.Word<"by-priority" | "alphabetically"> | null;
+  /** resources. */
+  get resources(): $kinds.Parts<ResourceWebtopSectionResource>;
+}
+
+/**
+ * apm/resource/webtop-section/resources.
+ *
+ * Kind `apm/resource/webtop-section/resources`. Access: read.
+ */
+export class ResourceWebtopSectionResource extends $kinds.KindObject<
+  "apm/resource/webtop-section/resources"
+> {
+  static readonly KIND: "apm/resource/webtop-section/resources";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ResourceWebtopSection;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** priority. Default: `0`. */
+  get priority(): number | null;
+  /** resource-name. */
+  get resourceName(): string | null;
+  /** resource-type. Default: `portal-access`. */
+  get resourceType():
+    | $kinds.Word<
+      | "portal-access"
+      | "app-tunnel"
+      | "network-access"
+      | "remote-desktop"
+      | "saml-resource"
+      | "webssh-resource"
+      | "webtop-link"
+    >
+    | null;
 }
 
 /**
@@ -8140,7 +9750,7 @@ export class SamlAttributeConsumingServiceAttribute extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/saml/attribute-consuming-service/attributes";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): SamlAttributeConsumingService;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -8176,6 +9786,30 @@ export class SamlAuthContextClassList extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** classes. */
+  get classes(): $kinds.Parts<SamlAuthContextClassListClass>;
+}
+
+/**
+ * apm/saml/auth-context-class-list/classes.
+ *
+ * Kind `apm/saml/auth-context-class-list/classes`. Access: read.
+ */
+export class SamlAuthContextClassListClass extends $kinds.KindObject<
+  "apm/saml/auth-context-class-list/classes"
+> {
+  static readonly KIND: "apm/saml/auth-context-class-list/classes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SamlAuthContextClassList;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** order. */
+  get order(): number | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -8230,6 +9864,32 @@ export class SsoBasic extends $kinds.KindObject<
   get usernameSource(): $kinds.Word<"session.sso.token.last.username"> | null;
   /** ephemeral-auth-auth-config. */
   get ephemeralAuthAuthConfig(): string | null;
+  /** headers. */
+  get headers(): $kinds.Parts<SsoBasicHeader>;
+}
+
+/**
+ * apm/sso/basic/headers.
+ *
+ * Kind `apm/sso/basic/headers`. Access: read.
+ */
+export class SsoBasicHeader extends $kinds.KindObject<
+  "apm/sso/basic/headers"
+> {
+  static readonly KIND: "apm/sso/basic/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SsoBasic;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** hname. */
+  get hname(): string | null;
+  /** hvalue. */
+  get hvalue(): string | null;
+  /** location-specific. */
+  get locationSpecific(): boolean | null;
 }
 
 /**
@@ -8290,6 +9950,30 @@ export class SsoFormBased extends $kinds.KindObject<
   get ephemeralAuthAuthConfig(): string | null;
   /** external-access-management. */
   get externalAccessManagement(): $kinds.Word<"oam"> | null;
+  /** headers. */
+  get headers(): $kinds.Parts<SsoFormBasedHeader>;
+}
+
+/**
+ * apm/sso/form-based/headers.
+ *
+ * Kind `apm/sso/form-based/headers`. Access: read.
+ */
+export class SsoFormBasedHeader extends $kinds.KindObject<
+  "apm/sso/form-based/headers"
+> {
+  static readonly KIND: "apm/sso/form-based/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SsoFormBased;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** hname. */
+  get hname(): string | null;
+  /** hvalue. */
+  get hvalue(): string | null;
 }
 
 /**
@@ -8326,6 +10010,8 @@ export class SsoFormBasedv2 extends $kinds.KindObject<
   get passthroughMode(): boolean | null;
   /** forms. */
   get forms(): $kinds.Parts<SsoFormBasedv2Form>;
+  /** headers. */
+  get headers(): $kinds.Parts<SsoFormBasedv2Header>;
 }
 
 /**
@@ -8338,7 +10024,7 @@ export class SsoFormBasedv2Form extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/sso/form-basedv2/forms";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): SsoFormBasedv2;
   /** id-type. */
   get idType():
@@ -8368,6 +10054,48 @@ export class SsoFormBasedv2Form extends $kinds.KindObject<
   get submitType(): $kinds.Word<"cookie" | "header" | "uri"> | null;
   /** success-match-type. */
   get successMatchType(): $kinds.Word<"cookie" | "url"> | null;
+  /** controls. */
+  get controls(): $kinds.Parts<SsoFormBasedv2FormControl>;
+}
+
+/**
+ * apm/sso/form-basedv2/forms/controls.
+ *
+ * Kind `apm/sso/form-basedv2/forms/controls`. Access: read.
+ */
+export class SsoFormBasedv2FormControl extends $kinds.KindObject<
+  "apm/sso/form-basedv2/forms/controls"
+> {
+  static readonly KIND: "apm/sso/form-basedv2/forms/controls";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SsoFormBasedv2Form;
+  /** secure. */
+  get secure(): boolean | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * apm/sso/form-basedv2/headers.
+ *
+ * Kind `apm/sso/form-basedv2/headers`. Access: read.
+ */
+export class SsoFormBasedv2Header extends $kinds.KindObject<
+  "apm/sso/form-basedv2/headers"
+> {
+  static readonly KIND: "apm/sso/form-basedv2/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SsoFormBasedv2;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -8420,6 +10148,30 @@ export class SsoKerberos extends $kinds.KindObject<
   get usernameSource(): string | null;
   /** upn-support. Default: `disabled`. */
   get upnSupport(): boolean | null;
+  /** headers. */
+  get headers(): $kinds.Parts<SsoKerberosHeader>;
+}
+
+/**
+ * apm/sso/kerberos/headers.
+ *
+ * Kind `apm/sso/kerberos/headers`. Access: read.
+ */
+export class SsoKerberosHeader extends $kinds.KindObject<
+  "apm/sso/kerberos/headers"
+> {
+  static readonly KIND: "apm/sso/kerberos/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SsoKerberos;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** hname. */
+  get hname(): string | null;
+  /** hvalue. */
+  get hvalue(): string | null;
 }
 
 /**
@@ -8464,6 +10216,30 @@ export class SsoNtlmv1 extends $kinds.KindObject<
   get usernameConversion(): boolean | null;
   /** username-source. Default: `session.sso.token.last.username`. */
   get usernameSource(): $kinds.Word<"session.sso.token.last.username"> | null;
+  /** headers. */
+  get headers(): $kinds.Parts<SsoNtlmv1Header>;
+}
+
+/**
+ * apm/sso/ntlmv1/headers.
+ *
+ * Kind `apm/sso/ntlmv1/headers`. Access: read.
+ */
+export class SsoNtlmv1Header extends $kinds.KindObject<
+  "apm/sso/ntlmv1/headers"
+> {
+  static readonly KIND: "apm/sso/ntlmv1/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SsoNtlmv1;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** hname. */
+  get hname(): string | null;
+  /** hvalue. */
+  get hvalue(): string | null;
 }
 
 /**
@@ -8508,6 +10284,30 @@ export class SsoNtlmv2 extends $kinds.KindObject<
   get usernameConversion(): boolean | null;
   /** username-source. Default: `session.sso.token.last.username`. */
   get usernameSource(): $kinds.Word<"session.sso.token.last.username"> | null;
+  /** headers. */
+  get headers(): $kinds.Parts<SsoNtlmv2Header>;
+}
+
+/**
+ * apm/sso/ntlmv2/headers.
+ *
+ * Kind `apm/sso/ntlmv2/headers`. Access: read.
+ */
+export class SsoNtlmv2Header extends $kinds.KindObject<
+  "apm/sso/ntlmv2/headers"
+> {
+  static readonly KIND: "apm/sso/ntlmv2/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SsoNtlmv2;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** hname. */
+  get hname(): string | null;
+  /** hvalue. */
+  get hvalue(): string | null;
 }
 
 /**
@@ -8574,6 +10374,32 @@ export class SsoOauthBearer extends $kinds.KindObject<
   get tokenSource(): $kinds.Word<"passthrough" | "generate"> | null;
   /** token-validation-mode. Default: `external`. */
   get tokenValidationMode(): $kinds.Word<"external" | "internal"> | null;
+  /** headers. */
+  get headers(): $kinds.Parts<SsoOauthBearerHeader>;
+}
+
+/**
+ * apm/sso/oauth-bearer/headers.
+ *
+ * Kind `apm/sso/oauth-bearer/headers`. Access: read.
+ */
+export class SsoOauthBearerHeader extends $kinds.KindObject<
+  "apm/sso/oauth-bearer/headers"
+> {
+  static readonly KIND: "apm/sso/oauth-bearer/headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SsoOauthBearer;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** hname. */
+  get hname(): string | null;
+  /** hvalue. */
+  get hvalue(): string | null;
+  /** location-specific. */
+  get locationSpecific(): boolean | null;
 }
 
 /**
@@ -8777,7 +10603,7 @@ export class SsoSamlSpAutomationMetadataUrl extends $kinds.KindObject<
 > {
   static readonly KIND: "apm/sso/saml-sp-automation/metadata-urls";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): SsoSamlSpAutomation;
   /** url-value. */
   get urlValue(): string | null;

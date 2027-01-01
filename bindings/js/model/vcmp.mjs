@@ -16,6 +16,7 @@ import { define } from "./_kinds.mjs";
 export const {
   Global,
   Guest,
+  GuestCapability,
   HealthHaStatus,
   HealthModuleProvision,
   HealthPrompt,
@@ -48,6 +49,10 @@ export const {
     ["trafficProfile", "traffic-profile", "link", { to: ["vcmp/traffic-profile"] }],
     ["virtualDisk", "virtual-disk", "link", { to: ["vcmp/virtual-disk"] }],
     ["vlans", "vlans", "links", { to: ["net/vlan"] }],
+    ["capabilities", "capabilities", "block-map", { to: ["vcmp/guest/capabilities"], fixed: true }],
+  ]],
+  ["GuestCapability", "vcmp/guest/capabilities", "read", [
+    ["value", "value", "integer"],
   ]],
   ["HealthHaStatus", "vcmp/health/ha-status", "refer", []],
   ["HealthModuleProvision", "vcmp/health/module-provision", "refer", []],

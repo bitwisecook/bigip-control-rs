@@ -291,7 +291,7 @@ export class ApplicationTemplateAction extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/application/template/actions";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ApplicationTemplate;
   /** html-help. */
   get htmlHelp(): string | null;
@@ -301,6 +301,32 @@ export class ApplicationTemplateAction extends $kinds.KindObject<
   get presentation(): string | null;
   /** role-acl. */
   get roleAcl(): readonly string[] | null;
+  /** definition. */
+  get definition(): ApplicationTemplateActionDefinition | null;
+}
+
+/**
+ * sys/application/template/actions/definition.
+ *
+ * Kind `sys/application/template/actions/definition`. Access: read.
+ */
+export class ApplicationTemplateActionDefinition extends $kinds.KindObject<
+  "sys/application/template/actions/definition"
+> {
+  static readonly KIND: "sys/application/template/actions/definition";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ApplicationTemplateAction;
+  /** html-help. */
+  get htmlHelp(): string | null;
+  /** implementation. */
+  get implementation(): readonly string[] | null;
+  /** presentation. */
+  get presentation(): readonly string[] | null;
+  /** role-acl. */
+  get roleAcl(): readonly string[] | null;
+  /** run-as. */
+  get runAs(): string | null;
 }
 
 /**
@@ -379,6 +405,30 @@ export class Cluster extends $kinds.KindObject<
   get minUpMembers(): number | null;
   /** min-up-members-enabled. Default: `no`. */
   get minUpMembersEnabled(): boolean | null;
+  /** alt-address. */
+  get altAddress(): string | null;
+  /** members. */
+  get members(): $kinds.Parts<ClusterMember>;
+}
+
+/**
+ * sys/cluster/members.
+ *
+ * Kind `sys/cluster/members`. Access: read.
+ */
+export class ClusterMember extends $kinds.KindObject<
+  "sys/cluster/members"
+> {
+  static readonly KIND: "sys/cluster/members";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Cluster;
+  /** address. */
+  get address(): string | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** priming. Default: `disabled`. */
+  get priming(): boolean | null;
   /** alt-address. */
   get altAddress(): string | null;
 }
@@ -693,6 +743,8 @@ export class CryptoCert extends $kinds.KindObject<
   get certValidators(): $kinds.Parts<CryptoCertCertValidator>;
   /** fingerprint. */
   get fingerprint(): string | null;
+  /** api-raw-values. */
+  get apiRawValues(): CryptoCertApiRawValues | null;
 }
 
 /**
@@ -848,6 +900,30 @@ export class CryptoCertValidatorOcsp extends $kinds.KindObject<
 }
 
 /**
+ * sys/crypto/cert/api-raw-values.
+ *
+ * Kind `sys/crypto/cert/api-raw-values`. Access: read.
+ */
+export class CryptoCertApiRawValues extends $kinds.KindObject<
+  "sys/crypto/cert/api-raw-values"
+> {
+  static readonly KIND: "sys/crypto/cert/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): CryptoCert;
+  /** certificate-key-curve-name. */
+  get certificateKeyCurveName(): string | null;
+  /** certificate-key-size. */
+  get certificateKeySize(): string | null;
+  /** expiration. */
+  get expiration(): string | null;
+  /** issuer. */
+  get issuer(): string | null;
+  /** public-key-type. */
+  get publicKeyType(): string | null;
+}
+
+/**
  * sys/crypto/cert/cert-validators.
  *
  * Kind `sys/crypto/cert/cert-validators`. Access: refer.
@@ -857,7 +933,7 @@ export class CryptoCertCertValidator extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/crypto/cert/cert-validators";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): CryptoCert;
 }
 
@@ -1044,13 +1120,31 @@ export class CryptoFipsExternalHsm extends $kinds.KindObject<
 /**
  * sys/crypto/fips/key.
  *
- * Kind `sys/crypto/fips/key`. Access: refer.
+ * Kind `sys/crypto/fips/key`. Access: read.
  */
 export class CryptoFipsKey extends $kinds.KindObject<
   "sys/crypto/fips/key"
 > {
   static readonly KIND: "sys/crypto/fips/key";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** api-raw-values. */
+  get apiRawValues(): CryptoFipsKeyApiRawValues | null;
+}
+
+/**
+ * sys/crypto/fips/key/api-raw-values.
+ *
+ * Kind `sys/crypto/fips/key/api-raw-values`. Access: read.
+ */
+export class CryptoFipsKeyApiRawValues extends $kinds.KindObject<
+  "sys/crypto/fips/key/api-raw-values"
+> {
+  static readonly KIND: "sys/crypto/fips/key/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): CryptoFipsKey;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -1144,13 +1238,31 @@ export class CryptoKey extends $kinds.KindObject<
 /**
  * sys/crypto/key/acme-provider.
  *
- * Kind `sys/crypto/key/acme-provider`. Access: refer.
+ * Kind `sys/crypto/key/acme-provider`. Access: read.
  */
 export class CryptoKeyAcmeProvider extends $kinds.KindObject<
   "sys/crypto/key/acme-provider"
 > {
   static readonly KIND: "sys/crypto/key/acme-provider";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** api-raw-values. */
+  get apiRawValues(): CryptoKeyAcmeProviderApiRawValues | null;
+}
+
+/**
+ * sys/crypto/key/acme-provider/api-raw-values.
+ *
+ * Kind `sys/crypto/key/acme-provider/api-raw-values`. Access: read.
+ */
+export class CryptoKeyAcmeProviderApiRawValues extends $kinds.KindObject<
+  "sys/crypto/key/acme-provider/api-raw-values"
+> {
+  static readonly KIND: "sys/crypto/key/acme-provider/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): CryptoKeyAcmeProvider;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -1163,7 +1275,7 @@ export class CryptoKeyCertOrderManager extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/crypto/key/cert-order-manager";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): CryptoKey;
   /** check-status. */
   get checkStatus(): boolean | null;
@@ -1721,6 +1833,24 @@ export class DiskDirectory extends $kinds.KindObject<
   static readonly ACCESS: "read";
   /** new-size. */
   get newSize(): number | null;
+  /** api-raw-values. */
+  get apiRawValues(): DiskDirectoryApiRawValues | null;
+}
+
+/**
+ * sys/disk/directory/api-raw-values.
+ *
+ * Kind `sys/disk/directory/api-raw-values`. Access: read.
+ */
+export class DiskDirectoryApiRawValues extends $kinds.KindObject<
+  "sys/disk/directory/api-raw-values"
+> {
+  static readonly KIND: "sys/disk/directory/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DiskDirectory;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -1867,6 +1997,28 @@ export class EcmCloudProvider extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** property-template. */
+  get propertyTemplate(): $kinds.Parts<EcmCloudProviderPropertyTemplate>;
+}
+
+/**
+ * sys/ecm/cloud-provider/property-template.
+ *
+ * Kind `sys/ecm/cloud-provider/property-template`. Access: read.
+ */
+export class EcmCloudProviderPropertyTemplate extends $kinds.KindObject<
+  "sys/ecm/cloud-provider/property-template"
+> {
+  static readonly KIND: "sys/ecm/cloud-provider/property-template";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EcmCloudProvider;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** valid-values. */
+  get validValues(): readonly string[] | null;
 }
 
 /**
@@ -1973,6 +2125,24 @@ export class Failover extends $kinds.KindObject<
   get standby(): boolean | null;
   /** traffic-group. */
   get trafficGroup(): string | null;
+  /** api-raw-values. */
+  get apiRawValues(): FailoverApiRawValues | null;
+}
+
+/**
+ * sys/failover/api-raw-values.
+ *
+ * Kind `sys/failover/api-raw-values`. Access: read.
+ */
+export class FailoverApiRawValues extends $kinds.KindObject<
+  "sys/failover/api-raw-values"
+> {
+  static readonly KIND: "sys/failover/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Failover;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -2619,7 +2789,7 @@ export class FileSslCertBundleCertificate extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/file/ssl-cert/bundle-certificates";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): FileSslCert;
   /** subject. The device sets it. */
   get subject(): string | null;
@@ -2874,7 +3044,7 @@ export class FileSslKeyAcmeProvider extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/file/ssl-key/acme-provider";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): FileSslKey;
 }
 
@@ -2888,7 +3058,7 @@ export class FileSslKeyCertOrderManager extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/file/ssl-key/cert-order-manager";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): FileSslKey;
   /** check-status. */
   get checkStatus(): boolean | null;
@@ -3276,6 +3446,26 @@ export class GlobalSettings extends $kinds.KindObject<
   get sshRootSessionLimit(): boolean | null;
   /** ssh-session-limit. Default: `disabled`. */
   get sshSessionLimit(): boolean | null;
+  /** remote-host. */
+  get remoteHost(): $kinds.Parts<GlobalSettingsRemoteHost>;
+}
+
+/**
+ * sys/global-settings/remote-host.
+ *
+ * Kind `sys/global-settings/remote-host`. Access: read.
+ */
+export class GlobalSettingsRemoteHost extends $kinds.KindObject<
+  "sys/global-settings/remote-host"
+> {
+  static readonly KIND: "sys/global-settings/remote-host";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): GlobalSettings;
+  /** addr. */
+  get addr(): string | null;
+  /** hostname. */
+  get hostname(): string | null;
 }
 
 /**
@@ -3300,6 +3490,102 @@ export class HaGroup extends $kinds.KindObject<
   get disabled(): boolean | null;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
+  /** clusters. */
+  get clusters(): $kinds.Parts<HaGroupCluster>;
+  /** pools. */
+  get pools(): $kinds.Parts<HaGroupPool>;
+  /** trunks. */
+  get trunks(): $kinds.Parts<HaGroupTrunk>;
+}
+
+/**
+ * sys/ha-group/clusters.
+ *
+ * Kind `sys/ha-group/clusters`. Access: read.
+ */
+export class HaGroupCluster extends $kinds.KindObject<
+  "sys/ha-group/clusters"
+> {
+  static readonly KIND: "sys/ha-group/clusters";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HaGroup;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** attribute. Default: `percent-up-members`. */
+  get attribute(): string | null;
+  /** minimum-threshold. */
+  get minimumThreshold(): number | null;
+  /** percent-up. */
+  get percentUp(): number | null;
+  /** sufficient-threshold. */
+  get sufficientThreshold(): string | null;
+  /** threshold. */
+  get threshold(): number | null;
+  /** weight. */
+  get weight(): number | null;
+}
+
+/**
+ * sys/ha-group/pools.
+ *
+ * Kind `sys/ha-group/pools`. Access: read.
+ */
+export class HaGroupPool extends $kinds.KindObject<
+  "sys/ha-group/pools"
+> {
+  static readonly KIND: "sys/ha-group/pools";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HaGroup;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** attribute. Default: `percent-up-members`. */
+  get attribute(): string | null;
+  /** minimum-threshold. */
+  get minimumThreshold(): number | null;
+  /** percent-up. */
+  get percentUp(): number | null;
+  /** sufficient-threshold. */
+  get sufficientThreshold(): string | null;
+  /** threshold. */
+  get threshold(): number | null;
+  /** weight. */
+  get weight(): number | null;
+}
+
+/**
+ * sys/ha-group/trunks.
+ *
+ * Kind `sys/ha-group/trunks`. Access: read.
+ */
+export class HaGroupTrunk extends $kinds.KindObject<
+  "sys/ha-group/trunks"
+> {
+  static readonly KIND: "sys/ha-group/trunks";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HaGroup;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** attribute. Default: `percent-up-members`. */
+  get attribute(): string | null;
+  /** minimum-threshold. */
+  get minimumThreshold(): number | null;
+  /** percent-up. */
+  get percentUp(): number | null;
+  /** sufficient-threshold. */
+  get sufficientThreshold(): string | null;
+  /** threshold. */
+  get threshold(): number | null;
+  /** weight. */
+  get weight(): number | null;
 }
 
 /**
@@ -3561,10 +3847,32 @@ export class IcallHandlerPerpetualSubscription extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/icall/handler/perpetual/subscriptions";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): IcallHandlerPerpetual;
   /** event-name. */
   get eventName(): string | null;
+  /** filters. */
+  get filters(): $kinds.Parts<IcallHandlerPerpetualSubscriptionFilter>;
+}
+
+/**
+ * sys/icall/handler/perpetual/subscriptions/filters.
+ *
+ * Kind `sys/icall/handler/perpetual/subscriptions/filters`. Access: read.
+ */
+export class IcallHandlerPerpetualSubscriptionFilter extends $kinds.KindObject<
+  "sys/icall/handler/perpetual/subscriptions/filters"
+> {
+  static readonly KIND: "sys/icall/handler/perpetual/subscriptions/filters";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IcallHandlerPerpetualSubscription;
+  /** match-algorithm. */
+  get matchAlgorithm():
+    | $kinds.Word<"accept-all" | "exact" | "subnet" | "glob" | "regex">
+    | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3603,10 +3911,32 @@ export class IcallHandlerTriggeredSubscription extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/icall/handler/triggered/subscriptions";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): IcallHandlerTriggered;
   /** event-name. */
   get eventName(): string | null;
+  /** filters. */
+  get filters(): $kinds.Parts<IcallHandlerTriggeredSubscriptionFilter>;
+}
+
+/**
+ * sys/icall/handler/triggered/subscriptions/filters.
+ *
+ * Kind `sys/icall/handler/triggered/subscriptions/filters`. Access: read.
+ */
+export class IcallHandlerTriggeredSubscriptionFilter extends $kinds.KindObject<
+  "sys/icall/handler/triggered/subscriptions/filters"
+> {
+  static readonly KIND: "sys/icall/handler/triggered/subscriptions/filters";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IcallHandlerTriggeredSubscription;
+  /** match-algorithm. */
+  get matchAlgorithm():
+    | $kinds.Word<"accept-all" | "exact" | "subnet" | "glob" | "regex">
+    | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3675,6 +4005,26 @@ export class IcallScript extends $kinds.KindObject<
   get definition(): string | null;
   /** description. */
   get description(): string | null;
+  /** events. */
+  get events(): $kinds.Parts<IcallScriptEvent>;
+}
+
+/**
+ * sys/icall/script/events.
+ *
+ * Kind `sys/icall/script/events`. Access: read.
+ */
+export class IcallScriptEvent extends $kinds.KindObject<
+  "sys/icall/script/events"
+> {
+  static readonly KIND: "sys/icall/script/events";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IcallScript;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -4434,6 +4784,22 @@ export class LogConfigPublisher extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
+  /** destinations. */
+  get destinations(): $kinds.Parts<LogConfigPublisherDestination>;
+}
+
+/**
+ * sys/log-config/publisher/destinations.
+ *
+ * Kind `sys/log-config/publisher/destinations`. Access: read.
+ */
+export class LogConfigPublisherDestination extends $kinds.KindObject<
+  "sys/log-config/publisher/destinations"
+> {
+  static readonly KIND: "sys/log-config/publisher/destinations";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogConfigPublisher;
 }
 
 /**
@@ -4608,6 +4974,24 @@ export class ManagementDhcp extends $kinds.KindObject<
   get sendOptions():
     | readonly $kinds.Word<"add" | "delete" | "modify" | "replace-all-with">[]
     | null;
+  /** supersede-options. */
+  get supersedeOptions(): $kinds.Parts<ManagementDhcpSupersedeOptions>;
+}
+
+/**
+ * sys/management-dhcp/supersede-options.
+ *
+ * Kind `sys/management-dhcp/supersede-options`. Access: read.
+ */
+export class ManagementDhcpSupersedeOptions extends $kinds.KindObject<
+  "sys/management-dhcp/supersede-options"
+> {
+  static readonly KIND: "sys/management-dhcp/supersede-options";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ManagementDhcp;
+  /** value. */
+  get value(): readonly string[] | null;
 }
 
 /**
@@ -4826,7 +5210,7 @@ export class NtpRestrict extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/ntp/restrict";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Ntp;
   /** address. */
   get address(): string | null;
@@ -5048,6 +5432,24 @@ export class PptpCallInfo extends $kinds.KindObject<
   get transCallId(): number | null;
   /** trans-ip. */
   get transIp(): string | null;
+  /** api-raw-values. */
+  get apiRawValues(): PptpCallInfoApiRawValues | null;
+}
+
+/**
+ * sys/pptp-call-info/api-raw-values.
+ *
+ * Kind `sys/pptp-call-info/api-raw-values`. Access: read.
+ */
+export class PptpCallInfoApiRawValues extends $kinds.KindObject<
+  "sys/pptp-call-info/api-raw-values"
+> {
+  static readonly KIND: "sys/pptp-call-info/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PptpCallInfo;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -5210,6 +5612,50 @@ export class Service extends $kinds.KindObject<
   get reinit(): boolean | null;
   /** remove. */
   get remove(): boolean | null;
+  /** sys-service-id. The device sets it. */
+  get sysServiceId(): $kinds.Parts<ServiceSysServiceId>;
+  /** api-raw-values. */
+  get apiRawValues(): ServiceApiRawValues | null;
+}
+
+/**
+ * sys/service/api-raw-values.
+ *
+ * Kind `sys/service/api-raw-values`. Access: read.
+ */
+export class ServiceApiRawValues extends $kinds.KindObject<
+  "sys/service/api-raw-values"
+> {
+  static readonly KIND: "sys/service/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Service;
+  /** boot. */
+  get boot(): string | null;
+  /** default. */
+  get default(): string | null;
+}
+
+/**
+ * sys/service/sys-service-id.
+ *
+ * Kind `sys/service/sys-service-id`. Access: read.
+ */
+export class ServiceSysServiceId extends $kinds.KindObject<
+  "sys/service/sys-service-id"
+> {
+  static readonly KIND: "sys/service/sys-service-id";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Service;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** boot. */
+  get boot(): string | null;
+  /** default. */
+  get default(): string | null;
 }
 
 /**
@@ -5488,6 +5934,14 @@ export class Snmp extends $kinds.KindObject<
   get users(): $kinds.Parts<SnmpUsers>;
   /** snmpv2. */
   get snmpv2(): boolean | null;
+  /** disk-monitors. */
+  get diskMonitors(): $kinds.Parts<SnmpDiskMonitor>;
+  /** process-monitors. */
+  get processMonitors(): $kinds.Parts<SnmpProcessMonitor>;
+  /** v1-traps. */
+  get v1Traps(): $kinds.Parts<SnmpV1Trap>;
+  /** v2-traps. */
+  get v2Traps(): $kinds.Parts<SnmpV2Trap>;
 }
 
 /**
@@ -5500,7 +5954,7 @@ export class SnmpCommunities extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/snmp/communities";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Snmp;
   /** access. */
   get accessValue(): $kinds.Word<"ro" | "rw"> | null;
@@ -5521,6 +5975,50 @@ export class SnmpCommunities extends $kinds.KindObject<
 }
 
 /**
+ * sys/snmp/disk-monitors.
+ *
+ * Kind `sys/snmp/disk-monitors`. Access: read.
+ */
+export class SnmpDiskMonitor extends $kinds.KindObject<
+  "sys/snmp/disk-monitors"
+> {
+  static readonly KIND: "sys/snmp/disk-monitors";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Snmp;
+  /** description. */
+  get description(): string | null;
+  /** minspace. */
+  get minspace(): number | null;
+  /** minspace-type. */
+  get minspaceType(): $kinds.Word<"size" | "percent"> | null;
+  /** path. */
+  get path(): string | null;
+}
+
+/**
+ * sys/snmp/process-monitors.
+ *
+ * Kind `sys/snmp/process-monitors`. Access: read.
+ */
+export class SnmpProcessMonitor extends $kinds.KindObject<
+  "sys/snmp/process-monitors"
+> {
+  static readonly KIND: "sys/snmp/process-monitors";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Snmp;
+  /** description. */
+  get description(): string | null;
+  /** max-processes. */
+  get maxProcesses(): number | "infinity" | null;
+  /** min-processes. */
+  get minProcesses(): number | null;
+  /** process. */
+  get process(): string | null;
+}
+
+/**
  * sys/snmp/traps.
  *
  * Kind `sys/snmp/traps`. Access: read.
@@ -5530,7 +6028,7 @@ export class SnmpTraps extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/snmp/traps";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Snmp;
   /**
    * auth-password.
@@ -5596,7 +6094,7 @@ export class SnmpUsers extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/snmp/users";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Snmp;
   /** access. */
   get accessValue(): $kinds.Word<"ro" | "rw"> | null;
@@ -5638,6 +6136,50 @@ export class SnmpUsers extends $kinds.KindObject<
     | null;
   /** username. */
   get username(): string | null;
+}
+
+/**
+ * sys/snmp/v1-traps.
+ *
+ * Kind `sys/snmp/v1-traps`. Access: read.
+ */
+export class SnmpV1Trap extends $kinds.KindObject<
+  "sys/snmp/v1-traps"
+> {
+  static readonly KIND: "sys/snmp/v1-traps";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Snmp;
+  /** community. */
+  get community(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** host. */
+  get host(): string | null;
+  /** port. */
+  get port(): number | null;
+}
+
+/**
+ * sys/snmp/v2-traps.
+ *
+ * Kind `sys/snmp/v2-traps`. Access: read.
+ */
+export class SnmpV2Trap extends $kinds.KindObject<
+  "sys/snmp/v2-traps"
+> {
+  static readonly KIND: "sys/snmp/v2-traps";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Snmp;
+  /** community. */
+  get community(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** host. */
+  get host(): string | null;
+  /** port. */
+  get port(): number | null;
 }
 
 /**
@@ -5904,6 +6446,28 @@ export class SoftwareVolume extends $kinds.KindObject<
   get status(): $kinds.Word<"complete" | "installing"> | null;
   /** version. */
   get version(): string | null;
+  /** media. */
+  get media(): $kinds.Parts<SoftwareVolumeMedia>;
+}
+
+/**
+ * sys/software/volume/media.
+ *
+ * Kind `sys/software/volume/media`. Access: read.
+ */
+export class SoftwareVolumeMedia extends $kinds.KindObject<
+  "sys/software/volume/media"
+> {
+  static readonly KIND: "sys/software/volume/media";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SoftwareVolume;
+  /** default-boot-location. */
+  get defaultBootLocation(): boolean | null;
+  /** media. */
+  get media(): string | null;
+  /** size. */
+  get size(): string | null;
 }
 
 /**
@@ -6218,6 +6782,30 @@ export class Syslog extends $kinds.KindObject<
     | null;
   /** clustered-host-name. */
   get clusteredHostName(): boolean | null;
+  /** remote-servers. */
+  get remoteServers(): $kinds.Parts<SyslogRemoteServer>;
+}
+
+/**
+ * sys/syslog/remote-servers.
+ *
+ * Kind `sys/syslog/remote-servers`. Access: read.
+ */
+export class SyslogRemoteServer extends $kinds.KindObject<
+  "sys/syslog/remote-servers"
+> {
+  static readonly KIND: "sys/syslog/remote-servers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Syslog;
+  /** description. */
+  get description(): string | null;
+  /** host. */
+  get host(): string | null;
+  /** local-ip. */
+  get localIp(): string | null;
+  /** remote-port. */
+  get remotePort(): number | null;
 }
 
 /**
@@ -6441,6 +7029,28 @@ export class UrlDbUrlCategory extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** severity-level. */
   get severityLevel(): number | null;
+  /** urls. */
+  get urls(): $kinds.Parts<UrlDbUrlCategoryUrl>;
+}
+
+/**
+ * sys/url-db/url-category/urls.
+ *
+ * Kind `sys/url-db/url-category/urls`. Access: read.
+ */
+export class UrlDbUrlCategoryUrl extends $kinds.KindObject<
+  "sys/url-db/url-category/urls"
+> {
+  static readonly KIND: "sys/url-db/url-category/urls";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): UrlDbUrlCategory;
+  /** app-service. */
+  get appService(): ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** type. Default: `exact-match`. */
+  get type(): string | null;
 }
 
 /**

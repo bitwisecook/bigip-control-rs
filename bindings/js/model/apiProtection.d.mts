@@ -109,7 +109,7 @@ export class ProfileApiprotectionBlackWhiteList extends $kinds.KindObject<
   static readonly KIND:
     "api-protection/profile/apiprotection/black-white-lists";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileApiprotection;
   /** type. */
   get type(): $kinds.Word<"blacklist" | "whitelist"> | null;
@@ -125,7 +125,7 @@ export class ProfileApiprotectionPath extends $kinds.KindObject<
 > {
   static readonly KIND: "api-protection/profile/apiprotection/paths";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileApiprotection;
   /** active. */
   get active(): boolean | null;
@@ -158,7 +158,7 @@ export class ProfileApiprotectionRateLimitingConfig extends $kinds.KindObject<
   static readonly KIND:
     "api-protection/profile/apiprotection/rate-limiting-configs";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileApiprotection;
 }
 
@@ -173,7 +173,7 @@ export class ProfileApiprotectionRateLimitingKey extends $kinds.KindObject<
   static readonly KIND:
     "api-protection/profile/apiprotection/rate-limiting-keys";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileApiprotection;
 }
 
@@ -187,7 +187,7 @@ export class ProfileApiprotectionResponse extends $kinds.KindObject<
 > {
   static readonly KIND: "api-protection/profile/apiprotection/responses";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileApiprotection;
 }
 
@@ -201,7 +201,7 @@ export class ProfileApiprotectionServer extends $kinds.KindObject<
 > {
   static readonly KIND: "api-protection/profile/apiprotection/servers";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileApiprotection;
 }
 
@@ -247,7 +247,7 @@ export class RateLimitingConfigKey extends $kinds.KindObject<
 > {
   static readonly KIND: "api-protection/rate-limiting-config/keys";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RateLimitingConfig;
 }
 
@@ -309,7 +309,7 @@ export class ResponseHeader extends $kinds.KindObject<
 > {
   static readonly KIND: "api-protection/response/headers";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Response;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;

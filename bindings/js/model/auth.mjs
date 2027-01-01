@@ -30,6 +30,7 @@ export const {
   Source,
   Tacacs,
   User,
+  UserPartitionAccess,
 } = define([
   ["Auth", "auth", "refer", []],
   ["ApmAuth", "auth/apm-auth", "read", [
@@ -201,5 +202,9 @@ export const {
     ["shell", "shell", "text"],
     ["sessionLimit", "session-limit", "integer"],
     ["where", "where", "text"],
+    ["partitionAccess", "partition-access", "block-map", { to: ["auth/user/partition-access"], fixed: true }],
+  ]],
+  ["UserPartitionAccess", "auth/user/partition-access", "read", [
+    ["role", "role", "text"],
   ]],
 ]);

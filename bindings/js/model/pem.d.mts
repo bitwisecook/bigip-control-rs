@@ -65,6 +65,57 @@ export class ForwardingEndpoint extends $kinds.KindObject<
   get translateAddress(): boolean | null;
   /** translate-service. Default: `disabled`. */
   get translateService(): boolean | null;
+  /** persistence. */
+  get persistence(): ForwardingEndpointPersistence | null;
+}
+
+/**
+ * pem/forwarding-endpoint/persistence.
+ *
+ * Kind `pem/forwarding-endpoint/persistence`. Access: read.
+ */
+export class ForwardingEndpointPersistence extends $kinds.KindObject<
+  "pem/forwarding-endpoint/persistence"
+> {
+  static readonly KIND: "pem/forwarding-endpoint/persistence";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ForwardingEndpoint;
+  /** fallback. Default: `disabled`. */
+  get fallback():
+    | $kinds.Word<"destination-ip" | "disabled" | "source-ip">
+    | null;
+  /** type. Default: `disabled`. */
+  get type():
+    | $kinds.Word<"destination-ip" | "disabled" | "hash" | "source-ip">
+    | null;
+  /** hash-settings. */
+  get hashSettings(): ForwardingEndpointPersistenceHashSettings | null;
+}
+
+/**
+ * pem/forwarding-endpoint/persistence/hash-settings.
+ *
+ * Kind `pem/forwarding-endpoint/persistence/hash-settings`. Access: read.
+ */
+export class ForwardingEndpointPersistenceHashSettings
+  extends $kinds.KindObject<
+    "pem/forwarding-endpoint/persistence/hash-settings"
+  > {
+  static readonly KIND: "pem/forwarding-endpoint/persistence/hash-settings";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ForwardingEndpointPersistence;
+  /** algorithm. Default: `carp`. */
+  get algorithm(): string | null;
+  /** length. Default: `1024`. */
+  get length(): number | null;
+  /** offset. Default: `0`. */
+  get offset(): number | null;
+  /** source. Default: `uri`. */
+  get source(): $kinds.Word<"tcl-snippet" | "uri"> | null;
+  /** tcl-value. */
+  get tclValue(): string | null;
 }
 
 /**
@@ -81,6 +132,40 @@ export class GlobalSettingsAnalytics extends $kinds.KindObject<
   get mode(): boolean | null;
   /** subscriber-aware. Default: `disabled`. */
   get subscriberAware(): boolean | null;
+  /** logging. */
+  get logging(): GlobalSettingsAnalyticsLogging | null;
+}
+
+/**
+ * pem/global-settings/analytics/logging.
+ *
+ * Kind `pem/global-settings/analytics/logging`. Access: read.
+ */
+export class GlobalSettingsAnalyticsLogging extends $kinds.KindObject<
+  "pem/global-settings/analytics/logging"
+> {
+  static readonly KIND: "pem/global-settings/analytics/logging";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): GlobalSettingsAnalytics;
+  /** hsl. */
+  get hsl(): GlobalSettingsAnalyticsLoggingHsl | null;
+}
+
+/**
+ * pem/global-settings/analytics/logging/hsl.
+ *
+ * Kind `pem/global-settings/analytics/logging/hsl`. Access: read.
+ */
+export class GlobalSettingsAnalyticsLoggingHsl extends $kinds.KindObject<
+  "pem/global-settings/analytics/logging/hsl"
+> {
+  static readonly KIND: "pem/global-settings/analytics/logging/hsl";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): GlobalSettingsAnalyticsLogging;
+  /** endpoint-id. */
+  get endpointId(): string | null;
 }
 
 /**
@@ -213,6 +298,62 @@ export class GlobalSettingsSubscriberActivityLog extends $kinds.KindObject<
   get publisherName(): string | null;
   /** static-subscriber-ids. */
   get staticSubscriberIds(): $kinds.Links<Subscriber>;
+  /** dynamic-subscriber-ids. */
+  get dynamicSubscriberIds(): $kinds.Parts<
+    GlobalSettingsSubscriberActivityLogDynamicSubscriberId
+  >;
+  /** subscriber-ip-addresses. */
+  get subscriberIpAddresses(): $kinds.Parts<
+    GlobalSettingsSubscriberActivityLogSubscriberIpAddress
+  >;
+}
+
+/**
+ * pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids.
+ *
+ * Kind `pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids`. Access: read.
+ */
+export class GlobalSettingsSubscriberActivityLogDynamicSubscriberId
+  extends $kinds.KindObject<
+    "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids"
+  > {
+  static readonly KIND:
+    "pem/global-settings/subscriber-activity-log/dynamic-subscriber-ids";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): GlobalSettingsSubscriberActivityLog;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** globals. */
+  get globals(): string | null;
+}
+
+/**
+ * pem/global-settings/subscriber-activity-log/subscriber-ip-addresses.
+ *
+ * Kind `pem/global-settings/subscriber-activity-log/subscriber-ip-addresses`. Access: read.
+ */
+export class GlobalSettingsSubscriberActivityLogSubscriberIpAddress
+  extends $kinds.KindObject<
+    "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses"
+  > {
+  static readonly KIND:
+    "pem/global-settings/subscriber-activity-log/subscriber-ip-addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): GlobalSettingsSubscriberActivityLog;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** globals. */
+  get globals(): string | null;
 }
 
 /**
@@ -263,6 +404,30 @@ export class Irule extends $kinds.KindObject<
   get priority(): string | null;
   /** when. */
   get when(): string | null;
+  /** metadata. */
+  get metadata(): IruleMetadata | null;
+}
+
+/**
+ * pem/irule/metadata.
+ *
+ * Kind `pem/irule/metadata`. Access: read.
+ */
+export class IruleMetadata extends $kinds.KindObject<
+  "pem/irule/metadata"
+> {
+  static readonly KIND: "pem/irule/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Irule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): string | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -335,7 +500,7 @@ export class PolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "pem/policy/rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -373,6 +538,128 @@ export class PolicyRule extends $kinds.KindObject<
   get tcpOptimizationUplink(): string | null;
   /** flow-info-filters. */
   get flowInfoFilters(): $kinds.Parts<PolicyRuleFlowInfoFilter>;
+  /** dtos-tethering. */
+  get dtosTethering(): PolicyRuleDtosTethering | null;
+  /** forwarding. */
+  get forwarding(): PolicyRuleForwarding | null;
+  /** http-redirect. */
+  get httpRedirect(): PolicyRuleHttpRedirect | null;
+  /** insert-content. */
+  get insertContent(): PolicyRuleInsertContent | null;
+  /** modify-http-hdr. */
+  get modifyHttpHdr(): PolicyRuleModifyHttpHdr | null;
+  /** qoe-reporting. */
+  get qoeReporting(): PolicyRuleQoeReporting | null;
+  /** quota. */
+  get quota(): PolicyRuleQuota | null;
+  /** ran-congestion. */
+  get ranCongestion(): PolicyRuleRanCongestion | null;
+  /** reporting. */
+  get reporting(): PolicyRuleReporting | null;
+  /** classification-filters. */
+  get classificationFilters(): $kinds.Parts<PolicyRuleClassificationFilter>;
+  /** url-categorization-filters. */
+  get urlCategorizationFilters(): $kinds.Parts<
+    PolicyRuleUrlCategorizationFilter
+  >;
+  /** sfc-action. */
+  get sfcAction(): PolicyRuleSfcAction | null;
+}
+
+/**
+ * pem/policy/rules/classification-filters.
+ *
+ * Kind `pem/policy/rules/classification-filters`. Access: read.
+ */
+export class PolicyRuleClassificationFilter extends $kinds.KindObject<
+  "pem/policy/rules/classification-filters"
+> {
+  static readonly KIND: "pem/policy/rules/classification-filters";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** application. */
+  get application(): string | null;
+  /** category. */
+  get category(): string | null;
+  /** operation. Default: `match`. */
+  get operation(): $kinds.Word<"match" | "nomatch"> | null;
+}
+
+/**
+ * pem/policy/rules/dtos-tethering.
+ *
+ * Kind `pem/policy/rules/dtos-tethering`. Access: read.
+ */
+export class PolicyRuleDtosTethering extends $kinds.KindObject<
+  "pem/policy/rules/dtos-tethering"
+> {
+  static readonly KIND: "pem/policy/rules/dtos-tethering";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** dtos-detect. Default: `disabled`. */
+  get dtosDetect(): boolean | null;
+  /** tethering-detect. Default: `disabled`. */
+  get tetheringDetect(): boolean | null;
+  /** report. */
+  get report(): PolicyRuleDtosTetheringReport | null;
+}
+
+/**
+ * pem/policy/rules/dtos-tethering/report.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report`. Access: read.
+ */
+export class PolicyRuleDtosTetheringReport extends $kinds.KindObject<
+  "pem/policy/rules/dtos-tethering/report"
+> {
+  static readonly KIND: "pem/policy/rules/dtos-tethering/report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleDtosTethering;
+  /** dest. */
+  get dest(): PolicyRuleDtosTetheringReportDest | null;
+}
+
+/**
+ * pem/policy/rules/dtos-tethering/report/dest.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report/dest`. Access: read.
+ */
+export class PolicyRuleDtosTetheringReportDest extends $kinds.KindObject<
+  "pem/policy/rules/dtos-tethering/report/dest"
+> {
+  static readonly KIND: "pem/policy/rules/dtos-tethering/report/dest";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleDtosTetheringReport;
+  /** hsl. */
+  get hsl(): PolicyRuleDtosTetheringReportDestHsl | null;
+}
+
+/**
+ * pem/policy/rules/dtos-tethering/report/dest/hsl.
+ *
+ * Kind `pem/policy/rules/dtos-tethering/report/dest/hsl`. Access: read.
+ */
+export class PolicyRuleDtosTetheringReportDestHsl extends $kinds.KindObject<
+  "pem/policy/rules/dtos-tethering/report/dest/hsl"
+> {
+  static readonly KIND: "pem/policy/rules/dtos-tethering/report/dest/hsl";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleDtosTetheringReportDest;
+  /** format-script. */
+  get formatScript(): string | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
 }
 
 /**
@@ -385,7 +672,7 @@ export class PolicyRuleFlowInfoFilter extends $kinds.KindObject<
 > {
   static readonly KIND: "pem/policy/rules/flow-info-filters";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyRule;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -415,6 +702,458 @@ export class PolicyRuleFlowInfoFilter extends $kinds.KindObject<
   get srcPort(): number | null;
   /** ecn-detection. */
   get ecnDetection(): boolean | null;
+}
+
+/**
+ * pem/policy/rules/forwarding.
+ *
+ * Kind `pem/policy/rules/forwarding`. Access: read.
+ */
+export class PolicyRuleForwarding extends $kinds.KindObject<
+  "pem/policy/rules/forwarding"
+> {
+  static readonly KIND: "pem/policy/rules/forwarding";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** endpoint. */
+  get endpoint(): string | null;
+  /** fallback-action. Default: `drop`. */
+  get fallbackAction(): $kinds.Word<"drop" | "continue"> | null;
+  /** icap-type. Default: `none`. */
+  get icapType(): $kinds.Word<"request" | "response" | "both" | "none"> | null;
+  /** internal-virtual. */
+  get internalVirtual(): string | null;
+  /** type. Default: `none`. */
+  get type(): $kinds.Word<"icap" | "pool" | "route-to-network" | "none"> | null;
+}
+
+/**
+ * pem/policy/rules/http-redirect.
+ *
+ * Kind `pem/policy/rules/http-redirect`. Access: read.
+ */
+export class PolicyRuleHttpRedirect extends $kinds.KindObject<
+  "pem/policy/rules/http-redirect"
+> {
+  static readonly KIND: "pem/policy/rules/http-redirect";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** fallback-action. Default: `drop`. */
+  get fallbackAction(): $kinds.Word<"drop" | "continue"> | null;
+  /** redirect-url. */
+  get redirectUrl(): string | null;
+}
+
+/**
+ * pem/policy/rules/insert-content.
+ *
+ * Kind `pem/policy/rules/insert-content`. Access: read.
+ */
+export class PolicyRuleInsertContent extends $kinds.KindObject<
+  "pem/policy/rules/insert-content"
+> {
+  static readonly KIND: "pem/policy/rules/insert-content";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** duration. */
+  get duration(): number | null;
+  /** frequency. Default: `always`. */
+  get frequency(): $kinds.Word<"always" | "once" | "once-every"> | null;
+  /** position. Default: `append`. */
+  get position(): $kinds.Word<"append" | "prepend"> | null;
+  /** tag-name. */
+  get tagName(): string | null;
+  /** value-content. */
+  get valueContent(): string | null;
+  /** value-type. Default: `string`. */
+  get valueType(): string | null;
+}
+
+/**
+ * pem/policy/rules/modify-http-hdr.
+ *
+ * Kind `pem/policy/rules/modify-http-hdr`. Access: read.
+ */
+export class PolicyRuleModifyHttpHdr extends $kinds.KindObject<
+  "pem/policy/rules/modify-http-hdr"
+> {
+  static readonly KIND: "pem/policy/rules/modify-http-hdr";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** name. */
+  get nameValue(): string | null;
+  /** operation. Default: `none`. */
+  get operation(): $kinds.Word<"insert" | "none" | "remove"> | null;
+  /** value-content. */
+  get valueContent(): string | null;
+  /** value-type. Default: `string`. */
+  get valueType(): string | null;
+}
+
+/**
+ * pem/policy/rules/qoe-reporting.
+ *
+ * Kind `pem/policy/rules/qoe-reporting`. Access: read.
+ */
+export class PolicyRuleQoeReporting extends $kinds.KindObject<
+  "pem/policy/rules/qoe-reporting"
+> {
+  static readonly KIND: "pem/policy/rules/qoe-reporting";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** dest. */
+  get dest(): PolicyRuleQoeReportingDest | null;
+}
+
+/**
+ * pem/policy/rules/qoe-reporting/dest.
+ *
+ * Kind `pem/policy/rules/qoe-reporting/dest`. Access: read.
+ */
+export class PolicyRuleQoeReportingDest extends $kinds.KindObject<
+  "pem/policy/rules/qoe-reporting/dest"
+> {
+  static readonly KIND: "pem/policy/rules/qoe-reporting/dest";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleQoeReporting;
+  /** hsl. */
+  get hsl(): PolicyRuleQoeReportingDestHsl | null;
+}
+
+/**
+ * pem/policy/rules/qoe-reporting/dest/hsl.
+ *
+ * Kind `pem/policy/rules/qoe-reporting/dest/hsl`. Access: read.
+ */
+export class PolicyRuleQoeReportingDestHsl extends $kinds.KindObject<
+  "pem/policy/rules/qoe-reporting/dest/hsl"
+> {
+  static readonly KIND: "pem/policy/rules/qoe-reporting/dest/hsl";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleQoeReportingDest;
+  /** format-script. */
+  get formatScript(): string | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
+}
+
+/**
+ * pem/policy/rules/quota.
+ *
+ * Kind `pem/policy/rules/quota`. Access: read.
+ */
+export class PolicyRuleQuota extends $kinds.KindObject<
+  "pem/policy/rules/quota"
+> {
+  static readonly KIND: "pem/policy/rules/quota";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** rating-group. */
+  get ratingGroup(): string | null;
+  /** reporting-level. Default: `rating-group`. */
+  get reportingLevel(): $kinds.Word<"rating-group" | "service-id"> | null;
+}
+
+/**
+ * pem/policy/rules/ran-congestion.
+ *
+ * Kind `pem/policy/rules/ran-congestion`. Access: read.
+ */
+export class PolicyRuleRanCongestion extends $kinds.KindObject<
+  "pem/policy/rules/ran-congestion"
+> {
+  static readonly KIND: "pem/policy/rules/ran-congestion";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** detect. Default: `disabled`. */
+  get detect(): boolean | null;
+  /** lowerthreshold-bw. Default: `1000`. */
+  get lowerthresholdBw(): number | null;
+  /** report. */
+  get report(): PolicyRuleRanCongestionReport | null;
+}
+
+/**
+ * pem/policy/rules/ran-congestion/report.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report`. Access: read.
+ */
+export class PolicyRuleRanCongestionReport extends $kinds.KindObject<
+  "pem/policy/rules/ran-congestion/report"
+> {
+  static readonly KIND: "pem/policy/rules/ran-congestion/report";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleRanCongestion;
+  /** dest. */
+  get dest(): PolicyRuleRanCongestionReportDest | null;
+}
+
+/**
+ * pem/policy/rules/ran-congestion/report/dest.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report/dest`. Access: read.
+ */
+export class PolicyRuleRanCongestionReportDest extends $kinds.KindObject<
+  "pem/policy/rules/ran-congestion/report/dest"
+> {
+  static readonly KIND: "pem/policy/rules/ran-congestion/report/dest";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleRanCongestionReport;
+  /** hsl. */
+  get hsl(): PolicyRuleRanCongestionReportDestHsl | null;
+}
+
+/**
+ * pem/policy/rules/ran-congestion/report/dest/hsl.
+ *
+ * Kind `pem/policy/rules/ran-congestion/report/dest/hsl`. Access: read.
+ */
+export class PolicyRuleRanCongestionReportDestHsl extends $kinds.KindObject<
+  "pem/policy/rules/ran-congestion/report/dest/hsl"
+> {
+  static readonly KIND: "pem/policy/rules/ran-congestion/report/dest/hsl";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleRanCongestionReportDest;
+  /** format-script. */
+  get formatScript(): string | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
+}
+
+/**
+ * pem/policy/rules/reporting.
+ *
+ * Kind `pem/policy/rules/reporting`. Access: read.
+ */
+export class PolicyRuleReporting extends $kinds.KindObject<
+  "pem/policy/rules/reporting"
+> {
+  static readonly KIND: "pem/policy/rules/reporting";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** granularity. Default: `session`. */
+  get granularity(): $kinds.Word<"flow" | "session" | "transaction"> | null;
+  /** interval. */
+  get interval(): number | null;
+  /** dest. */
+  get dest(): PolicyRuleReportingDest | null;
+  /** transaction. */
+  get transaction(): PolicyRuleReportingTransaction | null;
+  /** volume. */
+  get volume(): $kinds.Parts<PolicyRuleReportingVolume>;
+}
+
+/**
+ * pem/policy/rules/reporting/dest.
+ *
+ * Kind `pem/policy/rules/reporting/dest`. Access: read.
+ */
+export class PolicyRuleReportingDest extends $kinds.KindObject<
+  "pem/policy/rules/reporting/dest"
+> {
+  static readonly KIND: "pem/policy/rules/reporting/dest";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleReporting;
+  /** gx. */
+  get gx(): PolicyRuleReportingDestGx | null;
+  /** hsl. */
+  get hsl(): PolicyRuleReportingDestHsl | null;
+  /** radius-accounting. */
+  get radiusAccounting(): PolicyRuleReportingDestRadiusAccounting | null;
+  /** sd. */
+  get sd(): PolicyRuleReportingDestSd | null;
+}
+
+/**
+ * pem/policy/rules/reporting/dest/gx.
+ *
+ * Kind `pem/policy/rules/reporting/dest/gx`. Access: read.
+ */
+export class PolicyRuleReportingDestGx extends $kinds.KindObject<
+  "pem/policy/rules/reporting/dest/gx"
+> {
+  static readonly KIND: "pem/policy/rules/reporting/dest/gx";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleReportingDest;
+  /** application-reporting. Default: `disabled`. */
+  get applicationReporting(): boolean | null;
+  /** monitoring-key. */
+  get monitoringKey(): string | null;
+}
+
+/**
+ * pem/policy/rules/reporting/dest/hsl.
+ *
+ * Kind `pem/policy/rules/reporting/dest/hsl`. Access: read.
+ */
+export class PolicyRuleReportingDestHsl extends $kinds.KindObject<
+  "pem/policy/rules/reporting/dest/hsl"
+> {
+  static readonly KIND: "pem/policy/rules/reporting/dest/hsl";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleReportingDest;
+  /** flow-reporting-fields. */
+  get flowReportingFields(): readonly string[] | null;
+  /** format-script. */
+  get formatScript(): string | null;
+  /** publisher. */
+  get publisher(): string | null;
+  /** session-reporting-fields. */
+  get sessionReportingFields(): readonly string[] | null;
+  /** transaction-reporting-fields. */
+  get transactionReportingFields(): readonly string[] | null;
+}
+
+/**
+ * pem/policy/rules/reporting/dest/radius-accounting.
+ *
+ * Kind `pem/policy/rules/reporting/dest/radius-accounting`. Access: read.
+ */
+export class PolicyRuleReportingDestRadiusAccounting extends $kinds.KindObject<
+  "pem/policy/rules/reporting/dest/radius-accounting"
+> {
+  static readonly KIND: "pem/policy/rules/reporting/dest/radius-accounting";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleReportingDest;
+  /** radius-aaa-virtual. */
+  get radiusAaaVirtual(): string | null;
+}
+
+/**
+ * pem/policy/rules/reporting/dest/sd.
+ *
+ * Kind `pem/policy/rules/reporting/dest/sd`. Access: read.
+ */
+export class PolicyRuleReportingDestSd extends $kinds.KindObject<
+  "pem/policy/rules/reporting/dest/sd"
+> {
+  static readonly KIND: "pem/policy/rules/reporting/dest/sd";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleReportingDest;
+  /** application-reporting. Default: `disabled`. */
+  get applicationReporting(): boolean | null;
+  /** monitoring-key. */
+  get monitoringKey(): string | null;
+}
+
+/**
+ * pem/policy/rules/reporting/transaction.
+ *
+ * Kind `pem/policy/rules/reporting/transaction`. Access: read.
+ */
+export class PolicyRuleReportingTransaction extends $kinds.KindObject<
+  "pem/policy/rules/reporting/transaction"
+> {
+  static readonly KIND: "pem/policy/rules/reporting/transaction";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleReporting;
+  /** http. */
+  get http(): PolicyRuleReportingTransactionHttp | null;
+}
+
+/**
+ * pem/policy/rules/reporting/transaction/http.
+ *
+ * Kind `pem/policy/rules/reporting/transaction/http`. Access: read.
+ */
+export class PolicyRuleReportingTransactionHttp extends $kinds.KindObject<
+  "pem/policy/rules/reporting/transaction/http"
+> {
+  static readonly KIND: "pem/policy/rules/reporting/transaction/http";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleReportingTransaction;
+  /** hostname-len. Default: `0`. */
+  get hostnameLen(): number | null;
+  /** uri-len. Default: `256`. */
+  get uriLen(): number | null;
+  /** user-agent-len. Default: `0`. */
+  get userAgentLen(): number | null;
+}
+
+/**
+ * pem/policy/rules/reporting/volume.
+ *
+ * Kind `pem/policy/rules/reporting/volume`. Access: read.
+ */
+export class PolicyRuleReportingVolume extends $kinds.KindObject<
+  "pem/policy/rules/reporting/volume"
+> {
+  static readonly KIND: "pem/policy/rules/reporting/volume";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRuleReporting;
+  /** downlink. */
+  get downlink(): number | null;
+  /** total. */
+  get total(): number | null;
+  /** uplink. */
+  get uplink(): number | null;
+}
+
+/**
+ * pem/policy/rules/sfc-action.
+ *
+ * Kind `pem/policy/rules/sfc-action`. Access: read.
+ */
+export class PolicyRuleSfcAction extends $kinds.KindObject<
+  "pem/policy/rules/sfc-action"
+> {
+  static readonly KIND: "pem/policy/rules/sfc-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** metadata-template. */
+  get metadataTemplate(): string | null;
+  /** path-name. */
+  get pathName(): string | null;
+}
+
+/**
+ * pem/policy/rules/url-categorization-filters.
+ *
+ * Kind `pem/policy/rules/url-categorization-filters`. Access: read.
+ */
+export class PolicyRuleUrlCategorizationFilter extends $kinds.KindObject<
+  "pem/policy/rules/url-categorization-filters"
+> {
+  static readonly KIND: "pem/policy/rules/url-categorization-filters";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** operation. Default: `match`. */
+  get operation(): $kinds.Word<"match" | "nomatch"> | null;
+  /** url-category. */
+  get urlCategory(): string | null;
+  /** category. */
+  get category(): string | null;
 }
 
 /**
@@ -463,6 +1202,26 @@ export class ProfileDiameterEndpoint extends $kinds.KindObject<
   get gySessionIdPrefix(): string | null;
   /** sd-session-id-prefix. */
   get sdSessionIdPrefix(): string | null;
+  /** fatal-grace-time. */
+  get fatalGraceTime(): ProfileDiameterEndpointFatalGraceTime | null;
+}
+
+/**
+ * pem/profile/diameter-endpoint/fatal-grace-time.
+ *
+ * Kind `pem/profile/diameter-endpoint/fatal-grace-time`. Access: read.
+ */
+export class ProfileDiameterEndpointFatalGraceTime extends $kinds.KindObject<
+  "pem/profile/diameter-endpoint/fatal-grace-time"
+> {
+  static readonly KIND: "pem/profile/diameter-endpoint/fatal-grace-time";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDiameterEndpoint;
+  /** enabled. Default: `yes`. */
+  get enabled(): boolean | null;
+  /** time. Default: `500`. */
+  get time(): number | null;
 }
 
 /**
@@ -573,6 +1332,28 @@ export class ProfileSubscriberMgmt extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** sess-creation-from-server-side. Default: `enabled`. */
   get sessCreationFromServerSide(): boolean | null;
+  /** dhcp-lease-query. */
+  get dhcpLeaseQuery(): ProfileSubscriberMgmtDhcpLeaseQuery | null;
+}
+
+/**
+ * pem/profile/subscriber-mgmt/dhcp-lease-query.
+ *
+ * Kind `pem/profile/subscriber-mgmt/dhcp-lease-query`. Access: read.
+ */
+export class ProfileSubscriberMgmtDhcpLeaseQuery extends $kinds.KindObject<
+  "pem/profile/subscriber-mgmt/dhcp-lease-query"
+> {
+  static readonly KIND: "pem/profile/subscriber-mgmt/dhcp-lease-query";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileSubscriberMgmt;
+  /** enabled. */
+  get enabled(): boolean | null;
+  /** vs-name. */
+  get vsName(): $ltm.Virtual | null;
+  /** The full path that `vsName` gives, also if the load did not read the object. */
+  get vsNameName(): string | null;
 }
 
 /**
@@ -654,6 +1435,90 @@ export class ProtocolProfileGx extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** subscriber-id. */
+  get subscriberId(): ProtocolProfileGxSubscriberId | null;
+  /** messages. */
+  get messages(): $kinds.Parts<ProtocolProfileGxMessage>;
+}
+
+/**
+ * pem/protocol/profile/gx/messages.
+ *
+ * Kind `pem/protocol/profile/gx/messages`. Access: read.
+ */
+export class ProtocolProfileGxMessage extends $kinds.KindObject<
+  "pem/protocol/profile/gx/messages"
+> {
+  static readonly KIND: "pem/protocol/profile/gx/messages";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolProfileGx;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** direction. Default: `any`. */
+  get direction(): $kinds.Word<"any" | "in" | "out"> | null;
+  /** message-type. Default: `ccr-i`. */
+  get messageType():
+    | $kinds.Word<
+      "ccr-i" | "cca-i" | "ccr-u" | "cca-u" | "ccr-t" | "rar" | "raa"
+    >
+    | null;
+  /** avps. */
+  get avps(): $kinds.Parts<ProtocolProfileGxMessageAvp>;
+}
+
+/**
+ * pem/protocol/profile/gx/messages/avps.
+ *
+ * Kind `pem/protocol/profile/gx/messages/avps`. Access: read.
+ */
+export class ProtocolProfileGxMessageAvp extends $kinds.KindObject<
+  "pem/protocol/profile/gx/messages/avps"
+> {
+  static readonly KIND: "pem/protocol/profile/gx/messages/avps";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolProfileGxMessage;
+  /** default. */
+  get default(): string | null;
+  /** diameter-avp. */
+  get diameterAvp(): string | null;
+  /** flag-mandatory. */
+  get flagMandatory(): boolean | null;
+  /** flag-protected. */
+  get flagProtected(): boolean | null;
+  /** flag-vendor-specific. */
+  get flagVendorSpecific(): boolean | null;
+  /** interim-message-include. */
+  get interimMessageInclude(): boolean | null;
+  /** parent-label. */
+  get parentLabel(): string | null;
+  /** reporting-message-include. */
+  get reportingMessageInclude(): boolean | null;
+  /** subscriber-attr. */
+  get subscriberAttr(): string | null;
+}
+
+/**
+ * pem/protocol/profile/gx/subscriber-id.
+ *
+ * Kind `pem/protocol/profile/gx/subscriber-id`. Access: read.
+ */
+export class ProtocolProfileGxSubscriberId extends $kinds.KindObject<
+  "pem/protocol/profile/gx/subscriber-id"
+> {
+  static readonly KIND: "pem/protocol/profile/gx/subscriber-id";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolProfileGx;
+  /** avp. */
+  get avp(): string | null;
+  /** type. Default: `e164`. */
+  get type(): $kinds.Word<"e164" | "imsi" | "nai" | "private"> | null;
+  /** type-avp. */
+  get typeAvp(): string | null;
 }
 
 /**
@@ -680,6 +1545,86 @@ export class ProtocolProfileRadius extends $kinds.KindObject<
   get subscriberIdType():
     | $kinds.Word<"e164" | "imsi" | "nai" | "private">
     | null;
+  /** messages. */
+  get messages(): $kinds.Parts<ProtocolProfileRadiusMessage>;
+  /** subscriber-id. */
+  get subscriberId(): $kinds.Parts<ProtocolProfileRadiusSubscriberId>;
+}
+
+/**
+ * pem/protocol/profile/radius/messages.
+ *
+ * Kind `pem/protocol/profile/radius/messages`. Access: read.
+ */
+export class ProtocolProfileRadiusMessage extends $kinds.KindObject<
+  "pem/protocol/profile/radius/messages"
+> {
+  static readonly KIND: "pem/protocol/profile/radius/messages";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolProfileRadius;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** direction. Default: `any`. */
+  get direction(): $kinds.Word<"any" | "in" | "out"> | null;
+  /** message-type. Default: `acct-req-start`. */
+  get messageType():
+    | $kinds.Word<
+      "acct-req-start" | "acct-req-stop" | "acct-req-interim-update"
+    >
+    | null;
+  /** avps. */
+  get avps(): $kinds.Parts<ProtocolProfileRadiusMessageAvp>;
+}
+
+/**
+ * pem/protocol/profile/radius/messages/avps.
+ *
+ * Kind `pem/protocol/profile/radius/messages/avps`. Access: read.
+ */
+export class ProtocolProfileRadiusMessageAvp extends $kinds.KindObject<
+  "pem/protocol/profile/radius/messages/avps"
+> {
+  static readonly KIND: "pem/protocol/profile/radius/messages/avps";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolProfileRadiusMessage;
+  /** default. */
+  get default(): string | null;
+  /** ingress-op. */
+  get ingressOp(): $kinds.Word<"import"> | null;
+  /** radius-avp. */
+  get radiusAvp(): string | null;
+  /** subscriber-attr. */
+  get subscriberAttr(): string | null;
+}
+
+/**
+ * pem/protocol/profile/radius/subscriber-id.
+ *
+ * Kind `pem/protocol/profile/radius/subscriber-id`. Access: read.
+ */
+export class ProtocolProfileRadiusSubscriberId extends $kinds.KindObject<
+  "pem/protocol/profile/radius/subscriber-id"
+> {
+  static readonly KIND: "pem/protocol/profile/radius/subscriber-id";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolProfileRadius;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** order. */
+  get order(): number | null;
+  /** prefix. */
+  get prefix(): string | null;
+  /** radius-avp. */
+  get radiusAvp(): string | null;
+  /** suffix. */
+  get suffix(): string | null;
 }
 
 /**
@@ -766,6 +1711,110 @@ export class QuotaMgmtRatingGroup extends $kinds.KindObject<
   get defaultBreachAction():
     | $kinds.Word<"terminate" | "allow" | "redirect">
     | null;
+  /** default-quota. */
+  get defaultQuota(): QuotaMgmtRatingGroupDefaultQuota | null;
+  /** initial-quota-request. */
+  get initialQuotaRequest(): QuotaMgmtRatingGroupInitialQuotaRequest | null;
+}
+
+/**
+ * pem/quota-mgmt/rating-group/default-quota.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota`. Access: read.
+ */
+export class QuotaMgmtRatingGroupDefaultQuota extends $kinds.KindObject<
+  "pem/quota-mgmt/rating-group/default-quota"
+> {
+  static readonly KIND: "pem/quota-mgmt/rating-group/default-quota";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): QuotaMgmtRatingGroup;
+  /** interval. */
+  get interval(): number | null;
+  /** time. */
+  get time(): $kinds.Parts<QuotaMgmtRatingGroupDefaultQuotaTime>;
+  /** volume. */
+  get volume(): $kinds.Parts<QuotaMgmtRatingGroupDefaultQuotaVolume>;
+}
+
+/**
+ * pem/quota-mgmt/rating-group/default-quota/time.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota/time`. Access: read.
+ */
+export class QuotaMgmtRatingGroupDefaultQuotaTime extends $kinds.KindObject<
+  "pem/quota-mgmt/rating-group/default-quota/time"
+> {
+  static readonly KIND: "pem/quota-mgmt/rating-group/default-quota/time";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): QuotaMgmtRatingGroupDefaultQuota;
+  /** consumption-time. Default: `0`. */
+  get consumptionTime(): number | null;
+  /** usage-time. Default: `0`. */
+  get usageTime(): number | null;
+}
+
+/**
+ * pem/quota-mgmt/rating-group/default-quota/volume.
+ *
+ * Kind `pem/quota-mgmt/rating-group/default-quota/volume`. Access: read.
+ */
+export class QuotaMgmtRatingGroupDefaultQuotaVolume extends $kinds.KindObject<
+  "pem/quota-mgmt/rating-group/default-quota/volume"
+> {
+  static readonly KIND: "pem/quota-mgmt/rating-group/default-quota/volume";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): QuotaMgmtRatingGroupDefaultQuota;
+  /** input-octets. Default: `0`. */
+  get inputOctets(): number | null;
+  /** output-octets. Default: `0`. */
+  get outputOctets(): number | null;
+  /** total-octets. Default: `0`. */
+  get totalOctets(): number | null;
+}
+
+/**
+ * pem/quota-mgmt/rating-group/initial-quota-request.
+ *
+ * Kind `pem/quota-mgmt/rating-group/initial-quota-request`. Access: read.
+ */
+export class QuotaMgmtRatingGroupInitialQuotaRequest extends $kinds.KindObject<
+  "pem/quota-mgmt/rating-group/initial-quota-request"
+> {
+  static readonly KIND: "pem/quota-mgmt/rating-group/initial-quota-request";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): QuotaMgmtRatingGroup;
+  /** time. Default: `0`. */
+  get time(): number | null;
+  /** interval. */
+  get interval(): number | null;
+  /** volume. */
+  get volume(): $kinds.Parts<QuotaMgmtRatingGroupInitialQuotaRequestVolume>;
+}
+
+/**
+ * pem/quota-mgmt/rating-group/initial-quota-request/volume.
+ *
+ * Kind `pem/quota-mgmt/rating-group/initial-quota-request/volume`. Access: read.
+ */
+export class QuotaMgmtRatingGroupInitialQuotaRequestVolume
+  extends $kinds.KindObject<
+    "pem/quota-mgmt/rating-group/initial-quota-request/volume"
+  > {
+  static readonly KIND:
+    "pem/quota-mgmt/rating-group/initial-quota-request/volume";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): QuotaMgmtRatingGroupInitialQuotaRequest;
+  /** input-octets. Default: `0`. */
+  get inputOctets(): number | null;
+  /** output-octets. Default: `0`. */
+  get outputOctets(): number | null;
+  /** total-octets. Default: `0`. */
+  get totalOctets(): number | null;
 }
 
 /**
@@ -810,6 +1859,44 @@ export class ServiceChainEndpoint extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** service-endpoints. */
+  get serviceEndpoints(): $kinds.Parts<ServiceChainEndpointServiceEndpoint>;
+}
+
+/**
+ * pem/service-chain-endpoint/service-endpoints.
+ *
+ * Kind `pem/service-chain-endpoint/service-endpoints`. Access: read.
+ */
+export class ServiceChainEndpointServiceEndpoint extends $kinds.KindObject<
+  "pem/service-chain-endpoint/service-endpoints"
+> {
+  static readonly KIND: "pem/service-chain-endpoint/service-endpoints";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ServiceChainEndpoint;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** from-vlan. */
+  get fromVlan(): $net.TunnelsTunnel | $net.Vlan | $net.VlanGroup | null;
+  /** The full path that `fromVlan` gives, also if the load did not read the object. */
+  get fromVlanName(): string | null;
+  /** order. Default: `0`. */
+  get order(): number | null;
+  /** service-option. Default: `optional`. */
+  get serviceOption(): $kinds.Word<"optional" | "mandatory"> | null;
+  /** steering-policy. */
+  get steeringPolicy(): string | null;
+  /** icap-type. */
+  get icapType(): $kinds.Word<"request" | "response" | "both" | "none"> | null;
+  /** internal-virtual. */
+  get internalVirtual(): string | null;
+  /** to-endpoint. */
+  get toEndpoint(): ForwardingEndpoint | null;
+  /** The full path that `toEndpoint` gives, also if the load did not read the object. */
+  get toEndpointName(): string | null;
 }
 
 /**

@@ -439,7 +439,7 @@ export class RemoteRoleRoleInfo extends $kinds.KindObject<
 > {
   static readonly KIND: "auth/remote-role/role-info";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RemoteRole;
   /** attribute. */
   get attribute(): string | null;
@@ -638,4 +638,22 @@ export class User extends $kinds.KindObject<
   get sessionLimit(): number | null;
   /** where. */
   get where(): string | null;
+  /** partition-access. */
+  get partitionAccess(): $kinds.Parts<UserPartitionAccess>;
+}
+
+/**
+ * auth/user/partition-access.
+ *
+ * Kind `auth/user/partition-access`. Access: read.
+ */
+export class UserPartitionAccess extends $kinds.KindObject<
+  "auth/user/partition-access"
+> {
+  static readonly KIND: "auth/user/partition-access";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): User;
+  /** role. Default: `admin`. */
+  get role(): string | null;
 }

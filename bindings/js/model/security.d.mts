@@ -69,6 +69,110 @@ export class AnalyticsSettings extends $kinds.KindObject<
   get ipReputationCollectStats(): string | null;
   /** sip-collect-stats. Default: `enabled`. */
   get sipCollectStats(): string | null;
+  /** acl-rules. */
+  get aclRules(): AnalyticsSettingsAclRules | null;
+  /** dns. */
+  get dns(): AnalyticsSettingsDns | null;
+  /** dos-l2-l4. */
+  get dosL2L4(): AnalyticsSettingsDosL2L4 | null;
+  /** l3-l4-errors. */
+  get l3L4Errors(): AnalyticsSettingsL3L4Errors | null;
+  /** stale-rules. */
+  get staleRules(): AnalyticsSettingsStaleRules | null;
+}
+
+/**
+ * security/analytics/settings/acl-rules.
+ *
+ * Kind `security/analytics/settings/acl-rules`. Access: read.
+ */
+export class AnalyticsSettingsAclRules extends $kinds.KindObject<
+  "security/analytics/settings/acl-rules"
+> {
+  static readonly KIND: "security/analytics/settings/acl-rules";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AnalyticsSettings;
+  /** collect-client-ip. Default: `enabled`. */
+  get collectClientIp(): boolean | null;
+  /** collect-client-port. Default: `disabled`. */
+  get collectClientPort(): boolean | null;
+  /** collect-dest-ip. Default: `enabled`. */
+  get collectDestIp(): boolean | null;
+  /** collect-dest-port. Default: `enabled`. */
+  get collectDestPort(): boolean | null;
+  /** collect-server-side-stats. Default: `disabled`. */
+  get collectServerSideStats(): boolean | null;
+}
+
+/**
+ * security/analytics/settings/dns.
+ *
+ * Kind `security/analytics/settings/dns`. Access: read.
+ */
+export class AnalyticsSettingsDns extends $kinds.KindObject<
+  "security/analytics/settings/dns"
+> {
+  static readonly KIND: "security/analytics/settings/dns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AnalyticsSettings;
+  /** collect-client-ip. Default: `enabled`. */
+  get collectClientIp(): boolean | null;
+  /** collect-destination-ip. */
+  get collectDestinationIp(): string | null;
+}
+
+/**
+ * security/analytics/settings/dos-l2-l4.
+ *
+ * Kind `security/analytics/settings/dos-l2-l4`. Access: read.
+ */
+export class AnalyticsSettingsDosL2L4 extends $kinds.KindObject<
+  "security/analytics/settings/dos-l2-l4"
+> {
+  static readonly KIND: "security/analytics/settings/dos-l2-l4";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AnalyticsSettings;
+  /** collect-client-ip. Default: `enabled`. */
+  get collectClientIp(): boolean | null;
+  /** collect-dest-geo. Default: `enabled`. */
+  get collectDestGeo(): string | null;
+}
+
+/**
+ * security/analytics/settings/l3-l4-errors.
+ *
+ * Kind `security/analytics/settings/l3-l4-errors`. Access: read.
+ */
+export class AnalyticsSettingsL3L4Errors extends $kinds.KindObject<
+  "security/analytics/settings/l3-l4-errors"
+> {
+  static readonly KIND: "security/analytics/settings/l3-l4-errors";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AnalyticsSettings;
+  /** collect-client-ip. Default: `enabled`. */
+  get collectClientIp(): boolean | null;
+  /** collect-dest-ip. Default: `enabled`. */
+  get collectDestIp(): boolean | null;
+}
+
+/**
+ * security/analytics/settings/stale-rules.
+ *
+ * Kind `security/analytics/settings/stale-rules`. Access: read.
+ */
+export class AnalyticsSettingsStaleRules extends $kinds.KindObject<
+  "security/analytics/settings/stale-rules"
+> {
+  static readonly KIND: "security/analytics/settings/stale-rules";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AnalyticsSettings;
+  /** collect. Default: `disabled`. */
+  get collect(): boolean | null;
 }
 
 /**
@@ -199,6 +303,1294 @@ export class AntiFraudProfile extends $kinds.KindObject<
   get referrerInfoHeader(): string | null;
   /** risk-engine-path. */
   get riskEnginePath(): string | null;
+  /** auto-transactions. */
+  get autoTransactions(): AntiFraudProfileAutoTransactions | null;
+  /** blocking-page. */
+  get blockingPage(): AntiFraudProfileBlockingPage | null;
+  /** cookies. */
+  get cookies(): AntiFraudProfileCookies | null;
+  /** debug. */
+  get debug(): AntiFraudProfileDebug | null;
+  /** fingerprint. */
+  get fingerprint(): AntiFraudProfileFingerprint | null;
+  /** forensic. */
+  get forensic(): AntiFraudProfileForensic | null;
+  /** inject-main-javascript. */
+  get injectMainJavascript(): $kinds.Parts<
+    AntiFraudProfileInjectMainJavascript
+  >;
+  /** malware. */
+  get malware(): AntiFraudProfileMalware | null;
+  /** mobilesafe. */
+  get mobilesafe(): AntiFraudProfileMobilesafe | null;
+  /** phishing. */
+  get phishing(): AntiFraudProfilePhishing | null;
+  /** rules. */
+  get rules(): AntiFraudProfileRules | null;
+  /** urls. */
+  get urls(): $kinds.Parts<AntiFraudProfileUrl>;
+  /** app-layer-encryption. */
+  get appLayerEncryption(): AntiFraudProfileAppLayerEncryption | null;
+}
+
+/**
+ * security/anti-fraud/profile/app-layer-encryption.
+ *
+ * Kind `security/anti-fraud/profile/app-layer-encryption`. Access: read.
+ */
+export class AntiFraudProfileAppLayerEncryption extends $kinds.KindObject<
+  "security/anti-fraud/profile/app-layer-encryption"
+> {
+  static readonly KIND: "security/anti-fraud/profile/app-layer-encryption";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** fail-open. */
+  get failOpen(): boolean | null;
+}
+
+/**
+ * security/anti-fraud/profile/auto-transactions.
+ *
+ * Kind `security/anti-fraud/profile/auto-transactions`. Access: read.
+ */
+export class AntiFraudProfileAutoTransactions extends $kinds.KindObject<
+  "security/anti-fraud/profile/auto-transactions"
+> {
+  static readonly KIND: "security/anti-fraud/profile/auto-transactions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** bot-score. Default: `50`. */
+  get botScore(): number | null;
+  /** click-score. Default: `40`. */
+  get clickScore(): number | null;
+  /** integrity-fail-score. Default: `50`. */
+  get integrityFailScore(): number | null;
+  /** min-mouse-move-count. Default: `5`. */
+  get minMouseMoveCount(): number | null;
+  /** min-mouse-over-count. Default: `2`. */
+  get minMouseOverCount(): number | null;
+  /** min-report-score. Default: `50`. */
+  get minReportScore(): number | null;
+  /** min-time-to-request. Default: `2`. */
+  get minTimeToRequest(): number | null;
+  /** not-human-score. Default: `25`. */
+  get notHumanScore(): number | null;
+  /** score-tampered-cookie. Default: `50`. */
+  get scoreTamperedCookie(): number | null;
+  /** tampered-cookie-score. Default: `50`. */
+  get tamperedCookieScore(): number | null;
+  /** time-fail-score. Default: `20`. */
+  get timeFailScore(): number | null;
+  /** strong-integrity. */
+  get strongIntegrity(): AntiFraudProfileAutoTransactionsStrongIntegrity | null;
+}
+
+/**
+ * security/anti-fraud/profile/auto-transactions/strong-integrity.
+ *
+ * Kind `security/anti-fraud/profile/auto-transactions/strong-integrity`. Access: read.
+ */
+export class AntiFraudProfileAutoTransactionsStrongIntegrity
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/auto-transactions/strong-integrity"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/auto-transactions/strong-integrity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileAutoTransactions;
+  /** hide-encrypted-parameters. Default: `disabled`. */
+  get hideEncryptedParameters(): boolean | null;
+  /** parameter. Default: `strongintegrity`. */
+  get parameter(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/blocking-page.
+ *
+ * Kind `security/anti-fraud/profile/blocking-page`. Access: read.
+ */
+export class AntiFraudProfileBlockingPage extends $kinds.KindObject<
+  "security/anti-fraud/profile/blocking-page"
+> {
+  static readonly KIND: "security/anti-fraud/profile/blocking-page";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** response-body. */
+  get responseBody(): string | null;
+  /** response-headers. */
+  get responseHeaders(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/cookies.
+ *
+ * Kind `security/anti-fraud/profile/cookies`. Access: read.
+ */
+export class AntiFraudProfileCookies extends $kinds.KindObject<
+  "security/anti-fraud/profile/cookies"
+> {
+  static readonly KIND: "security/anti-fraud/profile/cookies";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** application. */
+  get application(): readonly string[] | null;
+  /** client-side. Default: `jtyrewtazq`. */
+  get clientSide(): string | null;
+  /** client-side-lifetime. Default: `43200`. */
+  get clientSideLifetime(): number | "session" | null;
+  /** components-state. Default: `blsoap`. */
+  get componentsState(): string | null;
+  /** components-state-lifetime. Default: `0`. */
+  get componentsStateLifetime(): number | "session" | null;
+  /** components-state-removal-protection. Default: `enabled`. */
+  get componentsStateRemovalProtection(): boolean | null;
+  /** encryption-disabled. Default: `RBSENB`. */
+  get encryptionDisabled(): string | null;
+  /** encryption-disabled-lifetime. Default: `0`. */
+  get encryptionDisabledLifetime(): number | "session" | null;
+  /** encryption-disabled-removal-protection. Default: `enabled`. */
+  get encryptionDisabledRemovalProtection(): boolean | null;
+  /** fingerprint. Default: `xnnOiqv`. */
+  get fingerprint(): string | null;
+  /** fingerprint-lifetime. Default: `1440`. */
+  get fingerprintLifetime(): number | "session" | null;
+  /** fingerprint-removal-protection. Default: `enabled`. */
+  get fingerprintRemovalProtection(): boolean | null;
+  /** html-field-obfuscation. Default: `kuwalla`. */
+  get htmlFieldObfuscation(): string | null;
+  /** html-field-obfuscation-lifetime. Default: `1440`. */
+  get htmlFieldObfuscationLifetime(): number | "session" | null;
+  /** malware-cache. Default: `jtyrewtazq`. */
+  get malwareCache(): string | null;
+  /** malware-cache-lifetime. Default: `43200`. */
+  get malwareCacheLifetime(): string | null;
+  /** malware-counter. Default: `ctr`. */
+  get malwareCounter(): string | null;
+  /** malware-counter-lifetime. Default: `43200`. */
+  get malwareCounterLifetime(): string | null;
+  /** malware-forensic. Default: `FuicaIWr`. */
+  get malwareForensic(): string | null;
+  /** malware-forensic-lifetime. Default: `1440`. */
+  get malwareForensicLifetime(): number | "session" | null;
+  /** malware-guid. Default: `kubdum`. */
+  get malwareGuid(): string | null;
+  /** malware-guid-lifetime. Default: `1440`. */
+  get malwareGuidLifetime(): number | "session" | null;
+  /** malware-guid-removal-protection. Default: `enabled`. */
+  get malwareGuidRemovalProtection(): boolean | null;
+  /** phishing-cache. Default: `imgtype`. */
+  get phishingCache(): string | null;
+  /** phishing-cache-lifetime. Default: `43200`. */
+  get phishingCacheLifetime(): string | null;
+  /** rules. Default: `BrrbosUP`. */
+  get rules(): string | null;
+  /** rules-lifetime. Default: `1440`. */
+  get rulesLifetime(): number | "session" | null;
+  /** rules-removal-protection. Default: `enabled`. */
+  get rulesRemovalProtection(): boolean | null;
+  /** secure-alert. Default: `sEcuaL`. */
+  get secureAlert(): string | null;
+  /** secure-alert-lifetime. Default: `0`. */
+  get secureAlertLifetime(): number | "session" | null;
+  /** secure-alert-removal-protection. Default: `enabled`. */
+  get secureAlertRemovalProtection(): boolean | null;
+  /** secure-channel. Default: `INHEJ`. */
+  get secureChannel(): string | null;
+  /** secure-channel-lifetime. Default: `1440`. */
+  get secureChannelLifetime(): number | "session" | null;
+  /** secure-channel-removal-protection. Default: `enabled`. */
+  get secureChannelRemovalProtection(): boolean | null;
+  /** transaction-data. Default: `PAGELINKS`. */
+  get transactionData(): string | null;
+  /** transaction-data-lifetime. Default: `1440`. */
+  get transactionDataLifetime(): number | "session" | null;
+  /** user-inspection. Default: `G3CmE`. */
+  get userInspection(): string | null;
+  /** user-name. Default: `IkoYTT`. */
+  get userName(): string | null;
+  /** user-name-lifetime. Default: `1440`. */
+  get userNameLifetime(): number | "session" | null;
+  /** user-name-removal-protection. Default: `enabled`. */
+  get userNameRemovalProtection(): boolean | null;
+  /** secure-mode. */
+  get secureMode(): $kinds.Word<"auto" | "disabled" | "enabled"> | null;
+  /** base-domain. */
+  get baseDomain(): AntiFraudProfileCookiesBaseDomain | null;
+}
+
+/**
+ * security/anti-fraud/profile/cookies/base-domain.
+ *
+ * Kind `security/anti-fraud/profile/cookies/base-domain`. Access: read.
+ */
+export class AntiFraudProfileCookiesBaseDomain extends $kinds.KindObject<
+  "security/anti-fraud/profile/cookies/base-domain"
+> {
+  static readonly KIND: "security/anti-fraud/profile/cookies/base-domain";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileCookies;
+  /** apply. Default: `disabled`. */
+  get apply(): boolean | null;
+  /** exceptions. */
+  get exceptions(): readonly string[] | null;
+}
+
+/**
+ * security/anti-fraud/profile/debug.
+ *
+ * Kind `security/anti-fraud/profile/debug`. Access: read.
+ */
+export class AntiFraudProfileDebug extends $kinds.KindObject<
+  "security/anti-fraud/profile/debug"
+> {
+  static readonly KIND: "security/anti-fraud/profile/debug";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** console-log. */
+  get consoleLog(): AntiFraudProfileDebugConsoleLog | null;
+  /** send-alert. */
+  get sendAlert(): AntiFraudProfileDebugSendAlert | null;
+}
+
+/**
+ * security/anti-fraud/profile/debug/console-log.
+ *
+ * Kind `security/anti-fraud/profile/debug/console-log`. Access: read.
+ */
+export class AntiFraudProfileDebugConsoleLog extends $kinds.KindObject<
+  "security/anti-fraud/profile/debug/console-log"
+> {
+  static readonly KIND: "security/anti-fraud/profile/debug/console-log";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileDebug;
+  /** client-ips. */
+  get clientIps(): readonly string[] | null;
+  /** fingerprints. */
+  get fingerprints(): readonly string[] | null;
+  /** user-agents. */
+  get userAgents(): readonly string[] | null;
+}
+
+/**
+ * security/anti-fraud/profile/debug/send-alert.
+ *
+ * Kind `security/anti-fraud/profile/debug/send-alert`. Access: read.
+ */
+export class AntiFraudProfileDebugSendAlert extends $kinds.KindObject<
+  "security/anti-fraud/profile/debug/send-alert"
+> {
+  static readonly KIND: "security/anti-fraud/profile/debug/send-alert";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileDebug;
+  /** client-ips. */
+  get clientIps(): readonly string[] | null;
+  /** fingerprints. */
+  get fingerprints(): readonly string[] | null;
+  /** user-agents. */
+  get userAgents(): readonly string[] | null;
+}
+
+/**
+ * security/anti-fraud/profile/fingerprint.
+ *
+ * Kind `security/anti-fraud/profile/fingerprint`. Access: read.
+ */
+export class AntiFraudProfileFingerprint extends $kinds.KindObject<
+  "security/anti-fraud/profile/fingerprint"
+> {
+  static readonly KIND: "security/anti-fraud/profile/fingerprint";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** collect. Default: `enabled`. */
+  get collect(): boolean | null;
+  /** location. Default: `/files/fingerprint.js`. */
+  get location(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/forensic.
+ *
+ * Kind `security/anti-fraud/profile/forensic`. Access: read.
+ */
+export class AntiFraudProfileForensic extends $kinds.KindObject<
+  "security/anti-fraud/profile/forensic"
+> {
+  static readonly KIND: "security/anti-fraud/profile/forensic";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** alert-path. Default: `/nstats/`. */
+  get alertPath(): string | null;
+  /** client-domains. */
+  get clientDomains(): readonly string[] | null;
+  /** cloud-config-path. Default: `/forensicscloud/`. */
+  get cloudConfigPath(): string | null;
+  /** cloud-forensics-mode. Default: `0`. */
+  get cloudForensicsMode(): number | null;
+  /** cloud-remediation-mode. Default: `1`. */
+  get cloudRemediationMode(): number | null;
+  /** continue-element. */
+  get continueElement(): string | null;
+  /** exe-location. Default: `/files/forensics.exe`. */
+  get exeLocation(): string | null;
+  /** html. */
+  get html(): string | null;
+  /** self-post-location. Default: `/html/selfpost.html`. */
+  get selfPostLocation(): string | null;
+  /** skip-element. */
+  get skipElement(): string | null;
+  /** skip-path. Default: `/skipforensics/`. */
+  get skipPath(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/inject-main-javascript.
+ *
+ * Kind `security/anti-fraud/profile/inject-main-javascript`. Access: read.
+ */
+export class AntiFraudProfileInjectMainJavascript extends $kinds.KindObject<
+  "security/anti-fraud/profile/inject-main-javascript"
+> {
+  static readonly KIND: "security/anti-fraud/profile/inject-main-javascript";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** after. Default: `false`. */
+  get after(): boolean | null;
+  /** before. Default: `false`. */
+  get before(): boolean | null;
+  /** tag. Default: `/head`. */
+  get tag(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware.
+ *
+ * Kind `security/anti-fraud/profile/malware`. Access: read.
+ */
+export class AntiFraudProfileMalware extends $kinds.KindObject<
+  "security/anti-fraud/profile/malware"
+> {
+  static readonly KIND: "security/anti-fraud/profile/malware";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** allowed-domains. */
+  get allowedDomains(): readonly string[] | null;
+  /** bait-check-generic. Default: `enabled`. */
+  get baitCheckGeneric(): boolean | null;
+  /** bait-content. */
+  get baitContent(): string | null;
+  /** bait-location. Default: `/files/html/banner.html`. */
+  get baitLocation(): string | null;
+  /** blacklist-words. */
+  get blacklistWords(): readonly string[] | null;
+  /** domain-availability-urls. */
+  get domainAvailabilityUrls(): string | null;
+  /** external-sources-targets. */
+  get externalSourcesTargets(): readonly string[] | null;
+  /** flash-cookie-content. */
+  get flashCookieContent(): string | null;
+  /** flash-cookie-location. Default: `/files/ad.swf`. */
+  get flashCookieLocation(): string | null;
+  /** flash-cookies. Default: `disabled`. */
+  get flashCookies(): boolean | null;
+  /** generic-whitelist-words. */
+  get genericWhitelistWords(): readonly string[] | null;
+  /** inline-scripts-whitelist-signatures. */
+  get inlineScriptsWhitelistSignatures(): readonly string[] | null;
+  /** source-integrity-location. Default: `/istats/`. */
+  get sourceIntegrityLocation(): string | null;
+  /** same-domain-scripts-validation-header. */
+  get sameDomainScriptsValidationHeader(): string | null;
+  /** self-bait-header. */
+  get selfBaitHeader(): string | null;
+  /** detected-malware. */
+  get detectedMalware(): $kinds.Parts<AntiFraudProfileMalwareDetectedMalware>;
+  /** removed-scripts. */
+  get removedScripts(): AntiFraudProfileMalwareRemovedScripts | null;
+  /** web-rootkit. */
+  get webRootkit(): AntiFraudProfileMalwareWebRootkit | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware`. Access: read.
+ */
+export class AntiFraudProfileMalwareDetectedMalware extends $kinds.KindObject<
+  "security/anti-fraud/profile/malware/detected-malware"
+> {
+  static readonly KIND: "security/anti-fraud/profile/malware/detected-malware";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMalware;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** blacklist-functions. */
+  get blacklistFunctions(): readonly string[] | null;
+  /** blacklist-js-words. */
+  get blacklistJsWords(): readonly string[] | null;
+  /** blacklist-urls. */
+  get blacklistUrls(): readonly string[] | null;
+  /** blacklist-words. */
+  get blacklistWords(): readonly string[] | null;
+  /** generic-whitelist-words. */
+  get genericWhitelistWords(): readonly string[] | null;
+  /** baits. */
+  get baits(): $kinds.Parts<AntiFraudProfileMalwareDetectedMalwareBait>;
+  /** browser-cache. */
+  get browserCache(): AntiFraudProfileMalwareDetectedMalwareBrowserCache | null;
+  /** dom-signatures. */
+  get domSignatures(): $kinds.Parts<
+    AntiFraudProfileMalwareDetectedMalwareDomSignature
+  >;
+  /** domain-availability. */
+  get domainAvailability():
+    | AntiFraudProfileMalwareDetectedMalwareDomainAvailability
+    | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/baits.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/baits`. Access: read.
+ */
+export class AntiFraudProfileMalwareDetectedMalwareBait
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/malware/detected-malware/baits"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/malware/detected-malware/baits";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMalwareDetectedMalware;
+  /** data-before. */
+  get dataBefore(): string | null;
+  /** data-inject. */
+  get dataInject(): string | null;
+  /** trigger-url. */
+  get triggerUrl(): AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrl | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/baits/trigger-url.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/baits/trigger-url`. Access: read.
+ */
+export class AntiFraudProfileMalwareDetectedMalwareBaitTriggerUrl
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/malware/detected-malware/baits/trigger-url"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/malware/detected-malware/baits/trigger-url";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMalwareDetectedMalwareBait;
+  /** name. */
+  get nameValue(): string | null;
+  /** position. */
+  get position(): $kinds.Word<"alone" | "any" | "last"> | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/browser-cache.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/browser-cache`. Access: read.
+ */
+export class AntiFraudProfileMalwareDetectedMalwareBrowserCache
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/malware/detected-malware/browser-cache"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/malware/detected-malware/browser-cache";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMalwareDetectedMalware;
+  /** blacklist-urls. */
+  get blacklistUrls(): readonly string[] | null;
+  /** whitelist-urls. */
+  get whitelistUrls(): readonly string[] | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/dom-signatures.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/dom-signatures`. Access: read.
+ */
+export class AntiFraudProfileMalwareDetectedMalwareDomSignature
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/malware/detected-malware/dom-signatures"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/malware/detected-malware/dom-signatures";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMalwareDetectedMalware;
+  /** attribute-name. */
+  get attributeName(): string | null;
+  /** hash-id. */
+  get hashId(): string | null;
+  /** html-tag. */
+  get htmlTag(): string | null;
+  /** match-type. */
+  get matchType(): $kinds.Word<"contains" | "is"> | null;
+  /** search-for. */
+  get searchFor(): string | null;
+  /** search-in. */
+  get searchIn():
+    | $kinds.Word<"all" | "attribute" | "html" | "js-global-variable">
+    | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware/detected-malware/domain-availability.
+ *
+ * Kind `security/anti-fraud/profile/malware/detected-malware/domain-availability`. Access: read.
+ */
+export class AntiFraudProfileMalwareDetectedMalwareDomainAvailability
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/malware/detected-malware/domain-availability"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/malware/detected-malware/domain-availability";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMalwareDetectedMalware;
+  /** blacklist-urls. */
+  get blacklistUrls(): readonly string[] | null;
+  /** whitelist-urls. */
+  get whitelistUrls(): readonly string[] | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware/removed-scripts.
+ *
+ * Kind `security/anti-fraud/profile/malware/removed-scripts`. Access: read.
+ */
+export class AntiFraudProfileMalwareRemovedScripts extends $kinds.KindObject<
+  "security/anti-fraud/profile/malware/removed-scripts"
+> {
+  static readonly KIND: "security/anti-fraud/profile/malware/removed-scripts";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMalware;
+  /** blacklist-functions. */
+  get blacklistFunctions(): readonly string[] | null;
+  /** whitelist-functions. */
+  get whitelistFunctions(): readonly string[] | null;
+}
+
+/**
+ * security/anti-fraud/profile/malware/web-rootkit.
+ *
+ * Kind `security/anti-fraud/profile/malware/web-rootkit`. Access: read.
+ */
+export class AntiFraudProfileMalwareWebRootkit extends $kinds.KindObject<
+  "security/anti-fraud/profile/malware/web-rootkit"
+> {
+  static readonly KIND: "security/anti-fraud/profile/malware/web-rootkit";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMalware;
+  /** blacklist-functions. */
+  get blacklistFunctions(): readonly string[] | null;
+  /** whitelist-functions. */
+  get whitelistFunctions(): readonly string[] | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe`. Access: read.
+ */
+export class AntiFraudProfileMobilesafe extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe"
+> {
+  static readonly KIND: "security/anti-fraud/profile/mobilesafe";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** alert-custom-config. */
+  get alertCustomConfig(): string | null;
+  /** alert-threshold. Default: `24`. */
+  get alertThreshold(): number | null;
+  /** general-custom-config. */
+  get generalCustomConfig(): string | null;
+  /** app-integrity. */
+  get appIntegrity(): AntiFraudProfileMobilesafeAppIntegrity | null;
+  /** malware. */
+  get malware(): AntiFraudProfileMobilesafeMalware | null;
+  /** mitm. */
+  get mitm(): AntiFraudProfileMobilesafeMitm | null;
+  /** os-security. */
+  get osSecurity(): AntiFraudProfileMobilesafeOsSecurity | null;
+  /** rooting-jailbreak. */
+  get rootingJailbreak(): AntiFraudProfileMobilesafeRootingJailbreak | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/app-integrity.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/app-integrity`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeAppIntegrity extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/app-integrity"
+> {
+  static readonly KIND: "security/anti-fraud/profile/mobilesafe/app-integrity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafe;
+  /** custom-config. */
+  get customConfig(): string | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** android. */
+  get android(): AntiFraudProfileMobilesafeAppIntegrityAndroid | null;
+  /** ios. */
+  get ios(): AntiFraudProfileMobilesafeAppIntegrityIos | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/app-integrity/android.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/app-integrity/android`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeAppIntegrityAndroid
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/app-integrity/android"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/app-integrity/android";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeAppIntegrity;
+  /** score. Default: `100`. */
+  get score(): number | null;
+  /** signature. */
+  get signature(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/app-integrity/ios.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/app-integrity/ios`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeAppIntegrityIos
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/app-integrity/ios"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/app-integrity/ios";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeAppIntegrity;
+  /** score. Default: `100`. */
+  get score(): number | null;
+  /** hashes. */
+  get hashes(): $kinds.Parts<AntiFraudProfileMobilesafeAppIntegrityIosHashe>;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeAppIntegrityIosHashe
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/app-integrity/ios/hashes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeAppIntegrityIos;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** version. */
+  get version(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMalware extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/malware"
+> {
+  static readonly KIND: "security/anti-fraud/profile/mobilesafe/malware";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafe;
+  /** check-custom. Default: `enabled`. */
+  get checkCustom(): boolean | null;
+  /** check-generic. Default: `enabled`. */
+  get checkGeneric(): boolean | null;
+  /** custom-config. */
+  get customConfig(): string | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** android. */
+  get android(): AntiFraudProfileMobilesafeMalwareAndroid | null;
+  /** behaviour-analysis. */
+  get behaviourAnalysis():
+    | AntiFraudProfileMobilesafeMalwareBehaviourAnalysis
+    | null;
+  /** ios. */
+  get ios(): AntiFraudProfileMobilesafeMalwareIos | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/android.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/android`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMalwareAndroid extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/malware/android"
+> {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/malware/android";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMalware;
+  /** custom-malware. */
+  get customMalware(): $kinds.Parts<
+    AntiFraudProfileMobilesafeMalwareAndroidCustomMalware
+  >;
+  /** custom-whitelist. */
+  get customWhitelist(): $kinds.Parts<
+    AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist
+  >;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/android/custom-malware.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/android/custom-malware`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMalwareAndroidCustomMalware
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/malware/android/custom-malware"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/malware/android/custom-malware";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMalwareAndroid;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** package. */
+  get package(): string | null;
+  /** score. Default: `25`. */
+  get score(): number | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMalwareAndroidCustomWhitelist
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/malware/android/custom-whitelist";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMalwareAndroid;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** package. */
+  get package(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMalwareBehaviourAnalysis
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/malware/behaviour-analysis";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMalware;
+  /** run. Default: `enabled`. */
+  get run(): boolean | null;
+  /** score. Default: `25`. */
+  get score(): number | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/ios.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/ios`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMalwareIos extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/malware/ios"
+> {
+  static readonly KIND: "security/anti-fraud/profile/mobilesafe/malware/ios";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMalware;
+  /** custom-malware. */
+  get customMalware(): $kinds.Parts<
+    AntiFraudProfileMobilesafeMalwareIosCustomMalware
+  >;
+  /** custom-whitelist. */
+  get customWhitelist(): $kinds.Parts<
+    AntiFraudProfileMobilesafeMalwareIosCustomWhitelist
+  >;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMalwareIosCustomMalware
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/malware/ios/custom-malware";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMalwareIos;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** path. */
+  get path(): string | null;
+  /** score. Default: `25`. */
+  get score(): number | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMalwareIosCustomWhitelist
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/malware/ios/custom-whitelist";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMalwareIos;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** path. */
+  get path(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/mitm.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/mitm`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMitm extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/mitm"
+> {
+  static readonly KIND: "security/anti-fraud/profile/mobilesafe/mitm";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafe;
+  /** certificate-custom-config. */
+  get certificateCustomConfig(): string | null;
+  /** dns-custom-config. */
+  get dnsCustomConfig(): string | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** domains. */
+  get domains(): $kinds.Parts<AntiFraudProfileMobilesafeMitmDomain>;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/mitm/domains.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/mitm/domains`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMitmDomain extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/mitm/domains"
+> {
+  static readonly KIND: "security/anti-fraud/profile/mobilesafe/mitm/domains";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMitm;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** certificate. */
+  get certificate(): AntiFraudProfileMobilesafeMitmDomainCertificate | null;
+  /** dns. */
+  get dns(): AntiFraudProfileMobilesafeMitmDomainDns | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/mitm/domains/certificate.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/mitm/domains/certificate`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMitmDomainCertificate
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/mitm/domains/certificate"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/mitm/domains/certificate";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMitmDomain;
+  /** forging-score. */
+  get forgingScore(): number | null;
+  /** hash. */
+  get hash(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/mitm/domains/dns.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/mitm/domains/dns`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeMitmDomainDns extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/mitm/domains/dns"
+> {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/mitm/domains/dns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeMitmDomain;
+  /** ip-ranges. */
+  get ipRanges(): readonly string[] | null;
+  /** spoofing-score. */
+  get spoofingScore(): number | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeOsSecurity extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/os-security"
+> {
+  static readonly KIND: "security/anti-fraud/profile/mobilesafe/os-security";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafe;
+  /** custom-config. */
+  get customConfig(): string | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** android. */
+  get android(): AntiFraudProfileMobilesafeOsSecurityAndroid | null;
+  /** ios. */
+  get ios(): AntiFraudProfileMobilesafeOsSecurityIos | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/android.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/android`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeOsSecurityAndroid
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/os-security/android"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/os-security/android";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeOsSecurity;
+  /** untrusted-apps-score. Default: `20`. */
+  get untrustedAppsScore(): number | null;
+  /** versions. */
+  get versions(): AntiFraudProfileMobilesafeOsSecurityAndroidVersions | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/android/versions.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/android/versions`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeOsSecurityAndroidVersions
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/os-security/android/versions"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/os-security/android/versions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeOsSecurityAndroid;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** from. */
+  get from(): string | null;
+  /** score. */
+  get score(): number | null;
+  /** to. */
+  get to(): string | null;
+  /** priority. */
+  get priority():
+    | AntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority
+    | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeOsSecurityAndroidVersionsPriority
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/os-security/android/versions/priority";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeOsSecurityAndroidVersions;
+  /** from. */
+  get from(): string | null;
+  /** score. */
+  get score(): number | null;
+  /** to. */
+  get to(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/ios.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/ios`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeOsSecurityIos extends $kinds.KindObject<
+  "security/anti-fraud/profile/mobilesafe/os-security/ios"
+> {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/os-security/ios";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeOsSecurity;
+  /** versions. */
+  get versions(): AntiFraudProfileMobilesafeOsSecurityIosVersions | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/ios/versions.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/ios/versions`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeOsSecurityIosVersions
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/os-security/ios/versions"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/os-security/ios/versions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeOsSecurityIos;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** from. */
+  get from(): string | null;
+  /** score. */
+  get score(): number | null;
+  /** to. */
+  get to(): string | null;
+  /** priority. */
+  get priority():
+    | AntiFraudProfileMobilesafeOsSecurityIosVersionsPriority
+    | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeOsSecurityIosVersionsPriority
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/os-security/ios/versions/priority";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafeOsSecurityIosVersions;
+  /** from. */
+  get from(): string | null;
+  /** score. */
+  get score(): number | null;
+  /** to. */
+  get to(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/mobilesafe/rooting-jailbreak.
+ *
+ * Kind `security/anti-fraud/profile/mobilesafe/rooting-jailbreak`. Access: read.
+ */
+export class AntiFraudProfileMobilesafeRootingJailbreak
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/mobilesafe/rooting-jailbreak"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/mobilesafe/rooting-jailbreak";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileMobilesafe;
+  /** custom-config. */
+  get customConfig(): string | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** jailbreak-score. Default: `25`. */
+  get jailbreakScore(): number | null;
+  /** rooting-score. Default: `25`. */
+  get rootingScore(): number | null;
+}
+
+/**
+ * security/anti-fraud/profile/phishing.
+ *
+ * Kind `security/anti-fraud/profile/phishing`. Access: read.
+ */
+export class AntiFraudProfilePhishing extends $kinds.KindObject<
+  "security/anti-fraud/profile/phishing"
+> {
+  static readonly KIND: "security/anti-fraud/profile/phishing";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
+  /** alert-path. Default: `/phstats/`. */
+  get alertPath(): string | null;
+  /** allowed-elements. */
+  get allowedElements(): readonly string[] | null;
+  /** allowed-referrers. */
+  get allowedReferrers(): readonly string[] | null;
+  /** application-css. Default: `disabled`. */
+  get applicationCss(): $kinds.Word<"enabled" | "disabled"> | null;
+  /** application-css-locations. */
+  get applicationCssLocations(): readonly string[] | null;
+  /** css-attribute-name. Default: `clear2both`. */
+  get cssAttributeName(): string | null;
+  /** css-content. */
+  get cssContent(): string | null;
+  /** css-location. Default: `/files/css/style.css`. */
+  get cssLocation(): string | null;
+  /** expiration-checks. Default: `enabled`. */
+  get expirationChecks(): $kinds.Word<"enabled" | "disabled"> | null;
+  /** image-location. Default: `/images/bsrmu.gif`. */
+  get imageLocation(): string | null;
+  /** protected-elements. */
+  get protectedElements(): readonly string[] | null;
+  /** referrer-checks. Default: `disabled`. */
+  get referrerChecks(): boolean | null;
+  /** inject-css-element. */
+  get injectCssElement(): $kinds.Parts<
+    AntiFraudProfilePhishingInjectCssElement
+  >;
+  /** inject-css-link. */
+  get injectCssLink(): $kinds.Parts<AntiFraudProfilePhishingInjectCssLink>;
+  /** inject-inline-javascript. */
+  get injectInlineJavascript(): $kinds.Parts<
+    AntiFraudProfilePhishingInjectInlineJavascript
+  >;
+}
+
+/**
+ * security/anti-fraud/profile/phishing/inject-css-element.
+ *
+ * Kind `security/anti-fraud/profile/phishing/inject-css-element`. Access: read.
+ */
+export class AntiFraudProfilePhishingInjectCssElement extends $kinds.KindObject<
+  "security/anti-fraud/profile/phishing/inject-css-element"
+> {
+  static readonly KIND:
+    "security/anti-fraud/profile/phishing/inject-css-element";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfilePhishing;
+  /** after. Default: `false`. */
+  get after(): boolean | null;
+  /** before. Default: `false`. */
+  get before(): boolean | null;
+  /** tag. Default: `/body`. */
+  get tag(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/phishing/inject-css-link.
+ *
+ * Kind `security/anti-fraud/profile/phishing/inject-css-link`. Access: read.
+ */
+export class AntiFraudProfilePhishingInjectCssLink extends $kinds.KindObject<
+  "security/anti-fraud/profile/phishing/inject-css-link"
+> {
+  static readonly KIND: "security/anti-fraud/profile/phishing/inject-css-link";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfilePhishing;
+  /** after. Default: `true`. */
+  get after(): boolean | null;
+  /** before. Default: `true`. */
+  get before(): boolean | null;
+  /** tag. Default: `head`. */
+  get tag(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/phishing/inject-inline-javascript.
+ *
+ * Kind `security/anti-fraud/profile/phishing/inject-inline-javascript`. Access: read.
+ */
+export class AntiFraudProfilePhishingInjectInlineJavascript
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/phishing/inject-inline-javascript"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/phishing/inject-inline-javascript";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfilePhishing;
+  /** after. Default: `true`. */
+  get after(): boolean | null;
+  /** before. Default: `true`. */
+  get before(): boolean | null;
+  /** tag. Default: `body`. */
+  get tag(): string | null;
 }
 
 /**
@@ -206,11 +1598,13 @@ export class AntiFraudProfile extends $kinds.KindObject<
  *
  * Kind `security/anti-fraud/profile/rules`. Access: read.
  */
-export class AntiFraudProfileRule extends $kinds.KindObject<
+export class AntiFraudProfileRules extends $kinds.KindObject<
   "security/anti-fraud/profile/rules"
 > {
   static readonly KIND: "security/anti-fraud/profile/rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
   /** action. Default: `web-service`. */
   get action(): string | null;
   /** app-service. */
@@ -235,6 +1629,54 @@ export class AntiFraudProfileRule extends $kinds.KindObject<
   get publisherName(): string | null;
   /** url. */
   get url(): string | null;
+  /** event. */
+  get event(): AntiFraudProfileRulesEvent | null;
+}
+
+/**
+ * security/anti-fraud/profile/rules/event.
+ *
+ * Kind `security/anti-fraud/profile/rules/event`. Access: read.
+ */
+export class AntiFraudProfileRulesEvent extends $kinds.KindObject<
+  "security/anti-fraud/profile/rules/event"
+> {
+  static readonly KIND: "security/anti-fraud/profile/rules/event";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileRules;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "block-user"
+      | "forensic"
+      | "inspection"
+      | "redirect"
+      | "remediation"
+      | "route"
+      | "web-service"
+    >
+    | null;
+  /** duration. */
+  get duration(): number | null;
+  /** enforce-policy. */
+  get enforcePolicy():
+    | $kinds.Word<"enforce" | "time-limited" | "unlimited">
+    | null;
+  /** min-score. */
+  get minScore(): number | null;
+  /** payload. */
+  get payload(): string | null;
+  /** pool. */
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
+  /** url. */
+  get url(): string | null;
 }
 
 /**
@@ -247,6 +1689,8 @@ export class AntiFraudProfileUrl extends $kinds.KindObject<
 > {
   static readonly KIND: "security/anti-fraud/profile/urls";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfile;
   /** name. */
   get nameValue(): string | null;
   /** app-service. */
@@ -271,6 +1715,402 @@ export class AntiFraudProfileUrl extends $kinds.KindObject<
   get destinationUrls(): readonly string[] | null;
   /** fallback-to-base-url. */
   get fallbackToBaseUrl(): boolean | null;
+  /** app-layer-encryption. */
+  get appLayerEncryption(): AntiFraudProfileUrlAppLayerEncryption | null;
+  /** auto-transactions. */
+  get autoTransactions(): AntiFraudProfileUrlAutoTransactions | null;
+  /** custom-alerts. */
+  get customAlerts(): $kinds.Parts<AntiFraudProfileUrlCustomAlert>;
+  /** inject-javascript-removal. */
+  get injectJavascriptRemoval(): $kinds.Parts<
+    AntiFraudProfileUrlInjectJavascriptRemoval
+  >;
+  /** inject-main-javascript. */
+  get injectMainJavascript(): $kinds.Parts<
+    AntiFraudProfileUrlInjectMainJavascript
+  >;
+  /** login-response. */
+  get loginResponse(): AntiFraudProfileUrlLoginResponse | null;
+  /** malware. */
+  get malware(): AntiFraudProfileUrlMalware | null;
+  /** parameters. */
+  get parameters(): $kinds.Parts<AntiFraudProfileUrlParameter>;
+  /** phishing. */
+  get phishing(): AntiFraudProfileUrlPhishing | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/app-layer-encryption.
+ *
+ * Kind `security/anti-fraud/profile/urls/app-layer-encryption`. Access: read.
+ */
+export class AntiFraudProfileUrlAppLayerEncryption extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/app-layer-encryption"
+> {
+  static readonly KIND: "security/anti-fraud/profile/urls/app-layer-encryption";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** add-decoy-inputs. */
+  get addDecoyInputs(): boolean | null;
+  /** auto-complete-block. */
+  get autoCompleteBlock(): boolean | null;
+  /** auto-complete-whitelist-functions. */
+  get autoCompleteWhitelistFunctions(): readonly string[] | null;
+  /** custom-encryption-function. */
+  get customEncryptionFunction(): string | null;
+  /** fake-strokes. */
+  get fakeStrokes(): boolean | null;
+  /** full-ajax-encryption. */
+  get fullAjaxEncryption(): boolean | null;
+  /** hide-password-revealer. */
+  get hidePasswordRevealer(): boolean | null;
+  /** html-field-obfuscation. */
+  get htmlFieldObfuscation(): boolean | null;
+  /** real-time-encryption. */
+  get realTimeEncryption(): boolean | null;
+  /** remove-element-ids. */
+  get removeElementIds(): boolean | null;
+  /** remove-event-listeners. */
+  get removeEventListeners(): boolean | null;
+  /** stolen-creds. */
+  get stolenCreds(): boolean | null;
+  /** substitute-value-function. */
+  get substituteValueFunction(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/auto-transactions.
+ *
+ * Kind `security/anti-fraud/profile/urls/auto-transactions`. Access: read.
+ */
+export class AntiFraudProfileUrlAutoTransactions extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/auto-transactions"
+> {
+  static readonly KIND: "security/anti-fraud/profile/urls/auto-transactions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** attach-ajax-payload-to-alerts. */
+  get attachAjaxPayloadToAlerts(): boolean | null;
+  /** bot-score. */
+  get botScore(): number | null;
+  /** browser. */
+  get browser(): boolean | null;
+  /** click-score. */
+  get clickScore(): number | null;
+  /** full-ajax-integrity. */
+  get fullAjaxIntegrity(): boolean | null;
+  /** integrity-fail-max-score. */
+  get integrityFailMaxScore(): number | null;
+  /** integrity-fail-score. */
+  get integrityFailScore(): number | null;
+  /** min-mouse-move-count. */
+  get minMouseMoveCount(): number | null;
+  /** min-mouse-over-count. */
+  get minMouseOverCount(): number | null;
+  /** min-report-score. */
+  get minReportScore(): number | null;
+  /** min-time-to-request. */
+  get minTimeToRequest(): number | null;
+  /** non-browser. */
+  get nonBrowser(): boolean | null;
+  /** not-human-score. */
+  get notHumanScore(): number | null;
+  /** strong-integrity. */
+  get strongIntegrity(): boolean | null;
+  /** strong-integrity-user-functions. */
+  get strongIntegrityUserFunctions(): readonly string[] | null;
+  /** submit-buttons. */
+  get submitButtons(): readonly string[] | null;
+  /** tampered-cookie-score. */
+  get tamperedCookieScore(): number | null;
+  /** time-fail-score. */
+  get timeFailScore(): number | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/custom-alerts.
+ *
+ * Kind `security/anti-fraud/profile/urls/custom-alerts`. Access: read.
+ */
+export class AntiFraudProfileUrlCustomAlert extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/custom-alerts"
+> {
+  static readonly KIND: "security/anti-fraud/profile/urls/custom-alerts";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** attach-request-part. */
+  get attachRequestPart(): boolean | null;
+  /** component. */
+  get component():
+    | $kinds.Word<"auto-transactions" | "malware" | "mobilesafe" | "phishing">
+    | null;
+  /** header-name. */
+  get headerName(): string | null;
+  /** malware-name. */
+  get malwareName(): string | null;
+  /** message. */
+  get message(): string | null;
+  /** search-in. */
+  get searchIn():
+    | $kinds.Word<"client-ip" | "header" | "payload" | "query-string">
+    | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/inject-javascript-removal.
+ *
+ * Kind `security/anti-fraud/profile/urls/inject-javascript-removal`. Access: read.
+ */
+export class AntiFraudProfileUrlInjectJavascriptRemoval
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/urls/inject-javascript-removal"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/urls/inject-javascript-removal";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** tag. */
+  get tag(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/inject-main-javascript.
+ *
+ * Kind `security/anti-fraud/profile/urls/inject-main-javascript`. Access: read.
+ */
+export class AntiFraudProfileUrlInjectMainJavascript extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/inject-main-javascript"
+> {
+  static readonly KIND:
+    "security/anti-fraud/profile/urls/inject-main-javascript";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** tag. */
+  get tag(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/login-response.
+ *
+ * Kind `security/anti-fraud/profile/urls/login-response`. Access: read.
+ */
+export class AntiFraudProfileUrlLoginResponse extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/login-response"
+> {
+  static readonly KIND: "security/anti-fraud/profile/urls/login-response";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** domain-cookie. */
+  get domainCookie(): string | null;
+  /** exclude-string. */
+  get excludeString(): string | null;
+  /** header. */
+  get header(): string | null;
+  /** include-string. */
+  get includeString(): string | null;
+  /** status-code. */
+  get statusCode(): number | "none" | null;
+  /** validation. */
+  get validation(): boolean | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/malware.
+ *
+ * Kind `security/anti-fraud/profile/urls/malware`. Access: read.
+ */
+export class AntiFraudProfileUrlMalware extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/malware"
+> {
+  static readonly KIND: "security/anti-fraud/profile/urls/malware";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** attach-html-to-alerts. */
+  get attachHtmlToAlerts(): boolean | null;
+  /** auto-learn-form-tags. */
+  get autoLearnFormTags(): boolean | null;
+  /** auto-learn-input-tags. */
+  get autoLearnInputTags(): boolean | null;
+  /** auto-learn-script-tags. */
+  get autoLearnScriptTags(): boolean | null;
+  /** blocked-enter-key-detection. */
+  get blockedEnterKeyDetection(): boolean | null;
+  /** deferred-execution. */
+  get deferredExecution(): boolean | null;
+  /** domain-availability. */
+  get domainAvailability(): boolean | null;
+  /** enable-symbols. */
+  get enableSymbols(): boolean | null;
+  /** external-injection. */
+  get externalInjection(): boolean | null;
+  /** generic-malware. */
+  get genericMalware(): boolean | null;
+  /** manual-count-form-tags. */
+  get manualCountFormTags(): number | null;
+  /** manual-count-input-tags. */
+  get manualCountInputTags(): number | null;
+  /** manual-count-script-tags. */
+  get manualCountScriptTags(): number | null;
+  /** password-exfiltration-detection. */
+  get passwordExfiltrationDetection(): boolean | null;
+  /** rat-detection. */
+  get ratDetection(): boolean | null;
+  /** removed-scripts-detection. */
+  get removedScriptsDetection(): boolean | null;
+  /** same-domain-scripts-validation. */
+  get sameDomainScriptsValidation(): boolean | null;
+  /** self-bait. */
+  get selfBait(): boolean | null;
+  /** source-integrity. */
+  get sourceIntegrity(): boolean | null;
+  /** vbklip-detection. */
+  get vbklipDetection(): boolean | null;
+  /** visibility-check. */
+  get visibilityCheck(): boolean | null;
+  /** visibility-check-items. */
+  get visibilityCheckItems(): readonly string[] | null;
+  /** web-rootkit-detection. */
+  get webRootkitDetection(): boolean | null;
+  /** whitelist-dom-signatures. */
+  get whitelistDomSignatures(): readonly string[] | null;
+  /** whitelist-words. */
+  get whitelistWords(): readonly string[] | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/parameters.
+ *
+ * Kind `security/anti-fraud/profile/urls/parameters`. Access: read.
+ */
+export class AntiFraudProfileUrlParameter extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/parameters"
+> {
+  static readonly KIND: "security/anti-fraud/profile/urls/parameters";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** ajax-mapping. */
+  get ajaxMapping(): string | null;
+  /** attach-to-vtoken-report. */
+  get attachToVtokenReport(): boolean | null;
+  /** check-integrity. */
+  get checkIntegrity(): boolean | null;
+  /** encrypt. */
+  get encrypt(): boolean | null;
+  /** identify-as-username. */
+  get identifyAsUsername(): boolean | null;
+  /** method. */
+  get method(): $kinds.Word<"GET" | "POST"> | null;
+  /** mobilesafe-encrypt. */
+  get mobilesafeEncrypt(): boolean | null;
+  /** mobilesafe-entangle. */
+  get mobilesafeEntangle(): boolean | null;
+  /** obfuscate. */
+  get obfuscate(): boolean | null;
+  /** priority. */
+  get priority(): number | null;
+  /** protect-by-selector. */
+  get protectBySelector(): boolean | null;
+  /** search-in. */
+  get searchIn(): $kinds.Word<"payload" | "query-string" | "any"> | null;
+  /** substitute-value. */
+  get substituteValue(): boolean | null;
+  /** type. */
+  get type(): $kinds.Word<"explicit" | "wildcard"> | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/phishing.
+ *
+ * Kind `security/anti-fraud/profile/urls/phishing`. Access: read.
+ */
+export class AntiFraudProfileUrlPhishing extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/phishing"
+> {
+  static readonly KIND: "security/anti-fraud/profile/urls/phishing";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrl;
+  /** capture-users. */
+  get captureUsers(): boolean | null;
+  /** copy-detection. */
+  get copyDetection(): boolean | null;
+  /** css-protection. */
+  get cssProtection(): boolean | null;
+  /** field-types-to-send. */
+  get fieldTypesToSend(): readonly string[] | null;
+  /** inject-css-element. */
+  get injectCssElement(): $kinds.Parts<
+    AntiFraudProfileUrlPhishingInjectCssElement
+  >;
+  /** inject-css-link. */
+  get injectCssLink(): $kinds.Parts<AntiFraudProfileUrlPhishingInjectCssLink>;
+  /** inject-inline-javascript. */
+  get injectInlineJavascript(): $kinds.Parts<
+    AntiFraudProfileUrlPhishingInjectInlineJavascript
+  >;
+}
+
+/**
+ * security/anti-fraud/profile/urls/phishing/inject-css-element.
+ *
+ * Kind `security/anti-fraud/profile/urls/phishing/inject-css-element`. Access: read.
+ */
+export class AntiFraudProfileUrlPhishingInjectCssElement
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/urls/phishing/inject-css-element"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/urls/phishing/inject-css-element";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrlPhishing;
+  /** tag. */
+  get tag(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/phishing/inject-css-link.
+ *
+ * Kind `security/anti-fraud/profile/urls/phishing/inject-css-link`. Access: read.
+ */
+export class AntiFraudProfileUrlPhishingInjectCssLink extends $kinds.KindObject<
+  "security/anti-fraud/profile/urls/phishing/inject-css-link"
+> {
+  static readonly KIND:
+    "security/anti-fraud/profile/urls/phishing/inject-css-link";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrlPhishing;
+  /** tag. */
+  get tag(): string | null;
+}
+
+/**
+ * security/anti-fraud/profile/urls/phishing/inject-inline-javascript.
+ *
+ * Kind `security/anti-fraud/profile/urls/phishing/inject-inline-javascript`. Access: read.
+ */
+export class AntiFraudProfileUrlPhishingInjectInlineJavascript
+  extends $kinds.KindObject<
+    "security/anti-fraud/profile/urls/phishing/inject-inline-javascript"
+  > {
+  static readonly KIND:
+    "security/anti-fraud/profile/urls/phishing/inject-inline-javascript";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUrlPhishing;
+  /** tag. */
+  get tag(): string | null;
 }
 
 /**
@@ -283,7 +2123,7 @@ export class AntiFraudProfileUser extends $kinds.KindObject<
 > {
   static readonly KIND: "security/anti-fraud/profile/users";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): AntiFraudProfile;
   /** modes. */
   get modes(): $kinds.Parts<AntiFraudProfileUserMode>;
@@ -299,12 +2139,36 @@ export class AntiFraudProfileUserMode extends $kinds.KindObject<
 > {
   static readonly KIND: "security/anti-fraud/profile/users/modes";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): AntiFraudProfileUser;
   /** duration. */
   get duration(): number | null;
   /** enforce-policy. */
   get enforcePolicy(): string | null;
+  /** first-login-time. */
+  get firstLoginTime(): string | null;
+  /** mode. */
+  get mode(): AntiFraudProfileUserModeMode | null;
+}
+
+/**
+ * security/anti-fraud/profile/users/modes/mode.
+ *
+ * Kind `security/anti-fraud/profile/users/modes/mode`. Access: read.
+ */
+export class AntiFraudProfileUserModeMode extends $kinds.KindObject<
+  "security/anti-fraud/profile/users/modes/mode"
+> {
+  static readonly KIND: "security/anti-fraud/profile/users/modes/mode";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AntiFraudProfileUserMode;
+  /** duration. */
+  get duration(): number | null;
+  /** enforce-policy. */
+  get enforcePolicy():
+    | $kinds.Word<"enforce" | "time-limited" | "unlimited">
+    | null;
   /** first-login-time. */
   get firstLoginTime(): string | null;
 }
@@ -489,6 +2353,8 @@ export class BotDefenseAnomaly extends $kinds.KindObject<
   get description(): string | null;
   /** type. */
   get type(): string | null;
+  /** thresholds. */
+  get thresholds(): BotDefenseAnomalyThresholds | null;
 }
 
 /**
@@ -507,6 +2373,28 @@ export class BotDefenseAnomalyCategory extends $kinds.KindObject<
   get tmClass(): BotDefenseClass | null;
   /** The full path that `tmClass` gives, also if the load did not read the object. */
   get tmClassName(): string | null;
+}
+
+/**
+ * security/bot-defense/anomaly/thresholds.
+ *
+ * Kind `security/bot-defense/anomaly/thresholds`. Access: read.
+ */
+export class BotDefenseAnomalyThresholds extends $kinds.KindObject<
+  "security/bot-defense/anomaly/thresholds"
+> {
+  static readonly KIND: "security/bot-defense/anomaly/thresholds";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseAnomaly;
+  /** detection-threshold. */
+  get detectionThreshold(): number | null;
+  /** detection-time. */
+  get detectionTime(): number | null;
+  /** enabled. Default: `true`. */
+  get enabled(): boolean | null;
+  /** mitigation-time. */
+  get mitigationTime(): number | null;
 }
 
 /**
@@ -543,6 +2431,26 @@ export class BotDefenseAsmProfile extends $kinds.KindObject<
   get clientsideInUse(): string | null;
   /** persistent-data-validity-period. */
   get persistentDataValidityPeriod(): number | null;
+  /** white-ip. */
+  get whiteIp(): BotDefenseAsmProfileWhiteIp | null;
+}
+
+/**
+ * security/bot-defense/asm-profile/white-ip.
+ *
+ * Kind `security/bot-defense/asm-profile/white-ip`. Access: read.
+ */
+export class BotDefenseAsmProfileWhiteIp extends $kinds.KindObject<
+  "security/bot-defense/asm-profile/white-ip"
+> {
+  static readonly KIND: "security/bot-defense/asm-profile/white-ip";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseAsmProfile;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -566,15 +2474,53 @@ export class BotDefenseClass extends $kinds.KindObject<
 /**
  * security/bot-defense/class/templates.
  *
- * Kind `security/bot-defense/class/templates`. Access: refer.
+ * Kind `security/bot-defense/class/templates`. Access: read.
  */
 export class BotDefenseClassTemplate extends $kinds.KindObject<
   "security/bot-defense/class/templates"
 > {
   static readonly KIND: "security/bot-defense/class/templates";
-  static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseClass;
+  /** mitigation. */
+  get mitigation(): BotDefenseClassTemplateMitigation | null;
+  /** verification. */
+  get verification(): BotDefenseClassTemplateVerification | null;
+}
+
+/**
+ * security/bot-defense/class/templates/mitigation.
+ *
+ * Kind `security/bot-defense/class/templates/mitigation`. Access: read.
+ */
+export class BotDefenseClassTemplateMitigation extends $kinds.KindObject<
+  "security/bot-defense/class/templates/mitigation"
+> {
+  static readonly KIND: "security/bot-defense/class/templates/mitigation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseClassTemplate;
+  /** action. */
+  get action(): string | null;
+  /** rate-limit-tps. */
+  get rateLimitTps(): number | null;
+}
+
+/**
+ * security/bot-defense/class/templates/verification.
+ *
+ * Kind `security/bot-defense/class/templates/verification`. Access: read.
+ */
+export class BotDefenseClassTemplateVerification extends $kinds.KindObject<
+  "security/bot-defense/class/templates/verification"
+> {
+  static readonly KIND: "security/bot-defense/class/templates/verification";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseClassTemplate;
+  /** action. */
+  get action(): string | null;
 }
 
 /**
@@ -612,15 +2558,54 @@ export class BotDefenseMicroService extends $kinds.KindObject<
 /**
  * security/bot-defense/micro-service/classes.
  *
- * Kind `security/bot-defense/micro-service/classes`. Access: refer.
+ * Kind `security/bot-defense/micro-service/classes`. Access: read.
  */
 export class BotDefenseMicroServiceClass extends $kinds.KindObject<
   "security/bot-defense/micro-service/classes"
 > {
   static readonly KIND: "security/bot-defense/micro-service/classes";
-  static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseMicroService;
+  /** mitigation. */
+  get mitigation(): BotDefenseMicroServiceClassMitigation | null;
+  /** verification. */
+  get verification(): BotDefenseMicroServiceClassVerification | null;
+}
+
+/**
+ * security/bot-defense/micro-service/classes/mitigation.
+ *
+ * Kind `security/bot-defense/micro-service/classes/mitigation`. Access: read.
+ */
+export class BotDefenseMicroServiceClassMitigation extends $kinds.KindObject<
+  "security/bot-defense/micro-service/classes/mitigation"
+> {
+  static readonly KIND: "security/bot-defense/micro-service/classes/mitigation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseMicroServiceClass;
+  /** action. */
+  get action(): string | null;
+  /** rate-limit-tps. */
+  get rateLimitTps(): number | null;
+}
+
+/**
+ * security/bot-defense/micro-service/classes/verification.
+ *
+ * Kind `security/bot-defense/micro-service/classes/verification`. Access: read.
+ */
+export class BotDefenseMicroServiceClassVerification extends $kinds.KindObject<
+  "security/bot-defense/micro-service/classes/verification"
+> {
+  static readonly KIND:
+    "security/bot-defense/micro-service/classes/verification";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseMicroServiceClass;
+  /** action. */
+  get action(): string | null;
 }
 
 /**
@@ -703,6 +2688,14 @@ export class BotDefenseProfile extends $kinds.KindObject<
   get template(): $kinds.Word<"balanced" | "relaxed" | "strict"> | null;
   /** whitelist. */
   get whitelist(): $kinds.Parts<BotDefenseProfileWhitelist>;
+  /** blocking-page. */
+  get blockingPage(): BotDefenseProfileBlockingPage | null;
+  /** captcha-response. */
+  get captchaResponse(): BotDefenseProfileCaptchaResponse | null;
+  /** honeypot-page. */
+  get honeypotPage(): BotDefenseProfileHoneypotPage | null;
+  /** mobile-detection. */
+  get mobileDetection(): BotDefenseProfileMobileDetection | null;
 }
 
 /**
@@ -716,7 +2709,7 @@ export class BotDefenseProfileAnomalyCategoryOverride extends $kinds.KindObject<
   static readonly KIND:
     "security/bot-defense/profile/anomaly-category-overrides";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
   /** action. */
   get action():
@@ -746,7 +2739,7 @@ export class BotDefenseProfileAnomalyOverride extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/anomaly-overrides";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
   /** action. */
   get action():
@@ -760,20 +2753,180 @@ export class BotDefenseProfileAnomalyOverride extends $kinds.KindObject<
       | "honeypot-page"
     >
     | null;
+  /** thresholds. */
+  get thresholds(): BotDefenseProfileAnomalyOverrideThresholds | null;
+}
+
+/**
+ * security/bot-defense/profile/anomaly-overrides/thresholds.
+ *
+ * Kind `security/bot-defense/profile/anomaly-overrides/thresholds`. Access: read.
+ */
+export class BotDefenseProfileAnomalyOverrideThresholds
+  extends $kinds.KindObject<
+    "security/bot-defense/profile/anomaly-overrides/thresholds"
+  > {
+  static readonly KIND:
+    "security/bot-defense/profile/anomaly-overrides/thresholds";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfileAnomalyOverride;
+  /** detection-threshold. */
+  get detectionThreshold(): number | null;
+  /** detection-time. */
+  get detectionTime(): number | null;
+  /** mitigation-time. */
+  get mitigationTime(): number | null;
+}
+
+/**
+ * security/bot-defense/profile/blocking-page.
+ *
+ * Kind `security/bot-defense/profile/blocking-page`. Access: read.
+ */
+export class BotDefenseProfileBlockingPage extends $kinds.KindObject<
+  "security/bot-defense/profile/blocking-page"
+> {
+  static readonly KIND: "security/bot-defense/profile/blocking-page";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfile;
+  /** body. */
+  get body(): string | null;
+  /** headers. */
+  get headers(): string | null;
+  /** status-code. */
+  get statusCode(): number | null;
+  /** type. */
+  get type(): $kinds.Word<"custom" | "default"> | null;
+}
+
+/**
+ * security/bot-defense/profile/captcha-response.
+ *
+ * Kind `security/bot-defense/profile/captcha-response`. Access: read.
+ */
+export class BotDefenseProfileCaptchaResponse extends $kinds.KindObject<
+  "security/bot-defense/profile/captcha-response"
+> {
+  static readonly KIND: "security/bot-defense/profile/captcha-response";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfile;
+  /** failure. */
+  get failure(): BotDefenseProfileCaptchaResponseFailure | null;
+  /** first. */
+  get first(): BotDefenseProfileCaptchaResponseFirst | null;
+}
+
+/**
+ * security/bot-defense/profile/captcha-response/failure.
+ *
+ * Kind `security/bot-defense/profile/captcha-response/failure`. Access: read.
+ */
+export class BotDefenseProfileCaptchaResponseFailure extends $kinds.KindObject<
+  "security/bot-defense/profile/captcha-response/failure"
+> {
+  static readonly KIND: "security/bot-defense/profile/captcha-response/failure";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfileCaptchaResponse;
+  /** body. */
+  get body(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"custom" | "default"> | null;
+}
+
+/**
+ * security/bot-defense/profile/captcha-response/first.
+ *
+ * Kind `security/bot-defense/profile/captcha-response/first`. Access: read.
+ */
+export class BotDefenseProfileCaptchaResponseFirst extends $kinds.KindObject<
+  "security/bot-defense/profile/captcha-response/first"
+> {
+  static readonly KIND: "security/bot-defense/profile/captcha-response/first";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfileCaptchaResponse;
+  /** body. */
+  get body(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"custom" | "default"> | null;
 }
 
 /**
  * security/bot-defense/profile/class-overrides.
  *
- * Kind `security/bot-defense/profile/class-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/class-overrides`. Access: read.
  */
 export class BotDefenseProfileClassOverride extends $kinds.KindObject<
   "security/bot-defense/profile/class-overrides"
 > {
   static readonly KIND: "security/bot-defense/profile/class-overrides";
-  static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
+  /** mitigation. */
+  get mitigation(): BotDefenseProfileClassOverrideMitigation | null;
+  /** verification. */
+  get verification(): BotDefenseProfileClassOverrideVerification | null;
+}
+
+/**
+ * security/bot-defense/profile/class-overrides/mitigation.
+ *
+ * Kind `security/bot-defense/profile/class-overrides/mitigation`. Access: read.
+ */
+export class BotDefenseProfileClassOverrideMitigation extends $kinds.KindObject<
+  "security/bot-defense/profile/class-overrides/mitigation"
+> {
+  static readonly KIND:
+    "security/bot-defense/profile/class-overrides/mitigation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfileClassOverride;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "alarm"
+      | "block"
+      | "captcha"
+      | "none"
+      | "rate-limit"
+      | "tcp-reset"
+      | "redirect-to-pool"
+      | "honeypot-page"
+    >
+    | null;
+  /** rate-limit-tps. */
+  get rateLimitTps(): number | null;
+}
+
+/**
+ * security/bot-defense/profile/class-overrides/verification.
+ *
+ * Kind `security/bot-defense/profile/class-overrides/verification`. Access: read.
+ */
+export class BotDefenseProfileClassOverrideVerification
+  extends $kinds.KindObject<
+    "security/bot-defense/profile/class-overrides/verification"
+  > {
+  static readonly KIND:
+    "security/bot-defense/profile/class-overrides/verification";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfileClassOverride;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "browser-challenge-free-verification"
+      | "browser-verify-after-access-detection"
+      | "browser-verify-before-access"
+      | "browser-verify-after-access-blocking"
+      | "mobile-verify-integrity"
+    >
+    | null;
 }
 
 /**
@@ -786,8 +2939,30 @@ export class BotDefenseProfileExternalDomain extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/external-domains";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
+}
+
+/**
+ * security/bot-defense/profile/honeypot-page.
+ *
+ * Kind `security/bot-defense/profile/honeypot-page`. Access: read.
+ */
+export class BotDefenseProfileHoneypotPage extends $kinds.KindObject<
+  "security/bot-defense/profile/honeypot-page"
+> {
+  static readonly KIND: "security/bot-defense/profile/honeypot-page";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfile;
+  /** body. */
+  get body(): string | null;
+  /** headers. */
+  get headers(): string | null;
+  /** status-code. */
+  get statusCode(): number | null;
+  /** type. */
+  get type(): $kinds.Word<"custom"> | null;
 }
 
 /**
@@ -800,7 +2975,7 @@ export class BotDefenseProfileMicroService extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/micro-services";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
   /** action. */
   get action():
@@ -851,7 +3026,7 @@ export class BotDefenseProfileMicroService extends $kinds.KindObject<
 /**
  * security/bot-defense/profile/micro-services/class-overrides.
  *
- * Kind `security/bot-defense/profile/micro-services/class-overrides`. Access: refer.
+ * Kind `security/bot-defense/profile/micro-services/class-overrides`. Access: read.
  */
 export class BotDefenseProfileMicroServiceClassOverride
   extends $kinds.KindObject<
@@ -859,9 +3034,68 @@ export class BotDefenseProfileMicroServiceClassOverride
   > {
   static readonly KIND:
     "security/bot-defense/profile/micro-services/class-overrides";
-  static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfileMicroService;
+  /** mitigation. */
+  get mitigation(): BotDefenseProfileMicroServiceClassOverrideMitigation | null;
+  /** verification. */
+  get verification():
+    | BotDefenseProfileMicroServiceClassOverrideVerification
+    | null;
+}
+
+/**
+ * security/bot-defense/profile/micro-services/class-overrides/mitigation.
+ *
+ * Kind `security/bot-defense/profile/micro-services/class-overrides/mitigation`. Access: read.
+ */
+export class BotDefenseProfileMicroServiceClassOverrideMitigation
+  extends $kinds.KindObject<
+    "security/bot-defense/profile/micro-services/class-overrides/mitigation"
+  > {
+  static readonly KIND:
+    "security/bot-defense/profile/micro-services/class-overrides/mitigation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfileMicroServiceClassOverride;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "alarm"
+      | "block"
+      | "captcha"
+      | "none"
+      | "tcp-reset"
+      | "redirect-to-pool"
+      | "honeypot-page"
+    >
+    | null;
+}
+
+/**
+ * security/bot-defense/profile/micro-services/class-overrides/verification.
+ *
+ * Kind `security/bot-defense/profile/micro-services/class-overrides/verification`. Access: read.
+ */
+export class BotDefenseProfileMicroServiceClassOverrideVerification
+  extends $kinds.KindObject<
+    "security/bot-defense/profile/micro-services/class-overrides/verification"
+  > {
+  static readonly KIND:
+    "security/bot-defense/profile/micro-services/class-overrides/verification";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfileMicroServiceClassOverride;
+  /** action. */
+  get action():
+    | $kinds.Word<
+      | "browser-captcha"
+      | "browser-challenge-free-verification"
+      | "browser-verify-after-access-detection"
+      | "browser-verify-before-access"
+    >
+    | null;
 }
 
 /**
@@ -874,12 +3108,46 @@ export class BotDefenseProfileMicroServiceUrl extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/micro-services/urls";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfileMicroService;
   /** match-order. */
   get matchOrder(): number | null;
   /** url. */
   get url(): string | null;
+}
+
+/**
+ * security/bot-defense/profile/mobile-detection.
+ *
+ * Kind `security/bot-defense/profile/mobile-detection`. Access: read.
+ */
+export class BotDefenseProfileMobileDetection extends $kinds.KindObject<
+  "security/bot-defense/profile/mobile-detection"
+> {
+  static readonly KIND: "security/bot-defense/profile/mobile-detection";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseProfile;
+  /** allow-android-rooted-device. */
+  get allowAndroidRootedDevice(): boolean | null;
+  /** allow-any-android-package. */
+  get allowAnyAndroidPackage(): boolean | null;
+  /** allow-any-ios-package. */
+  get allowAnyIosPackage(): boolean | null;
+  /** allow-emulators. */
+  get allowEmulators(): boolean | null;
+  /** allow-jailbroken-devices. */
+  get allowJailbrokenDevices(): boolean | null;
+  /** android-publishers. */
+  get androidPublishers(): readonly string[] | null;
+  /** block-debugger-enabled-device. */
+  get blockDebuggerEnabledDevice(): boolean | null;
+  /** client-side-challenge-mode. */
+  get clientSideChallengeMode(): $kinds.Word<"cshui" | "pass"> | null;
+  /** ios-allowed-packages. */
+  get iosAllowedPackages(): readonly string[] | null;
+  /** signatures. */
+  get signatures(): readonly string[] | null;
 }
 
 /**
@@ -894,7 +3162,7 @@ export class BotDefenseProfileSignatureCategoryOverride
   static readonly KIND:
     "security/bot-defense/profile/signature-category-overrides";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
   /** action. */
   get action():
@@ -920,7 +3188,7 @@ export class BotDefenseProfileSignatureOverride extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/signature-overrides";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
   /** action. */
   get action():
@@ -949,7 +3217,7 @@ export class BotDefenseProfileSiteDomain extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/site-domains";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
 }
 
@@ -963,7 +3231,7 @@ export class BotDefenseProfileStagedSignature extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/staged-signatures";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
   /** since. */
   get since(): string | null;
@@ -979,7 +3247,7 @@ export class BotDefenseProfileWhitelist extends $kinds.KindObject<
 > {
   static readonly KIND: "security/bot-defense/profile/whitelist";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BotDefenseProfile;
   /** disable-mitigation. */
   get disableMitigation(): boolean | null;
@@ -1023,6 +3291,10 @@ export class BotDefenseSignature extends $kinds.KindObject<
   get signatureReferences(): string | null;
   /** user-defined. */
   get userDefined(): string | null;
+  /** url. */
+  get url(): BotDefenseSignatureUrl | null;
+  /** user-agent. */
+  get userAgent(): BotDefenseSignatureUserAgent | null;
 }
 
 /**
@@ -1049,6 +3321,42 @@ export class BotDefenseSignatureCategory extends $kinds.KindObject<
   get tmClassName(): string | null;
   /** user-defined. */
   get userDefined(): string | null;
+}
+
+/**
+ * security/bot-defense/signature/url.
+ *
+ * Kind `security/bot-defense/signature/url`. Access: read.
+ */
+export class BotDefenseSignatureUrl extends $kinds.KindObject<
+  "security/bot-defense/signature/url"
+> {
+  static readonly KIND: "security/bot-defense/signature/url";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseSignature;
+  /** match-type. */
+  get matchType(): $kinds.Word<"contains" | "regexp"> | null;
+  /** search-string. */
+  get searchString(): string | null;
+}
+
+/**
+ * security/bot-defense/signature/user-agent.
+ *
+ * Kind `security/bot-defense/signature/user-agent`. Access: read.
+ */
+export class BotDefenseSignatureUserAgent extends $kinds.KindObject<
+  "security/bot-defense/signature/user-agent"
+> {
+  static readonly KIND: "security/bot-defense/signature/user-agent";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BotDefenseSignature;
+  /** match-type. */
+  get matchType(): $kinds.Word<"contains" | "regexp"> | null;
+  /** search-string. */
+  get searchString(): string | null;
 }
 
 /**
@@ -1117,7 +3425,7 @@ export class CloudServicesApplicationParameter extends $kinds.KindObject<
 > {
   static readonly KIND: "security/cloud-services/application/parameters";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): CloudServicesApplication;
   /** status. */
   get status(): string | null;
@@ -1191,6 +3499,44 @@ export class CloudServicesConnector extends $kinds.KindObject<
   get expirationTime(): string | null;
   /** params. */
   get params(): string | null;
+  /** services. */
+  get services(): CloudServicesConnectorServices | null;
+}
+
+/**
+ * security/cloud-services/connector/services.
+ *
+ * Kind `security/cloud-services/connector/services`. Access: read.
+ */
+export class CloudServicesConnectorServices extends $kinds.KindObject<
+  "security/cloud-services/connector/services"
+> {
+  static readonly KIND: "security/cloud-services/connector/services";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): CloudServicesConnector;
+  /** centralized-device-id. */
+  get centralizedDeviceId():
+    | CloudServicesConnectorServicesCentralizedDeviceId
+    | null;
+}
+
+/**
+ * security/cloud-services/connector/services/centralized-device-id.
+ *
+ * Kind `security/cloud-services/connector/services/centralized-device-id`. Access: read.
+ */
+export class CloudServicesConnectorServicesCentralizedDeviceId
+  extends $kinds.KindObject<
+    "security/cloud-services/connector/services/centralized-device-id"
+  > {
+  static readonly KIND:
+    "security/cloud-services/connector/services/centralized-device-id";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): CloudServicesConnectorServices;
+  /** disabled. */
+  get disabled(): boolean | null;
 }
 
 /**
@@ -1253,7 +3599,7 @@ export class CloudServicesEndpointApi extends $kinds.KindObject<
 > {
   static readonly KIND: "security/cloud-services/endpoint/api";
   static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): CloudServicesEndpoint;
 }
 
@@ -1472,13 +3818,47 @@ export class DebugDropRedirectStats extends $kinds.KindObject<
 /**
  * security/debug/matcher.
  *
- * Kind `security/debug/matcher`. Access: refer.
+ * Kind `security/debug/matcher`. Access: read.
  */
 export class DebugMatcher extends $kinds.KindObject<
   "security/debug/matcher"
 > {
   static readonly KIND: "security/debug/matcher";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** matcher. */
+  get matcher(): DebugMatcherMatcher | null;
+}
+
+/**
+ * security/debug/matcher/matcher.
+ *
+ * Kind `security/debug/matcher/matcher`. Access: read.
+ */
+export class DebugMatcherMatcher extends $kinds.KindObject<
+  "security/debug/matcher/matcher"
+> {
+  static readonly KIND: "security/debug/matcher/matcher";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DebugMatcher;
+  /** drop-redirect. */
+  get dropRedirect(): DebugMatcherMatcherDropRedirect | null;
+}
+
+/**
+ * security/debug/matcher/matcher/drop-redirect.
+ *
+ * Kind `security/debug/matcher/matcher/drop-redirect`. Access: read.
+ */
+export class DebugMatcherMatcherDropRedirect extends $kinds.KindObject<
+  "security/debug/matcher/matcher/drop-redirect"
+> {
+  static readonly KIND: "security/debug/matcher/matcher/drop-redirect";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DebugMatcherMatcher;
+  /** drop-redirect-mode. */
+  get dropRedirectMode(): readonly string[] | null;
 }
 
 /**
@@ -1497,6 +3877,50 @@ export class DebugRegister extends $kinds.KindObject<
   get matchIpVersion(): boolean | null;
   /** protocol. */
   get protocol(): string | null;
+  /** destination. */
+  get destination(): DebugRegisterDestination | null;
+  /** source. */
+  get source(): DebugRegisterSource | null;
+}
+
+/**
+ * security/debug/register/destination.
+ *
+ * Kind `security/debug/register/destination`. Access: read.
+ */
+export class DebugRegisterDestination extends $kinds.KindObject<
+  "security/debug/register/destination"
+> {
+  static readonly KIND: "security/debug/register/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DebugRegister;
+  /** address. */
+  get address(): string | null;
+  /** port. */
+  get port(): string | null;
+}
+
+/**
+ * security/debug/register/source.
+ *
+ * Kind `security/debug/register/source`. Access: read.
+ */
+export class DebugRegisterSource extends $kinds.KindObject<
+  "security/debug/register/source"
+> {
+  static readonly KIND: "security/debug/register/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DebugRegister;
+  /** address. */
+  get address(): string | null;
+  /** port. */
+  get port(): string | null;
+  /** vlan. */
+  get vlan(): $net.TunnelsTunnel | $net.Vlan | $net.VlanGroup | null;
+  /** The full path that `vlan` gives, also if the load did not read the object. */
+  get vlanName(): string | null;
 }
 
 /**
@@ -1747,6 +4171,10 @@ export class DosBotSignature extends $kinds.KindObject<
   get signatureReferences(): string | null;
   /** user-defined. Default: `true`. */
   get userDefined(): string | null;
+  /** url. */
+  get url(): DosBotSignatureUrl | null;
+  /** user-agent. */
+  get userAgent(): DosBotSignatureUserAgent | null;
 }
 
 /**
@@ -1771,6 +4199,42 @@ export class DosBotSignatureCategory extends $kinds.KindObject<
   get type(): $kinds.Word<"benign" | "malicious"> | null;
   /** user-defined. Default: `true`. */
   get userDefined(): string | null;
+}
+
+/**
+ * security/dos/bot-signature/url.
+ *
+ * Kind `security/dos/bot-signature/url`. Access: read.
+ */
+export class DosBotSignatureUrl extends $kinds.KindObject<
+  "security/dos/bot-signature/url"
+> {
+  static readonly KIND: "security/dos/bot-signature/url";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosBotSignature;
+  /** match-type. Default: `contains`. */
+  get matchType(): $kinds.Word<"contains" | "regexp"> | null;
+  /** search-string. */
+  get searchString(): string | null;
+}
+
+/**
+ * security/dos/bot-signature/user-agent.
+ *
+ * Kind `security/dos/bot-signature/user-agent`. Access: read.
+ */
+export class DosBotSignatureUserAgent extends $kinds.KindObject<
+  "security/dos/bot-signature/user-agent"
+> {
+  static readonly KIND: "security/dos/bot-signature/user-agent";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosBotSignature;
+  /** match-type. Default: `contains`. */
+  get matchType(): $kinds.Word<"contains" | "regexp"> | null;
+  /** search-string. */
+  get searchString(): string | null;
 }
 
 /**
@@ -1811,6 +4275,264 @@ export class DosDeviceConfig extends $kinds.KindObject<
     | null;
   /** syn-cookie-whitelist. */
   get synCookieWhitelist(): boolean | null;
+  /** dynamic-signatures. */
+  get dynamicSignatures(): DosDeviceConfigDynamicSignatures | null;
+  /** dos-device-vector. */
+  get dosDeviceVector(): $kinds.Parts<DosDeviceConfigDosDeviceVector>;
+  /** custom-signatures. */
+  get customSignatures(): $kinds.Parts<DosDeviceConfigCustomSignature>;
+}
+
+/**
+ * security/dos/device-config/custom-signatures.
+ *
+ * Kind `security/dos/device-config/custom-signatures`. Access: read.
+ */
+export class DosDeviceConfigCustomSignature extends $kinds.KindObject<
+  "security/dos/device-config/custom-signatures"
+> {
+  static readonly KIND: "security/dos/device-config/custom-signatures";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosDeviceConfig;
+  /** manual-detection-threshold. */
+  get manualDetectionThreshold(): number | null;
+  /** manual-mitigation-threshold. */
+  get manualMitigationThreshold(): number | null;
+  /** state. */
+  get state():
+    | $kinds.Word<"disabled" | "learn-only" | "detect-only" | "mitigate">
+    | null;
+  /** threshold-mode. */
+  get thresholdMode():
+    | $kinds.Word<
+      | "fully-automatic"
+      | "manual"
+      | "manual-multiplier-mitigation"
+      | "stress-based-mitigation"
+    >
+    | null;
+}
+
+/**
+ * security/dos/device-config/dos-device-vector.
+ *
+ * Kind `security/dos/device-config/dos-device-vector`. Access: read.
+ */
+export class DosDeviceConfigDosDeviceVector extends $kinds.KindObject<
+  "security/dos/device-config/dos-device-vector"
+> {
+  static readonly KIND: "security/dos/device-config/dos-device-vector";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosDeviceConfig;
+  /** allow-advertisement. Default: `disabled`. */
+  get allowAdvertisement(): boolean | null;
+  /** auto-blacklisting. Default: `disabled`. */
+  get autoBlacklisting(): boolean | null;
+  /** auto-threshold. Default: `disabled`. */
+  get autoThreshold(): boolean | null;
+  /** bad-actor. Default: `disabled`. */
+  get badActor(): boolean | null;
+  /** blacklist-category. */
+  get blacklistCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `blacklistCategory` gives, also if the load did not read the object. */
+  get blacklistCategoryName(): string | null;
+  /** blacklist-detection-seconds. Default: `60`. */
+  get blacklistDetectionSeconds(): number | null;
+  /** blacklist-duration. Default: `14400`. */
+  get blacklistDuration(): number | null;
+  /** ceiling. Default: `2147483647`. */
+  get ceiling(): number | "infinite" | null;
+  /** default-internal-rate-limit. Default: `2147483647`. */
+  get defaultInternalRateLimit(): number | "infinite" | null;
+  /** detection-threshold-percent. Default: `2147483647`. */
+  get detectionThresholdPercent(): number | "infinite" | null;
+  /** detection-threshold-pps. Default: `2147483647`. */
+  get detectionThresholdPps(): number | "infinite" | null;
+  /** enforce. Default: `enabled`. */
+  get enforce(): boolean | null;
+  /** floor. Default: `100`. */
+  get floor(): number | null;
+  /** packet-types. */
+  get packetTypes():
+    | readonly $kinds.Word<
+      | "atomic-frag"
+      | "bad-packet"
+      | "dns-a-query"
+      | "dns-aaaa-query"
+      | "dns-any-query"
+      | "dns-axfr-query"
+      | "dns-cname-query"
+      | "dns-ixfr-query"
+      | "dns-mx-query"
+      | "dns-ns-query"
+      | "dns-other-query"
+      | "dns-oversize"
+      | "dns-ptr-query"
+      | "dns-response-flood"
+      | "dns-soa-query"
+      | "dns-srv-query"
+      | "dns-txt-query"
+      | "exthdr"
+      | "host-unrch"
+      | "igmp"
+      | "ip-overlap-frag"
+      | "ipfrag"
+      | "ipv4-all"
+      | "ipv4-any-other"
+      | "ipv4-icmp"
+      | "ipv6-all"
+      | "ipv6-any-other"
+      | "ipv6-icmp"
+      | "no-l4"
+      | "rthdr0"
+      | "sip-ack-method"
+      | "sip-bye-method"
+      | "sip-cancel-method"
+      | "sip-invite-method"
+      | "sip-malformed"
+      | "sip-message-method"
+      | "sip-notify-method"
+      | "sip-options-method"
+      | "sip-other-method"
+      | "sip-prack-method"
+      | "sip-publish-method"
+      | "sip-register-method"
+      | "sip-subscribe-method"
+      | "sip-uri-limit"
+      | "suspicious"
+      | "tcp-rst"
+      | "tcp-syn-only"
+      | "tcp-synack"
+      | "tcp-winsize"
+      | "tidcmp"
+      | "udp"
+    >[]
+    | null;
+  /** per-source-ip-detection-pps. Default: `2147483647`. */
+  get perSourceIpDetectionPps(): number | null;
+  /** per-source-ip-limit-pps. Default: `2147483647`. */
+  get perSourceIpLimitPps(): number | null;
+  /** simulate-auto-threshold. Default: `disabled`. */
+  get simulateAutoThreshold(): $kinds.Word<"disabled"> | null;
+  /** allow-upstream-scrubbing. */
+  get allowUpstreamScrubbing(): boolean | null;
+  /** attacked-dst. */
+  get attackedDst(): boolean | null;
+  /** auto-scrubbing. */
+  get autoScrubbing(): boolean | null;
+  /** multiplier-mitigation-percentage. */
+  get multiplierMitigationPercentage(): number | "inherited-default" | null;
+  /** per-dst-ip-detection-pps. */
+  get perDstIpDetectionPps(): number | null;
+  /** per-dst-ip-limit-pps. */
+  get perDstIpLimitPps(): number | null;
+  /** scrubbing-category. */
+  get scrubbingCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `scrubbingCategory` gives, also if the load did not read the object. */
+  get scrubbingCategoryName(): string | null;
+  /** scrubbing-detection-seconds. */
+  get scrubbingDetectionSeconds(): number | null;
+  /** scrubbing-duration. */
+  get scrubbingDuration(): number | null;
+  /** state. */
+  get state():
+    | $kinds.Word<"disabled" | "learn-only" | "detect-only" | "mitigate">
+    | null;
+  /** suspicious. */
+  get suspicious(): boolean | null;
+  /** threshold-mode. */
+  get thresholdMode():
+    | $kinds.Word<
+      | "manual"
+      | "stress-based-mitigation"
+      | "fully-automatic"
+      | "manual-multiplier-mitigation"
+    >
+    | null;
+  /** tscookie. */
+  get tscookie(): $kinds.Word<"disable" | "enable"> | null;
+  /** valid-domains. */
+  get validDomains(): readonly string[] | null;
+}
+
+/**
+ * security/dos/device-config/dynamic-signatures.
+ *
+ * Kind `security/dos/device-config/dynamic-signatures`. Access: read.
+ */
+export class DosDeviceConfigDynamicSignatures extends $kinds.KindObject<
+  "security/dos/device-config/dynamic-signatures"
+> {
+  static readonly KIND: "security/dos/device-config/dynamic-signatures";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosDeviceConfig;
+  /** detection. Default: `disabled`. */
+  get detection(): $kinds.Word<"disabled" | "enabled" | "learn-only"> | null;
+  /** mitigation. Default: `none`. */
+  get mitigation(): $kinds.Word<"none" | "low" | "medium" | "high"> | null;
+  /** scrubber-advertisement-period. Default: `300`. */
+  get scrubberAdvertisementPeriod(): number | null;
+  /** scrubber-category. */
+  get scrubberCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `scrubberCategory` gives, also if the load did not read the object. */
+  get scrubberCategoryName(): string | null;
+  /** scrubber-enable. Default: `no`. */
+  get scrubberEnable(): $kinds.Word<"yes" | "no"> | null;
+  /** dns. */
+  get dns(): DosDeviceConfigDynamicSignaturesDns | null;
+  /** network. */
+  get network(): DosDeviceConfigDynamicSignaturesNetwork | null;
+}
+
+/**
+ * security/dos/device-config/dynamic-signatures/dns.
+ *
+ * Kind `security/dos/device-config/dynamic-signatures/dns`. Access: read.
+ */
+export class DosDeviceConfigDynamicSignaturesDns extends $kinds.KindObject<
+  "security/dos/device-config/dynamic-signatures/dns"
+> {
+  static readonly KIND: "security/dos/device-config/dynamic-signatures/dns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosDeviceConfigDynamicSignatures;
+  /** detection. */
+  get detection(): $kinds.Word<"disabled" | "enabled" | "learn-only"> | null;
+  /** mitigation. */
+  get mitigation():
+    | $kinds.Word<"none" | "low" | "medium" | "high" | "manual-multiplier">
+    | null;
+}
+
+/**
+ * security/dos/device-config/dynamic-signatures/network.
+ *
+ * Kind `security/dos/device-config/dynamic-signatures/network`. Access: read.
+ */
+export class DosDeviceConfigDynamicSignaturesNetwork extends $kinds.KindObject<
+  "security/dos/device-config/dynamic-signatures/network"
+> {
+  static readonly KIND: "security/dos/device-config/dynamic-signatures/network";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosDeviceConfigDynamicSignatures;
+  /** detection. */
+  get detection(): $kinds.Word<"disabled" | "enabled" | "learn-only"> | null;
+  /** mitigation. */
+  get mitigation():
+    | $kinds.Word<"none" | "low" | "medium" | "high" | "manual-multiplier">
+    | null;
+  /** scrubber-advertisement-period. */
+  get scrubberAdvertisementPeriod(): number | null;
+  /** scrubber-category. */
+  get scrubberCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `scrubberCategory` gives, also if the load did not read the object. */
+  get scrubberCategoryName(): string | null;
+  /** scrubber-enable. */
+  get scrubberEnable(): boolean | null;
 }
 
 /**
@@ -1992,6 +4714,147 @@ export class DosNetworkWhitelist extends $kinds.KindObject<
   get addressListName(): string | null;
   /** description. */
   get description(): string | null;
+  /** entries. */
+  get entries(): $kinds.Parts<DosNetworkWhitelistEntry>;
+  /** extended-entries. */
+  get extendedEntries(): $kinds.Parts<DosNetworkWhitelistExtendedEntry>;
+}
+
+/**
+ * security/dos/network-whitelist/entries.
+ *
+ * Kind `security/dos/network-whitelist/entries`. Access: read.
+ */
+export class DosNetworkWhitelistEntry extends $kinds.KindObject<
+  "security/dos/network-whitelist/entries"
+> {
+  static readonly KIND: "security/dos/network-whitelist/entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosNetworkWhitelist;
+  /** description. */
+  get description(): string | null;
+  /** ip-protocol. Default: `any`. */
+  get ipProtocol(): $kinds.Word<"any" | "icmp" | "igmp" | "tcp" | "udp"> | null;
+  /** match-ip-version. */
+  get matchIpVersion(): boolean | null;
+  /** vlans. */
+  get vlans():
+    | $net.TunnelsTunnel
+    | $net.Vlan
+    | $net.VlanGroup
+    | "vlanid/mask"
+    | null;
+  /** The full path that `vlans` gives, also if the load did not read the object. */
+  get vlansName(): string | null;
+  /** destination. */
+  get destination(): DosNetworkWhitelistEntryDestination | null;
+  /** source. */
+  get source(): DosNetworkWhitelistEntrySource | null;
+}
+
+/**
+ * security/dos/network-whitelist/entries/destination.
+ *
+ * Kind `security/dos/network-whitelist/entries/destination`. Access: read.
+ */
+export class DosNetworkWhitelistEntryDestination extends $kinds.KindObject<
+  "security/dos/network-whitelist/entries/destination"
+> {
+  static readonly KIND: "security/dos/network-whitelist/entries/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosNetworkWhitelistEntry;
+  /** address. */
+  get address(): string | null;
+  /** port. */
+  get port(): string | null;
+}
+
+/**
+ * security/dos/network-whitelist/entries/source.
+ *
+ * Kind `security/dos/network-whitelist/entries/source`. Access: read.
+ */
+export class DosNetworkWhitelistEntrySource extends $kinds.KindObject<
+  "security/dos/network-whitelist/entries/source"
+> {
+  static readonly KIND: "security/dos/network-whitelist/entries/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosNetworkWhitelistEntry;
+  /** address. */
+  get address(): string | null;
+}
+
+/**
+ * security/dos/network-whitelist/extended-entries.
+ *
+ * Kind `security/dos/network-whitelist/extended-entries`. Access: read.
+ */
+export class DosNetworkWhitelistExtendedEntry extends $kinds.KindObject<
+  "security/dos/network-whitelist/extended-entries"
+> {
+  static readonly KIND: "security/dos/network-whitelist/extended-entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosNetworkWhitelist;
+  /** description. */
+  get description(): string | null;
+  /** ip-protocol. */
+  get ipProtocol(): $kinds.Word<"any" | "icmp" | "igmp" | "tcp" | "udp"> | null;
+  /** match-ip-version. */
+  get matchIpVersion(): boolean | null;
+  /** vlans. */
+  get vlans():
+    | $net.TunnelsTunnel
+    | $net.Vlan
+    | $net.VlanGroup
+    | "vlanid/mask"
+    | null;
+  /** The full path that `vlans` gives, also if the load did not read the object. */
+  get vlansName(): string | null;
+  /** destination. */
+  get destination(): DosNetworkWhitelistExtendedEntryDestination | null;
+  /** source. */
+  get source(): DosNetworkWhitelistExtendedEntrySource | null;
+}
+
+/**
+ * security/dos/network-whitelist/extended-entries/destination.
+ *
+ * Kind `security/dos/network-whitelist/extended-entries/destination`. Access: read.
+ */
+export class DosNetworkWhitelistExtendedEntryDestination
+  extends $kinds.KindObject<
+    "security/dos/network-whitelist/extended-entries/destination"
+  > {
+  static readonly KIND:
+    "security/dos/network-whitelist/extended-entries/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosNetworkWhitelistExtendedEntry;
+  /** address. */
+  get address(): string | null;
+  /** port. */
+  get port(): string | null;
+}
+
+/**
+ * security/dos/network-whitelist/extended-entries/source.
+ *
+ * Kind `security/dos/network-whitelist/extended-entries/source`. Access: read.
+ */
+export class DosNetworkWhitelistExtendedEntrySource extends $kinds.KindObject<
+  "security/dos/network-whitelist/extended-entries/source"
+> {
+  static readonly KIND:
+    "security/dos/network-whitelist/extended-entries/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosNetworkWhitelistExtendedEntry;
+  /** address. */
+  get address(): string | null;
 }
 
 /**
@@ -2058,7 +4921,7 @@ export class DosProfileApplication extends $kinds.KindObject<
 > {
   static readonly KIND: "security/dos/profile/application";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): DosProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -2082,6 +4945,558 @@ export class DosProfileApplication extends $kinds.KindObject<
   get scrubbingDurationSec(): number | null;
   /** scrubbing-enable. */
   get scrubbingEnable(): boolean | null;
+  /** bot-defense. */
+  get botDefense(): DosProfileApplicationBotDefense | null;
+  /** bot-signatures. */
+  get botSignatures(): DosProfileApplicationBotSignatures | null;
+  /** captcha-response. */
+  get captchaResponse(): DosProfileApplicationCaptchaResponse | null;
+  /** heavy-urls. */
+  get heavyUrls(): DosProfileApplicationHeavyUrls | null;
+  /** stress-based. */
+  get stressBased(): DosProfileApplicationStressBased | null;
+  /** tcp-dump. */
+  get tcpDump(): DosProfileApplicationTcpDump | null;
+  /** tps-based. */
+  get tpsBased(): DosProfileApplicationTpsBased | null;
+  /** geolocations. */
+  get geolocations(): $kinds.Parts<DosProfileApplicationGeolocation>;
+  /** ip-whitelist. */
+  get ipWhitelist(): $kinds.Parts<DosProfileApplicationIpWhitelist>;
+}
+
+/**
+ * security/dos/profile/application/bot-defense.
+ *
+ * Kind `security/dos/profile/application/bot-defense`. Access: read.
+ */
+export class DosProfileApplicationBotDefense extends $kinds.KindObject<
+  "security/dos/profile/application/bot-defense"
+> {
+  static readonly KIND: "security/dos/profile/application/bot-defense";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** browser-legit-captcha. Default: `enabled`. */
+  get browserLegitCaptcha(): boolean | null;
+  /** browser-legit-enabled. Default: `enabled`. */
+  get browserLegitEnabled(): boolean | null;
+  /** cross-domain-requests. Default: `allow-all`. */
+  get crossDomainRequests():
+    | $kinds.Word<"allow-all" | "validate-bulk" | "validate-upon-request">
+    | null;
+  /** external-domains. */
+  get externalDomains(): readonly string[] | null;
+  /** grace-period. Default: `300`. */
+  get gracePeriod(): number | null;
+  /** mode. Default: `disabled`. */
+  get mode(): $kinds.Word<"always" | "disabled" | "during-attacks"> | null;
+  /** site-domains. */
+  get siteDomains(): readonly string[] | null;
+  /** url-whitelist. */
+  get urlWhitelist(): readonly string[] | null;
+  /** collect-stats. */
+  get collectStats(): boolean | null;
+}
+
+/**
+ * security/dos/profile/application/bot-signatures.
+ *
+ * Kind `security/dos/profile/application/bot-signatures`. Access: read.
+ */
+export class DosProfileApplicationBotSignatures extends $kinds.KindObject<
+  "security/dos/profile/application/bot-signatures"
+> {
+  static readonly KIND: "security/dos/profile/application/bot-signatures";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** check. Default: `disabled`. */
+  get check(): boolean | null;
+  /** categories. */
+  get categories(): DosProfileApplicationBotSignaturesCategories | null;
+  /** disabled-signatures. */
+  get disabledSignatures(): $kinds.Parts<
+    DosProfileApplicationBotSignaturesDisabledSignature
+  >;
+}
+
+/**
+ * security/dos/profile/application/bot-signatures/categories.
+ *
+ * Kind `security/dos/profile/application/bot-signatures/categories`. Access: read.
+ */
+export class DosProfileApplicationBotSignaturesCategories
+  extends $kinds.KindObject<
+    "security/dos/profile/application/bot-signatures/categories"
+  > {
+  static readonly KIND:
+    "security/dos/profile/application/bot-signatures/categories";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplicationBotSignatures;
+  /** action. Default: `none`. */
+  get action(): readonly $kinds.Word<"block" | "report">[] | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+}
+
+/**
+ * security/dos/profile/application/bot-signatures/disabled-signatures.
+ *
+ * Kind `security/dos/profile/application/bot-signatures/disabled-signatures`. Access: read.
+ */
+export class DosProfileApplicationBotSignaturesDisabledSignature
+  extends $kinds.KindObject<
+    "security/dos/profile/application/bot-signatures/disabled-signatures"
+  > {
+  static readonly KIND:
+    "security/dos/profile/application/bot-signatures/disabled-signatures";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplicationBotSignatures;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+}
+
+/**
+ * security/dos/profile/application/captcha-response.
+ *
+ * Kind `security/dos/profile/application/captcha-response`. Access: read.
+ */
+export class DosProfileApplicationCaptchaResponse extends $kinds.KindObject<
+  "security/dos/profile/application/captcha-response"
+> {
+  static readonly KIND: "security/dos/profile/application/captcha-response";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** failure. */
+  get failure(): DosProfileApplicationCaptchaResponseFailure | null;
+  /** first. */
+  get first(): DosProfileApplicationCaptchaResponseFirst | null;
+}
+
+/**
+ * security/dos/profile/application/captcha-response/failure.
+ *
+ * Kind `security/dos/profile/application/captcha-response/failure`. Access: read.
+ */
+export class DosProfileApplicationCaptchaResponseFailure
+  extends $kinds.KindObject<
+    "security/dos/profile/application/captcha-response/failure"
+  > {
+  static readonly KIND:
+    "security/dos/profile/application/captcha-response/failure";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplicationCaptchaResponse;
+  /** body. */
+  get body(): string | null;
+  /** type. Default: `default`. */
+  get type(): $kinds.Word<"custom" | "default"> | null;
+}
+
+/**
+ * security/dos/profile/application/captcha-response/first.
+ *
+ * Kind `security/dos/profile/application/captcha-response/first`. Access: read.
+ */
+export class DosProfileApplicationCaptchaResponseFirst
+  extends $kinds.KindObject<
+    "security/dos/profile/application/captcha-response/first"
+  > {
+  static readonly KIND:
+    "security/dos/profile/application/captcha-response/first";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplicationCaptchaResponse;
+  /** body. */
+  get body(): string | null;
+  /** type. Default: `default`. */
+  get type(): $kinds.Word<"custom" | "default"> | null;
+}
+
+/**
+ * security/dos/profile/application/geolocations.
+ *
+ * Kind `security/dos/profile/application/geolocations`. Access: read.
+ */
+export class DosProfileApplicationGeolocation extends $kinds.KindObject<
+  "security/dos/profile/application/geolocations"
+> {
+  static readonly KIND: "security/dos/profile/application/geolocations";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** black-listed. Default: `false`. */
+  get blackListed(): boolean | null;
+  /** white-listed. Default: `false`. */
+  get whiteListed(): boolean | null;
+}
+
+/**
+ * security/dos/profile/application/heavy-urls.
+ *
+ * Kind `security/dos/profile/application/heavy-urls`. Access: read.
+ */
+export class DosProfileApplicationHeavyUrls extends $kinds.KindObject<
+  "security/dos/profile/application/heavy-urls"
+> {
+  static readonly KIND: "security/dos/profile/application/heavy-urls";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** automatic-detection. Default: `enabled`. */
+  get automaticDetection(): boolean | null;
+  /** exclude. */
+  get exclude(): readonly string[] | null;
+  /** include. */
+  get include(): readonly string[] | null;
+  /** latency-threshold. Default: `1000`. */
+  get latencyThreshold(): number | null;
+  /** protection. Default: `enabled`. */
+  get protection(): boolean | null;
+  /** include-list. */
+  get includeList(): $kinds.Parts<DosProfileApplicationHeavyUrlsIncludeList>;
+}
+
+/**
+ * security/dos/profile/application/heavy-urls/include-list.
+ *
+ * Kind `security/dos/profile/application/heavy-urls/include-list`. Access: read.
+ */
+export class DosProfileApplicationHeavyUrlsIncludeList
+  extends $kinds.KindObject<
+    "security/dos/profile/application/heavy-urls/include-list"
+  > {
+  static readonly KIND:
+    "security/dos/profile/application/heavy-urls/include-list";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplicationHeavyUrls;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** threshold. Default: `0`. */
+  get threshold(): string | null;
+  /** url. */
+  get url(): string | null;
+}
+
+/**
+ * security/dos/profile/application/ip-whitelist.
+ *
+ * Kind `security/dos/profile/application/ip-whitelist`. Access: read.
+ */
+export class DosProfileApplicationIpWhitelist extends $kinds.KindObject<
+  "security/dos/profile/application/ip-whitelist"
+> {
+  static readonly KIND: "security/dos/profile/application/ip-whitelist";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+}
+
+/**
+ * security/dos/profile/application/stress-based.
+ *
+ * Kind `security/dos/profile/application/stress-based`. Access: read.
+ */
+export class DosProfileApplicationStressBased extends $kinds.KindObject<
+  "security/dos/profile/application/stress-based"
+> {
+  static readonly KIND: "security/dos/profile/application/stress-based";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** de-escalation-period. Default: `7200`. */
+  get deEscalationPeriod(): number | null;
+  /** device-captcha-challenge. Default: `disabled`. */
+  get deviceCaptchaChallenge(): boolean | null;
+  /** device-client-side-defense. Default: `disabled`. */
+  get deviceClientSideDefense(): boolean | null;
+  /** device-maximum-auto-tps. Default: `5000`. */
+  get deviceMaximumAutoTps(): number | null;
+  /** device-maximum-tps. Default: `200`. */
+  get deviceMaximumTps(): number | null;
+  /** device-minimum-auto-tps. Default: `5`. */
+  get deviceMinimumAutoTps(): number | null;
+  /** device-minimum-tps. Default: `40`. */
+  get deviceMinimumTps(): number | null;
+  /** device-rate-limiting. Default: `disabled`. */
+  get deviceRateLimiting(): boolean | null;
+  /** device-request-blocking-mode. Default: `rate-limit`. */
+  get deviceRequestBlockingMode():
+    | $kinds.Word<"block-all" | "rate-limit">
+    | null;
+  /** device-tps-increase-rate. Default: `500`. */
+  get deviceTpsIncreaseRate(): number | null;
+  /** escalation-period. Default: `120`. */
+  get escalationPeriod(): number | null;
+  /** geo-captcha-challenge. Default: `disabled`. */
+  get geoCaptchaChallenge(): boolean | null;
+  /** geo-client-side-defense. Default: `disabled`. */
+  get geoClientSideDefense(): boolean | null;
+  /** geo-maximum-auto-tps. Default: `20000`. */
+  get geoMaximumAutoTps(): number | null;
+  /** geo-minimum-auto-tps. Default: `50`. */
+  get geoMinimumAutoTps(): number | null;
+  /** geo-minimum-share. Default: `10`. */
+  get geoMinimumShare(): number | null;
+  /** geo-rate-limiting. Default: `disabled`. */
+  get geoRateLimiting(): boolean | null;
+  /** geo-request-blocking-mode. Default: `rate-limit`. */
+  get geoRequestBlockingMode(): $kinds.Word<"block-all" | "rate-limit"> | null;
+  /** geo-share-increase-rate. Default: `500`. */
+  get geoShareIncreaseRate(): number | null;
+  /** ip-captcha-challenge. Default: `disabled`. */
+  get ipCaptchaChallenge(): boolean | null;
+  /** ip-client-side-defense. Default: `disabled`. */
+  get ipClientSideDefense(): boolean | null;
+  /** ip-maximum-auto-tps. Default: `5000`. */
+  get ipMaximumAutoTps(): number | null;
+  /** ip-maximum-tps. Default: `200`. */
+  get ipMaximumTps(): number | null;
+  /** ip-minimum-auto-tps. Default: `5`. */
+  get ipMinimumAutoTps(): number | null;
+  /** ip-minimum-tps. Default: `40`. */
+  get ipMinimumTps(): number | null;
+  /** ip-rate-limiting. Default: `enabled`. */
+  get ipRateLimiting(): boolean | null;
+  /** ip-request-blocking-mode. Default: `rate-limit`. */
+  get ipRequestBlockingMode(): $kinds.Word<"block-all" | "rate-limit"> | null;
+  /** ip-tps-increase-rate. Default: `500`. */
+  get ipTpsIncreaseRate(): number | null;
+  /** mode. Default: `off`. */
+  get mode(): $kinds.Word<"off" | "transparent" | "blocking"> | null;
+  /** site-captcha-challenge. Default: `disabled`. */
+  get siteCaptchaChallenge(): boolean | null;
+  /** site-client-side-defense. Default: `disabled`. */
+  get siteClientSideDefense(): boolean | null;
+  /** site-maximum-auto-tps. Default: `20000`. */
+  get siteMaximumAutoTps(): number | null;
+  /** site-maximum-tps. Default: `10000`. */
+  get siteMaximumTps(): number | null;
+  /** site-minimum-auto-tps. Default: `50`. */
+  get siteMinimumAutoTps(): number | null;
+  /** site-minimum-tps. Default: `2000`. */
+  get siteMinimumTps(): number | null;
+  /** site-rate-limiting. Default: `disabled`. */
+  get siteRateLimiting(): boolean | null;
+  /** site-tps-increase-rate. Default: `500`. */
+  get siteTpsIncreaseRate(): number | null;
+  /** thresholds-mode. Default: `manual`. */
+  get thresholdsMode(): $kinds.Word<"manual" | "automatic"> | null;
+  /** url-captcha-challenge. Default: `disabled`. */
+  get urlCaptchaChallenge(): boolean | null;
+  /** url-client-side-defense. Default: `disabled`. */
+  get urlClientSideDefense(): boolean | null;
+  /** url-enable-heavy. Default: `enabled`. */
+  get urlEnableHeavy(): boolean | null;
+  /** url-maximum-auto-tps. Default: `5000`. */
+  get urlMaximumAutoTps(): number | null;
+  /** url-maximum-tps. Default: `1000`. */
+  get urlMaximumTps(): number | null;
+  /** url-minimum-auto-tps. Default: `50`. */
+  get urlMinimumAutoTps(): number | null;
+  /** url-minimum-tps. Default: `200`. */
+  get urlMinimumTps(): number | null;
+  /** url-rate-limiting. Default: `enabled`. */
+  get urlRateLimiting(): boolean | null;
+  /** url-tps-increase-rate. Default: `500`. */
+  get urlTpsIncreaseRate(): number | null;
+  /** static-url-mitigation. */
+  get staticUrlMitigation(): boolean | null;
+  /** behavioral. */
+  get behavioral(): DosProfileApplicationStressBasedBehavioral | null;
+}
+
+/**
+ * security/dos/profile/application/stress-based/behavioral.
+ *
+ * Kind `security/dos/profile/application/stress-based/behavioral`. Access: read.
+ */
+export class DosProfileApplicationStressBasedBehavioral
+  extends $kinds.KindObject<
+    "security/dos/profile/application/stress-based/behavioral"
+  > {
+  static readonly KIND:
+    "security/dos/profile/application/stress-based/behavioral";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplicationStressBased;
+  /** anomaly-detection. Default: `disabled`. */
+  get anomalyDetection(): string | null;
+  /** dos-detection. Default: `disabled`. */
+  get dosDetection(): boolean | null;
+  /** mitigation-mode. Default: `standard`. */
+  get mitigationMode():
+    | $kinds.Word<"none" | "conservative" | "standard" | "aggressive">
+    | null;
+  /** rate-limit-incoming-requests. Default: `disabled`. */
+  get rateLimitIncomingRequests(): string | null;
+  /** signatures. Default: `disabled`. */
+  get signatures(): boolean | null;
+  /** signatures-approved-only. Default: `disabled`. */
+  get signaturesApprovedOnly(): boolean | null;
+  /** slowdown-incoming-requests. Default: `disabled`. */
+  get slowdownIncomingRequests(): string | null;
+  /** traffic-burst-protection. Default: `disabled`. */
+  get trafficBurstProtection(): string | null;
+  /** accelerated-signatures. */
+  get acceleratedSignatures(): boolean | null;
+  /** tls-fp. */
+  get tlsFp(): boolean | null;
+  /** tls-signatures. */
+  get tlsSignatures(): boolean | null;
+}
+
+/**
+ * security/dos/profile/application/tcp-dump.
+ *
+ * Kind `security/dos/profile/application/tcp-dump`. Access: read.
+ */
+export class DosProfileApplicationTcpDump extends $kinds.KindObject<
+  "security/dos/profile/application/tcp-dump"
+> {
+  static readonly KIND: "security/dos/profile/application/tcp-dump";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** maximum-duration. Default: `30`. */
+  get maximumDuration(): number | null;
+  /** maximum-size. Default: `10`. */
+  get maximumSize(): number | null;
+  /** record-traffic. Default: `disabled`. */
+  get recordTraffic(): boolean | null;
+  /** repetition-interval. Default: `120`. */
+  get repetitionInterval(): number | "once-per-attack" | null;
+}
+
+/**
+ * security/dos/profile/application/tps-based.
+ *
+ * Kind `security/dos/profile/application/tps-based`. Access: read.
+ */
+export class DosProfileApplicationTpsBased extends $kinds.KindObject<
+  "security/dos/profile/application/tps-based"
+> {
+  static readonly KIND: "security/dos/profile/application/tps-based";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileApplication;
+  /** de-escalation-period. Default: `7200`. */
+  get deEscalationPeriod(): number | null;
+  /** device-captcha-challenge. Default: `disabled`. */
+  get deviceCaptchaChallenge(): boolean | null;
+  /** device-client-side-defense. Default: `disabled`. */
+  get deviceClientSideDefense(): boolean | null;
+  /** device-maximum-auto-tps. Default: `5000`. */
+  get deviceMaximumAutoTps(): number | null;
+  /** device-maximum-tps. Default: `200`. */
+  get deviceMaximumTps(): number | null;
+  /** device-minimum-auto-tps. Default: `5`. */
+  get deviceMinimumAutoTps(): number | null;
+  /** device-minimum-tps. Default: `40`. */
+  get deviceMinimumTps(): number | null;
+  /** device-rate-limiting. Default: `disabled`. */
+  get deviceRateLimiting(): boolean | null;
+  /** device-request-blocking-mode. Default: `rate-limit`. */
+  get deviceRequestBlockingMode():
+    | $kinds.Word<"block-all" | "rate-limit">
+    | null;
+  /** device-tps-increase-rate. Default: `500`. */
+  get deviceTpsIncreaseRate(): number | null;
+  /** escalation-period. Default: `120`. */
+  get escalationPeriod(): number | null;
+  /** geo-captcha-challenge. Default: `disabled`. */
+  get geoCaptchaChallenge(): boolean | null;
+  /** geo-client-side-defense. Default: `disabled`. */
+  get geoClientSideDefense(): boolean | null;
+  /** geo-maximum-auto-tps. Default: `20000`. */
+  get geoMaximumAutoTps(): number | null;
+  /** geo-minimum-auto-tps. Default: `50`. */
+  get geoMinimumAutoTps(): number | null;
+  /** geo-minimum-share. Default: `10`. */
+  get geoMinimumShare(): number | null;
+  /** geo-rate-limiting. Default: `disabled`. */
+  get geoRateLimiting(): boolean | null;
+  /** geo-request-blocking-mode. Default: `rate-limit`. */
+  get geoRequestBlockingMode(): $kinds.Word<"block-all" | "rate-limit"> | null;
+  /** geo-share-increase-rate. Default: `500`. */
+  get geoShareIncreaseRate(): number | null;
+  /** ip-captcha-challenge. Default: `disabled`. */
+  get ipCaptchaChallenge(): boolean | null;
+  /** ip-client-side-defense. Default: `disabled`. */
+  get ipClientSideDefense(): boolean | null;
+  /** ip-maximum-auto-tps. Default: `5000`. */
+  get ipMaximumAutoTps(): number | null;
+  /** ip-maximum-tps. Default: `200`. */
+  get ipMaximumTps(): number | null;
+  /** ip-minimum-auto-tps. Default: `5`. */
+  get ipMinimumAutoTps(): number | null;
+  /** ip-minimum-tps. Default: `40`. */
+  get ipMinimumTps(): number | null;
+  /** ip-rate-limiting. Default: `enabled`. */
+  get ipRateLimiting(): boolean | null;
+  /** ip-request-blocking-mode. Default: `rate-limit`. */
+  get ipRequestBlockingMode(): $kinds.Word<"block-all" | "rate-limit"> | null;
+  /** ip-tps-increase-rate. Default: `500`. */
+  get ipTpsIncreaseRate(): number | null;
+  /** mode. Default: `blocking`. */
+  get mode(): $kinds.Word<"off" | "transparent" | "blocking"> | null;
+  /** site-captcha-challenge. Default: `disabled`. */
+  get siteCaptchaChallenge(): boolean | null;
+  /** site-client-side-defense. Default: `disabled`. */
+  get siteClientSideDefense(): boolean | null;
+  /** site-maximum-auto-tps. Default: `20000`. */
+  get siteMaximumAutoTps(): number | null;
+  /** site-maximum-tps. Default: `10000`. */
+  get siteMaximumTps(): number | null;
+  /** site-minimum-auto-tps. Default: `50`. */
+  get siteMinimumAutoTps(): number | null;
+  /** site-minimum-tps. Default: `2000`. */
+  get siteMinimumTps(): number | null;
+  /** site-rate-limiting. Default: `disabled`. */
+  get siteRateLimiting(): boolean | null;
+  /** site-tps-increase-rate. Default: `500`. */
+  get siteTpsIncreaseRate(): number | null;
+  /** thresholds-mode. Default: `manual`. */
+  get thresholdsMode(): $kinds.Word<"manual" | "automatic"> | null;
+  /** url-captcha-challenge. Default: `disabled`. */
+  get urlCaptchaChallenge(): boolean | null;
+  /** url-client-side-defense. Default: `disabled`. */
+  get urlClientSideDefense(): boolean | null;
+  /** url-enable-heavy. Default: `enabled`. */
+  get urlEnableHeavy(): boolean | null;
+  /** url-maximum-auto-tps. Default: `5000`. */
+  get urlMaximumAutoTps(): number | null;
+  /** url-maximum-tps. Default: `1000`. */
+  get urlMaximumTps(): number | null;
+  /** url-minimum-auto-tps. Default: `50`. */
+  get urlMinimumAutoTps(): number | null;
+  /** url-minimum-tps. Default: `200`. */
+  get urlMinimumTps(): number | null;
+  /** url-rate-limiting. Default: `enabled`. */
+  get urlRateLimiting(): boolean | null;
+  /** url-tps-increase-rate. Default: `500`. */
+  get urlTpsIncreaseRate(): number | null;
+  /** static-url-mitigation. */
+  get staticUrlMitigation(): boolean | null;
 }
 
 /**
@@ -2094,7 +5509,7 @@ export class DosProfileCustomSignature extends $kinds.KindObject<
 > {
   static readonly KIND: "security/dos/profile/custom-signatures";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): DosProfile;
   /** manual-detection-threshold. */
   get manualDetectionThreshold(): number | null;
@@ -2120,7 +5535,7 @@ export class DosProfileDosNetwork extends $kinds.KindObject<
 > {
   static readonly KIND: "security/dos/profile/dos-network";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): DosProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -2130,6 +5545,193 @@ export class DosProfileDosNetwork extends $kinds.KindObject<
   get behavioralAnalysis(): string | null;
   /** multiplier-mitigation-percentage. */
   get multiplierMitigationPercentage(): number | null;
+  /** dynamic-signatures. */
+  get dynamicSignatures(): DosProfileDosNetworkDynamicSignatures | null;
+  /** network-attack-vector. */
+  get networkAttackVector(): DosProfileDosNetworkNetworkAttackVector | null;
+}
+
+/**
+ * security/dos/profile/dos-network/dynamic-signatures.
+ *
+ * Kind `security/dos/profile/dos-network/dynamic-signatures`. Access: read.
+ */
+export class DosProfileDosNetworkDynamicSignatures extends $kinds.KindObject<
+  "security/dos/profile/dos-network/dynamic-signatures"
+> {
+  static readonly KIND: "security/dos/profile/dos-network/dynamic-signatures";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileDosNetwork;
+  /** detection. Default: `disabled`. */
+  get detection(): $kinds.Word<"disabled" | "enabled" | "learn-only"> | null;
+  /** mitigation. Default: `none`. */
+  get mitigation():
+    | $kinds.Word<"none" | "low" | "medium" | "high" | "manual-multiplier">
+    | null;
+  /** scrubber-advertisement-period. Default: `300`. */
+  get scrubberAdvertisementPeriod(): number | null;
+  /** scrubber-category. */
+  get scrubberCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `scrubberCategory` gives, also if the load did not read the object. */
+  get scrubberCategoryName(): string | null;
+  /** scrubber-enable. Default: `no`. */
+  get scrubberEnable(): boolean | null;
+}
+
+/**
+ * security/dos/profile/dos-network/network-attack-vector.
+ *
+ * Kind `security/dos/profile/dos-network/network-attack-vector`. Access: read.
+ */
+export class DosProfileDosNetworkNetworkAttackVector extends $kinds.KindObject<
+  "security/dos/profile/dos-network/network-attack-vector"
+> {
+  static readonly KIND:
+    "security/dos/profile/dos-network/network-attack-vector";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileDosNetwork;
+  /** allow-advertisement. Default: `disabled`. */
+  get allowAdvertisement(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-blacklisting. Default: `disabled`. */
+  get autoBlacklisting(): boolean | null;
+  /** auto-threshold. Default: `disabled`. */
+  get autoThreshold(): boolean | null;
+  /** bad-actor. Default: `disabled`. */
+  get badActor(): boolean | null;
+  /** blacklist-category. */
+  get blacklistCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `blacklistCategory` gives, also if the load did not read the object. */
+  get blacklistCategoryName(): string | null;
+  /** blacklist-detection-seconds. Default: `60`. */
+  get blacklistDetectionSeconds(): number | null;
+  /** blacklist-duration. Default: `14400`. */
+  get blacklistDuration(): number | null;
+  /** ceiling. Default: `2147483647`. */
+  get ceiling(): string | null;
+  /** enforce. Default: `enabled`. */
+  get enforce(): boolean | null;
+  /** floor. Default: `100`. */
+  get floor(): string | null;
+  /** packet-types. */
+  get packetTypes():
+    | $kinds.Word<
+      | "suspicious"
+      | "ipfrag"
+      | "exthdr"
+      | "tcp-syn-only"
+      | "tcp-synack"
+      | "tcp-rst"
+      | "host-unrch"
+      | "tidcmp"
+      | "icmp"
+      | "udp-flood"
+      | "dns-query-a"
+      | "dns-query-aaaa"
+      | "dns-query-any"
+      | "dns-query-axfr"
+      | "dns-query-cname"
+      | "dns-query-ixfr"
+      | "dns-query-mx"
+      | "dns-query-ns"
+      | "dns-query-other"
+      | "dns-query-ptr"
+      | "dns-query-soa"
+      | "dns-query-srv"
+      | "dns-query-src"
+      | "dns-query-txt"
+      | "sip-method-ack"
+      | "sip-method-cancel"
+      | "sip-method-message"
+      | "sip-method-options"
+      | "sip-method-prack"
+      | "sip-method-register"
+      | "sip-method-bye"
+      | "sip-method-invite"
+      | "sip-method-notify"
+      | "sip-method-other"
+      | "sip-method-publish"
+      | "sip-method-subscribe"
+    >
+    | null;
+  /** per-source-ip-detection-pps. Default: `2147483647`. */
+  get perSourceIpDetectionPps(): number | null;
+  /** per-source-ip-limit-pps. Default: `2147483647`. */
+  get perSourceIpLimitPps(): number | null;
+  /** rate-increase. Default: `500`. */
+  get rateIncrease(): number | null;
+  /** rate-limit. Default: `2147483647`. */
+  get rateLimit(): number | "infinite" | null;
+  /** rate-threshold. Default: `2147483647`. */
+  get rateThreshold(): number | "infinite" | null;
+  /** simulate-auto-threshold. Default: `disabled`. */
+  get simulateAutoThreshold(): string | null;
+  /** allow-upstream-scrubbing. */
+  get allowUpstreamScrubbing(): boolean | null;
+  /** attack-type. */
+  get attackType():
+    | $kinds.Word<
+      | "ext-hdr-too-large"
+      | "hop-cnt-low"
+      | "host-unreachable"
+      | "icmpv4-flood"
+      | "icmpv6-flood"
+      | "icmp-frag"
+      | "ip-frag-flood"
+      | "ip-opt-frames"
+      | "ipv6-ext-hdr-frames"
+      | "ipv6-frag-flood"
+      | "non-tcp-connection"
+      | "opt-present-with-illegal-len"
+      | "sweep"
+      | "tcp-half-open"
+      | "tcp-opt-overruns-tcp-hdr"
+      | "tcp-psh-flood"
+      | "tcp-rst-flood"
+      | "tcp-syn-flood"
+      | "tcp-synack-flood"
+      | "tcp-syn-oversize"
+      | "tcp-bad-urg"
+      | "tcp-window-size"
+      | "tidcmp"
+      | "too-many-ext-hdrs"
+      | "udp-flood"
+      | "unk-tcp-opt-type"
+    >
+    | null;
+  /** attacked-dst. */
+  get attackedDst(): boolean | null;
+  /** auto-scrubbing. */
+  get autoScrubbing(): boolean | null;
+  /** multiplier-mitigation-percentage. */
+  get multiplierMitigationPercentage(): number | null;
+  /** per-dst-ip-detection-pps. */
+  get perDstIpDetectionPps(): number | null;
+  /** per-dst-ip-limit-pps. */
+  get perDstIpLimitPps(): number | null;
+  /** scrubbing-category. */
+  get scrubbingCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `scrubbingCategory` gives, also if the load did not read the object. */
+  get scrubbingCategoryName(): string | null;
+  /** scrubbing-detection-seconds. */
+  get scrubbingDetectionSeconds(): number | null;
+  /** scrubbing-duration. */
+  get scrubbingDuration(): number | null;
+  /** state. */
+  get state():
+    | $kinds.Word<"disabled" | "learn-only" | "detect-only" | "mitigate">
+    | null;
+  /** suspicious. */
+  get suspicious(): boolean | null;
+  /** threshold-mode. */
+  get thresholdMode():
+    | $kinds.Word<"manual" | "stress-based-mitigation" | "fully-automatic">
+    | null;
 }
 
 /**
@@ -2142,7 +5744,7 @@ export class DosProfileProtocolDns extends $kinds.KindObject<
 > {
   static readonly KIND: "security/dos/profile/protocol-dns";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): DosProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -2164,6 +5766,111 @@ export class DosProfileProtocolDns extends $kinds.KindObject<
   get multiplierMitigationPercentage(): number | null;
   /** use-from-dns-profile. */
   get useFromDnsProfile(): boolean | null;
+  /** dns-query-vector. */
+  get dnsQueryVector(): DosProfileProtocolDnsDnsQueryVector | null;
+}
+
+/**
+ * security/dos/profile/protocol-dns/dns-query-vector.
+ *
+ * Kind `security/dos/profile/protocol-dns/dns-query-vector`. Access: read.
+ */
+export class DosProfileProtocolDnsDnsQueryVector extends $kinds.KindObject<
+  "security/dos/profile/protocol-dns/dns-query-vector"
+> {
+  static readonly KIND: "security/dos/profile/protocol-dns/dns-query-vector";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileProtocolDns;
+  /** allow-advertisement. Default: `disabled`. */
+  get allowAdvertisement(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-blacklisting. Default: `disabled`. */
+  get autoBlacklisting(): boolean | null;
+  /** auto-threshold. Default: `disabled`. */
+  get autoThreshold(): boolean | null;
+  /** bad-actor. Default: `disabled`. */
+  get badActor(): boolean | null;
+  /** blacklist-category. */
+  get blacklistCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `blacklistCategory` gives, also if the load did not read the object. */
+  get blacklistCategoryName(): string | null;
+  /** blacklist-detection-seconds. Default: `60`. */
+  get blacklistDetectionSeconds(): number | null;
+  /** blacklist-duration. Default: `14400`. */
+  get blacklistDuration(): number | null;
+  /** ceiling. Default: `2147483647`. */
+  get ceiling(): string | null;
+  /** enforce. Default: `enabled`. */
+  get enforce(): boolean | null;
+  /** floor. Default: `100`. */
+  get floor(): string | null;
+  /** per-source-ip-detection-pps. Default: `2147483647`. */
+  get perSourceIpDetectionPps(): number | null;
+  /** per-source-ip-limit-pps. Default: `2147483647`. */
+  get perSourceIpLimitPps(): number | null;
+  /** rate-increase. Default: `500`. */
+  get rateIncrease(): number | null;
+  /** rate-limit. Default: `2147483647`. */
+  get rateLimit(): number | "infinite" | null;
+  /** rate-threshold. Default: `2147483647`. */
+  get rateThreshold(): number | "infinite" | null;
+  /** simulate-auto-threshold. Default: `disabled`. */
+  get simulateAutoThreshold(): string | null;
+  /** allow-upstream-scrubbing. */
+  get allowUpstreamScrubbing(): boolean | null;
+  /** attacked-dst. */
+  get attackedDst(): boolean | null;
+  /** auto-scrubbing. */
+  get autoScrubbing(): boolean | null;
+  /** multiplier-mitigation-percentage. */
+  get multiplierMitigationPercentage(): number | null;
+  /** per-dst-ip-detection-pps. */
+  get perDstIpDetectionPps(): number | null;
+  /** per-dst-ip-limit-pps. */
+  get perDstIpLimitPps(): number | null;
+  /** query-type. */
+  get queryType():
+    | $kinds.Word<
+      | "a"
+      | "aaaa"
+      | "any"
+      | "axfr"
+      | "cname"
+      | "ixfr"
+      | "mx"
+      | "ns"
+      | "nxdomain"
+      | "other"
+      | "ptr"
+      | "soa"
+      | "srv"
+      | "txt"
+    >
+    | null;
+  /** scrubbing-category. */
+  get scrubbingCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `scrubbingCategory` gives, also if the load did not read the object. */
+  get scrubbingCategoryName(): string | null;
+  /** scrubbing-detection-seconds. */
+  get scrubbingDetectionSeconds(): number | null;
+  /** scrubbing-duration. */
+  get scrubbingDuration(): number | null;
+  /** state. */
+  get state():
+    | $kinds.Word<"disabled" | "learn-only" | "detect-only" | "mitigate">
+    | null;
+  /** suspicious. */
+  get suspicious(): boolean | null;
+  /** threshold-mode. */
+  get thresholdMode():
+    | $kinds.Word<"manual" | "stress-based-mitigation" | "fully-automatic">
+    | null;
+  /** valid-domains. */
+  get validDomains(): readonly string[] | null;
 }
 
 /**
@@ -2176,7 +5883,7 @@ export class DosProfileProtocolSip extends $kinds.KindObject<
 > {
   static readonly KIND: "security/dos/profile/protocol-sip";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): DosProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -2192,6 +5899,112 @@ export class DosProfileProtocolSip extends $kinds.KindObject<
   get protErrAttackDetection(): string | null;
   /** multiplier-mitigation-percentage. */
   get multiplierMitigationPercentage(): number | null;
+  /** sip-attack-vector. */
+  get sipAttackVector(): DosProfileProtocolSipSipAttackVector | null;
+}
+
+/**
+ * security/dos/profile/protocol-sip/sip-attack-vector.
+ *
+ * Kind `security/dos/profile/protocol-sip/sip-attack-vector`. Access: read.
+ */
+export class DosProfileProtocolSipSipAttackVector extends $kinds.KindObject<
+  "security/dos/profile/protocol-sip/sip-attack-vector"
+> {
+  static readonly KIND: "security/dos/profile/protocol-sip/sip-attack-vector";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosProfileProtocolSip;
+  /** allow-advertisement. Default: `disabled`. */
+  get allowAdvertisement(): string | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** auto-blacklisting. Default: `disabled`. */
+  get autoBlacklisting(): boolean | null;
+  /** auto-threshold. Default: `disabled`. */
+  get autoThreshold(): boolean | null;
+  /** bad-actor. Default: `disabled`. */
+  get badActor(): boolean | null;
+  /** blacklist-category. */
+  get blacklistCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `blacklistCategory` gives, also if the load did not read the object. */
+  get blacklistCategoryName(): string | null;
+  /** blacklist-detection-seconds. Default: `60`. */
+  get blacklistDetectionSeconds(): number | null;
+  /** blacklist-duration. Default: `14400`. */
+  get blacklistDuration(): number | null;
+  /** ceiling. Default: `2147483647`. */
+  get ceiling(): string | null;
+  /** enforce. Default: `enabled`. */
+  get enforce(): boolean | null;
+  /** floor. Default: `100`. */
+  get floor(): string | null;
+  /** per-source-ip-detection-pps. Default: `2147483647`. */
+  get perSourceIpDetectionPps(): number | null;
+  /** per-source-ip-limit-pps. Default: `2147483647`. */
+  get perSourceIpLimitPps(): number | null;
+  /** rate-increase. Default: `500`. */
+  get rateIncrease(): number | null;
+  /** rate-limit. Default: `2147483647`. */
+  get rateLimit(): number | "infinite" | null;
+  /** rate-threshold. Default: `2147483647`. */
+  get rateThreshold(): number | "infinite" | null;
+  /** simulate-auto-threshold. Default: `disabled`. */
+  get simulateAutoThreshold(): string | null;
+  /** allow-upstream-scrubbing. */
+  get allowUpstreamScrubbing(): boolean | null;
+  /** attacked-dst. */
+  get attackedDst(): boolean | null;
+  /** auto-scrubbing. */
+  get autoScrubbing(): boolean | null;
+  /** multiplier-mitigation-percentage. */
+  get multiplierMitigationPercentage(): number | null;
+  /** per-dst-ip-detection-pps. */
+  get perDstIpDetectionPps(): number | null;
+  /** per-dst-ip-limit-pps. */
+  get perDstIpLimitPps(): number | null;
+  /** scrubbing-category. */
+  get scrubbingCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `scrubbingCategory` gives, also if the load did not read the object. */
+  get scrubbingCategoryName(): string | null;
+  /** scrubbing-detection-seconds. */
+  get scrubbingDetectionSeconds(): number | null;
+  /** scrubbing-duration. */
+  get scrubbingDuration(): number | null;
+  /** state. */
+  get state():
+    | $kinds.Word<"disabled" | "learn-only" | "detect-only" | "mitigate">
+    | null;
+  /** suspicious. */
+  get suspicious(): boolean | null;
+  /** threshold-mode. */
+  get thresholdMode():
+    | $kinds.Word<
+      | "manual"
+      | "manual-multiplier-mitigation"
+      | "stress-based-mitigation"
+      | "fully-automatic"
+    >
+    | null;
+  /** type. */
+  get type():
+    | $kinds.Word<
+      | "ack"
+      | "cancel"
+      | "options"
+      | "prack"
+      | "register"
+      | "bye"
+      | "invite"
+      | "notify"
+      | "other"
+      | "publish"
+      | "subscribe"
+      | "uri-limit"
+    >
+    | null;
 }
 
 /**
@@ -2234,6 +6047,28 @@ export class DosUdpPortlist extends $kinds.KindObject<
   get listType():
     | $kinds.Word<"exclude-listed-ports" | "include-listed-ports">
     | null;
+  /** entries. */
+  get entries(): $kinds.Parts<DosUdpPortlistEntry>;
+}
+
+/**
+ * security/dos/udp-portlist/entries.
+ *
+ * Kind `security/dos/udp-portlist/entries`. Access: read.
+ */
+export class DosUdpPortlistEntry extends $kinds.KindObject<
+  "security/dos/udp-portlist/entries"
+> {
+  static readonly KIND: "security/dos/udp-portlist/entries";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DosUdpPortlist;
+  /** description. */
+  get description(): string | null;
+  /** match-direction. Default: `none`. */
+  get matchDirection(): $kinds.Word<"both" | "dst" | "src"> | null;
+  /** port-number. Default: `0`. */
+  get portNumber(): string | null;
 }
 
 /**
@@ -2268,6 +6103,90 @@ export class FirewallAddressList extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** address-lists. */
+  get addressLists(): $kinds.Parts<FirewallAddressListAddressList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<FirewallAddressListAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<FirewallAddressListFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<FirewallAddressListGeo>;
+}
+
+/**
+ * security/firewall/address-list/address-lists.
+ *
+ * Kind `security/firewall/address-list/address-lists`. Access: read.
+ */
+export class FirewallAddressListAddressList extends $kinds.KindObject<
+  "security/firewall/address-list/address-lists"
+> {
+  static readonly KIND: "security/firewall/address-list/address-lists";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallAddressList;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/address-list/addresses.
+ *
+ * Kind `security/firewall/address-list/addresses`. Access: read.
+ */
+export class FirewallAddressListAddress extends $kinds.KindObject<
+  "security/firewall/address-list/addresses"
+> {
+  static readonly KIND: "security/firewall/address-list/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallAddressList;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/address-list/fqdns.
+ *
+ * Kind `security/firewall/address-list/fqdns`. Access: read.
+ */
+export class FirewallAddressListFqdns extends $kinds.KindObject<
+  "security/firewall/address-list/fqdns"
+> {
+  static readonly KIND: "security/firewall/address-list/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallAddressList;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/address-list/geo.
+ *
+ * Kind `security/firewall/address-list/geo`. Access: read.
+ */
+export class FirewallAddressListGeo extends $kinds.KindObject<
+  "security/firewall/address-list/geo"
+> {
+  static readonly KIND: "security/firewall/address-list/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallAddressList;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2518,7 +6437,7 @@ export class FirewallManagementIpRulesRules extends $kinds.KindObject<
 > {
   static readonly KIND: "security/firewall/management-ip-rules/rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): FirewallManagementIpRules;
   /** action. Default: `none`. */
   get action():
@@ -2552,6 +6471,179 @@ export class FirewallManagementIpRulesRules extends $kinds.KindObject<
   get status(): $kinds.Word<"disabled" | "enabled" | "scheduled"> | null;
   /** uuid. */
   get uuid(): $kinds.Word<"auto-generate"> | null;
+  /** destination. */
+  get destination(): FirewallManagementIpRulesRulesDestination | null;
+  /** source. */
+  get source(): FirewallManagementIpRulesRulesSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<FirewallManagementIpRulesRulesIcmp>;
+}
+
+/**
+ * security/firewall/management-ip-rules/rules/destination.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/destination`. Access: read.
+ */
+export class FirewallManagementIpRulesRulesDestination
+  extends $kinds.KindObject<
+    "security/firewall/management-ip-rules/rules/destination"
+  > {
+  static readonly KIND:
+    "security/firewall/management-ip-rules/rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallManagementIpRulesRules;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<$net.AddressList | FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<
+    FirewallManagementIpRulesRulesDestinationAddress
+  >;
+  /** ports. */
+  get ports(): $kinds.Parts<FirewallManagementIpRulesRulesDestinationPort>;
+}
+
+/**
+ * security/firewall/management-ip-rules/rules/destination/addresses.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/destination/addresses`. Access: read.
+ */
+export class FirewallManagementIpRulesRulesDestinationAddress
+  extends $kinds.KindObject<
+    "security/firewall/management-ip-rules/rules/destination/addresses"
+  > {
+  static readonly KIND:
+    "security/firewall/management-ip-rules/rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallManagementIpRulesRulesDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** container-name. */
+  get containerName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/management-ip-rules/rules/destination/ports.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/destination/ports`. Access: read.
+ */
+export class FirewallManagementIpRulesRulesDestinationPort
+  extends $kinds.KindObject<
+    "security/firewall/management-ip-rules/rules/destination/ports"
+  > {
+  static readonly KIND:
+    "security/firewall/management-ip-rules/rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallManagementIpRulesRulesDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** container-name. */
+  get containerName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/management-ip-rules/rules/icmp.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/icmp`. Access: read.
+ */
+export class FirewallManagementIpRulesRulesIcmp extends $kinds.KindObject<
+  "security/firewall/management-ip-rules/rules/icmp"
+> {
+  static readonly KIND: "security/firewall/management-ip-rules/rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallManagementIpRulesRules;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** container-name. */
+  get containerName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/management-ip-rules/rules/source.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/source`. Access: read.
+ */
+export class FirewallManagementIpRulesRulesSource extends $kinds.KindObject<
+  "security/firewall/management-ip-rules/rules/source"
+> {
+  static readonly KIND: "security/firewall/management-ip-rules/rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallManagementIpRulesRules;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<$net.AddressList | FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<FirewallManagementIpRulesRulesSourceAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<FirewallManagementIpRulesRulesSourcePort>;
+}
+
+/**
+ * security/firewall/management-ip-rules/rules/source/addresses.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/source/addresses`. Access: read.
+ */
+export class FirewallManagementIpRulesRulesSourceAddress
+  extends $kinds.KindObject<
+    "security/firewall/management-ip-rules/rules/source/addresses"
+  > {
+  static readonly KIND:
+    "security/firewall/management-ip-rules/rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallManagementIpRulesRulesSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** container-name. */
+  get containerName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/management-ip-rules/rules/source/ports.
+ *
+ * Kind `security/firewall/management-ip-rules/rules/source/ports`. Access: read.
+ */
+export class FirewallManagementIpRulesRulesSourcePort extends $kinds.KindObject<
+  "security/firewall/management-ip-rules/rules/source/ports"
+> {
+  static readonly KIND:
+    "security/firewall/management-ip-rules/rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallManagementIpRulesRulesSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** container-name. */
+  get containerName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2682,7 +6774,7 @@ export class FirewallPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "security/firewall/policy/rules";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): FirewallPolicy;
   /** Description. */
   get description(): string | null;
@@ -2728,6 +6820,12 @@ export class FirewallPolicyRule extends $kinds.KindObject<
   get virtualServer(): $ltm.Virtual | null;
   /** The full path that `virtualServer` gives, also if the load did not read the object. */
   get virtualServerName(): string | null;
+  /** destination. */
+  get destination(): FirewallPolicyRuleDestination | null;
+  /** source. */
+  get source(): FirewallPolicyRuleSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<FirewallPolicyRuleIcmp>;
 }
 
 /** The fields of `security/firewall/policy/rules` that an edit can set. */
@@ -2774,6 +6872,346 @@ export class FirewallPolicyRuleEdit extends $kinds.KindEdit<
 }
 
 /**
+ * security/firewall/policy/rules/destination.
+ *
+ * Kind `security/firewall/policy/rules/destination`. Access: read.
+ */
+export class FirewallPolicyRuleDestination extends $kinds.KindObject<
+  "security/firewall/policy/rules/destination"
+> {
+  static readonly KIND: "security/firewall/policy/rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<$net.AddressList | FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | FirewallPortList>;
+  /** ipi-category. */
+  get ipiCategory(): $kinds.Links<IpIntelligenceBlacklistCategory>;
+  /** zones. */
+  get zones(): $kinds.Links<Zone>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<FirewallPolicyRuleDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<FirewallPolicyRuleDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<FirewallPolicyRuleDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<FirewallPolicyRuleDestinationPort>;
+}
+
+/**
+ * security/firewall/policy/rules/destination/addresses.
+ *
+ * Kind `security/firewall/policy/rules/destination/addresses`. Access: read.
+ */
+export class FirewallPolicyRuleDestinationAddress extends $kinds.KindObject<
+  "security/firewall/policy/rules/destination/addresses"
+> {
+  static readonly KIND: "security/firewall/policy/rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/destination/fqdns.
+ *
+ * Kind `security/firewall/policy/rules/destination/fqdns`. Access: read.
+ */
+export class FirewallPolicyRuleDestinationFqdns extends $kinds.KindObject<
+  "security/firewall/policy/rules/destination/fqdns"
+> {
+  static readonly KIND: "security/firewall/policy/rules/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/destination/geo.
+ *
+ * Kind `security/firewall/policy/rules/destination/geo`. Access: read.
+ */
+export class FirewallPolicyRuleDestinationGeo extends $kinds.KindObject<
+  "security/firewall/policy/rules/destination/geo"
+> {
+  static readonly KIND: "security/firewall/policy/rules/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/destination/ports.
+ *
+ * Kind `security/firewall/policy/rules/destination/ports`. Access: read.
+ */
+export class FirewallPolicyRuleDestinationPort extends $kinds.KindObject<
+  "security/firewall/policy/rules/destination/ports"
+> {
+  static readonly KIND: "security/firewall/policy/rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/icmp.
+ *
+ * Kind `security/firewall/policy/rules/icmp`. Access: read.
+ */
+export class FirewallPolicyRuleIcmp extends $kinds.KindObject<
+  "security/firewall/policy/rules/icmp"
+> {
+  static readonly KIND: "security/firewall/policy/rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/source.
+ *
+ * Kind `security/firewall/policy/rules/source`. Access: read.
+ */
+export class FirewallPolicyRuleSource extends $kinds.KindObject<
+  "security/firewall/policy/rules/source"
+> {
+  static readonly KIND: "security/firewall/policy/rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<$net.AddressList | FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** ipi-category. */
+  get ipiCategory(): $kinds.Links<IpIntelligenceBlacklistCategory>;
+  /** zones. */
+  get zones(): $kinds.Links<Zone>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<FirewallPolicyRuleSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<FirewallPolicyRuleSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<FirewallPolicyRuleSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<FirewallPolicyRuleSourcePort>;
+  /** identity. */
+  get identity(): FirewallPolicyRuleSourceIdentity | null;
+}
+
+/**
+ * security/firewall/policy/rules/source/addresses.
+ *
+ * Kind `security/firewall/policy/rules/source/addresses`. Access: read.
+ */
+export class FirewallPolicyRuleSourceAddress extends $kinds.KindObject<
+  "security/firewall/policy/rules/source/addresses"
+> {
+  static readonly KIND: "security/firewall/policy/rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/source/fqdns.
+ *
+ * Kind `security/firewall/policy/rules/source/fqdns`. Access: read.
+ */
+export class FirewallPolicyRuleSourceFqdns extends $kinds.KindObject<
+  "security/firewall/policy/rules/source/fqdns"
+> {
+  static readonly KIND: "security/firewall/policy/rules/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/source/geo.
+ *
+ * Kind `security/firewall/policy/rules/source/geo`. Access: read.
+ */
+export class FirewallPolicyRuleSourceGeo extends $kinds.KindObject<
+  "security/firewall/policy/rules/source/geo"
+> {
+  static readonly KIND: "security/firewall/policy/rules/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/source/identity.
+ *
+ * Kind `security/firewall/policy/rules/source/identity`. Access: read.
+ */
+export class FirewallPolicyRuleSourceIdentity extends $kinds.KindObject<
+  "security/firewall/policy/rules/source/identity"
+> {
+  static readonly KIND: "security/firewall/policy/rules/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSource;
+  /** user-lists. */
+  get userLists(): $kinds.Links<FirewallUserList>;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    FirewallPolicyRuleSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<FirewallPolicyRuleSourceIdentitySubscriber>;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<FirewallPolicyRuleSourceIdentityUserGroup>;
+  /** users. */
+  get users(): $kinds.Parts<FirewallPolicyRuleSourceIdentityUser>;
+}
+
+/**
+ * security/firewall/policy/rules/source/identity/subscriber-groups.
+ *
+ * Kind `security/firewall/policy/rules/source/identity/subscriber-groups`. Access: read.
+ */
+export class FirewallPolicyRuleSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "security/firewall/policy/rules/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "security/firewall/policy/rules/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/source/identity/subscribers.
+ *
+ * Kind `security/firewall/policy/rules/source/identity/subscribers`. Access: read.
+ */
+export class FirewallPolicyRuleSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "security/firewall/policy/rules/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "security/firewall/policy/rules/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/source/identity/user-groups.
+ *
+ * Kind `security/firewall/policy/rules/source/identity/user-groups`. Access: read.
+ */
+export class FirewallPolicyRuleSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "security/firewall/policy/rules/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "security/firewall/policy/rules/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/source/identity/users.
+ *
+ * Kind `security/firewall/policy/rules/source/identity/users`. Access: read.
+ */
+export class FirewallPolicyRuleSourceIdentityUser extends $kinds.KindObject<
+  "security/firewall/policy/rules/source/identity/users"
+> {
+  static readonly KIND: "security/firewall/policy/rules/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/policy/rules/source/ports.
+ *
+ * Kind `security/firewall/policy/rules/source/ports`. Access: read.
+ */
+export class FirewallPolicyRuleSourcePort extends $kinds.KindObject<
+  "security/firewall/policy/rules/source/ports"
+> {
+  static readonly KIND: "security/firewall/policy/rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
  * security/firewall/port-list.
  *
  * Kind `security/firewall/port-list`. Access: read.
@@ -2793,6 +7231,46 @@ export class FirewallPortList extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** port-lists. */
+  get portLists(): $kinds.Parts<FirewallPortListPortList>;
+  /** ports. */
+  get ports(): $kinds.Parts<FirewallPortListPort>;
+}
+
+/**
+ * security/firewall/port-list/port-lists.
+ *
+ * Kind `security/firewall/port-list/port-lists`. Access: read.
+ */
+export class FirewallPortListPortList extends $kinds.KindObject<
+  "security/firewall/port-list/port-lists"
+> {
+  static readonly KIND: "security/firewall/port-list/port-lists";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPortList;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/port-list/ports.
+ *
+ * Kind `security/firewall/port-list/ports`. Access: read.
+ */
+export class FirewallPortListPort extends $kinds.KindObject<
+  "security/firewall/port-list/ports"
+> {
+  static readonly KIND: "security/firewall/port-list/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPortList;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2819,6 +7297,44 @@ export class FirewallPortMisusePolicy extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** rules. */
+  get rules(): $kinds.Parts<FirewallPortMisusePolicyRule>;
+}
+
+/**
+ * security/firewall/port-misuse-policy/rules.
+ *
+ * Kind `security/firewall/port-misuse-policy/rules`. Access: read.
+ */
+export class FirewallPortMisusePolicyRule extends $kinds.KindObject<
+  "security/firewall/port-misuse-policy/rules"
+> {
+  static readonly KIND: "security/firewall/port-misuse-policy/rules";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallPortMisusePolicy;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** drop-on-l7-mismatch. Default: `use-policy-setting`. */
+  get dropOnL7Mismatch():
+    | $kinds.Word<"no" | "yes" | "use-policy-setting">
+    | null;
+  /** ip-protocol. Default: `tcp`. */
+  get ipProtocol(): $kinds.Word<"sctp" | "tcp" | "udp"> | null;
+  /** l7-protocol. Default: `aim`. */
+  get l7Protocol():
+    | $kinds.Word<"aim" | "bgp" | "cstrike" | "dc" | "dhcp" | "diameter">
+    | null;
+  /** log-on-l7-mismatch. Default: `use-policy-setting`. */
+  get logOnL7Mismatch():
+    | $kinds.Word<"no" | "yes" | "use-policy-setting">
+    | null;
+  /** port. */
+  get port(): number | null;
 }
 
 /**
@@ -2855,7 +7371,7 @@ export class FirewallRuleListRule extends $kinds.KindObject<
 > {
   static readonly KIND: "security/firewall/rule-list/rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): FirewallRuleList;
   /** action. Default: `none`. */
   get action():
@@ -2909,6 +7425,350 @@ export class FirewallRuleListRule extends $kinds.KindObject<
   get ruleListName(): string | null;
   /** uuid. */
   get uuid(): $kinds.Word<"auto-generate"> | null;
+  /** destination. */
+  get destination(): FirewallRuleListRuleDestination | null;
+  /** source. */
+  get source(): FirewallRuleListRuleSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<FirewallRuleListRuleIcmp>;
+}
+
+/**
+ * security/firewall/rule-list/rules/destination.
+ *
+ * Kind `security/firewall/rule-list/rules/destination`. Access: read.
+ */
+export class FirewallRuleListRuleDestination extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/destination"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<$net.AddressList | FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | FirewallPortList>;
+  /** ipi-category. */
+  get ipiCategory(): $kinds.Links<IpIntelligenceBlacklistCategory>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<FirewallRuleListRuleDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<FirewallRuleListRuleDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<FirewallRuleListRuleDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<FirewallRuleListRuleDestinationPort>;
+}
+
+/**
+ * security/firewall/rule-list/rules/destination/addresses.
+ *
+ * Kind `security/firewall/rule-list/rules/destination/addresses`. Access: read.
+ */
+export class FirewallRuleListRuleDestinationAddress extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/destination/addresses"
+> {
+  static readonly KIND:
+    "security/firewall/rule-list/rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/destination/fqdns.
+ *
+ * Kind `security/firewall/rule-list/rules/destination/fqdns`. Access: read.
+ */
+export class FirewallRuleListRuleDestinationFqdns extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/destination/fqdns"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/destination/geo.
+ *
+ * Kind `security/firewall/rule-list/rules/destination/geo`. Access: read.
+ */
+export class FirewallRuleListRuleDestinationGeo extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/destination/geo"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/destination/ports.
+ *
+ * Kind `security/firewall/rule-list/rules/destination/ports`. Access: read.
+ */
+export class FirewallRuleListRuleDestinationPort extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/destination/ports"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/icmp.
+ *
+ * Kind `security/firewall/rule-list/rules/icmp`. Access: read.
+ */
+export class FirewallRuleListRuleIcmp extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/icmp"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source.
+ *
+ * Kind `security/firewall/rule-list/rules/source`. Access: read.
+ */
+export class FirewallRuleListRuleSource extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/source"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<$net.AddressList | FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** ipi-category. */
+  get ipiCategory(): $kinds.Links<IpIntelligenceBlacklistCategory>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<FirewallRuleListRuleSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<FirewallRuleListRuleSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<FirewallRuleListRuleSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<FirewallRuleListRuleSourcePort>;
+  /** identity. */
+  get identity(): FirewallRuleListRuleSourceIdentity | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/addresses.
+ *
+ * Kind `security/firewall/rule-list/rules/source/addresses`. Access: read.
+ */
+export class FirewallRuleListRuleSourceAddress extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/source/addresses"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/fqdns.
+ *
+ * Kind `security/firewall/rule-list/rules/source/fqdns`. Access: read.
+ */
+export class FirewallRuleListRuleSourceFqdns extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/source/fqdns"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/geo.
+ *
+ * Kind `security/firewall/rule-list/rules/source/geo`. Access: read.
+ */
+export class FirewallRuleListRuleSourceGeo extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/source/geo"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/identity.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity`. Access: read.
+ */
+export class FirewallRuleListRuleSourceIdentity extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/source/identity"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSource;
+  /** user-lists. */
+  get userLists(): $kinds.Links<FirewallUserList>;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    FirewallRuleListRuleSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<FirewallRuleListRuleSourceIdentitySubscriber>;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<FirewallRuleListRuleSourceIdentityUserGroup>;
+  /** users. */
+  get users(): $kinds.Parts<FirewallRuleListRuleSourceIdentityUser>;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/identity/subscriber-groups.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity/subscriber-groups`. Access: read.
+ */
+export class FirewallRuleListRuleSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "security/firewall/rule-list/rules/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "security/firewall/rule-list/rules/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/identity/subscribers.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity/subscribers`. Access: read.
+ */
+export class FirewallRuleListRuleSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "security/firewall/rule-list/rules/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "security/firewall/rule-list/rules/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/identity/user-groups.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity/user-groups`. Access: read.
+ */
+export class FirewallRuleListRuleSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "security/firewall/rule-list/rules/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "security/firewall/rule-list/rules/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/identity/users.
+ *
+ * Kind `security/firewall/rule-list/rules/source/identity/users`. Access: read.
+ */
+export class FirewallRuleListRuleSourceIdentityUser extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/source/identity/users"
+> {
+  static readonly KIND:
+    "security/firewall/rule-list/rules/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/rule-list/rules/source/ports.
+ *
+ * Kind `security/firewall/rule-list/rules/source/ports`. Access: read.
+ */
+export class FirewallRuleListRuleSourcePort extends $kinds.KindObject<
+  "security/firewall/rule-list/rules/source/ports"
+> {
+  static readonly KIND: "security/firewall/rule-list/rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallRuleListRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2989,6 +7849,66 @@ export class FirewallUserDomain extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** ifmap-service. */
   get ifmapService(): readonly string[] | null;
+  /** identity-server. */
+  get identityServer(): FirewallUserDomainIdentityServer | null;
+  /** ifmap-server. */
+  get ifmapServer(): FirewallUserDomainIfmapServer | null;
+}
+
+/**
+ * security/firewall/user-domain/identity-server.
+ *
+ * Kind `security/firewall/user-domain/identity-server`. Access: read.
+ */
+export class FirewallUserDomainIdentityServer extends $kinds.KindObject<
+  "security/firewall/user-domain/identity-server"
+> {
+  static readonly KIND: "security/firewall/user-domain/identity-server";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallUserDomain;
+  /** ip. */
+  get ip(): string | null;
+  /** login. */
+  get login(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
+  /** port. Default: `0`. */
+  get port(): number | null;
+  /** priority. */
+  get priority(): number | null;
+}
+
+/**
+ * security/firewall/user-domain/ifmap-server.
+ *
+ * Kind `security/firewall/user-domain/ifmap-server`. Access: read.
+ */
+export class FirewallUserDomainIfmapServer extends $kinds.KindObject<
+  "security/firewall/user-domain/ifmap-server"
+> {
+  static readonly KIND: "security/firewall/user-domain/ifmap-server";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallUserDomain;
+  /** ip. */
+  get ip(): string | null;
+  /** login. */
+  get login(): string | null;
+  /**
+   * password.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get password(): never;
+  /** port. Default: `0`. */
+  get port(): number | null;
+  /** priority. */
+  get priority(): number | null;
 }
 
 /**
@@ -3033,6 +7953,42 @@ export class FirewallUserList extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<FirewallUserListUserGroup>;
+  /** users. */
+  get users(): $kinds.Parts<FirewallUserListUser>;
+}
+
+/**
+ * security/firewall/user-list/user-groups.
+ *
+ * Kind `security/firewall/user-list/user-groups`. Access: read.
+ */
+export class FirewallUserListUserGroup extends $kinds.KindObject<
+  "security/firewall/user-list/user-groups"
+> {
+  static readonly KIND: "security/firewall/user-list/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallUserList;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/firewall/user-list/users.
+ *
+ * Kind `security/firewall/user-list/users`. Access: read.
+ */
+export class FirewallUserListUser extends $kinds.KindObject<
+  "security/firewall/user-list/users"
+> {
+  static readonly KIND: "security/firewall/user-list/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallUserList;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -3093,6 +8049,8 @@ export class FlowspecRouteInjectorProfile extends $kinds.KindObject<
   get securityLogProfile(): $sys.LogConfigPublisher | null;
   /** The full path that `securityLogProfile` gives, also if the load did not read the object. */
   get securityLogProfileName(): string | null;
+  /** peer-group. */
+  get peerGroup(): FlowspecRouteInjectorProfilePeerGroup | null;
 }
 
 /**
@@ -3105,7 +8063,41 @@ export class FlowspecRouteInjectorProfileNeighbor extends $kinds.KindObject<
 > {
   static readonly KIND: "security/flowspec-route-injector/profile/neighbor";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
+  get parent(): FlowspecRouteInjectorProfile;
+  /** adj-out. */
+  get adjOut(): boolean | null;
+  /** bgp-multiple-instance. */
+  get bgpMultipleInstance(): boolean | null;
+  /** extended-asn-cap. */
+  get extendedAsnCap(): boolean | null;
+  /** graceful-restart. */
+  get gracefulRestart(): boolean | null;
+  /** graceful-restart-time. */
+  get gracefulRestartTime(): number | null;
+  /** hold-time. */
+  get holdTime(): number | null;
+  /** local-address. */
+  get localAddress(): string | null;
+  /** local-as. */
+  get localAs(): number | null;
+  /** remote-as. */
+  get remoteAs(): number | null;
+  /** router-id. */
+  get routerId(): string | null;
+}
+
+/**
+ * security/flowspec-route-injector/profile/peer-group.
+ *
+ * Kind `security/flowspec-route-injector/profile/peer-group`. Access: read.
+ */
+export class FlowspecRouteInjectorProfilePeerGroup extends $kinds.KindObject<
+  "security/flowspec-route-injector/profile/peer-group"
+> {
+  static readonly KIND: "security/flowspec-route-injector/profile/peer-group";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
   get parent(): FlowspecRouteInjectorProfile;
   /** adj-out. */
   get adjOut(): boolean | null;
@@ -3139,7 +8131,7 @@ export class FlowspecRouteInjectorProfileRule extends $kinds.KindObject<
 > {
   static readonly KIND: "security/flowspec-route-injector/profile/rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): FlowspecRouteInjectorProfile;
   /** remove-config-upon-expiry. */
   get removeConfigUponExpiry(): boolean | null;
@@ -3205,6 +8197,200 @@ export class HttpProfile extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** evasion-techniques. */
+  get evasionTechniques(): HttpProfileEvasionTechniques | null;
+  /** file-types. */
+  get fileTypes(): HttpProfileFileTypes | null;
+  /** http-rfc. */
+  get httpRfc(): HttpProfileHttpRfc | null;
+  /** mandatory-headers. */
+  get mandatoryHeaders(): HttpProfileMandatoryHeaders | null;
+  /** maximum-length. */
+  get maximumLength(): HttpProfileMaximumLength | null;
+  /** methods. */
+  get methods(): HttpProfileMethods | null;
+  /** response. */
+  get response(): HttpProfileResponse | null;
+}
+
+/**
+ * security/http/profile/evasion-techniques.
+ *
+ * Kind `security/http/profile/evasion-techniques`. Access: read.
+ */
+export class HttpProfileEvasionTechniques extends $kinds.KindObject<
+  "security/http/profile/evasion-techniques"
+> {
+  static readonly KIND: "security/http/profile/evasion-techniques";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HttpProfile;
+  /** alarm. Default: `enabled`. */
+  get alarm(): boolean | null;
+  /** block. Default: `disabled`. */
+  get block(): boolean | null;
+}
+
+/**
+ * security/http/profile/file-types.
+ *
+ * Kind `security/http/profile/file-types`. Access: read.
+ */
+export class HttpProfileFileTypes extends $kinds.KindObject<
+  "security/http/profile/file-types"
+> {
+  static readonly KIND: "security/http/profile/file-types";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HttpProfile;
+  /** alarm. Default: `enabled`. */
+  get alarm(): boolean | null;
+  /** allowed. Default: `false`. */
+  get allowed(): boolean | null;
+  /** block. Default: `disabled`. */
+  get block(): boolean | null;
+  /** disallowed. Default: `false`. */
+  get disallowed(): boolean | null;
+  /** values. */
+  get values(): $kinds.Links<HttpFileType>;
+}
+
+/**
+ * security/http/profile/http-rfc.
+ *
+ * Kind `security/http/profile/http-rfc`. Access: read.
+ */
+export class HttpProfileHttpRfc extends $kinds.KindObject<
+  "security/http/profile/http-rfc"
+> {
+  static readonly KIND: "security/http/profile/http-rfc";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HttpProfile;
+  /** alarm. Default: `enabled`. */
+  get alarm(): boolean | null;
+  /** bad-host-header. Default: `enabled`. */
+  get badHostHeader(): boolean | null;
+  /** bad-version. Default: `enabled`. */
+  get badVersion(): boolean | null;
+  /** block. Default: `disabled`. */
+  get block(): boolean | null;
+  /** body-in-get-head. Default: `disabled`. */
+  get bodyInGetHead(): boolean | null;
+  /** chunked-with-content-length. Default: `enabled`. */
+  get chunkedWithContentLength(): boolean | null;
+  /** content-length-is-positive. Default: `enabled`. */
+  get contentLengthIsPositive(): boolean | null;
+  /** header-name-without-value. Default: `enabled`. */
+  get headerNameWithoutValue(): boolean | null;
+  /** high-ascii-in-headers. Default: `disabled`. */
+  get highAsciiInHeaders(): boolean | null;
+  /** host-header-is-ip. Default: `disabled`. */
+  get hostHeaderIsIp(): boolean | null;
+  /** maximum-headers. Default: `20`. */
+  get maximumHeaders(): number | "disabled" | null;
+  /** null-in-body. Default: `disabled`. */
+  get nullInBody(): boolean | null;
+  /** null-in-headers. Default: `enabled`. */
+  get nullInHeaders(): boolean | null;
+  /** post-with-zero-length. Default: `disabled`. */
+  get postWithZeroLength(): boolean | null;
+  /** several-content-length. Default: `enabled`. */
+  get severalContentLength(): boolean | null;
+  /** unparsable-content. Default: `enabled`. */
+  get unparsableContent(): boolean | null;
+  /** linefolding-in-headers. */
+  get linefoldingInHeaders(): boolean | null;
+}
+
+/**
+ * security/http/profile/mandatory-headers.
+ *
+ * Kind `security/http/profile/mandatory-headers`. Access: read.
+ */
+export class HttpProfileMandatoryHeaders extends $kinds.KindObject<
+  "security/http/profile/mandatory-headers"
+> {
+  static readonly KIND: "security/http/profile/mandatory-headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HttpProfile;
+  /** alarm. Default: `enabled`. */
+  get alarm(): boolean | null;
+  /** block. Default: `disabled`. */
+  get block(): boolean | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * security/http/profile/maximum-length.
+ *
+ * Kind `security/http/profile/maximum-length`. Access: read.
+ */
+export class HttpProfileMaximumLength extends $kinds.KindObject<
+  "security/http/profile/maximum-length"
+> {
+  static readonly KIND: "security/http/profile/maximum-length";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HttpProfile;
+  /** alarm. Default: `enabled`. */
+  get alarm(): boolean | null;
+  /** block. Default: `disabled`. */
+  get block(): boolean | null;
+  /** post-data. Default: `0`. */
+  get postData(): number | "any" | null;
+  /** query-string. Default: `1024`. */
+  get queryString(): number | "any" | null;
+  /** request. Default: `0`. */
+  get request(): number | "any" | null;
+  /** uri. Default: `1024`. */
+  get uri(): number | "any" | null;
+}
+
+/**
+ * security/http/profile/methods.
+ *
+ * Kind `security/http/profile/methods`. Access: read.
+ */
+export class HttpProfileMethods extends $kinds.KindObject<
+  "security/http/profile/methods"
+> {
+  static readonly KIND: "security/http/profile/methods";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HttpProfile;
+  /** alarm. Default: `enabled`. */
+  get alarm(): boolean | null;
+  /** block. Default: `disabled`. */
+  get block(): boolean | null;
+  /** values. Default: `GET HEAD POST`. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * security/http/profile/response.
+ *
+ * Kind `security/http/profile/response`. Access: read.
+ */
+export class HttpProfileResponse extends $kinds.KindObject<
+  "security/http/profile/response"
+> {
+  static readonly KIND: "security/http/profile/response";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HttpProfile;
+  /** body. */
+  get body(): string | null;
+  /** headers. */
+  get headers(): string | null;
+  /** type. Default: `default`. */
+  get type():
+    | $kinds.Word<"custom" | "default" | "redirect" | "soap-fault">
+    | null;
+  /** url. */
+  get url(): string | null;
 }
 
 /**
@@ -3269,6 +8455,56 @@ export class IpIntelligenceFeedList extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** feeds. */
+  get feeds(): $kinds.Parts<IpIntelligenceFeedListFeed>;
+}
+
+/**
+ * security/ip-intelligence/feed-list/feeds.
+ *
+ * Kind `security/ip-intelligence/feed-list/feeds`. Access: read.
+ */
+export class IpIntelligenceFeedListFeed extends $kinds.KindObject<
+  "security/ip-intelligence/feed-list/feeds"
+> {
+  static readonly KIND: "security/ip-intelligence/feed-list/feeds";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IpIntelligenceFeedList;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** default-blacklist-category. */
+  get defaultBlacklistCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `defaultBlacklistCategory` gives, also if the load did not read the object. */
+  get defaultBlacklistCategoryName(): string | null;
+  /** default-list-type. Default: `blacklist`. */
+  get defaultListType(): $kinds.Word<"whitelist" | "blacklist"> | null;
+  /** description. */
+  get description(): string | null;
+  /** poll. */
+  get poll(): IpIntelligenceFeedListFeedPoll | null;
+}
+
+/**
+ * security/ip-intelligence/feed-list/feeds/poll.
+ *
+ * Kind `security/ip-intelligence/feed-list/feeds/poll`. Access: read.
+ */
+export class IpIntelligenceFeedListFeedPoll extends $kinds.KindObject<
+  "security/ip-intelligence/feed-list/feeds/poll"
+> {
+  static readonly KIND: "security/ip-intelligence/feed-list/feeds/poll";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IpIntelligenceFeedListFeed;
+  /** interval. */
+  get interval(): number | null;
+  /** url. */
+  get url(): string | null;
+  /** user. */
+  get user(): string | null;
 }
 
 /**
@@ -3363,6 +8599,46 @@ export class IpIntelligencePolicy extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** feed-lists. */
   get feedLists(): $kinds.Links<IpIntelligenceFeedList>;
+  /** blacklist-categories. */
+  get blacklistCategories(): $kinds.Parts<
+    IpIntelligencePolicyBlacklistCategory
+  >;
+}
+
+/**
+ * security/ip-intelligence/policy/blacklist-categories.
+ *
+ * Kind `security/ip-intelligence/policy/blacklist-categories`. Access: read.
+ */
+export class IpIntelligencePolicyBlacklistCategory extends $kinds.KindObject<
+  "security/ip-intelligence/policy/blacklist-categories"
+> {
+  static readonly KIND: "security/ip-intelligence/policy/blacklist-categories";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IpIntelligencePolicy;
+  /** action. Default: `use-policy-setting`. */
+  get action(): $kinds.Word<"accept" | "drop" | "use-policy-setting"> | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** log-blacklist-hit-only. Default: `use-policy-setting`. */
+  get logBlacklistHitOnly():
+    | $kinds.Word<"use-policy-setting" | "no" | "yes" | "limited">
+    | null;
+  /** log-blacklist-whitelist-hit. Default: `use-policy-setting`. */
+  get logBlacklistWhitelistHit():
+    | $kinds.Word<"no" | "yes" | "use-policy-setting">
+    | null;
+  /** match-direction-override. */
+  get matchDirectionOverride():
+    | $kinds.Word<
+      "match-destination" | "match-source" | "match-source-and-destination"
+    >
+    | null;
 }
 
 /**
@@ -3511,6 +8787,34 @@ export class LogProfile extends $kinds.KindObject<
   get antifraud(): $kinds.Parts<LogProfileAntifraud>;
   /** hidden. */
   get hidden(): string | null;
+  /** ip-intelligence. */
+  get ipIntelligence(): LogProfileIpIntelligence | null;
+  /** nat. */
+  get nat(): LogProfileNat | null;
+  /** port-misuse. */
+  get portMisuse(): LogProfilePortMisuse | null;
+  /** traffic-statistics. */
+  get trafficStatistics(): LogProfileTrafficStatistics | null;
+  /** bot-defense. */
+  get botDefense(): $kinds.Parts<LogProfileBotDefense>;
+  /** dos-application. */
+  get dosApplication(): $kinds.Parts<LogProfileDosApplication>;
+  /** protocol-transfer. */
+  get protocolTransfer(): $kinds.Parts<LogProfileProtocolTransfer>;
+  /** ssh-proxy. */
+  get sshProxy(): $kinds.Parts<LogProfileSshProxy>;
+  /** auto-discovery. */
+  get autoDiscovery(): LogProfileAutoDiscovery | null;
+  /** classification. */
+  get classification(): LogProfileClassification | null;
+  /** flowspec. */
+  get flowspec(): LogProfileFlowspec | null;
+  /** netflow. */
+  get netflow(): LogProfileNetflow | null;
+  /** packet-filter. */
+  get packetFilter(): LogProfilePacketFilter | null;
+  /** protocol-inspection. */
+  get protocolInspection(): LogProfileProtocolInspection | null;
 }
 
 /**
@@ -3523,7 +8827,7 @@ export class LogProfileAntifraud extends $kinds.KindObject<
 > {
   static readonly KIND: "security/log/profile/antifraud";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): LogProfile;
   /** encode-fields. */
   get encodeFields(): $kinds.Links<LogAntifraudStorageField>;
@@ -3540,15 +8844,53 @@ export class LogProfileAntifraud extends $kinds.KindObject<
 /**
  * security/log/profile/antifraud/events.
  *
- * Kind `security/log/profile/antifraud/events`. Access: refer.
+ * Kind `security/log/profile/antifraud/events`. Access: read.
  */
 export class LogProfileAntifraudEvent extends $kinds.KindObject<
   "security/log/profile/antifraud/events"
 > {
   static readonly KIND: "security/log/profile/antifraud/events";
-  static readonly ACCESS: "refer";
-  /** The object that has this part. */
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
   get parent(): LogProfileAntifraud;
+  /** type. */
+  get type(): LogProfileAntifraudEventType | null;
+}
+
+/**
+ * security/log/profile/antifraud/events/type.
+ *
+ * Kind `security/log/profile/antifraud/events/type`. Access: read.
+ */
+export class LogProfileAntifraudEventType extends $kinds.KindObject<
+  "security/log/profile/antifraud/events/type"
+> {
+  static readonly KIND: "security/log/profile/antifraud/events/type";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileAntifraudEvent;
+  /** rate-limit. */
+  get rateLimit(): number | null;
+  /** format. */
+  get format(): LogProfileAntifraudEventTypeFormat | null;
+}
+
+/**
+ * security/log/profile/antifraud/events/type/format.
+ *
+ * Kind `security/log/profile/antifraud/events/type/format`. Access: read.
+ */
+export class LogProfileAntifraudEventTypeFormat extends $kinds.KindObject<
+  "security/log/profile/antifraud/events/type/format"
+> {
+  static readonly KIND: "security/log/profile/antifraud/events/type/format";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileAntifraudEventType;
+  /** type. */
+  get type(): $kinds.Word<"none" | "default" | "user-defined"> | null;
+  /** user-template. */
+  get userTemplate(): string | null;
 }
 
 /**
@@ -3561,7 +8903,7 @@ export class LogProfileApplication extends $kinds.KindObject<
 > {
   static readonly KIND: "security/log/profile/application";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): LogProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3616,6 +8958,677 @@ export class LogProfileApplication extends $kinds.KindObject<
   get loggerType(): $kinds.Word<"local" | "remote"> | null;
   /** report-challenge-failure-messages. */
   get reportChallengeFailureMessages(): boolean | null;
+  /** format. */
+  get format(): LogProfileApplicationFormat | null;
+  /** filter. */
+  get filter(): $kinds.Parts<LogProfileApplicationFilter>;
+  /** servers. */
+  get servers(): $kinds.Parts<LogProfileApplicationServer>;
+}
+
+/**
+ * security/log/profile/application/filter.
+ *
+ * Kind `security/log/profile/application/filter`. Access: read.
+ */
+export class LogProfileApplicationFilter extends $kinds.KindObject<
+  "security/log/profile/application/filter"
+> {
+  static readonly KIND: "security/log/profile/application/filter";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileApplication;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** values. */
+  get values(): readonly string[] | null;
+}
+
+/**
+ * security/log/profile/application/format.
+ *
+ * Kind `security/log/profile/application/format`. Access: read.
+ */
+export class LogProfileApplicationFormat extends $kinds.KindObject<
+  "security/log/profile/application/format"
+> {
+  static readonly KIND: "security/log/profile/application/format";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileApplication;
+  /** field-delimiter. Default: `,`. */
+  get fieldDelimiter(): string | null;
+  /** field-format. */
+  get fieldFormat(): string | null;
+  /** fields. */
+  get fieldsValue(): readonly string[] | null;
+  /** type. Default: `predefined`. */
+  get type(): $kinds.Word<"predefined" | "user-defined"> | null;
+  /** user-string. */
+  get userString(): string | null;
+}
+
+/**
+ * security/log/profile/application/servers.
+ *
+ * Kind `security/log/profile/application/servers`. Access: read.
+ */
+export class LogProfileApplicationServer extends $kinds.KindObject<
+  "security/log/profile/application/servers"
+> {
+  static readonly KIND: "security/log/profile/application/servers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileApplication;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+}
+
+/**
+ * security/log/profile/auto-discovery.
+ *
+ * Kind `security/log/profile/auto-discovery`. Access: read.
+ */
+export class LogProfileAutoDiscovery extends $kinds.KindObject<
+  "security/log/profile/auto-discovery"
+> {
+  static readonly KIND: "security/log/profile/auto-discovery";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+}
+
+/**
+ * security/log/profile/bot-defense.
+ *
+ * Kind `security/log/profile/bot-defense`. Access: read.
+ */
+export class LogProfileBotDefense extends $kinds.KindObject<
+  "security/log/profile/bot-defense"
+> {
+  static readonly KIND: "security/log/profile/bot-defense";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** local-publisher. */
+  get localPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `localPublisher` gives, also if the load did not read the object. */
+  get localPublisherName(): string | null;
+  /** remote-publisher. */
+  get remotePublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `remotePublisher` gives, also if the load did not read the object. */
+  get remotePublisherName(): string | null;
+  /** send-remote-challenge-failure-messages. */
+  get sendRemoteChallengeFailureMessages(): boolean | null;
+  /** filter. */
+  get filter(): LogProfileBotDefenseFilter | null;
+}
+
+/**
+ * security/log/profile/bot-defense/filter.
+ *
+ * Kind `security/log/profile/bot-defense/filter`. Access: read.
+ */
+export class LogProfileBotDefenseFilter extends $kinds.KindObject<
+  "security/log/profile/bot-defense/filter"
+> {
+  static readonly KIND: "security/log/profile/bot-defense/filter";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileBotDefense;
+  /** log-alarm. */
+  get logAlarm(): boolean | null;
+  /** log-block. */
+  get logBlock(): boolean | null;
+  /** log-bot-signature-matched-requests. */
+  get logBotSignatureMatchedRequests(): boolean | null;
+  /** log-browser. */
+  get logBrowser(): boolean | null;
+  /** log-browser-verification-action. */
+  get logBrowserVerificationAction(): boolean | null;
+  /** log-captcha. */
+  get logCaptcha(): boolean | null;
+  /** log-captcha-challenged-requests. */
+  get logCaptchaChallengedRequests(): boolean | null;
+  /** log-challenge-failure-request. */
+  get logChallengeFailureRequest(): boolean | null;
+  /** log-challenged-requests. */
+  get logChallengedRequests(): boolean | null;
+  /** log-device-id-collection-request. */
+  get logDeviceIdCollectionRequest(): boolean | null;
+  /** log-honey-pot-page. */
+  get logHoneyPotPage(): boolean | null;
+  /** log-illegal-requests. */
+  get logIllegalRequests(): boolean | null;
+  /** log-legal-requests. */
+  get logLegalRequests(): boolean | null;
+  /** log-malicious-bot. */
+  get logMaliciousBot(): boolean | null;
+  /** log-mobile-application. */
+  get logMobileApplication(): boolean | null;
+  /** log-none. */
+  get logNone(): boolean | null;
+  /** log-rate-limit. */
+  get logRateLimit(): boolean | null;
+  /** log-redirect-to-pool. */
+  get logRedirectToPool(): boolean | null;
+  /** log-suspicious-browser. */
+  get logSuspiciousBrowser(): boolean | null;
+  /** log-tcp-reset. */
+  get logTcpReset(): boolean | null;
+  /** log-trusted-bot. */
+  get logTrustedBot(): boolean | null;
+  /** log-unknown. */
+  get logUnknown(): boolean | null;
+  /** log-untrusted-bot. */
+  get logUntrustedBot(): boolean | null;
+}
+
+/**
+ * security/log/profile/classification.
+ *
+ * Kind `security/log/profile/classification`. Access: read.
+ */
+export class LogProfileClassification extends $kinds.KindObject<
+  "security/log/profile/classification"
+> {
+  static readonly KIND: "security/log/profile/classification";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** log-all-classification-matches. */
+  get logAllClassificationMatches(): boolean | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+}
+
+/**
+ * security/log/profile/dos-application.
+ *
+ * Kind `security/log/profile/dos-application`. Access: read.
+ */
+export class LogProfileDosApplication extends $kinds.KindObject<
+  "security/log/profile/dos-application"
+> {
+  static readonly KIND: "security/log/profile/dos-application";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** local-publisher. */
+  get localPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `localPublisher` gives, also if the load did not read the object. */
+  get localPublisherName(): string | null;
+  /** remote-publisher. */
+  get remotePublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `remotePublisher` gives, also if the load did not read the object. */
+  get remotePublisherName(): string | null;
+}
+
+/**
+ * security/log/profile/flowspec.
+ *
+ * Kind `security/log/profile/flowspec`. Access: read.
+ */
+export class LogProfileFlowspec extends $kinds.KindObject<
+  "security/log/profile/flowspec"
+> {
+  static readonly KIND: "security/log/profile/flowspec";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+}
+
+/**
+ * security/log/profile/ip-intelligence.
+ *
+ * Kind `security/log/profile/ip-intelligence`. Access: read.
+ */
+export class LogProfileIpIntelligence extends $kinds.KindObject<
+  "security/log/profile/ip-intelligence"
+> {
+  static readonly KIND: "security/log/profile/ip-intelligence";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** aggregate-rate. Default: `-1`. */
+  get aggregateRate(): number | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+  /** log-rtbh. Default: `disabled`. */
+  get logRtbh(): boolean | null;
+  /** log-scrubber. Default: `disabled`. */
+  get logScrubber(): boolean | null;
+  /** log-shun. Default: `disabled`. */
+  get logShun(): boolean | null;
+  /** log-translation-fields. Default: `disabled`. */
+  get logTranslationFields(): boolean | null;
+  /** log-geo. */
+  get logGeo(): boolean | null;
+}
+
+/**
+ * security/log/profile/nat.
+ *
+ * Kind `security/log/profile/nat`. Access: read.
+ */
+export class LogProfileNat extends $kinds.KindObject<
+  "security/log/profile/nat"
+> {
+  static readonly KIND: "security/log/profile/nat";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** end-inbound-session. Default: `disabled`. */
+  get endInboundSession():
+    | $kinds.Word<"backup-allocation-only" | "disabled" | "enabled">
+    | null;
+  /** errors. Default: `disabled`. */
+  get errors(): boolean | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+  /** lsn-legacy-mode. Default: `disabled`. */
+  get lsnLegacyMode(): boolean | null;
+  /** quota-exceeded. Default: `disabled`. */
+  get quotaExceeded(): boolean | null;
+  /** start-inbound-session. Default: `disabled`. */
+  get startInboundSession():
+    | $kinds.Word<"backup-allocation-only" | "disabled" | "enabled">
+    | null;
+  /** log-subscriber-id. */
+  get logSubscriberId(): boolean | null;
+  /** end-outbound-session. */
+  get endOutboundSession(): LogProfileNatEndOutboundSession | null;
+  /** rate-limit. */
+  get rateLimit(): LogProfileNatRateLimit | null;
+  /** start-outbound-session. */
+  get startOutboundSession(): LogProfileNatStartOutboundSession | null;
+  /** format. */
+  get format(): LogProfileNatFormat | null;
+}
+
+/**
+ * security/log/profile/nat/end-outbound-session.
+ *
+ * Kind `security/log/profile/nat/end-outbound-session`. Access: read.
+ */
+export class LogProfileNatEndOutboundSession extends $kinds.KindObject<
+  "security/log/profile/nat/end-outbound-session"
+> {
+  static readonly KIND: "security/log/profile/nat/end-outbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNat;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"backup-allocation-only" | "disabled" | "enabled">
+    | null;
+  /** elements. */
+  get elements(): readonly string[] | null;
+}
+
+/**
+ * security/log/profile/nat/format.
+ *
+ * Kind `security/log/profile/nat/format`. Access: read.
+ */
+export class LogProfileNatFormat extends $kinds.KindObject<
+  "security/log/profile/nat/format"
+> {
+  static readonly KIND: "security/log/profile/nat/format";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNat;
+  /** end-inbound-session. */
+  get endInboundSession(): LogProfileNatFormatEndInboundSession | null;
+  /** end-outbound-session. */
+  get endOutboundSession(): LogProfileNatFormatEndOutboundSession | null;
+  /** errors. */
+  get errors(): LogProfileNatFormatErrors | null;
+  /** quota-exceeded. */
+  get quotaExceeded(): LogProfileNatFormatQuotaExceeded | null;
+  /** start-inbound-session. */
+  get startInboundSession(): LogProfileNatFormatStartInboundSession | null;
+  /** start-outbound-session. */
+  get startOutboundSession(): LogProfileNatFormatStartOutboundSession | null;
+}
+
+/**
+ * security/log/profile/nat/format/end-inbound-session.
+ *
+ * Kind `security/log/profile/nat/format/end-inbound-session`. Access: read.
+ */
+export class LogProfileNatFormatEndInboundSession extends $kinds.KindObject<
+  "security/log/profile/nat/format/end-inbound-session"
+> {
+  static readonly KIND: "security/log/profile/nat/format/end-inbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNatFormat;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "context_name"
+      | "duration"
+      | "route_domain"
+      | "sub_id"
+      | "translated_dest_port"
+      | "translated_src_port"
+      | "dest_ip"
+      | "event_name"
+      | "src_ip"
+      | "timestamp"
+      | "translated_route_domain"
+      | "dest_port"
+      | "protocol"
+      | "src_port"
+      | "translated_dest_ip"
+      | "translated_src_ip"
+    >[]
+    | null;
+  /** field-list-delimiter. */
+  get fieldListDelimiter(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/nat/format/end-outbound-session.
+ *
+ * Kind `security/log/profile/nat/format/end-outbound-session`. Access: read.
+ */
+export class LogProfileNatFormatEndOutboundSession extends $kinds.KindObject<
+  "security/log/profile/nat/format/end-outbound-session"
+> {
+  static readonly KIND: "security/log/profile/nat/format/end-outbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNatFormat;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "context_name"
+      | "duration"
+      | "route_domain"
+      | "sub_id"
+      | "translated_dest_port"
+      | "translated_src_port"
+      | "dest_ip"
+      | "event_name"
+      | "src_ip"
+      | "timestamp"
+      | "translated_route_domain"
+      | "dest_port"
+      | "protocol"
+      | "src_port"
+      | "translated_dest_ip"
+      | "translated_src_ip"
+    >[]
+    | null;
+  /** field-list-delimiter. */
+  get fieldListDelimiter(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/nat/format/errors.
+ *
+ * Kind `security/log/profile/nat/format/errors`. Access: read.
+ */
+export class LogProfileNatFormatErrors extends $kinds.KindObject<
+  "security/log/profile/nat/format/errors"
+> {
+  static readonly KIND: "security/log/profile/nat/format/errors";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNatFormat;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "context_name"
+      | "duration"
+      | "route_domain"
+      | "sub_id"
+      | "translated_dest_port"
+      | "translated_src_port"
+      | "dest_ip"
+      | "event_name"
+      | "src_ip"
+      | "timestamp"
+      | "translated_route_domain"
+      | "dest_port"
+      | "protocol"
+      | "src_port"
+      | "translated_dest_ip"
+      | "translated_src_ip"
+    >[]
+    | null;
+  /** field-list-delimiter. */
+  get fieldListDelimiter(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/nat/format/quota-exceeded.
+ *
+ * Kind `security/log/profile/nat/format/quota-exceeded`. Access: read.
+ */
+export class LogProfileNatFormatQuotaExceeded extends $kinds.KindObject<
+  "security/log/profile/nat/format/quota-exceeded"
+> {
+  static readonly KIND: "security/log/profile/nat/format/quota-exceeded";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNatFormat;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "context_name"
+      | "duration"
+      | "route_domain"
+      | "sub_id"
+      | "translated_dest_port"
+      | "translated_src_port"
+      | "dest_ip"
+      | "event_name"
+      | "src_ip"
+      | "timestamp"
+      | "translated_route_domain"
+      | "dest_port"
+      | "protocol"
+      | "src_port"
+      | "translated_dest_ip"
+      | "translated_src_ip"
+    >[]
+    | null;
+  /** field-list-delimiter. */
+  get fieldListDelimiter(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/nat/format/start-inbound-session.
+ *
+ * Kind `security/log/profile/nat/format/start-inbound-session`. Access: read.
+ */
+export class LogProfileNatFormatStartInboundSession extends $kinds.KindObject<
+  "security/log/profile/nat/format/start-inbound-session"
+> {
+  static readonly KIND: "security/log/profile/nat/format/start-inbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNatFormat;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "context_name"
+      | "duration"
+      | "route_domain"
+      | "sub_id"
+      | "translated_dest_port"
+      | "translated_src_port"
+      | "dest_ip"
+      | "event_name"
+      | "src_ip"
+      | "timestamp"
+      | "translated_route_domain"
+      | "dest_port"
+      | "protocol"
+      | "src_port"
+      | "translated_dest_ip"
+      | "translated_src_ip"
+    >[]
+    | null;
+  /** field-list-delimiter. */
+  get fieldListDelimiter(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/nat/format/start-outbound-session.
+ *
+ * Kind `security/log/profile/nat/format/start-outbound-session`. Access: read.
+ */
+export class LogProfileNatFormatStartOutboundSession extends $kinds.KindObject<
+  "security/log/profile/nat/format/start-outbound-session"
+> {
+  static readonly KIND:
+    "security/log/profile/nat/format/start-outbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNatFormat;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "context_name"
+      | "duration"
+      | "route_domain"
+      | "sub_id"
+      | "translated_dest_port"
+      | "translated_src_port"
+      | "dest_ip"
+      | "event_name"
+      | "src_ip"
+      | "timestamp"
+      | "translated_route_domain"
+      | "dest_port"
+      | "protocol"
+      | "src_port"
+      | "translated_dest_ip"
+      | "translated_src_ip"
+    >[]
+    | null;
+  /** field-list-delimiter. */
+  get fieldListDelimiter(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/nat/rate-limit.
+ *
+ * Kind `security/log/profile/nat/rate-limit`. Access: read.
+ */
+export class LogProfileNatRateLimit extends $kinds.KindObject<
+  "security/log/profile/nat/rate-limit"
+> {
+  static readonly KIND: "security/log/profile/nat/rate-limit";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNat;
+  /** aggregate-rate. Default: `-1`. */
+  get aggregateRate(): number | null;
+  /** end-inbound-session. Default: `-1`. */
+  get endInboundSession(): number | null;
+  /** end-outbound-session. Default: `-1`. */
+  get endOutboundSession(): number | null;
+  /** errors. Default: `-1`. */
+  get errors(): number | null;
+  /** quota-exceeded. Default: `-1`. */
+  get quotaExceeded(): number | null;
+  /** start-inbound-session. Default: `-1`. */
+  get startInboundSession(): number | null;
+  /** start-outbound-session. Default: `-1`. */
+  get startOutboundSession(): number | null;
+}
+
+/**
+ * security/log/profile/nat/start-outbound-session.
+ *
+ * Kind `security/log/profile/nat/start-outbound-session`. Access: read.
+ */
+export class LogProfileNatStartOutboundSession extends $kinds.KindObject<
+  "security/log/profile/nat/start-outbound-session"
+> {
+  static readonly KIND: "security/log/profile/nat/start-outbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNat;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"backup-allocation-only" | "disabled" | "enabled">
+    | null;
+  /** elements. */
+  get elements(): readonly string[] | null;
+}
+
+/**
+ * security/log/profile/netflow.
+ *
+ * Kind `security/log/profile/netflow`. Access: read.
+ */
+export class LogProfileNetflow extends $kinds.KindObject<
+  "security/log/profile/netflow"
+> {
+  static readonly KIND: "security/log/profile/netflow";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
 }
 
 /**
@@ -3628,7 +9641,7 @@ export class LogProfileNetwork extends $kinds.KindObject<
 > {
   static readonly KIND: "security/log/profile/network";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): LogProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3638,6 +9651,168 @@ export class LogProfileNetwork extends $kinds.KindObject<
   get publisher(): $sys.LogConfigPublisher | null;
   /** The full path that `publisher` gives, also if the load did not read the object. */
   get publisherName(): string | null;
+  /** filter. */
+  get filter(): LogProfileNetworkFilter | null;
+  /** format. */
+  get format(): LogProfileNetworkFormat | null;
+  /** rate-limit. */
+  get rateLimit(): LogProfileNetworkRateLimit | null;
+}
+
+/**
+ * security/log/profile/network/filter.
+ *
+ * Kind `security/log/profile/network/filter`. Access: read.
+ */
+export class LogProfileNetworkFilter extends $kinds.KindObject<
+  "security/log/profile/network/filter"
+> {
+  static readonly KIND: "security/log/profile/network/filter";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNetwork;
+  /** log-acl-match-accept. Default: `disabled`. */
+  get logAclMatchAccept(): boolean | null;
+  /** log-acl-match-drop. Default: `disabled`. */
+  get logAclMatchDrop(): boolean | null;
+  /** log-acl-match-reject. Default: `disabled`. */
+  get logAclMatchReject(): boolean | null;
+  /** log-acl-to-box-deny. Default: `disabled`. */
+  get logAclToBoxDeny(): boolean | null;
+  /** log-geo-always. Default: `disabled`. */
+  get logGeoAlways(): boolean | null;
+  /** log-ip-errors. Default: `disabled`. */
+  get logIpErrors(): boolean | null;
+  /** log-tcp-errors. Default: `disabled`. */
+  get logTcpErrors(): boolean | null;
+  /** log-tcp-events. Default: `disabled`. */
+  get logTcpEvents(): boolean | null;
+  /** log-translation-fields. Default: `disabled`. */
+  get logTranslationFields(): boolean | null;
+  /** log-user-always. Default: `disabled`. */
+  get logUserAlways(): boolean | null;
+  /** log-uuid-field. */
+  get logUuidField(): boolean | null;
+}
+
+/**
+ * security/log/profile/network/format.
+ *
+ * Kind `security/log/profile/network/format`. Access: read.
+ */
+export class LogProfileNetworkFormat extends $kinds.KindObject<
+  "security/log/profile/network/format"
+> {
+  static readonly KIND: "security/log/profile/network/format";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNetwork;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "acl_policy_name"
+      | "acl_policy_type"
+      | "acl_rule_name"
+      | "acl_rule_uuid"
+      | "action"
+      | "bigip_hostname"
+      | "context_name"
+      | "context_type"
+      | "date_time"
+      | "dest_ip"
+      | "dest_port"
+      | "drop_reason"
+      | "management_ip_address"
+      | "protocol"
+      | "route_domain"
+      | "sa_translation_pool"
+      | "sa_translation_type"
+      | "src_ip"
+      | "src_port"
+      | "translated_dest_ip"
+      | "translated_dest_port"
+      | "translated_ip_protocol"
+      | "translated_route_domain"
+      | "translated_src_ip"
+      | "translated_src_port"
+      | "translated_vlan"
+      | "vlan"
+    >[]
+    | null;
+  /** field-list-delimiter. Default: `,`. */
+  get fieldListDelimiter(): string | null;
+  /** type. Default: `none`. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/network/rate-limit.
+ *
+ * Kind `security/log/profile/network/rate-limit`. Access: read.
+ */
+export class LogProfileNetworkRateLimit extends $kinds.KindObject<
+  "security/log/profile/network/rate-limit"
+> {
+  static readonly KIND: "security/log/profile/network/rate-limit";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileNetwork;
+  /** acl-match-accept. Default: `-1`. */
+  get aclMatchAccept(): number | null;
+  /** acl-match-drop. Default: `-1`. */
+  get aclMatchDrop(): number | null;
+  /** acl-match-reject. Default: `-1`. */
+  get aclMatchReject(): number | null;
+  /** aggregate-rate. Default: `-1`. */
+  get aggregateRate(): number | null;
+  /** ip-errors. Default: `-1`. */
+  get ipErrors(): number | null;
+  /** tcp-errors. Default: `-1`. */
+  get tcpErrors(): number | null;
+  /** tcp-events. Default: `-1`. */
+  get tcpEvents(): number | null;
+}
+
+/**
+ * security/log/profile/packet-filter.
+ *
+ * Kind `security/log/profile/packet-filter`. Access: read.
+ */
+export class LogProfilePacketFilter extends $kinds.KindObject<
+  "security/log/profile/packet-filter"
+> {
+  static readonly KIND: "security/log/profile/packet-filter";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** aggregate-rate. */
+  get aggregateRate(): number | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+}
+
+/**
+ * security/log/profile/port-misuse.
+ *
+ * Kind `security/log/profile/port-misuse`. Access: read.
+ */
+export class LogProfilePortMisuse extends $kinds.KindObject<
+  "security/log/profile/port-misuse"
+> {
+  static readonly KIND: "security/log/profile/port-misuse";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** aggregate-rate. Default: `-1`. */
+  get aggregateRate(): number | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
 }
 
 /**
@@ -3650,7 +9825,7 @@ export class LogProfileProtocolDns extends $kinds.KindObject<
 > {
   static readonly KIND: "security/log/profile/protocol-dns";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): LogProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3660,6 +9835,91 @@ export class LogProfileProtocolDns extends $kinds.KindObject<
   get publisher(): $sys.LogConfigPublisher | null;
   /** The full path that `publisher` gives, also if the load did not read the object. */
   get publisherName(): string | null;
+  /** filter. */
+  get filter(): LogProfileProtocolDnsFilter | null;
+  /** format. */
+  get format(): LogProfileProtocolDnsFormat | null;
+}
+
+/**
+ * security/log/profile/protocol-dns/filter.
+ *
+ * Kind `security/log/profile/protocol-dns/filter`. Access: read.
+ */
+export class LogProfileProtocolDnsFilter extends $kinds.KindObject<
+  "security/log/profile/protocol-dns/filter"
+> {
+  static readonly KIND: "security/log/profile/protocol-dns/filter";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileProtocolDns;
+  /** log-dns-drop. Default: `disabled`. */
+  get logDnsDrop(): boolean | null;
+  /** log-dns-filtered-drop. Default: `disabled`. */
+  get logDnsFilteredDrop(): boolean | null;
+  /** log-dns-malformed. Default: `disabled`. */
+  get logDnsMalformed(): boolean | null;
+  /** log-dns-malicious. Default: `disabled`. */
+  get logDnsMalicious(): boolean | null;
+  /** log-dns-reject. Default: `disabled`. */
+  get logDnsReject(): boolean | null;
+}
+
+/**
+ * security/log/profile/protocol-dns/format.
+ *
+ * Kind `security/log/profile/protocol-dns/format`. Access: read.
+ */
+export class LogProfileProtocolDnsFormat extends $kinds.KindObject<
+  "security/log/profile/protocol-dns/format"
+> {
+  static readonly KIND: "security/log/profile/protocol-dns/format";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileProtocolDns;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "action"
+      | "attack_type"
+      | "context_name"
+      | "date_time"
+      | "dest_ip"
+      | "dest_port"
+      | "dns_query_name"
+      | "dns_query_type"
+      | "src_ip"
+      | "src_port"
+      | "vlan"
+      | "route_domain"
+    >[]
+    | null;
+  /** field-list-delimiter. Default: `,`. */
+  get fieldListDelimiter(): string | null;
+  /** type. Default: `none`. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/protocol-inspection.
+ *
+ * Kind `security/log/profile/protocol-inspection`. Access: read.
+ */
+export class LogProfileProtocolInspection extends $kinds.KindObject<
+  "security/log/profile/protocol-inspection"
+> {
+  static readonly KIND: "security/log/profile/protocol-inspection";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** log-packet. */
+  get logPacket(): boolean | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
 }
 
 /**
@@ -3672,7 +9932,7 @@ export class LogProfileProtocolSip extends $kinds.KindObject<
 > {
   static readonly KIND: "security/log/profile/protocol-sip";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): LogProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3682,6 +9942,176 @@ export class LogProfileProtocolSip extends $kinds.KindObject<
   get publisher(): $sys.LogConfigPublisher | null;
   /** The full path that `publisher` gives, also if the load did not read the object. */
   get publisherName(): string | null;
+  /** filter. */
+  get filter(): LogProfileProtocolSipFilter | null;
+  /** format. */
+  get format(): LogProfileProtocolSipFormat | null;
+}
+
+/**
+ * security/log/profile/protocol-sip/filter.
+ *
+ * Kind `security/log/profile/protocol-sip/filter`. Access: read.
+ */
+export class LogProfileProtocolSipFilter extends $kinds.KindObject<
+  "security/log/profile/protocol-sip/filter"
+> {
+  static readonly KIND: "security/log/profile/protocol-sip/filter";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileProtocolSip;
+  /** log-sip-drop. Default: `disabled`. */
+  get logSipDrop(): boolean | null;
+  /** log-sip-global-failures. Default: `disabled`. */
+  get logSipGlobalFailures(): boolean | null;
+  /** log-sip-malformed. Default: `disabled`. */
+  get logSipMalformed(): boolean | null;
+  /** log-sip-redirection-responses. Default: `disabled`. */
+  get logSipRedirectionResponses(): boolean | null;
+  /** log-sip-request-failures. Default: `disabled`. */
+  get logSipRequestFailures(): boolean | null;
+  /** log-sip-server-errors. Default: `disabled`. */
+  get logSipServerErrors(): boolean | null;
+}
+
+/**
+ * security/log/profile/protocol-sip/format.
+ *
+ * Kind `security/log/profile/protocol-sip/format`. Access: read.
+ */
+export class LogProfileProtocolSipFormat extends $kinds.KindObject<
+  "security/log/profile/protocol-sip/format"
+> {
+  static readonly KIND: "security/log/profile/protocol-sip/format";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfileProtocolSip;
+  /** field-list. */
+  get fieldList():
+    | readonly $kinds.Word<
+      | "action"
+      | "attack_type"
+      | "context_name"
+      | "date_time"
+      | "dest_ip"
+      | "dest_port"
+      | "sip_method_type"
+      | "sip_caller"
+      | "sip_callee"
+      | "src_ip"
+      | "src_port"
+      | "vlan"
+      | "route_domain"
+    >[]
+    | null;
+  /** field-list-delimiter. Default: `,`. */
+  get fieldListDelimiter(): string | null;
+  /** type. Default: `none`. */
+  get type(): $kinds.Word<"field-list" | "none" | "user-defined"> | null;
+  /** user-defined. */
+  get userDefined(): string | null;
+}
+
+/**
+ * security/log/profile/protocol-transfer.
+ *
+ * Kind `security/log/profile/protocol-transfer`. Access: read.
+ */
+export class LogProfileProtocolTransfer extends $kinds.KindObject<
+  "security/log/profile/protocol-transfer"
+> {
+  static readonly KIND: "security/log/profile/protocol-transfer";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** publisher. */
+  get publisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `publisher` gives, also if the load did not read the object. */
+  get publisherName(): string | null;
+}
+
+/**
+ * security/log/profile/ssh-proxy.
+ *
+ * Kind `security/log/profile/ssh-proxy`. Access: read.
+ */
+export class LogProfileSshProxy extends $kinds.KindObject<
+  "security/log/profile/ssh-proxy"
+> {
+  static readonly KIND: "security/log/profile/ssh-proxy";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** allowed-channel-action. Default: `disabled`. */
+  get allowedChannelAction(): boolean | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** disallowed-channel-action. Default: `disabled`. */
+  get disallowedChannelAction(): boolean | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+  /** non-ssh-traffic. Default: `disabled`. */
+  get nonSshTraffic(): boolean | null;
+  /** ssh-timeout. Default: `disabled`. */
+  get sshTimeout(): boolean | null;
+  /** successful-client-side-auth. Default: `disabled`. */
+  get successfulClientSideAuth(): boolean | null;
+  /** successful-server-side-auth. Default: `disabled`. */
+  get successfulServerSideAuth(): boolean | null;
+  /** unsuccessful-client-side-auth. Default: `disabled`. */
+  get unsuccessfulClientSideAuth(): boolean | null;
+  /** unsuccessful-server-side-auth. Default: `disabled`. */
+  get unsuccessfulServerSideAuth(): boolean | null;
+  /** partial-client-side-auth. */
+  get partialClientSideAuth(): boolean | null;
+  /** partial-server-side-auth. */
+  get partialServerSideAuth(): boolean | null;
+}
+
+/**
+ * security/log/profile/traffic-statistics.
+ *
+ * Kind `security/log/profile/traffic-statistics`. Access: read.
+ */
+export class LogProfileTrafficStatistics extends $kinds.KindObject<
+  "security/log/profile/traffic-statistics"
+> {
+  static readonly KIND: "security/log/profile/traffic-statistics";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LogProfile;
+  /** active-flows. Default: `disabled`. */
+  get activeFlows(): boolean | null;
+  /** log-publisher. */
+  get logPublisher(): $sys.LogConfigPublisher | null;
+  /** The full path that `logPublisher` gives, also if the load did not read the object. */
+  get logPublisherName(): string | null;
+  /** missed-flows. Default: `disabled`. */
+  get missedFlows(): boolean | null;
+  /** reaped-flows. Default: `disabled`. */
+  get reapedFlows(): boolean | null;
+  /** syncookies. Default: `disabled`. */
+  get syncookies(): boolean | null;
+  /** syncookies-whitelist. Default: `disabled`. */
+  get syncookiesWhitelist(): boolean | null;
+  /** log-missed-flows. */
+  get logMissedFlows(): boolean | null;
+  /** log-reaped-flows. */
+  get logReapedFlows(): boolean | null;
+  /** log-sctive-flows. */
+  get logSctiveFlows(): boolean | null;
+  /** log-syncookies. */
+  get logSyncookies(): boolean | null;
+  /** log-syncookies-whitelist. */
+  get logSyncookiesWhitelist(): boolean | null;
 }
 
 /**
@@ -3802,6 +10232,50 @@ export class NatDestinationTranslation extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** type. */
   get type(): $kinds.Word<"static-nat" | "static-pat"> | null;
+  /** addresses. */
+  get addresses(): $kinds.Parts<NatDestinationTranslationAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<NatDestinationTranslationPort>;
+}
+
+/**
+ * security/nat/destination-translation/addresses.
+ *
+ * Kind `security/nat/destination-translation/addresses`. Access: read.
+ */
+export class NatDestinationTranslationAddress extends $kinds.KindObject<
+  "security/nat/destination-translation/addresses"
+> {
+  static readonly KIND: "security/nat/destination-translation/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatDestinationTranslation;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/nat/destination-translation/ports.
+ *
+ * Kind `security/nat/destination-translation/ports`. Access: read.
+ */
+export class NatDestinationTranslationPort extends $kinds.KindObject<
+  "security/nat/destination-translation/ports"
+> {
+  static readonly KIND: "security/nat/destination-translation/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatDestinationTranslation;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -3850,7 +10324,7 @@ export class NatPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "security/nat/policy/rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): NatPolicy;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3870,6 +10344,192 @@ export class NatPolicyRule extends $kinds.KindObject<
   get placeBefore(): string | null;
   /** status. Default: `enabled`. */
   get status(): boolean | null;
+  /** destination. */
+  get destination(): NatPolicyRuleDestination | null;
+  /** source. */
+  get source(): NatPolicyRuleSource | null;
+  /** translation. */
+  get translation(): NatPolicyRuleTranslation | null;
+  /** next-hop. */
+  get nextHop(): NatPolicyRuleNextHop | null;
+}
+
+/**
+ * security/nat/policy/rules/destination.
+ *
+ * Kind `security/nat/policy/rules/destination`. Access: read.
+ */
+export class NatPolicyRuleDestination extends $kinds.KindObject<
+  "security/nat/policy/rules/destination"
+> {
+  static readonly KIND: "security/nat/policy/rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<$net.AddressList | FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | FirewallPortList>;
+  /** proxy-arp. Default: `disabled`. */
+  get proxyArp(): boolean | null;
+  /** route-advertisement. Default: `disabled`. */
+  get routeAdvertisement(): boolean | null;
+  /** addresses. */
+  get addresses(): $kinds.Parts<NatPolicyRuleDestinationAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<NatPolicyRuleDestinationPort>;
+}
+
+/**
+ * security/nat/policy/rules/destination/addresses.
+ *
+ * Kind `security/nat/policy/rules/destination/addresses`. Access: read.
+ */
+export class NatPolicyRuleDestinationAddress extends $kinds.KindObject<
+  "security/nat/policy/rules/destination/addresses"
+> {
+  static readonly KIND: "security/nat/policy/rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/nat/policy/rules/destination/ports.
+ *
+ * Kind `security/nat/policy/rules/destination/ports`. Access: read.
+ */
+export class NatPolicyRuleDestinationPort extends $kinds.KindObject<
+  "security/nat/policy/rules/destination/ports"
+> {
+  static readonly KIND: "security/nat/policy/rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/nat/policy/rules/next-hop.
+ *
+ * Kind `security/nat/policy/rules/next-hop`. Access: read.
+ */
+export class NatPolicyRuleNextHop extends $kinds.KindObject<
+  "security/nat/policy/rules/next-hop"
+> {
+  static readonly KIND: "security/nat/policy/rules/next-hop";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatPolicyRule;
+  /** gw. Default: `any6`. */
+  get gw(): string | null;
+  /** pool. */
+  get pool(): $ltm.Pool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. Default: `default`. */
+  get type(): $kinds.Word<"default" | "pool" | "gateway" | "vlan"> | null;
+  /** vlan. */
+  get vlan(): $net.TunnelsTunnel | $net.Vlan | $net.VlanGroup | null;
+  /** The full path that `vlan` gives, also if the load did not read the object. */
+  get vlanName(): string | null;
+}
+
+/**
+ * security/nat/policy/rules/source.
+ *
+ * Kind `security/nat/policy/rules/source`. Access: read.
+ */
+export class NatPolicyRuleSource extends $kinds.KindObject<
+  "security/nat/policy/rules/source"
+> {
+  static readonly KIND: "security/nat/policy/rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<$net.AddressList | FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<NatPolicyRuleSourceAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<NatPolicyRuleSourcePort>;
+}
+
+/**
+ * security/nat/policy/rules/source/addresses.
+ *
+ * Kind `security/nat/policy/rules/source/addresses`. Access: read.
+ */
+export class NatPolicyRuleSourceAddress extends $kinds.KindObject<
+  "security/nat/policy/rules/source/addresses"
+> {
+  static readonly KIND: "security/nat/policy/rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/nat/policy/rules/source/ports.
+ *
+ * Kind `security/nat/policy/rules/source/ports`. Access: read.
+ */
+export class NatPolicyRuleSourcePort extends $kinds.KindObject<
+  "security/nat/policy/rules/source/ports"
+> {
+  static readonly KIND: "security/nat/policy/rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/nat/policy/rules/translation.
+ *
+ * Kind `security/nat/policy/rules/translation`. Access: read.
+ */
+export class NatPolicyRuleTranslation extends $kinds.KindObject<
+  "security/nat/policy/rules/translation"
+> {
+  static readonly KIND: "security/nat/policy/rules/translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatPolicyRule;
+  /** destination. */
+  get destination(): NatDestinationTranslation | null;
+  /** The full path that `destination` gives, also if the load did not read the object. */
+  get destinationName(): string | null;
+  /** source. */
+  get source(): NatSourceTranslation | "automap" | null;
+  /** The full path that `source` gives, also if the load did not read the object. */
+  get sourceName(): string | null;
 }
 
 /**
@@ -3928,6 +10588,150 @@ export class NatSourceTranslation extends $kinds.KindObject<
   get natStatsProfileName(): string | null;
   /** proxy-arp. */
   get proxyArp(): boolean | null;
+  /** mapping. */
+  get mapping(): NatSourceTranslationMapping | null;
+  /** pcp. */
+  get pcp(): NatSourceTranslationPcp | null;
+  /** port-block-allocation. */
+  get portBlockAllocation(): NatSourceTranslationPortBlockAllocation | null;
+  /** addresses. */
+  get addresses(): $kinds.Parts<NatSourceTranslationAddress>;
+  /** backup-addresses. */
+  get backupAddresses(): $kinds.Parts<NatSourceTranslationBackupAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<NatSourceTranslationPort>;
+}
+
+/**
+ * security/nat/source-translation/addresses.
+ *
+ * Kind `security/nat/source-translation/addresses`. Access: read.
+ */
+export class NatSourceTranslationAddress extends $kinds.KindObject<
+  "security/nat/source-translation/addresses"
+> {
+  static readonly KIND: "security/nat/source-translation/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatSourceTranslation;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/nat/source-translation/backup-addresses.
+ *
+ * Kind `security/nat/source-translation/backup-addresses`. Access: read.
+ */
+export class NatSourceTranslationBackupAddress extends $kinds.KindObject<
+  "security/nat/source-translation/backup-addresses"
+> {
+  static readonly KIND: "security/nat/source-translation/backup-addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatSourceTranslation;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * security/nat/source-translation/mapping.
+ *
+ * Kind `security/nat/source-translation/mapping`. Access: read.
+ */
+export class NatSourceTranslationMapping extends $kinds.KindObject<
+  "security/nat/source-translation/mapping"
+> {
+  static readonly KIND: "security/nat/source-translation/mapping";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatSourceTranslation;
+  /** mode. Default: `address-pooling-paired`. */
+  get mode():
+    | $kinds.Word<
+      "address-pooling-paired" | "endpoint-independent-mapping" | "none"
+    >
+    | null;
+  /** timeout. Default: `300`. */
+  get timeout(): number | null;
+}
+
+/**
+ * security/nat/source-translation/pcp.
+ *
+ * Kind `security/nat/source-translation/pcp`. Access: read.
+ */
+export class NatSourceTranslationPcp extends $kinds.KindObject<
+  "security/nat/source-translation/pcp"
+> {
+  static readonly KIND: "security/nat/source-translation/pcp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatSourceTranslation;
+  /** dslite. */
+  get dslite(): string | null;
+  /** profile. */
+  get profile(): $ltm.ProfilePcp | null;
+  /** The full path that `profile` gives, also if the load did not read the object. */
+  get profileName(): string | null;
+  /** selfip. */
+  get selfip(): $net.Self | null;
+  /** The full path that `selfip` gives, also if the load did not read the object. */
+  get selfipName(): string | null;
+}
+
+/**
+ * security/nat/source-translation/port-block-allocation.
+ *
+ * Kind `security/nat/source-translation/port-block-allocation`. Access: read.
+ */
+export class NatSourceTranslationPortBlockAllocation extends $kinds.KindObject<
+  "security/nat/source-translation/port-block-allocation"
+> {
+  static readonly KIND: "security/nat/source-translation/port-block-allocation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatSourceTranslation;
+  /** block-idle-timeout. Default: `3600`. */
+  get blockIdleTimeout(): number | null;
+  /** block-lifetime. Default: `0`. */
+  get blockLifetime(): number | null;
+  /** block-size. Default: `64`. */
+  get blockSize(): number | null;
+  /** client-block-limit. Default: `1`. */
+  get clientBlockLimit(): number | null;
+  /** zombie-timeout. Default: `0`. */
+  get zombieTimeout(): number | null;
+  /** periodic-refresh-log. Default: `0`. */
+  get periodicRefreshLog(): number | null;
+}
+
+/**
+ * security/nat/source-translation/ports.
+ *
+ * Kind `security/nat/source-translation/ports`. Access: read.
+ */
+export class NatSourceTranslationPort extends $kinds.KindObject<
+  "security/nat/source-translation/ports"
+> {
+  static readonly KIND: "security/nat/source-translation/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): NatSourceTranslation;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -3972,7 +10776,7 @@ export class PacketFilterPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "security/packet-filter/policy/rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PacketFilterPolicy;
   /** action. */
   get action(): $kinds.Word<"accept" | "drop"> | null;
@@ -3982,6 +10786,28 @@ export class PacketFilterPolicyRule extends $kinds.KindObject<
   get log(): boolean | null;
   /** status. */
   get status(): boolean | null;
+  /** ipv6-extension-headers. */
+  get ipv6ExtensionHeaders(): $kinds.Parts<
+    PacketFilterPolicyRuleIpv6ExtensionHeader
+  >;
+}
+
+/**
+ * security/packet-filter/policy/rules/ipv6-extension-headers.
+ *
+ * Kind `security/packet-filter/policy/rules/ipv6-extension-headers`. Access: read.
+ */
+export class PacketFilterPolicyRuleIpv6ExtensionHeader
+  extends $kinds.KindObject<
+    "security/packet-filter/policy/rules/ipv6-extension-headers"
+  > {
+  static readonly KIND:
+    "security/packet-filter/policy/rules/ipv6-extension-headers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PacketFilterPolicyRule;
+  /** values. */
+  get values(): readonly string[] | null;
 }
 
 /**
@@ -4061,13 +10887,93 @@ export class PresentationTmuiProfileDetails extends $kinds.KindObject<
 /**
  * security/presentation/tmui/profile-list.
  *
- * Kind `security/presentation/tmui/profile-list`. Access: refer.
+ * Kind `security/presentation/tmui/profile-list`. Access: read.
  */
 export class PresentationTmuiProfileList extends $kinds.KindObject<
   "security/presentation/tmui/profile-list"
 > {
   static readonly KIND: "security/presentation/tmui/profile-list";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** custom-signature. */
+  get customSignature(): PresentationTmuiProfileListCustomSignature | null;
+  /** profile. */
+  get profile(): PresentationTmuiProfileListProfile | null;
+  /** user. */
+  get user(): PresentationTmuiProfileListUser | null;
+}
+
+/**
+ * security/presentation/tmui/profile-list/custom-signature.
+ *
+ * Kind `security/presentation/tmui/profile-list/custom-signature`. Access: read.
+ */
+export class PresentationTmuiProfileListCustomSignature
+  extends $kinds.KindObject<
+    "security/presentation/tmui/profile-list/custom-signature"
+  > {
+  static readonly KIND:
+    "security/presentation/tmui/profile-list/custom-signature";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PresentationTmuiProfileList;
+  /** dns. */
+  get dns(): string | null;
+  /** network. */
+  get network(): string | null;
+}
+
+/**
+ * security/presentation/tmui/profile-list/profile.
+ *
+ * Kind `security/presentation/tmui/profile-list/profile`. Access: read.
+ */
+export class PresentationTmuiProfileListProfile extends $kinds.KindObject<
+  "security/presentation/tmui/profile-list/profile"
+> {
+  static readonly KIND: "security/presentation/tmui/profile-list/profile";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PresentationTmuiProfileList;
+  /** application-security. */
+  get applicationSecurity(): string | null;
+  /** application-security-acceleration. */
+  get applicationSecurityAcceleration(): string | null;
+  /** application-security-behavioral. */
+  get applicationSecurityBehavioral(): string | null;
+  /** application-security-volumetric. */
+  get applicationSecurityVolumetric(): string | null;
+  /** threshold-sensitivity. */
+  get thresholdSensitivity(): string | null;
+  /** tm-name. */
+  get tmName(): DosProfile | null;
+  /** The full path that `tmName` gives, also if the load did not read the object. */
+  get tmNameName(): string | null;
+}
+
+/**
+ * security/presentation/tmui/profile-list/user.
+ *
+ * Kind `security/presentation/tmui/profile-list/user`. Access: read.
+ */
+export class PresentationTmuiProfileListUser extends $kinds.KindObject<
+  "security/presentation/tmui/profile-list/user"
+> {
+  static readonly KIND: "security/presentation/tmui/profile-list/user";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PresentationTmuiProfileList;
+  /** creation-time. Unit: seconds since 1970. The device sets it. */
+  get creationTime(): Date | null;
+  /** creation-user. The device sets it. */
+  get creationUser(): $auth.User | null;
+  /** The full path that `creationUser` gives, also if the load did not read the object. */
+  get creationUserName(): string | null;
+  /** modify-time. Unit: seconds since 1970. The device sets it. */
+  get modifyTime(): Date | null;
+  /** modify-user. The device sets it. */
+  get modifyUser(): $auth.User | null;
+  /** The full path that `modifyUser` gives, also if the load did not read the object. */
+  get modifyUserName(): string | null;
 }
 
 /**
@@ -4109,13 +11015,107 @@ export class PresentationTmuiVirtualDetails extends $kinds.KindObject<
 /**
  * security/presentation/tmui/virtual-list.
  *
- * Kind `security/presentation/tmui/virtual-list`. Access: refer.
+ * Kind `security/presentation/tmui/virtual-list`. Access: read.
  */
 export class PresentationTmuiVirtualList extends $kinds.KindObject<
   "security/presentation/tmui/virtual-list"
 > {
   static readonly KIND: "security/presentation/tmui/virtual-list";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** bot-profile. */
+  get botProfile(): PresentationTmuiVirtualListBotProfile | null;
+  /** server. */
+  get server(): PresentationTmuiVirtualListServer | null;
+}
+
+/**
+ * security/presentation/tmui/virtual-list/bot-profile.
+ *
+ * Kind `security/presentation/tmui/virtual-list/bot-profile`. Access: read.
+ */
+export class PresentationTmuiVirtualListBotProfile extends $kinds.KindObject<
+  "security/presentation/tmui/virtual-list/bot-profile"
+> {
+  static readonly KIND: "security/presentation/tmui/virtual-list/bot-profile";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PresentationTmuiVirtualList;
+  /** tm-name. */
+  get tmName(): BotDefenseAsmProfile | null;
+  /** The full path that `tmName` gives, also if the load did not read the object. */
+  get tmNameName(): string | null;
+}
+
+/**
+ * security/presentation/tmui/virtual-list/server.
+ *
+ * Kind `security/presentation/tmui/virtual-list/server`. Access: read.
+ */
+export class PresentationTmuiVirtualListServer extends $kinds.KindObject<
+  "security/presentation/tmui/virtual-list/server"
+> {
+  static readonly KIND: "security/presentation/tmui/virtual-list/server";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PresentationTmuiVirtualList;
+  /** attack-status. */
+  get attackStatus(): string | null;
+  /** auto-discovery. */
+  get autoDiscovery(): string | null;
+  /** bandwidth-bps. */
+  get bandwidthBps(): number | null;
+  /** bandwidth-cps. */
+  get bandwidthCps(): number | null;
+  /** bandwidth-pps. */
+  get bandwidthPps(): number | null;
+  /** dst-addr. */
+  get dstAddr(): string | null;
+  /** dst-port. */
+  get dstPort(): number | null;
+  /** evicting-active. */
+  get evictingActive(): string | null;
+  /** http-auto-threshold. */
+  get httpAutoThreshold(): string | null;
+  /** http-behavioral-signature-dos. */
+  get httpBehavioralSignatureDos(): string | null;
+  /** l4-protocol. */
+  get l4Protocol(): number | null;
+  /** l7-protocol. */
+  get l7Protocol(): string | null;
+  /** mask. */
+  get mask(): string | null;
+  /** max-bandwidth-bps. */
+  get maxBandwidthBps(): number | null;
+  /** max-bandwidth-cps. */
+  get maxBandwidthCps(): number | null;
+  /** max-bandwidth-pps. */
+  get maxBandwidthPps(): number | null;
+  /** network-auto-threshold. */
+  get networkAutoThreshold(): string | null;
+  /** network-behavioral-signature-dos. */
+  get networkBehavioralSignatureDos(): string | null;
+  /** route-doman. */
+  get routeDoman(): string | null;
+  /** scrub-monitored. */
+  get scrubMonitored(): string | null;
+  /** scrubbable-advertisement-method. */
+  get scrubbableAdvertisementMethod(): string | null;
+  /** scrubbable-bandwith-threshold. */
+  get scrubbableBandwithThreshold(): number | null;
+  /** scrubbing-active. */
+  get scrubbingActive(): string | null;
+  /** src-addr. */
+  get srcAddr(): string | null;
+  /** src-port. */
+  get srcPort(): number | null;
+  /** tm-name. */
+  get tmName(): $ltm.Virtual | null;
+  /** The full path that `tmName` gives, also if the load did not read the object. */
+  get tmNameName(): string | null;
+  /** total-discovered-services. */
+  get totalDiscoveredServices(): string | null;
+  /** traffic-type. */
+  get trafficType(): string | null;
 }
 
 /**
@@ -4282,6 +11282,26 @@ export class ProtocolInspectionCommonConfigComplianceMeta
   get description(): string | null;
   /** id. */
   get id(): number | null;
+  /** compliances. */
+  get compliances(): $kinds.Parts<
+    ProtocolInspectionCommonConfigComplianceMetaCompliance
+  >;
+}
+
+/**
+ * security/protocol-inspection/common-config-compliance-meta/compliances.
+ *
+ * Kind `security/protocol-inspection/common-config-compliance-meta/compliances`. Access: read.
+ */
+export class ProtocolInspectionCommonConfigComplianceMetaCompliance
+  extends $kinds.KindObject<
+    "security/protocol-inspection/common-config-compliance-meta/compliances"
+  > {
+  static readonly KIND:
+    "security/protocol-inspection/common-config-compliance-meta/compliances";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolInspectionCommonConfigComplianceMeta;
 }
 
 /**
@@ -4454,6 +11474,10 @@ export class ProtocolInspectionProfile extends $kinds.KindObject<
   get stagingPeriod(): number | null;
   /** system-enable. */
   get systemEnable(): $kinds.Word<"on" | "off"> | null;
+  /** services. */
+  get services(): $kinds.Parts<ProtocolInspectionProfileService>;
+  /** system. */
+  get system(): $kinds.Parts<ProtocolInspectionProfileSystem>;
 }
 
 /**
@@ -4466,6 +11490,110 @@ export class ProtocolInspectionProfileStatus extends $kinds.KindObject<
 > {
   static readonly KIND: "security/protocol-inspection/profile-status";
   static readonly ACCESS: "refer";
+}
+
+/**
+ * security/protocol-inspection/profile/services.
+ *
+ * Kind `security/protocol-inspection/profile/services`. Access: read.
+ */
+export class ProtocolInspectionProfileService extends $kinds.KindObject<
+  "security/protocol-inspection/profile/services"
+> {
+  static readonly KIND: "security/protocol-inspection/profile/services";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolInspectionProfile;
+  /** status. */
+  get status(): boolean | null;
+  /** compliance. */
+  get compliance(): $kinds.Parts<ProtocolInspectionProfileServiceCompliance>;
+  /** ports. */
+  get ports(): $kinds.Parts<ProtocolInspectionProfileServicePort>;
+  /** signature. */
+  get signature(): $kinds.Parts<ProtocolInspectionProfileServiceSignature>;
+}
+
+/**
+ * security/protocol-inspection/profile/services/compliance.
+ *
+ * Kind `security/protocol-inspection/profile/services/compliance`. Access: read.
+ */
+export class ProtocolInspectionProfileServiceCompliance
+  extends $kinds.KindObject<
+    "security/protocol-inspection/profile/services/compliance"
+  > {
+  static readonly KIND:
+    "security/protocol-inspection/profile/services/compliance";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolInspectionProfileService;
+  /** action. */
+  get action(): $kinds.Word<"accept" | "drop" | "reject"> | null;
+  /** id. */
+  get id(): number | null;
+  /** log. */
+  get log(): boolean | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * security/protocol-inspection/profile/services/ports.
+ *
+ * Kind `security/protocol-inspection/profile/services/ports`. Access: read.
+ */
+export class ProtocolInspectionProfileServicePort extends $kinds.KindObject<
+  "security/protocol-inspection/profile/services/ports"
+> {
+  static readonly KIND: "security/protocol-inspection/profile/services/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolInspectionProfileService;
+}
+
+/**
+ * security/protocol-inspection/profile/services/signature.
+ *
+ * Kind `security/protocol-inspection/profile/services/signature`. Access: read.
+ */
+export class ProtocolInspectionProfileServiceSignature
+  extends $kinds.KindObject<
+    "security/protocol-inspection/profile/services/signature"
+  > {
+  static readonly KIND:
+    "security/protocol-inspection/profile/services/signature";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolInspectionProfileService;
+  /** action. */
+  get action(): $kinds.Word<"accept" | "drop" | "reject"> | null;
+  /** id. */
+  get id(): number | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/protocol-inspection/profile/system.
+ *
+ * Kind `security/protocol-inspection/profile/system`. Access: read.
+ */
+export class ProtocolInspectionProfileSystem extends $kinds.KindObject<
+  "security/protocol-inspection/profile/system"
+> {
+  static readonly KIND: "security/protocol-inspection/profile/system";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProtocolInspectionProfile;
+  /** action. */
+  get action(): $kinds.Word<"accept" | "drop" | "reject"> | null;
+  /** id. */
+  get id(): number | null;
+  /** log. */
+  get log(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4700,6 +11828,52 @@ export class ScrubberProfile extends $kinds.KindObject<
   >;
   /** value. */
   get value(): string | null;
+  /** action. */
+  get action(): $kinds.Parts<ScrubberProfileAction>;
+  /** silverline. */
+  get silverline(): ScrubberProfileSilverline | null;
+}
+
+/**
+ * security/scrubber/profile/action.
+ *
+ * Kind `security/scrubber/profile/action`. Access: read.
+ */
+export class ScrubberProfileAction extends $kinds.KindObject<
+  "security/scrubber/profile/action"
+> {
+  static readonly KIND: "security/scrubber/profile/action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ScrubberProfile;
+  /** advertisement-method. */
+  get advertisementMethod():
+    | $kinds.Word<
+      "bgp-flowspec-method" | "bgp-method" | "none-method" | "silverline-method"
+    >
+    | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** bgp-flowspec-advertisement-action. */
+  get bgpFlowspecAdvertisementAction():
+    | $kinds.Word<"drop" | "redirect" | "rate-limit" | "qos">
+    | null;
+  /** bgp-flowspec-dscp-value. */
+  get bgpFlowspecDscpValue(): number | null;
+  /** bgp-flowspec-rate-limit. */
+  get bgpFlowspecRateLimit(): number | null;
+  /** blacklist-category. */
+  get blacklistCategory(): IpIntelligenceBlacklistCategory | null;
+  /** The full path that `blacklistCategory` gives, also if the load did not read the object. */
+  get blacklistCategoryName(): string | null;
+  /** next-hop. */
+  get nextHop(): string | null;
+  /** next-hop-v6. */
+  get nextHopV6(): string | null;
+  /** route-domain-name. */
+  get routeDomainName(): string | null;
 }
 
 /**
@@ -4726,7 +11900,7 @@ export class ScrubberProfileScrubberNetflowProtectedServer
   static readonly KIND:
     "security/scrubber/profile/scrubber-netflow-protected-server";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ScrubberProfile;
   /** advertisement-method. */
   get advertisementMethod():
@@ -4797,6 +11971,24 @@ export class ScrubberProfileScrubberVirtualServer extends $kinds.KindObject<
 }
 
 /**
+ * security/scrubber/profile/silverline.
+ *
+ * Kind `security/scrubber/profile/silverline`. Access: read.
+ */
+export class ScrubberProfileSilverline extends $kinds.KindObject<
+  "security/scrubber/profile/silverline"
+> {
+  static readonly KIND: "security/scrubber/profile/silverline";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ScrubberProfile;
+  /** url. */
+  get url(): string | null;
+  /** user-id. */
+  get userId(): string | null;
+}
+
+/**
  * security/scrubber/unredirect.
  *
  * Kind `security/scrubber/unredirect`. Access: refer.
@@ -4852,18 +12044,174 @@ export class SharedObjectsPortList extends $kinds.KindObject<
   get description(): string | null;
   /** port-lists. */
   get portLists(): readonly string[] | null;
+  /** ports. */
+  get ports(): $kinds.Parts<SharedObjectsPortListPort>;
+}
+
+/**
+ * security/shared-objects/port-list/ports.
+ *
+ * Kind `security/shared-objects/port-list/ports`. Access: read.
+ */
+export class SharedObjectsPortListPort extends $kinds.KindObject<
+  "security/shared-objects/port-list/ports"
+> {
+  static readonly KIND: "security/shared-objects/port-list/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SharedObjectsPortList;
 }
 
 /**
  * security/ssh/ciphers.
  *
- * Kind `security/ssh/ciphers`. Access: refer.
+ * Kind `security/ssh/ciphers`. Access: read.
  */
 export class SshCiphers extends $kinds.KindObject<
   "security/ssh/ciphers"
 > {
   static readonly KIND: "security/ssh/ciphers";
-  static readonly ACCESS: "refer";
+  static readonly ACCESS: "read";
+  /** client. */
+  get client(): SshCiphersClient | null;
+  /** server. */
+  get server(): SshCiphersServer | null;
+}
+
+/**
+ * security/ssh/ciphers/client.
+ *
+ * Kind `security/ssh/ciphers/client`. Access: read.
+ */
+export class SshCiphersClient extends $kinds.KindObject<
+  "security/ssh/ciphers/client"
+> {
+  static readonly KIND: "security/ssh/ciphers/client";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshCiphers;
+  /** aes128-cbc. */
+  get aes128Cbc(): boolean | null;
+  /** aes128-ctr. */
+  get aes128Ctr(): boolean | null;
+  /** aes128-gcm-openssh-com. */
+  get aes128GcmOpensshCom(): boolean | null;
+  /** aes192-cbc. */
+  get aes192Cbc(): boolean | null;
+  /** aes192-ctr. */
+  get aes192Ctr(): boolean | null;
+  /** aes256-cbc. */
+  get aes256Cbc(): boolean | null;
+  /** aes256-ctr. */
+  get aes256Ctr(): boolean | null;
+  /** aes256-gcm-openssh-com. */
+  get aes256GcmOpensshCom(): boolean | null;
+  /** curve25519-sha256. */
+  get curve25519Sha256(): boolean | null;
+  /** curve25519-sha256-libssh-org. */
+  get curve25519Sha256LibsshOrg(): boolean | null;
+  /** diffie-hellman-group-exchange-sha256. */
+  get diffieHellmanGroupExchangeSha256(): boolean | null;
+  /** diffie-hellman-group1-sha1. */
+  get diffieHellmanGroup1Sha1(): boolean | null;
+  /** diffie-hellman-group14-sha1. */
+  get diffieHellmanGroup14Sha1(): boolean | null;
+  /** diffie-hellman-group14-sha256. */
+  get diffieHellmanGroup14Sha256(): boolean | null;
+  /** diffie-hellman-group16-sha512. */
+  get diffieHellmanGroup16Sha512(): boolean | null;
+  /** diffie-hellman-group18-sha512. */
+  get diffieHellmanGroup18Sha512(): boolean | null;
+  /** ecdh-sha2-nistp256. */
+  get ecdhSha2Nistp256(): boolean | null;
+  /** ecdh-sha2-nistp384. */
+  get ecdhSha2Nistp384(): boolean | null;
+  /** ecdh-sha2-nistp521. */
+  get ecdhSha2Nistp521(): boolean | null;
+  /** ext-info-c. */
+  get extInfoC(): boolean | null;
+  /** hmac-sha1. */
+  get hmacSha1(): boolean | null;
+  /** hmac-sha1-etm-openssh-com. */
+  get hmacSha1EtmOpensshCom(): boolean | null;
+  /** hmac-sha2-256. */
+  get hmacSha2256(): boolean | null;
+  /** hmac-sha2-256-etm-openssh-com. */
+  get hmacSha2256EtmOpensshCom(): boolean | null;
+  /** hmac-sha2-512. */
+  get hmacSha2512(): boolean | null;
+  /** hmac-sha2-512-etm-openssh-com. */
+  get hmacSha2512EtmOpensshCom(): boolean | null;
+  /** three-des-cbc. */
+  get threeDesCbc(): boolean | null;
+}
+
+/**
+ * security/ssh/ciphers/server.
+ *
+ * Kind `security/ssh/ciphers/server`. Access: read.
+ */
+export class SshCiphersServer extends $kinds.KindObject<
+  "security/ssh/ciphers/server"
+> {
+  static readonly KIND: "security/ssh/ciphers/server";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshCiphers;
+  /** aes128-cbc. */
+  get aes128Cbc(): boolean | null;
+  /** aes128-ctr. */
+  get aes128Ctr(): boolean | null;
+  /** aes128-gcm-openssh-com. */
+  get aes128GcmOpensshCom(): boolean | null;
+  /** aes192-cbc. */
+  get aes192Cbc(): boolean | null;
+  /** aes192-ctr. */
+  get aes192Ctr(): boolean | null;
+  /** aes256-cbc. */
+  get aes256Cbc(): boolean | null;
+  /** aes256-ctr. */
+  get aes256Ctr(): boolean | null;
+  /** aes256-gcm-openssh-com. */
+  get aes256GcmOpensshCom(): boolean | null;
+  /** curve25519-sha256. */
+  get curve25519Sha256(): boolean | null;
+  /** curve25519-sha256-libssh-org. */
+  get curve25519Sha256LibsshOrg(): boolean | null;
+  /** diffie-hellman-group-exchange-sha256. */
+  get diffieHellmanGroupExchangeSha256(): boolean | null;
+  /** diffie-hellman-group1-sha1. */
+  get diffieHellmanGroup1Sha1(): boolean | null;
+  /** diffie-hellman-group14-sha1. */
+  get diffieHellmanGroup14Sha1(): boolean | null;
+  /** diffie-hellman-group14-sha256. */
+  get diffieHellmanGroup14Sha256(): boolean | null;
+  /** diffie-hellman-group16-sha512. */
+  get diffieHellmanGroup16Sha512(): boolean | null;
+  /** diffie-hellman-group18-sha512. */
+  get diffieHellmanGroup18Sha512(): boolean | null;
+  /** ecdh-sha2-nistp256. */
+  get ecdhSha2Nistp256(): boolean | null;
+  /** ecdh-sha2-nistp384. */
+  get ecdhSha2Nistp384(): boolean | null;
+  /** ecdh-sha2-nistp521. */
+  get ecdhSha2Nistp521(): boolean | null;
+  /** ext-info-c. */
+  get extInfoC(): boolean | null;
+  /** hmac-sha1. */
+  get hmacSha1(): boolean | null;
+  /** hmac-sha1-etm-openssh-com. */
+  get hmacSha1EtmOpensshCom(): boolean | null;
+  /** hmac-sha2-256. */
+  get hmacSha2256(): boolean | null;
+  /** hmac-sha2-256-etm-openssh-com. */
+  get hmacSha2256EtmOpensshCom(): boolean | null;
+  /** hmac-sha2-512. */
+  get hmacSha2512(): boolean | null;
+  /** hmac-sha2-512-etm-openssh-com. */
+  get hmacSha2512EtmOpensshCom(): boolean | null;
+  /** three-des-cbc. */
+  get threeDesCbc(): boolean | null;
 }
 
 /**
@@ -4896,6 +12244,266 @@ export class SshProfile extends $kinds.KindObject<
   get langEnvTolerance():
     | $kinds.Word<"any" | "common" | "default-value" | "none">
     | null;
+  /** actions. */
+  get actions(): $kinds.Parts<SshProfileAction>;
+}
+
+/**
+ * security/ssh/profile/actions.
+ *
+ * Kind `security/ssh/profile/actions`. Access: read.
+ */
+export class SshProfileAction extends $kinds.KindObject<
+  "security/ssh/profile/actions"
+> {
+  static readonly KIND: "security/ssh/profile/actions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfile;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** agent-action. */
+  get agentAction(): SshProfileActionAgentAction | null;
+  /** local-forward-action. */
+  get localForwardAction(): SshProfileActionLocalForwardAction | null;
+  /** other-action. */
+  get otherAction(): SshProfileActionOtherAction | null;
+  /** remote-forward-action. */
+  get remoteForwardAction(): SshProfileActionRemoteForwardAction | null;
+  /** rexec-action. */
+  get rexecAction(): SshProfileActionRexecAction | null;
+  /** scp-down-action. */
+  get scpDownAction(): SshProfileActionScpDownAction | null;
+  /** scp-up-action. */
+  get scpUpAction(): SshProfileActionScpUpAction | null;
+  /** sftp-down-action. */
+  get sftpDownAction(): SshProfileActionSftpDownAction | null;
+  /** sftp-up-action. */
+  get sftpUpAction(): SshProfileActionSftpUpAction | null;
+  /** shell-action. */
+  get shellAction(): SshProfileActionShellAction | null;
+  /** sub-system-action. */
+  get subSystemAction(): SshProfileActionSubSystemAction | null;
+  /** x11-forward-action. */
+  get x11ForwardAction(): SshProfileActionX11ForwardAction | null;
+}
+
+/**
+ * security/ssh/profile/actions/agent-action.
+ *
+ * Kind `security/ssh/profile/actions/agent-action`. Access: read.
+ */
+export class SshProfileActionAgentAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/agent-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/agent-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/local-forward-action.
+ *
+ * Kind `security/ssh/profile/actions/local-forward-action`. Access: read.
+ */
+export class SshProfileActionLocalForwardAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/local-forward-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/local-forward-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/other-action.
+ *
+ * Kind `security/ssh/profile/actions/other-action`. Access: read.
+ */
+export class SshProfileActionOtherAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/other-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/other-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/remote-forward-action.
+ *
+ * Kind `security/ssh/profile/actions/remote-forward-action`. Access: read.
+ */
+export class SshProfileActionRemoteForwardAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/remote-forward-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/remote-forward-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/rexec-action.
+ *
+ * Kind `security/ssh/profile/actions/rexec-action`. Access: read.
+ */
+export class SshProfileActionRexecAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/rexec-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/rexec-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/scp-down-action.
+ *
+ * Kind `security/ssh/profile/actions/scp-down-action`. Access: read.
+ */
+export class SshProfileActionScpDownAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/scp-down-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/scp-down-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/scp-up-action.
+ *
+ * Kind `security/ssh/profile/actions/scp-up-action`. Access: read.
+ */
+export class SshProfileActionScpUpAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/scp-up-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/scp-up-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/sftp-down-action.
+ *
+ * Kind `security/ssh/profile/actions/sftp-down-action`. Access: read.
+ */
+export class SshProfileActionSftpDownAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/sftp-down-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/sftp-down-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/sftp-up-action.
+ *
+ * Kind `security/ssh/profile/actions/sftp-up-action`. Access: read.
+ */
+export class SshProfileActionSftpUpAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/sftp-up-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/sftp-up-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/shell-action.
+ *
+ * Kind `security/ssh/profile/actions/shell-action`. Access: read.
+ */
+export class SshProfileActionShellAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/shell-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/shell-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/sub-system-action.
+ *
+ * Kind `security/ssh/profile/actions/sub-system-action`. Access: read.
+ */
+export class SshProfileActionSubSystemAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/sub-system-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/sub-system-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/actions/x11-forward-action.
+ *
+ * Kind `security/ssh/profile/actions/x11-forward-action`. Access: read.
+ */
+export class SshProfileActionX11ForwardAction extends $kinds.KindObject<
+  "security/ssh/profile/actions/x11-forward-action"
+> {
+  static readonly KIND: "security/ssh/profile/actions/x11-forward-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
 }
 
 /**
@@ -4908,12 +12516,78 @@ export class SshProfileAuthInfo extends $kinds.KindObject<
 > {
   static readonly KIND: "security/ssh/profile/auth-info";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): SshProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
   get appServiceName(): string | null;
+  /** proxy-client-auth. */
+  get proxyClientAuth(): SshProfileAuthInfoProxyClientAuth | null;
+  /** proxy-server-auth. */
+  get proxyServerAuth(): SshProfileAuthInfoProxyServerAuth | null;
+  /** real-server-auth. */
+  get realServerAuth(): SshProfileAuthInfoRealServerAuth | null;
+}
+
+/**
+ * security/ssh/profile/auth-info/proxy-client-auth.
+ *
+ * Kind `security/ssh/profile/auth-info/proxy-client-auth`. Access: read.
+ */
+export class SshProfileAuthInfoProxyClientAuth extends $kinds.KindObject<
+  "security/ssh/profile/auth-info/proxy-client-auth"
+> {
+  static readonly KIND: "security/ssh/profile/auth-info/proxy-client-auth";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAuthInfo;
+  /**
+   * private-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get privateKey(): never;
+  /** public-key. */
+  get publicKey(): string | null;
+}
+
+/**
+ * security/ssh/profile/auth-info/proxy-server-auth.
+ *
+ * Kind `security/ssh/profile/auth-info/proxy-server-auth`. Access: read.
+ */
+export class SshProfileAuthInfoProxyServerAuth extends $kinds.KindObject<
+  "security/ssh/profile/auth-info/proxy-server-auth"
+> {
+  static readonly KIND: "security/ssh/profile/auth-info/proxy-server-auth";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAuthInfo;
+  /**
+   * private-key.
+   *
+   * No read gives a secret, so this always throws.
+   */
+  get privateKey(): never;
+  /** public-key. */
+  get publicKey(): string | null;
+}
+
+/**
+ * security/ssh/profile/auth-info/real-server-auth.
+ *
+ * Kind `security/ssh/profile/auth-info/real-server-auth`. Access: read.
+ */
+export class SshProfileAuthInfoRealServerAuth extends $kinds.KindObject<
+  "security/ssh/profile/auth-info/real-server-auth"
+> {
+  static readonly KIND: "security/ssh/profile/auth-info/real-server-auth";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileAuthInfo;
+  /** public-key. */
+  get publicKey(): string | null;
 }
 
 /**
@@ -4926,7 +12600,7 @@ export class SshProfileRule extends $kinds.KindObject<
 > {
   static readonly KIND: "security/ssh/profile/rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): SshProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -4939,6 +12613,270 @@ export class SshProfileRule extends $kinds.KindObject<
   /** identity-users. */
   get identityUsers(): readonly string[] | null;
   /** log. Default: `no`. */
+  get log(): boolean | null;
+  /** actions. */
+  get actions(): $kinds.Parts<SshProfileRuleAction>;
+}
+
+/**
+ * security/ssh/profile/rules/actions.
+ *
+ * Kind `security/ssh/profile/rules/actions`. Access: read.
+ */
+export class SshProfileRuleAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** log. Default: `no`. */
+  get log(): boolean | null;
+  /** agent-action. */
+  get agentAction(): SshProfileRuleActionAgentAction | null;
+  /** local-forward-action. */
+  get localForwardAction(): SshProfileRuleActionLocalForwardAction | null;
+  /** other-action. */
+  get otherAction(): SshProfileRuleActionOtherAction | null;
+  /** remote-forward-action. */
+  get remoteForwardAction(): SshProfileRuleActionRemoteForwardAction | null;
+  /** rexec-action. */
+  get rexecAction(): SshProfileRuleActionRexecAction | null;
+  /** scp-down-action. */
+  get scpDownAction(): SshProfileRuleActionScpDownAction | null;
+  /** scp-up-action. */
+  get scpUpAction(): SshProfileRuleActionScpUpAction | null;
+  /** sftp-down-action. */
+  get sftpDownAction(): SshProfileRuleActionSftpDownAction | null;
+  /** sftp-up-action. */
+  get sftpUpAction(): SshProfileRuleActionSftpUpAction | null;
+  /** shell-action. */
+  get shellAction(): SshProfileRuleActionShellAction | null;
+  /** sub-system-action. */
+  get subSystemAction(): SshProfileRuleActionSubSystemAction | null;
+  /** x11-forward-action. */
+  get x11ForwardAction(): SshProfileRuleActionX11ForwardAction | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/agent-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/agent-action`. Access: read.
+ */
+export class SshProfileRuleActionAgentAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/agent-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/agent-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/local-forward-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/local-forward-action`. Access: read.
+ */
+export class SshProfileRuleActionLocalForwardAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/local-forward-action"
+> {
+  static readonly KIND:
+    "security/ssh/profile/rules/actions/local-forward-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/other-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/other-action`. Access: read.
+ */
+export class SshProfileRuleActionOtherAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/other-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/other-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/remote-forward-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/remote-forward-action`. Access: read.
+ */
+export class SshProfileRuleActionRemoteForwardAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/remote-forward-action"
+> {
+  static readonly KIND:
+    "security/ssh/profile/rules/actions/remote-forward-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/rexec-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/rexec-action`. Access: read.
+ */
+export class SshProfileRuleActionRexecAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/rexec-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/rexec-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/scp-down-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/scp-down-action`. Access: read.
+ */
+export class SshProfileRuleActionScpDownAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/scp-down-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/scp-down-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/scp-up-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/scp-up-action`. Access: read.
+ */
+export class SshProfileRuleActionScpUpAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/scp-up-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/scp-up-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/sftp-down-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/sftp-down-action`. Access: read.
+ */
+export class SshProfileRuleActionSftpDownAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/sftp-down-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/sftp-down-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/sftp-up-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/sftp-up-action`. Access: read.
+ */
+export class SshProfileRuleActionSftpUpAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/sftp-up-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/sftp-up-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/shell-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/shell-action`. Access: read.
+ */
+export class SshProfileRuleActionShellAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/shell-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/shell-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/sub-system-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/sub-system-action`. Access: read.
+ */
+export class SshProfileRuleActionSubSystemAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/sub-system-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/sub-system-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
+  get log(): boolean | null;
+}
+
+/**
+ * security/ssh/profile/rules/actions/x11-forward-action.
+ *
+ * Kind `security/ssh/profile/rules/actions/x11-forward-action`. Access: read.
+ */
+export class SshProfileRuleActionX11ForwardAction extends $kinds.KindObject<
+  "security/ssh/profile/rules/actions/x11-forward-action"
+> {
+  static readonly KIND: "security/ssh/profile/rules/actions/x11-forward-action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SshProfileRuleAction;
+  /** control. */
+  get control(): $kinds.Word<"allow" | "disallow" | "terminate"> | null;
+  /** log. */
   get log(): boolean | null;
 }
 

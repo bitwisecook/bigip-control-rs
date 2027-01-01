@@ -57,6 +57,112 @@ export class AlgLogProfile extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** end-control-channel. */
+  get endControlChannel(): AlgLogProfileEndControlChannel | null;
+  /** end-data-channel. */
+  get endDataChannel(): AlgLogProfileEndDataChannel | null;
+  /** inbound-transaction. */
+  get inboundTransaction(): AlgLogProfileInboundTransaction | null;
+  /** start-control-channel. */
+  get startControlChannel(): AlgLogProfileStartControlChannel | null;
+  /** start-data-channel. */
+  get startDataChannel(): AlgLogProfileStartDataChannel | null;
+}
+
+/**
+ * ltm/alg-log-profile/end-control-channel.
+ *
+ * Kind `ltm/alg-log-profile/end-control-channel`. Access: read.
+ */
+export class AlgLogProfileEndControlChannel extends $kinds.KindObject<
+  "ltm/alg-log-profile/end-control-channel"
+> {
+  static readonly KIND: "ltm/alg-log-profile/end-control-channel";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AlgLogProfile;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"disabled" | "enabled" | "backup-allocation-only">
+    | null;
+  /** elements. */
+  get elements(): readonly string[] | null;
+}
+
+/**
+ * ltm/alg-log-profile/end-data-channel.
+ *
+ * Kind `ltm/alg-log-profile/end-data-channel`. Access: read.
+ */
+export class AlgLogProfileEndDataChannel extends $kinds.KindObject<
+  "ltm/alg-log-profile/end-data-channel"
+> {
+  static readonly KIND: "ltm/alg-log-profile/end-data-channel";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AlgLogProfile;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"disabled" | "enabled" | "backup-allocation-only">
+    | null;
+  /** elements. */
+  get elements(): readonly string[] | null;
+}
+
+/**
+ * ltm/alg-log-profile/inbound-transaction.
+ *
+ * Kind `ltm/alg-log-profile/inbound-transaction`. Access: read.
+ */
+export class AlgLogProfileInboundTransaction extends $kinds.KindObject<
+  "ltm/alg-log-profile/inbound-transaction"
+> {
+  static readonly KIND: "ltm/alg-log-profile/inbound-transaction";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AlgLogProfile;
+  /** action. Default: `disabled`. */
+  get action(): boolean | null;
+}
+
+/**
+ * ltm/alg-log-profile/start-control-channel.
+ *
+ * Kind `ltm/alg-log-profile/start-control-channel`. Access: read.
+ */
+export class AlgLogProfileStartControlChannel extends $kinds.KindObject<
+  "ltm/alg-log-profile/start-control-channel"
+> {
+  static readonly KIND: "ltm/alg-log-profile/start-control-channel";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AlgLogProfile;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"disabled" | "enabled" | "backup-allocation-only">
+    | null;
+  /** elements. */
+  get elements(): readonly string[] | null;
+}
+
+/**
+ * ltm/alg-log-profile/start-data-channel.
+ *
+ * Kind `ltm/alg-log-profile/start-data-channel`. Access: read.
+ */
+export class AlgLogProfileStartDataChannel extends $kinds.KindObject<
+  "ltm/alg-log-profile/start-data-channel"
+> {
+  static readonly KIND: "ltm/alg-log-profile/start-data-channel";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AlgLogProfile;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"disabled" | "enabled" | "backup-allocation-only">
+    | null;
+  /** elements. */
+  get elements(): readonly string[] | null;
 }
 
 /**
@@ -1241,6 +1347,8 @@ export class DataGroupExternal extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** type. */
   get type(): $kinds.Word<"integer" | "ip" | "string"> | null;
+  /** records. */
+  get records(): DataGroupExternalRecords | null;
 }
 
 /** The fields of `ltm/data-group/external` that an edit can set. */
@@ -1270,6 +1378,26 @@ export class DataGroupExternalEdit extends $kinds.KindEdit<
     key: $kinds.Key<"ltm/data-group/external">,
     fields?: DataGroupExternalFields,
   ): DataGroupExternalEdit;
+}
+
+/**
+ * ltm/data-group/external/records.
+ *
+ * Kind `ltm/data-group/external/records`. Access: read.
+ */
+export class DataGroupExternalRecords extends $kinds.KindObject<
+  "ltm/data-group/external/records"
+> {
+  static readonly KIND: "ltm/data-group/external/records";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DataGroupExternal;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** data. */
+  get data(): string | null;
 }
 
 /**
@@ -1308,7 +1436,7 @@ export class DataGroupInternalRecord extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/data-group/internal/records";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): DataGroupInternal;
   /** data. Default: ``. */
   get data(): string | null;
@@ -1578,6 +1706,61 @@ export class DnsCacheResolver extends $kinds.KindObject<
   get prefetch(): boolean | null;
   /** qname-minimisation. Default: `no`. */
   get qnameMinimisation(): boolean | null;
+  /** forward-zones. */
+  get forwardZones(): $kinds.Parts<DnsCacheResolverForwardZone>;
+  /** response-policy-zones. */
+  get responsePolicyZones(): $kinds.Parts<DnsCacheResolverResponsePolicyZone>;
+}
+
+/**
+ * ltm/dns/cache/resolver/forward-zones.
+ *
+ * Kind `ltm/dns/cache/resolver/forward-zones`. Access: read.
+ */
+export class DnsCacheResolverForwardZone extends $kinds.KindObject<
+  "ltm/dns/cache/resolver/forward-zones"
+> {
+  static readonly KIND: "ltm/dns/cache/resolver/forward-zones";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsCacheResolver;
+  /** nameservers. */
+  get nameservers(): readonly string[] | null;
+}
+
+/**
+ * ltm/dns/cache/resolver/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/resolver/response-policy-zones`. Access: read.
+ */
+export class DnsCacheResolverResponsePolicyZone extends $kinds.KindObject<
+  "ltm/dns/cache/resolver/response-policy-zones"
+> {
+  static readonly KIND: "ltm/dns/cache/resolver/response-policy-zones";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsCacheResolver;
+  /** action. Default: `donotuse`. */
+  get action():
+    | $kinds.Word<
+      | "donotuse"
+      | "nxdomain"
+      | "walled-garden"
+      | "disabled"
+      | "drop"
+      | "given"
+      | "nodata"
+      | "passthru"
+    >
+    | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** logs-and-stats-only. Default: `no`. */
+  get logsAndStatsOnly(): boolean | null;
+  /** walled-garden. */
+  get walledGarden(): string | null;
 }
 
 /**
@@ -1614,6 +1797,45 @@ export class DnsCacheTransparent extends $kinds.KindObject<
   get type(): string | null;
   /** description. */
   get description(): string | null;
+  /** response-policy-zones. */
+  get responsePolicyZones(): $kinds.Parts<
+    DnsCacheTransparentResponsePolicyZone
+  >;
+}
+
+/**
+ * ltm/dns/cache/transparent/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/transparent/response-policy-zones`. Access: read.
+ */
+export class DnsCacheTransparentResponsePolicyZone extends $kinds.KindObject<
+  "ltm/dns/cache/transparent/response-policy-zones"
+> {
+  static readonly KIND: "ltm/dns/cache/transparent/response-policy-zones";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsCacheTransparent;
+  /** action. Default: `donotuse`. */
+  get action():
+    | $kinds.Word<
+      | "donotuse"
+      | "nxdomain"
+      | "walled-garden"
+      | "disabled"
+      | "drop"
+      | "given"
+      | "nodata"
+      | "passthru"
+    >
+    | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** logs-and-stats-only. Default: `no`. */
+  get logsAndStatsOnly(): boolean | null;
+  /** walled-garden. */
+  get walledGarden(): string | null;
 }
 
 /**
@@ -1698,6 +1920,65 @@ export class DnsCacheValidatingResolver extends $kinds.KindObject<
   get prefetch(): boolean | null;
   /** qname-minimisation. Default: `no`. */
   get qnameMinimisation(): boolean | null;
+  /** forward-zones. */
+  get forwardZones(): $kinds.Parts<DnsCacheValidatingResolverForwardZone>;
+  /** response-policy-zones. */
+  get responsePolicyZones(): $kinds.Parts<
+    DnsCacheValidatingResolverResponsePolicyZone
+  >;
+}
+
+/**
+ * ltm/dns/cache/validating-resolver/forward-zones.
+ *
+ * Kind `ltm/dns/cache/validating-resolver/forward-zones`. Access: read.
+ */
+export class DnsCacheValidatingResolverForwardZone extends $kinds.KindObject<
+  "ltm/dns/cache/validating-resolver/forward-zones"
+> {
+  static readonly KIND: "ltm/dns/cache/validating-resolver/forward-zones";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsCacheValidatingResolver;
+  /** nameservers. */
+  get nameservers(): readonly string[] | null;
+}
+
+/**
+ * ltm/dns/cache/validating-resolver/response-policy-zones.
+ *
+ * Kind `ltm/dns/cache/validating-resolver/response-policy-zones`. Access: read.
+ */
+export class DnsCacheValidatingResolverResponsePolicyZone
+  extends $kinds.KindObject<
+    "ltm/dns/cache/validating-resolver/response-policy-zones"
+  > {
+  static readonly KIND:
+    "ltm/dns/cache/validating-resolver/response-policy-zones";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsCacheValidatingResolver;
+  /** action. Default: `donotuse`. */
+  get action():
+    | $kinds.Word<
+      | "donotuse"
+      | "nxdomain"
+      | "walled-garden"
+      | "disabled"
+      | "drop"
+      | "given"
+      | "nodata"
+      | "passthru"
+    >
+    | null;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** logs-and-stats-only. Default: `no`. */
+  get logsAndStatsOnly(): boolean | null;
+  /** walled-garden. */
+  get walledGarden(): string | null;
 }
 
 /**
@@ -1830,7 +2111,7 @@ export class DnsDnssecZoneExternalDelegation extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/dns/dnssec/zone/external-delegations";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): DnsDnssecZone;
   /** ds-records. */
   get dsRecords(): readonly string[] | null;
@@ -2022,6 +2303,262 @@ export class EvictionPolicy extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** slow-flow. */
+  get slowFlow(): EvictionPolicySlowFlow | null;
+  /** strategies. */
+  get strategies(): EvictionPolicyStrategies | null;
+}
+
+/**
+ * ltm/eviction-policy/slow-flow.
+ *
+ * Kind `ltm/eviction-policy/slow-flow`. Access: read.
+ */
+export class EvictionPolicySlowFlow extends $kinds.KindObject<
+  "ltm/eviction-policy/slow-flow"
+> {
+  static readonly KIND: "ltm/eviction-policy/slow-flow";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicy;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+  /** eviction-type. Default: `percent`. */
+  get evictionType(): $kinds.Word<"count" | "percent"> | null;
+  /** grace-period. Default: `10`. */
+  get gracePeriod(): number | null;
+  /** maximum. Default: `100`. */
+  get maximum(): number | null;
+  /** threshold-bps. Default: `32`. */
+  get thresholdBps(): number | null;
+  /** throttling. Default: `disabled`. */
+  get throttling(): boolean | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies.
+ *
+ * Kind `ltm/eviction-policy/strategies`. Access: read.
+ */
+export class EvictionPolicyStrategies extends $kinds.KindObject<
+  "ltm/eviction-policy/strategies"
+> {
+  static readonly KIND: "ltm/eviction-policy/strategies";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicy;
+  /** bias-bytes. */
+  get biasBytes(): EvictionPolicyStrategiesBiasBytes | null;
+  /** bias-fast. */
+  get biasFast(): EvictionPolicyStrategiesBiasFast | null;
+  /** bias-idle. */
+  get biasIdle(): EvictionPolicyStrategiesBiasIdle | null;
+  /** bias-oldest. */
+  get biasOldest(): EvictionPolicyStrategiesBiasOldest | null;
+  /** bias-slow. */
+  get biasSlow(): EvictionPolicyStrategiesBiasSlow | null;
+  /** low-priority-geographies. */
+  get lowPriorityGeographies():
+    | EvictionPolicyStrategiesLowPriorityGeographies
+    | null;
+  /** low-priority-port. */
+  get lowPriorityPort(): EvictionPolicyStrategiesLowPriorityPort | null;
+  /** low-priority-route-domain. */
+  get lowPriorityRouteDomain():
+    | EvictionPolicyStrategiesLowPriorityRouteDomain
+    | null;
+  /** low-priority-virtual-server. */
+  get lowPriorityVirtualServer():
+    | EvictionPolicyStrategiesLowPriorityVirtualServer
+    | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies/bias-bytes.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-bytes`. Access: read.
+ */
+export class EvictionPolicyStrategiesBiasBytes extends $kinds.KindObject<
+  "ltm/eviction-policy/strategies/bias-bytes"
+> {
+  static readonly KIND: "ltm/eviction-policy/strategies/bias-bytes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** delay. */
+  get delay(): number | null;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies/bias-fast.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-fast`. Access: read.
+ */
+export class EvictionPolicyStrategiesBiasFast extends $kinds.KindObject<
+  "ltm/eviction-policy/strategies/bias-fast"
+> {
+  static readonly KIND: "ltm/eviction-policy/strategies/bias-fast";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** delay. */
+  get delay(): number | null;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies/bias-idle.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-idle`. Access: read.
+ */
+export class EvictionPolicyStrategiesBiasIdle extends $kinds.KindObject<
+  "ltm/eviction-policy/strategies/bias-idle"
+> {
+  static readonly KIND: "ltm/eviction-policy/strategies/bias-idle";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies/bias-oldest.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-oldest`. Access: read.
+ */
+export class EvictionPolicyStrategiesBiasOldest extends $kinds.KindObject<
+  "ltm/eviction-policy/strategies/bias-oldest"
+> {
+  static readonly KIND: "ltm/eviction-policy/strategies/bias-oldest";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies/bias-slow.
+ *
+ * Kind `ltm/eviction-policy/strategies/bias-slow`. Access: read.
+ */
+export class EvictionPolicyStrategiesBiasSlow extends $kinds.KindObject<
+  "ltm/eviction-policy/strategies/bias-slow"
+> {
+  static readonly KIND: "ltm/eviction-policy/strategies/bias-slow";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** delay. */
+  get delay(): number | null;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-geographies.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-geographies`. Access: read.
+ */
+export class EvictionPolicyStrategiesLowPriorityGeographies
+  extends $kinds.KindObject<
+    "ltm/eviction-policy/strategies/low-priority-geographies"
+  > {
+  static readonly KIND:
+    "ltm/eviction-policy/strategies/low-priority-geographies";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** countries. */
+  get countries(): readonly string[] | null;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-port.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-port`. Access: read.
+ */
+export class EvictionPolicyStrategiesLowPriorityPort extends $kinds.KindObject<
+  "ltm/eviction-policy/strategies/low-priority-port"
+> {
+  static readonly KIND: "ltm/eviction-policy/strategies/low-priority-port";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+  /** ports. */
+  get ports(): $kinds.Parts<EvictionPolicyStrategiesLowPriorityPortPort>;
+}
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-port/ports.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-port/ports`. Access: read.
+ */
+export class EvictionPolicyStrategiesLowPriorityPortPort
+  extends $kinds.KindObject<
+    "ltm/eviction-policy/strategies/low-priority-port/ports"
+  > {
+  static readonly KIND:
+    "ltm/eviction-policy/strategies/low-priority-port/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategiesLowPriorityPort;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** port-number. */
+  get portNumber(): string | null;
+  /** protocol. */
+  get protocol(): $kinds.Word<"any" | "sctp" | "tcp" | "udp"> | null;
+}
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-route-domain.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-route-domain`. Access: read.
+ */
+export class EvictionPolicyStrategiesLowPriorityRouteDomain
+  extends $kinds.KindObject<
+    "ltm/eviction-policy/strategies/low-priority-route-domain"
+  > {
+  static readonly KIND:
+    "ltm/eviction-policy/strategies/low-priority-route-domain";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+  /** names. */
+  get names(): $kinds.Links<$net.RouteDomain>;
+}
+
+/**
+ * ltm/eviction-policy/strategies/low-priority-virtual-server.
+ *
+ * Kind `ltm/eviction-policy/strategies/low-priority-virtual-server`. Access: read.
+ */
+export class EvictionPolicyStrategiesLowPriorityVirtualServer
+  extends $kinds.KindObject<
+    "ltm/eviction-policy/strategies/low-priority-virtual-server"
+  > {
+  static readonly KIND:
+    "ltm/eviction-policy/strategies/low-priority-virtual-server";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EvictionPolicyStrategies;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+  /** names. */
+  get names(): $kinds.Links<Virtual>;
 }
 
 /**
@@ -2200,6 +2737,46 @@ export class HtmlRuleTagAppendHtml extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** action. */
+  get action(): HtmlRuleTagAppendHtmlAction | null;
+  /** match. */
+  get match(): HtmlRuleTagAppendHtmlMatch | null;
+}
+
+/**
+ * ltm/html-rule/tag-append-html/action.
+ *
+ * Kind `ltm/html-rule/tag-append-html/action`. Access: read.
+ */
+export class HtmlRuleTagAppendHtmlAction extends $kinds.KindObject<
+  "ltm/html-rule/tag-append-html/action"
+> {
+  static readonly KIND: "ltm/html-rule/tag-append-html/action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HtmlRuleTagAppendHtml;
+  /** text. */
+  get text(): string | null;
+}
+
+/**
+ * ltm/html-rule/tag-append-html/match.
+ *
+ * Kind `ltm/html-rule/tag-append-html/match`. Access: read.
+ */
+export class HtmlRuleTagAppendHtmlMatch extends $kinds.KindObject<
+  "ltm/html-rule/tag-append-html/match"
+> {
+  static readonly KIND: "ltm/html-rule/tag-append-html/match";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HtmlRuleTagAppendHtml;
+  /** attribute-name. */
+  get attributeName(): string | null;
+  /** attribute-value. */
+  get attributeValue(): string | null;
+  /** tag-name. */
+  get tagName(): string | null;
 }
 
 /**
@@ -2222,6 +2799,46 @@ export class HtmlRuleTagPrependHtml extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** action. */
+  get action(): HtmlRuleTagPrependHtmlAction | null;
+  /** match. */
+  get match(): HtmlRuleTagPrependHtmlMatch | null;
+}
+
+/**
+ * ltm/html-rule/tag-prepend-html/action.
+ *
+ * Kind `ltm/html-rule/tag-prepend-html/action`. Access: read.
+ */
+export class HtmlRuleTagPrependHtmlAction extends $kinds.KindObject<
+  "ltm/html-rule/tag-prepend-html/action"
+> {
+  static readonly KIND: "ltm/html-rule/tag-prepend-html/action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HtmlRuleTagPrependHtml;
+  /** text. */
+  get text(): string | null;
+}
+
+/**
+ * ltm/html-rule/tag-prepend-html/match.
+ *
+ * Kind `ltm/html-rule/tag-prepend-html/match`. Access: read.
+ */
+export class HtmlRuleTagPrependHtmlMatch extends $kinds.KindObject<
+  "ltm/html-rule/tag-prepend-html/match"
+> {
+  static readonly KIND: "ltm/html-rule/tag-prepend-html/match";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HtmlRuleTagPrependHtml;
+  /** attribute-name. */
+  get attributeName(): string | null;
+  /** attribute-value. */
+  get attributeValue(): string | null;
+  /** tag-name. */
+  get tagName(): string | null;
 }
 
 /**
@@ -2244,6 +2861,28 @@ export class HtmlRuleTagRaiseEvent extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** match. */
+  get match(): HtmlRuleTagRaiseEventMatch | null;
+}
+
+/**
+ * ltm/html-rule/tag-raise-event/match.
+ *
+ * Kind `ltm/html-rule/tag-raise-event/match`. Access: read.
+ */
+export class HtmlRuleTagRaiseEventMatch extends $kinds.KindObject<
+  "ltm/html-rule/tag-raise-event/match"
+> {
+  static readonly KIND: "ltm/html-rule/tag-raise-event/match";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HtmlRuleTagRaiseEvent;
+  /** attribute-name. */
+  get attributeName(): string | null;
+  /** attribute-value. */
+  get attributeValue(): string | null;
+  /** tag-name. */
+  get tagName(): string | null;
 }
 
 /**
@@ -2266,6 +2905,8 @@ export class HtmlRuleTagRemove extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** match. */
+  get match(): HtmlRuleTagRemoveMatch | null;
 }
 
 /**
@@ -2288,6 +2929,66 @@ export class HtmlRuleTagRemoveAttribute extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** action. */
+  get action(): HtmlRuleTagRemoveAttributeAction | null;
+  /** match. */
+  get match(): HtmlRuleTagRemoveAttributeMatch | null;
+}
+
+/**
+ * ltm/html-rule/tag-remove-attribute/action.
+ *
+ * Kind `ltm/html-rule/tag-remove-attribute/action`. Access: read.
+ */
+export class HtmlRuleTagRemoveAttributeAction extends $kinds.KindObject<
+  "ltm/html-rule/tag-remove-attribute/action"
+> {
+  static readonly KIND: "ltm/html-rule/tag-remove-attribute/action";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HtmlRuleTagRemoveAttribute;
+  /** attribute-name. */
+  get attributeName(): string | null;
+}
+
+/**
+ * ltm/html-rule/tag-remove-attribute/match.
+ *
+ * Kind `ltm/html-rule/tag-remove-attribute/match`. Access: read.
+ */
+export class HtmlRuleTagRemoveAttributeMatch extends $kinds.KindObject<
+  "ltm/html-rule/tag-remove-attribute/match"
+> {
+  static readonly KIND: "ltm/html-rule/tag-remove-attribute/match";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HtmlRuleTagRemoveAttribute;
+  /** attribute-name. */
+  get attributeName(): string | null;
+  /** attribute-value. */
+  get attributeValue(): string | null;
+  /** tag-name. */
+  get tagName(): string | null;
+}
+
+/**
+ * ltm/html-rule/tag-remove/match.
+ *
+ * Kind `ltm/html-rule/tag-remove/match`. Access: read.
+ */
+export class HtmlRuleTagRemoveMatch extends $kinds.KindObject<
+  "ltm/html-rule/tag-remove/match"
+> {
+  static readonly KIND: "ltm/html-rule/tag-remove/match";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): HtmlRuleTagRemove;
+  /** attribute-name. */
+  get attributeName(): string | null;
+  /** attribute-value. */
+  get attributeValue(): string | null;
+  /** tag-name. */
+  get tagName(): string | null;
 }
 
 /**
@@ -2392,6 +3093,126 @@ export class LsnLogProfile extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** subscriber-id. */
   get subscriberId(): boolean | null;
+  /** end-inbound-session. */
+  get endInboundSession(): LsnLogProfileEndInboundSession | null;
+  /** end-outbound-session. */
+  get endOutboundSession(): LsnLogProfileEndOutboundSession | null;
+  /** errors. */
+  get errors(): LsnLogProfileErrors | null;
+  /** quota-exceeded. */
+  get quotaExceeded(): LsnLogProfileQuotaExceeded | null;
+  /** start-inbound-session. */
+  get startInboundSession(): LsnLogProfileStartInboundSession | null;
+  /** start-outbound-session. */
+  get startOutboundSession(): LsnLogProfileStartOutboundSession | null;
+}
+
+/**
+ * ltm/lsn-log-profile/end-inbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/end-inbound-session`. Access: read.
+ */
+export class LsnLogProfileEndInboundSession extends $kinds.KindObject<
+  "ltm/lsn-log-profile/end-inbound-session"
+> {
+  static readonly KIND: "ltm/lsn-log-profile/end-inbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnLogProfile;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"disabled" | "enabled" | "backup-allocation-only">
+    | null;
+}
+
+/**
+ * ltm/lsn-log-profile/end-outbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/end-outbound-session`. Access: read.
+ */
+export class LsnLogProfileEndOutboundSession extends $kinds.KindObject<
+  "ltm/lsn-log-profile/end-outbound-session"
+> {
+  static readonly KIND: "ltm/lsn-log-profile/end-outbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnLogProfile;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"disabled" | "enabled" | "backup-allocation-only">
+    | null;
+  /** elements. */
+  get elements(): readonly string[] | null;
+}
+
+/**
+ * ltm/lsn-log-profile/errors.
+ *
+ * Kind `ltm/lsn-log-profile/errors`. Access: read.
+ */
+export class LsnLogProfileErrors extends $kinds.KindObject<
+  "ltm/lsn-log-profile/errors"
+> {
+  static readonly KIND: "ltm/lsn-log-profile/errors";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnLogProfile;
+  /** action. Default: `disabled`. */
+  get action(): boolean | null;
+}
+
+/**
+ * ltm/lsn-log-profile/quota-exceeded.
+ *
+ * Kind `ltm/lsn-log-profile/quota-exceeded`. Access: read.
+ */
+export class LsnLogProfileQuotaExceeded extends $kinds.KindObject<
+  "ltm/lsn-log-profile/quota-exceeded"
+> {
+  static readonly KIND: "ltm/lsn-log-profile/quota-exceeded";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnLogProfile;
+  /** action. Default: `disabled`. */
+  get action(): boolean | null;
+}
+
+/**
+ * ltm/lsn-log-profile/start-inbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/start-inbound-session`. Access: read.
+ */
+export class LsnLogProfileStartInboundSession extends $kinds.KindObject<
+  "ltm/lsn-log-profile/start-inbound-session"
+> {
+  static readonly KIND: "ltm/lsn-log-profile/start-inbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnLogProfile;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"disabled" | "enabled" | "backup-allocation-only">
+    | null;
+}
+
+/**
+ * ltm/lsn-log-profile/start-outbound-session.
+ *
+ * Kind `ltm/lsn-log-profile/start-outbound-session`. Access: read.
+ */
+export class LsnLogProfileStartOutboundSession extends $kinds.KindObject<
+  "ltm/lsn-log-profile/start-outbound-session"
+> {
+  static readonly KIND: "ltm/lsn-log-profile/start-outbound-session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnLogProfile;
+  /** action. Default: `disabled`. */
+  get action():
+    | $kinds.Word<"disabled" | "enabled" | "backup-allocation-only">
+    | null;
+  /** elements. */
+  get elements(): readonly string[] | null;
 }
 
 /**
@@ -2452,6 +3273,80 @@ export class LsnPool extends $kinds.KindObject<
   get backupMembers(): readonly string[] | null;
   /** members. */
   get members(): readonly string[] | null;
+  /** pcp. */
+  get pcp(): LsnPoolPcp | null;
+  /** persistence. */
+  get persistence(): LsnPoolPersistence | null;
+  /** port-block-allocation. */
+  get portBlockAllocation(): LsnPoolPortBlockAllocation | null;
+}
+
+/**
+ * ltm/lsn-pool/pcp.
+ *
+ * Kind `ltm/lsn-pool/pcp`. Access: read.
+ */
+export class LsnPoolPcp extends $kinds.KindObject<
+  "ltm/lsn-pool/pcp"
+> {
+  static readonly KIND: "ltm/lsn-pool/pcp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnPool;
+  /** dslite. */
+  get dslite(): $net.TunnelsTunnel | null;
+  /** The full path that `dslite` gives, also if the load did not read the object. */
+  get dsliteName(): string | null;
+  /** profile. */
+  get profile(): ProfilePcp | null;
+  /** The full path that `profile` gives, also if the load did not read the object. */
+  get profileName(): string | null;
+  /** selfip. */
+  get selfip(): $net.Self | null;
+  /** The full path that `selfip` gives, also if the load did not read the object. */
+  get selfipName(): string | null;
+}
+
+/**
+ * ltm/lsn-pool/persistence.
+ *
+ * Kind `ltm/lsn-pool/persistence`. Access: read.
+ */
+export class LsnPoolPersistence extends $kinds.KindObject<
+  "ltm/lsn-pool/persistence"
+> {
+  static readonly KIND: "ltm/lsn-pool/persistence";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnPool;
+  /** mode. Default: `none`. */
+  get mode(): $kinds.Word<"address-port"> | null;
+  /** timeout. Default: `300`. */
+  get timeout(): number | null;
+}
+
+/**
+ * ltm/lsn-pool/port-block-allocation.
+ *
+ * Kind `ltm/lsn-pool/port-block-allocation`. Access: read.
+ */
+export class LsnPoolPortBlockAllocation extends $kinds.KindObject<
+  "ltm/lsn-pool/port-block-allocation"
+> {
+  static readonly KIND: "ltm/lsn-pool/port-block-allocation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LsnPool;
+  /** block-idle-timeout. Default: `3600`. */
+  get blockIdleTimeout(): number | null;
+  /** block-lifetime. Default: `0`. */
+  get blockLifetime(): number | null;
+  /** block-size. Default: `64`. */
+  get blockSize(): number | null;
+  /** client-block-limit. Default: `1`. */
+  get clientBlockLimit(): number | null;
+  /** zombie-timeout. Default: `0`. */
+  get zombieTimeout(): number | null;
 }
 
 /**
@@ -2771,6 +3666,10 @@ export class MessageRoutingDiameterTransportConfig extends $kinds.KindObject<
   get sourcePortMode():
     | $kinds.Word<"change" | "preserve" | "preserve-strict">
     | null;
+  /** source-address-translation. */
+  get sourceAddressTranslation():
+    | MessageRoutingDiameterTransportConfigSourceAddressTranslation
+    | null;
 }
 
 /**
@@ -2785,10 +3684,32 @@ export class MessageRoutingDiameterTransportConfigProfile
   static readonly KIND:
     "ltm/message-routing/diameter/transport-config/profiles";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): MessageRoutingDiameterTransportConfig;
   /** context. */
   get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
+}
+
+/**
+ * ltm/message-routing/diameter/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/diameter/transport-config/source-address-translation`. Access: read.
+ */
+export class MessageRoutingDiameterTransportConfigSourceAddressTranslation
+  extends $kinds.KindObject<
+    "ltm/message-routing/diameter/transport-config/source-address-translation"
+  > {
+  static readonly KIND:
+    "ltm/message-routing/diameter/transport-config/source-address-translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MessageRoutingDiameterTransportConfig;
+  /** pool. */
+  get pool(): Snatpool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"automap" | "snat" | "none"> | null;
 }
 
 /**
@@ -3004,6 +3925,10 @@ export class MessageRoutingGenericTransportConfig extends $kinds.KindObject<
   get sourcePortMode():
     | $kinds.Word<"change" | "preserve" | "preserve-strict">
     | null;
+  /** source-address-translation. */
+  get sourceAddressTranslation():
+    | MessageRoutingGenericTransportConfigSourceAddressTranslation
+    | null;
 }
 
 /**
@@ -3017,10 +3942,32 @@ export class MessageRoutingGenericTransportConfigProfile
   > {
   static readonly KIND: "ltm/message-routing/generic/transport-config/profiles";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): MessageRoutingGenericTransportConfig;
   /** context. */
   get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
+}
+
+/**
+ * ltm/message-routing/generic/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/generic/transport-config/source-address-translation`. Access: read.
+ */
+export class MessageRoutingGenericTransportConfigSourceAddressTranslation
+  extends $kinds.KindObject<
+    "ltm/message-routing/generic/transport-config/source-address-translation"
+  > {
+  static readonly KIND:
+    "ltm/message-routing/generic/transport-config/source-address-translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MessageRoutingGenericTransportConfig;
+  /** pool. */
+  get pool(): Snatpool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"automap" | "snat" | "none"> | null;
 }
 
 /**
@@ -3201,6 +4148,10 @@ export class MessageRoutingMqttTransportConfig extends $kinds.KindObject<
   get sourcePortMode():
     | $kinds.Word<"change" | "preserve" | "preserve-strict">
     | null;
+  /** source-address-translation. */
+  get sourceAddressTranslation():
+    | MessageRoutingMqttTransportConfigSourceAddressTranslation
+    | null;
 }
 
 /**
@@ -3213,10 +4164,32 @@ export class MessageRoutingMqttTransportConfigProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/message-routing/mqtt/transport-config/profiles";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): MessageRoutingMqttTransportConfig;
   /** context. */
   get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
+}
+
+/**
+ * ltm/message-routing/mqtt/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/mqtt/transport-config/source-address-translation`. Access: read.
+ */
+export class MessageRoutingMqttTransportConfigSourceAddressTranslation
+  extends $kinds.KindObject<
+    "ltm/message-routing/mqtt/transport-config/source-address-translation"
+  > {
+  static readonly KIND:
+    "ltm/message-routing/mqtt/transport-config/source-address-translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MessageRoutingMqttTransportConfig;
+  /** pool. */
+  get pool(): Snatpool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"automap" | "snat" | "none"> | null;
 }
 
 /**
@@ -3362,6 +4335,46 @@ export class MessageRoutingSipProfileRouter extends $kinds.KindObject<
   get trafficGroupName(): string | null;
   /** use-local-connection. */
   get useLocalConnection(): boolean | null;
+  /** media-proxy. */
+  get mediaProxy(): MessageRoutingSipProfileRouterMediaProxy | null;
+  /** session. */
+  get session(): MessageRoutingSipProfileRouterSession | null;
+}
+
+/**
+ * ltm/message-routing/sip/profile/router/media-proxy.
+ *
+ * Kind `ltm/message-routing/sip/profile/router/media-proxy`. Access: read.
+ */
+export class MessageRoutingSipProfileRouterMediaProxy extends $kinds.KindObject<
+  "ltm/message-routing/sip/profile/router/media-proxy"
+> {
+  static readonly KIND: "ltm/message-routing/sip/profile/router/media-proxy";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MessageRoutingSipProfileRouter;
+  /** max-media-sessions. */
+  get maxMediaSessions(): number | null;
+  /** media-inactivity-timeout. */
+  get mediaInactivityTimeout(): number | null;
+}
+
+/**
+ * ltm/message-routing/sip/profile/router/session.
+ *
+ * Kind `ltm/message-routing/sip/profile/router/session`. Access: read.
+ */
+export class MessageRoutingSipProfileRouterSession extends $kinds.KindObject<
+  "ltm/message-routing/sip/profile/router/session"
+> {
+  static readonly KIND: "ltm/message-routing/sip/profile/router/session";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MessageRoutingSipProfileRouter;
+  /** max-session-timeout. */
+  get maxSessionTimeout(): number | null;
+  /** transaction-timeout. */
+  get transactionTimeout(): number | null;
 }
 
 /**
@@ -3424,6 +4437,29 @@ export class MessageRoutingSipProfileSession extends $kinds.KindObject<
   get recordRouteMode(): $kinds.Word<"single" | "double"> | null;
   /** service-port. */
   get servicePort(): number | null;
+  /** persistence. */
+  get persistence(): MessageRoutingSipProfileSessionPersistence | null;
+}
+
+/**
+ * ltm/message-routing/sip/profile/session/persistence.
+ *
+ * Kind `ltm/message-routing/sip/profile/session/persistence`. Access: read.
+ */
+export class MessageRoutingSipProfileSessionPersistence
+  extends $kinds.KindObject<
+    "ltm/message-routing/sip/profile/session/persistence"
+  > {
+  static readonly KIND: "ltm/message-routing/sip/profile/session/persistence";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MessageRoutingSipProfileSession;
+  /** persist-key. */
+  get persistKey(): $kinds.Word<"Call-ID" | "Custom" | "Src-Addr"> | null;
+  /** persist-timeout. */
+  get persistTimeout(): number | null;
+  /** persist-type. */
+  get persistType(): $kinds.Word<"session"> | null;
 }
 
 /**
@@ -3484,6 +4520,10 @@ export class MessageRoutingSipTransportConfig extends $kinds.KindObject<
   get sourcePortMode():
     | $kinds.Word<"change" | "preserve" | "preserve-strict">
     | null;
+  /** source-address-translation. */
+  get sourceAddressTranslation():
+    | MessageRoutingSipTransportConfigSourceAddressTranslation
+    | null;
 }
 
 /**
@@ -3496,10 +4536,32 @@ export class MessageRoutingSipTransportConfigProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/message-routing/sip/transport-config/profiles";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): MessageRoutingSipTransportConfig;
   /** context. */
   get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
+}
+
+/**
+ * ltm/message-routing/sip/transport-config/source-address-translation.
+ *
+ * Kind `ltm/message-routing/sip/transport-config/source-address-translation`. Access: read.
+ */
+export class MessageRoutingSipTransportConfigSourceAddressTranslation
+  extends $kinds.KindObject<
+    "ltm/message-routing/sip/transport-config/source-address-translation"
+  > {
+  static readonly KIND:
+    "ltm/message-routing/sip/transport-config/source-address-translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): MessageRoutingSipTransportConfig;
+  /** pool. */
+  get pool(): Snatpool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"automap" | "snat" | "none"> | null;
 }
 
 /**
@@ -3718,6 +4780,20 @@ export class MonitorExternal extends $kinds.KindObject<
   get upInterval(): number | null;
   /** user-defined. */
   get userDefined(): string | null;
+}
+
+/**
+ * ltm/monitor/external/user-defined.
+ *
+ * Kind `ltm/monitor/external/user-defined`. Access: read.
+ */
+export class MonitorExternalUserDefined extends $kinds.KindObject<
+  "ltm/monitor/external/user-defined"
+> {
+  static readonly KIND: "ltm/monitor/external/user-defined";
+  static readonly ACCESS: "read";
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -5337,6 +6413,34 @@ export class MonitorSnmpDcaBase extends $kinds.KindObject<
 }
 
 /**
+ * ltm/monitor/snmp-dca-base/user-defined.
+ *
+ * Kind `ltm/monitor/snmp-dca-base/user-defined`. Access: read.
+ */
+export class MonitorSnmpDcaBaseUserDefined extends $kinds.KindObject<
+  "ltm/monitor/snmp-dca-base/user-defined"
+> {
+  static readonly KIND: "ltm/monitor/snmp-dca-base/user-defined";
+  static readonly ACCESS: "read";
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * ltm/monitor/snmp-dca/user-defined.
+ *
+ * Kind `ltm/monitor/snmp-dca/user-defined`. Access: read.
+ */
+export class MonitorSnmpDcaUserDefined extends $kinds.KindObject<
+  "ltm/monitor/snmp-dca/user-defined"
+> {
+  static readonly KIND: "ltm/monitor/snmp-dca/user-defined";
+  static readonly ACCESS: "read";
+  /** value. */
+  get value(): string | null;
+}
+
+/**
  * ltm/monitor/soap.
  *
  * Kind `ltm/monitor/soap`. Access: read.
@@ -5894,6 +6998,8 @@ export class Node extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<NodeMetadata>;
   /** fqdn. Default: `none`. Only a replacement of the object changes it. */
   get fqdn(): string | null;
   /** fqdn-address-family. Default: `ipv4`. Only a replacement of the object changes it. */
@@ -5957,6 +7063,28 @@ export class NodeEdit extends $kinds.KindEdit<
     key: $kinds.Key<"ltm/node">,
     fields?: NodeFields,
   ): NodeEdit;
+}
+
+/**
+ * ltm/node/metadata.
+ *
+ * Kind `ltm/node/metadata`. Access: read.
+ */
+export class NodeMetadata extends $kinds.KindObject<
+  "ltm/node/metadata"
+> {
+  static readonly KIND: "ltm/node/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Node;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -6519,6 +7647,8 @@ export class Policy extends $kinds.KindObject<
   get strategyName(): string | null;
   /** rules. */
   get rules(): $kinds.Parts<PolicyRule>;
+  /** references. */
+  get references(): PolicyReferences | null;
 }
 
 /**
@@ -6557,7 +7687,7 @@ export class PolicyStrategyOperand extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/policy-strategy/operands";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyStrategy;
   /** all. Default: `all`. */
   get all(): boolean | null;
@@ -6716,6 +7846,70 @@ export class PolicyStrategyOperand extends $kinds.KindObject<
 }
 
 /**
+ * ltm/policy/references.
+ *
+ * Kind `ltm/policy/references`. Access: read.
+ */
+export class PolicyReferences extends $kinds.KindObject<
+  "ltm/policy/references"
+> {
+  static readonly KIND: "ltm/policy/references";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Policy;
+  /** ce-profiles. */
+  get ceProfiles(): PolicyReferencesCeProfiles | null;
+  /** virtual-servers. */
+  get virtualServers(): PolicyReferencesVirtualServers | null;
+}
+
+/**
+ * ltm/policy/references/ce-profiles.
+ *
+ * Kind `ltm/policy/references/ce-profiles`. Access: read.
+ */
+export class PolicyReferencesCeProfiles extends $kinds.KindObject<
+  "ltm/policy/references/ce-profiles"
+> {
+  static readonly KIND: "ltm/policy/references/ce-profiles";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyReferences;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** unsupported-controls. */
+  get unsupportedControls(): string | null;
+  /** unsupported-requires. */
+  get unsupportedRequires(): string | null;
+}
+
+/**
+ * ltm/policy/references/virtual-servers.
+ *
+ * Kind `ltm/policy/references/virtual-servers`. Access: read.
+ */
+export class PolicyReferencesVirtualServers extends $kinds.KindObject<
+  "ltm/policy/references/virtual-servers"
+> {
+  static readonly KIND: "ltm/policy/references/virtual-servers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyReferences;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** missing-controls. */
+  get missingControls(): string | null;
+  /** missing-requires. */
+  get missingRequires(): string | null;
+  /** redundant-controls. */
+  get redundantControls(): string | null;
+}
+
+/**
  * ltm/policy/rules.
  *
  * Kind `ltm/policy/rules`. Access: read.
@@ -6725,7 +7919,7 @@ export class PolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/policy/rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -6751,7 +7945,7 @@ export class PolicyRuleAction extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/policy/rules/actions";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyRule;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -7005,7 +8199,7 @@ export class PolicyRuleCondition extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/policy/rules/conditions";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyRule;
   /** address. Default: `all`. */
   get address(): boolean | null;
@@ -7327,6 +8521,8 @@ export class Pool extends $kinds.KindObject<
   get trafficAccelerationStatus(): string | null;
   /** profiles. */
   get profiles(): $kinds.Links<PoolProfilesTarget>;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolMetadata>;
 }
 
 /** The fields of `ltm/pool` that an edit can set. */
@@ -7438,7 +8634,7 @@ export class PoolMember extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/pool/members";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Pool;
   /** Node. */
   get node(): Node | null;
@@ -7482,6 +8678,8 @@ export class PoolMember extends $kinds.KindObject<
   get profiles(): $kinds.Links<PoolMemberProfilesTarget>;
   /** delay-timeout. */
   get delayTimeout(): number | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolMemberMetadata>;
   /** fqdn. Default: `none`. Only a replacement of the object changes it. */
   get fqdn(): string | null;
   /** fqdn-autopopulate. Default: `disabled`. Only a replacement of the object changes it. */
@@ -7535,6 +8733,50 @@ export class PoolMemberEdit extends $kinds.KindEdit<
   keyof PoolMemberFields
 > {
   static readonly KIND: "ltm/pool/members";
+}
+
+/**
+ * ltm/pool/members/metadata.
+ *
+ * Kind `ltm/pool/members/metadata`. Access: read.
+ */
+export class PoolMemberMetadata extends $kinds.KindObject<
+  "ltm/pool/members/metadata"
+> {
+  static readonly KIND: "ltm/pool/members/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolMember;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): string | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * ltm/pool/metadata.
+ *
+ * Kind `ltm/pool/metadata`. Access: read.
+ */
+export class PoolMetadata extends $kinds.KindObject<
+  "ltm/pool/metadata"
+> {
+  static readonly KIND: "ltm/pool/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Pool;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -7659,6 +8901,8 @@ export class ProfileAnalytics extends $kinds.KindObject<
   get subnetsForStatCollection(): readonly string[] | null;
   /** urls-for-stat-collection. */
   get urlsForStatCollection(): readonly string[] | null;
+  /** subnet-masks. */
+  get subnetMasks(): $kinds.Parts<ProfileAnalyticsSubnetMask>;
 }
 
 /**
@@ -7671,7 +8915,7 @@ export class ProfileAnalyticsAlert extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/profile/analytics/alerts";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileAnalytics;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -7705,6 +8949,26 @@ export class ProfileAnalyticsAlert extends $kinds.KindObject<
 }
 
 /**
+ * ltm/profile/analytics/subnet-masks.
+ *
+ * Kind `ltm/profile/analytics/subnet-masks`. Access: read.
+ */
+export class ProfileAnalyticsSubnetMask extends $kinds.KindObject<
+  "ltm/profile/analytics/subnet-masks"
+> {
+  static readonly KIND: "ltm/profile/analytics/subnet-masks";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileAnalytics;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** subnet. */
+  get subnet(): string | null;
+}
+
+/**
  * ltm/profile/analytics/traffic-capture.
  *
  * Kind `ltm/profile/analytics/traffic-capture`. Access: read.
@@ -7714,7 +8978,7 @@ export class ProfileAnalyticsTrafficCapture extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/profile/analytics/traffic-capture";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileAnalytics;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -7752,6 +9016,85 @@ export class ProfileAnalyticsTrafficCapture extends $kinds.KindObject<
   get urlFilterType(): $kinds.Word<"all" | "black-list" | "white-list"> | null;
   /** virtual-servers. */
   get virtualServers(): readonly string[] | null;
+  /** methods. */
+  get methods(): ProfileAnalyticsTrafficCaptureMethods | null;
+  /** response-codes. */
+  get responseCodes(): ProfileAnalyticsTrafficCaptureResponseCodes | null;
+  /** url-path-prefixes. */
+  get urlPathPrefixes(): ProfileAnalyticsTrafficCaptureUrlPathPrefixes | null;
+  /** user-agent-substrings. */
+  get userAgentSubstrings():
+    | ProfileAnalyticsTrafficCaptureUserAgentSubstrings
+    | null;
+}
+
+/**
+ * ltm/profile/analytics/traffic-capture/methods.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/methods`. Access: read.
+ */
+export class ProfileAnalyticsTrafficCaptureMethods extends $kinds.KindObject<
+  "ltm/profile/analytics/traffic-capture/methods"
+> {
+  static readonly KIND: "ltm/profile/analytics/traffic-capture/methods";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileAnalyticsTrafficCapture;
+  /** method. */
+  get method(): string | null;
+}
+
+/**
+ * ltm/profile/analytics/traffic-capture/response-codes.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/response-codes`. Access: read.
+ */
+export class ProfileAnalyticsTrafficCaptureResponseCodes
+  extends $kinds.KindObject<
+    "ltm/profile/analytics/traffic-capture/response-codes"
+  > {
+  static readonly KIND: "ltm/profile/analytics/traffic-capture/response-codes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileAnalyticsTrafficCapture;
+  /** response-code. */
+  get responseCode(): number | null;
+}
+
+/**
+ * ltm/profile/analytics/traffic-capture/url-path-prefixes.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/url-path-prefixes`. Access: read.
+ */
+export class ProfileAnalyticsTrafficCaptureUrlPathPrefixes
+  extends $kinds.KindObject<
+    "ltm/profile/analytics/traffic-capture/url-path-prefixes"
+  > {
+  static readonly KIND:
+    "ltm/profile/analytics/traffic-capture/url-path-prefixes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileAnalyticsTrafficCapture;
+  /** url-path-prefix. */
+  get urlPathPrefix(): string | null;
+}
+
+/**
+ * ltm/profile/analytics/traffic-capture/user-agent-substrings.
+ *
+ * Kind `ltm/profile/analytics/traffic-capture/user-agent-substrings`. Access: read.
+ */
+export class ProfileAnalyticsTrafficCaptureUserAgentSubstrings
+  extends $kinds.KindObject<
+    "ltm/profile/analytics/traffic-capture/user-agent-substrings"
+  > {
+  static readonly KIND:
+    "ltm/profile/analytics/traffic-capture/user-agent-substrings";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileAnalyticsTrafficCapture;
+  /** user-agent-substring. */
+  get userAgentSubstring(): string | null;
 }
 
 /**
@@ -8353,7 +9696,7 @@ export class ProfileClientSslCertKeyChain extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/profile/client-ssl/cert-key-chain";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileClientSsl;
   /** cert. */
   get cert(): $sys.FileSslCert | null;
@@ -8468,6 +9811,183 @@ export class ProfileDhcpv4 extends $kinds.KindObject<
   get leaseQueryMaxRetry(): number | null;
   /** lease-query-only. */
   get leaseQueryOnly(): boolean | null;
+  /** authentication. */
+  get authentication(): ProfileDhcpv4Authentication | null;
+  /** relay-agent-id. */
+  get relayAgentId(): ProfileDhcpv4RelayAgentId | null;
+  /** subscriber-discovery. */
+  get subscriberDiscovery(): ProfileDhcpv4SubscriberDiscovery | null;
+}
+
+/**
+ * ltm/profile/dhcpv4/authentication.
+ *
+ * Kind `ltm/profile/dhcpv4/authentication`. Access: read.
+ */
+export class ProfileDhcpv4Authentication extends $kinds.KindObject<
+  "ltm/profile/dhcpv4/authentication"
+> {
+  static readonly KIND: "ltm/profile/dhcpv4/authentication";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv4;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+  /** virtual. */
+  get virtual(): Virtual | null;
+  /** The full path that `virtual` gives, also if the load did not read the object. */
+  get virtualName(): string | null;
+  /** user-name. */
+  get userName(): ProfileDhcpv4AuthenticationUserName | null;
+}
+
+/**
+ * ltm/profile/dhcpv4/authentication/user-name.
+ *
+ * Kind `ltm/profile/dhcpv4/authentication/user-name`. Access: read.
+ */
+export class ProfileDhcpv4AuthenticationUserName extends $kinds.KindObject<
+  "ltm/profile/dhcpv4/authentication/user-name"
+> {
+  static readonly KIND: "ltm/profile/dhcpv4/authentication/user-name";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv4Authentication;
+  /** format. Default: `mac-address`. */
+  get format():
+    | $kinds.Word<
+      "mac-address" | "mac-and-relay-option" | "relay-option" | "tcl-snippet"
+    >
+    | null;
+  /** separator1. Default: `@`. */
+  get separator1(): string | null;
+  /** separator2. Default: `@`. */
+  get separator2(): string | null;
+  /** suboption-id1. Default: `1`. */
+  get suboptionId1(): number | null;
+  /** suboption-id2. Default: `2`. */
+  get suboptionId2(): number | null;
+  /** tcl. */
+  get tcl(): string | null;
+}
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id`. Access: read.
+ */
+export class ProfileDhcpv4RelayAgentId extends $kinds.KindObject<
+  "ltm/profile/dhcpv4/relay-agent-id"
+> {
+  static readonly KIND: "ltm/profile/dhcpv4/relay-agent-id";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv4;
+  /** add. Default: `false`. */
+  get add(): boolean | null;
+  /** remove. Default: `false`. */
+  get remove(): boolean | null;
+  /** suboptions. */
+  get suboptions(): ProfileDhcpv4RelayAgentIdSuboptions | null;
+  /** suboption. */
+  get suboption(): ProfileDhcpv4RelayAgentIdSuboption | null;
+}
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id/suboption.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id/suboption`. Access: read.
+ */
+export class ProfileDhcpv4RelayAgentIdSuboption extends $kinds.KindObject<
+  "ltm/profile/dhcpv4/relay-agent-id/suboption"
+> {
+  static readonly KIND: "ltm/profile/dhcpv4/relay-agent-id/suboption";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv4RelayAgentId;
+  /** id1. */
+  get id1(): number | null;
+  /** id2. */
+  get id2(): number | null;
+  /** value1. */
+  get value1(): string | null;
+  /** value2. */
+  get value2(): string | null;
+}
+
+/**
+ * ltm/profile/dhcpv4/relay-agent-id/suboptions.
+ *
+ * Kind `ltm/profile/dhcpv4/relay-agent-id/suboptions`. Access: read.
+ */
+export class ProfileDhcpv4RelayAgentIdSuboptions extends $kinds.KindObject<
+  "ltm/profile/dhcpv4/relay-agent-id/suboptions"
+> {
+  static readonly KIND: "ltm/profile/dhcpv4/relay-agent-id/suboptions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv4RelayAgentId;
+  /** id1. Default: `1`. */
+  get id1(): number | null;
+  /** id2. */
+  get id2(): number | null;
+  /** value1. Default: `2`. */
+  get value1(): string | null;
+  /** value2. */
+  get value2(): string | null;
+}
+
+/**
+ * ltm/profile/dhcpv4/subscriber-discovery.
+ *
+ * Kind `ltm/profile/dhcpv4/subscriber-discovery`. Access: read.
+ */
+export class ProfileDhcpv4SubscriberDiscovery extends $kinds.KindObject<
+  "ltm/profile/dhcpv4/subscriber-discovery"
+> {
+  static readonly KIND: "ltm/profile/dhcpv4/subscriber-discovery";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv4;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+  /** subscriber-id. */
+  get subscriberId(): ProfileDhcpv4SubscriberDiscoverySubscriberId | null;
+}
+
+/**
+ * ltm/profile/dhcpv4/subscriber-discovery/subscriber-id.
+ *
+ * Kind `ltm/profile/dhcpv4/subscriber-discovery/subscriber-id`. Access: read.
+ */
+export class ProfileDhcpv4SubscriberDiscoverySubscriberId
+  extends $kinds.KindObject<
+    "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id"
+  > {
+  static readonly KIND: "ltm/profile/dhcpv4/subscriber-discovery/subscriber-id";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv4SubscriberDiscovery;
+  /** format. Default: `mac-address`. */
+  get format():
+    | $kinds.Word<
+      | "mac-address"
+      | "mac-and-relay-id"
+      | "tcl-snippet"
+      | "mac-and-relay-option"
+      | "relay-option"
+    >
+    | null;
+  /** separator1. Default: `@`. */
+  get separator1(): string | null;
+  /** separator2. Default: `@`. */
+  get separator2(): string | null;
+  /** suboption-id1. Default: `1`. */
+  get suboptionId1(): number | null;
+  /** suboption-id2. Default: `2`. */
+  get suboptionId2(): number | null;
+  /** tcl. */
+  get tcl(): string | null;
 }
 
 /**
@@ -8506,6 +10026,163 @@ export class ProfileDhcpv6 extends $kinds.KindObject<
   get leaseQueryMaxRetry(): number | null;
   /** lease-query-only. */
   get leaseQueryOnly(): boolean | null;
+  /** authentication. */
+  get authentication(): ProfileDhcpv6Authentication | null;
+  /** remote-id-option. */
+  get remoteIdOption(): ProfileDhcpv6RemoteIdOption | null;
+  /** subscriber-discovery. */
+  get subscriberDiscovery(): ProfileDhcpv6SubscriberDiscovery | null;
+  /** subscriber-id-option. */
+  get subscriberIdOption(): ProfileDhcpv6SubscriberIdOption | null;
+}
+
+/**
+ * ltm/profile/dhcpv6/authentication.
+ *
+ * Kind `ltm/profile/dhcpv6/authentication`. Access: read.
+ */
+export class ProfileDhcpv6Authentication extends $kinds.KindObject<
+  "ltm/profile/dhcpv6/authentication"
+> {
+  static readonly KIND: "ltm/profile/dhcpv6/authentication";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv6;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+  /** virtual. */
+  get virtual(): Virtual | null;
+  /** The full path that `virtual` gives, also if the load did not read the object. */
+  get virtualName(): string | null;
+  /** user-name. */
+  get userName(): ProfileDhcpv6AuthenticationUserName | null;
+}
+
+/**
+ * ltm/profile/dhcpv6/authentication/user-name.
+ *
+ * Kind `ltm/profile/dhcpv6/authentication/user-name`. Access: read.
+ */
+export class ProfileDhcpv6AuthenticationUserName extends $kinds.KindObject<
+  "ltm/profile/dhcpv6/authentication/user-name"
+> {
+  static readonly KIND: "ltm/profile/dhcpv6/authentication/user-name";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv6Authentication;
+  /** format. Default: `mac-address`. */
+  get format():
+    | $kinds.Word<
+      | "mac-address"
+      | "option37"
+      | "mac-and-option37"
+      | "option38"
+      | "mac-and-option38"
+      | "option37-and-option38"
+      | "mac-and-option37-and-option38"
+      | "tcl-snippet"
+    >
+    | null;
+  /** separator1. Default: `@`. */
+  get separator1(): string | null;
+  /** separator2. Default: `@`. */
+  get separator2(): string | null;
+  /** tcl. */
+  get tcl(): string | null;
+}
+
+/**
+ * ltm/profile/dhcpv6/remote-id-option.
+ *
+ * Kind `ltm/profile/dhcpv6/remote-id-option`. Access: read.
+ */
+export class ProfileDhcpv6RemoteIdOption extends $kinds.KindObject<
+  "ltm/profile/dhcpv6/remote-id-option"
+> {
+  static readonly KIND: "ltm/profile/dhcpv6/remote-id-option";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv6;
+  /** add. Default: `false`. */
+  get add(): boolean | null;
+  /** enterprise-number. */
+  get enterpriseNumber(): number | null;
+  /** remove. Default: `false`. */
+  get remove(): boolean | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * ltm/profile/dhcpv6/subscriber-discovery.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-discovery`. Access: read.
+ */
+export class ProfileDhcpv6SubscriberDiscovery extends $kinds.KindObject<
+  "ltm/profile/dhcpv6/subscriber-discovery"
+> {
+  static readonly KIND: "ltm/profile/dhcpv6/subscriber-discovery";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv6;
+  /** enabled. Default: `false`. */
+  get enabled(): boolean | null;
+  /** subscriber-id. */
+  get subscriberId(): ProfileDhcpv6SubscriberDiscoverySubscriberId | null;
+}
+
+/**
+ * ltm/profile/dhcpv6/subscriber-discovery/subscriber-id.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-discovery/subscriber-id`. Access: read.
+ */
+export class ProfileDhcpv6SubscriberDiscoverySubscriberId
+  extends $kinds.KindObject<
+    "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id"
+  > {
+  static readonly KIND: "ltm/profile/dhcpv6/subscriber-discovery/subscriber-id";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv6SubscriberDiscovery;
+  /** format. Default: `mac-address`. */
+  get format():
+    | $kinds.Word<
+      | "mac-address"
+      | "option37"
+      | "mac-and-option37"
+      | "option38"
+      | "mac-and-option38"
+      | "option37-and-option38"
+      | "mac-and-option37-and-option38"
+      | "tcl-snippet"
+    >
+    | null;
+  /** separator1. Default: `@`. */
+  get separator1(): string | null;
+  /** separator2. Default: `@`. */
+  get separator2(): string | null;
+  /** tcl. */
+  get tcl(): string | null;
+}
+
+/**
+ * ltm/profile/dhcpv6/subscriber-id-option.
+ *
+ * Kind `ltm/profile/dhcpv6/subscriber-id-option`. Access: read.
+ */
+export class ProfileDhcpv6SubscriberIdOption extends $kinds.KindObject<
+  "ltm/profile/dhcpv6/subscriber-id-option"
+> {
+  static readonly KIND: "ltm/profile/dhcpv6/subscriber-id-option";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileDhcpv6;
+  /** add. Default: `false`. */
+  get add(): boolean | null;
+  /** remove. Default: `false`. */
+  get remove(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -9403,6 +11080,14 @@ export class ProfileHttp extends $kinds.KindObject<
   get xffAlternativeNames(): readonly string[] | null;
   /** oneconnect-status-reuse. */
   get oneconnectStatusReuse(): string | null;
+  /** enforcement. */
+  get enforcement(): ProfileHttpEnforcement | null;
+  /** explicit-proxy. */
+  get explicitProxy(): ProfileHttpExplicitProxy | null;
+  /** hsts. */
+  get hsts(): ProfileHttpHsts | null;
+  /** sflow. */
+  get sflow(): ProfileHttpSflow | null;
 }
 
 /** The fields of `ltm/profile/http` that an edit can set. */
@@ -9633,6 +11318,134 @@ export class ProfileHttpProxyConnect extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+}
+
+/**
+ * ltm/profile/http/enforcement.
+ *
+ * Kind `ltm/profile/http/enforcement`. Access: read.
+ */
+export class ProfileHttpEnforcement extends $kinds.KindObject<
+  "ltm/profile/http/enforcement"
+> {
+  static readonly KIND: "ltm/profile/http/enforcement";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileHttp;
+  /** excess-client-headers. Default: `reject`. */
+  get excessClientHeaders(): $kinds.Word<"disabled" | "enabled"> | null;
+  /** excess-server-headers. Default: `reject`. */
+  get excessServerHeaders(): $kinds.Word<"disabled" | "enabled"> | null;
+  /** known-methods. Default: `CONNECT DELETE GET HEAD LOCK OPTIONS POST PROPFIND PUT TRACE UNLOCK`. */
+  get knownMethods(): readonly string[] | null;
+  /** max-header-count. Default: `64`. */
+  get maxHeaderCount(): number | null;
+  /** max-header-size. Default: `32768`. */
+  get maxHeaderSize(): number | null;
+  /** max-requests. */
+  get maxRequests(): number | null;
+  /** oversize-client-headers. Default: `reject`. */
+  get oversizeClientHeaders(): $kinds.Word<"disabled" | "enabled"> | null;
+  /** oversize-server-headers. Default: `reject`. */
+  get oversizeServerHeaders(): $kinds.Word<"disabled" | "enabled"> | null;
+  /** pipeline. Default: `allow`. */
+  get pipeline(): $kinds.Word<"allow" | "pass-through" | "reject"> | null;
+  /** truncated-redirects. Default: `disabled`. */
+  get truncatedRedirects(): boolean | null;
+  /** unknown-method. Default: `allow`. */
+  get unknownMethod(): $kinds.Word<"allow" | "pass-through" | "reject"> | null;
+  /** allow-ws-header-name. */
+  get allowWsHeaderName(): boolean | null;
+  /** rfc-compliance. */
+  get rfcCompliance(): boolean | null;
+}
+
+/**
+ * ltm/profile/http/explicit-proxy.
+ *
+ * Kind `ltm/profile/http/explicit-proxy`. Access: read.
+ */
+export class ProfileHttpExplicitProxy extends $kinds.KindObject<
+  "ltm/profile/http/explicit-proxy"
+> {
+  static readonly KIND: "ltm/profile/http/explicit-proxy";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileHttp;
+  /** bad-request-message. */
+  get badRequestMessage(): string | null;
+  /** bad-response-message. */
+  get badResponseMessage(): string | null;
+  /** connect-error-message. */
+  get connectErrorMessage(): string | null;
+  /** default-connect-handling. Default: `deny`. */
+  get defaultConnectHandling(): $kinds.Word<"deny" | "allow"> | null;
+  /** dns-error-message. */
+  get dnsErrorMessage(): string | null;
+  /** dns-resolver. */
+  get dnsResolver(): $net.DnsResolver | null;
+  /** The full path that `dnsResolver` gives, also if the load did not read the object. */
+  get dnsResolverName(): string | null;
+  /** host-names. */
+  get hostNames(): readonly string[] | null;
+  /** route-domain. */
+  get routeDomain(): $net.RouteDomain | null;
+  /** The full path that `routeDomain` gives, also if the load did not read the object. */
+  get routeDomainName(): string | null;
+  /** tunnel-name. */
+  get tunnelName(): $net.TunnelsTunnel | null;
+  /** The full path that `tunnelName` gives, also if the load did not read the object. */
+  get tunnelNameName(): string | null;
+  /** enabled. */
+  get enabled(): boolean | null;
+  /** ipv6. */
+  get ipv6(): boolean | null;
+  /** tunnel-on-any-request. */
+  get tunnelOnAnyRequest(): boolean | null;
+}
+
+/**
+ * ltm/profile/http/hsts.
+ *
+ * Kind `ltm/profile/http/hsts`. Access: read.
+ */
+export class ProfileHttpHsts extends $kinds.KindObject<
+  "ltm/profile/http/hsts"
+> {
+  static readonly KIND: "ltm/profile/http/hsts";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileHttp;
+  /** include-subdomains. Default: `enabled`. */
+  get includeSubdomains(): boolean | null;
+  /** maximum-age. Default: `16070400`. */
+  get maximumAge(): number | null;
+  /** mode. Default: `disabled`. */
+  get mode(): boolean | null;
+  /** preload. Default: `disabled`. */
+  get preload(): boolean | null;
+}
+
+/**
+ * ltm/profile/http/sflow.
+ *
+ * Kind `ltm/profile/http/sflow`. Access: read.
+ */
+export class ProfileHttpSflow extends $kinds.KindObject<
+  "ltm/profile/http/sflow"
+> {
+  static readonly KIND: "ltm/profile/http/sflow";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileHttp;
+  /** poll-interval. Default: `0`. */
+  get pollInterval(): number | null;
+  /** poll-interval-global. Default: `yes`. */
+  get pollIntervalGlobal(): boolean | null;
+  /** sampling-rate. Default: `0`. */
+  get samplingRate(): number | null;
+  /** sampling-rate-global. Default: `yes`. */
+  get samplingRateGlobal(): boolean | null;
 }
 
 /**
@@ -10146,6 +11959,10 @@ export class ProfileMrRatelimit extends $kinds.KindObject<
   get ingressByteRateThresholdPerConn(): number | null;
   /** ingress-msg-rate-threshold-per-conn. */
   get ingressMsgRateThresholdPerConn(): number | null;
+  /** action-egress. */
+  get actionEgress(): ProfileMrRatelimitActionEgress | null;
+  /** action-ingress. */
+  get actionIngress(): ProfileMrRatelimitActionIngress | null;
 }
 
 /**
@@ -10164,6 +11981,642 @@ export class ProfileMrRatelimitAction extends $kinds.KindObject<
   get defaultsFromName(): string | null;
   /** description. */
   get description(): string | null;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress`. Access: read.
+ */
+export class ProfileMrRatelimitActionEgress extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-egress"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-egress";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimit;
+  /** limit-100. */
+  get limit100(): ProfileMrRatelimitActionEgressLimit100 | null;
+  /** limit-50. */
+  get limit50(): ProfileMrRatelimitActionEgressLimit50 | null;
+  /** limit-75. */
+  get limit75(): ProfileMrRatelimitActionEgressLimit75 | null;
+  /** limit-90. */
+  get limit90(): ProfileMrRatelimitActionEgressLimit90 | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-100.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-100`. Access: read.
+ */
+export class ProfileMrRatelimitActionEgressLimit100 extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-egress/limit-100"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-egress/limit-100";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimitActionEgress;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-50.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-50`. Access: read.
+ */
+export class ProfileMrRatelimitActionEgressLimit50 extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-egress/limit-50"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-egress/limit-50";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimitActionEgress;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-75.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-75`. Access: read.
+ */
+export class ProfileMrRatelimitActionEgressLimit75 extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-egress/limit-75"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-egress/limit-75";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimitActionEgress;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-egress/limit-90.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-egress/limit-90`. Access: read.
+ */
+export class ProfileMrRatelimitActionEgressLimit90 extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-egress/limit-90"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-egress/limit-90";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimitActionEgress;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress`. Access: read.
+ */
+export class ProfileMrRatelimitActionIngress extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-ingress"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-ingress";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimit;
+  /** limit-100. */
+  get limit100(): ProfileMrRatelimitActionIngressLimit100 | null;
+  /** limit-50. */
+  get limit50(): ProfileMrRatelimitActionIngressLimit50 | null;
+  /** limit-75. */
+  get limit75(): ProfileMrRatelimitActionIngressLimit75 | null;
+  /** limit-90. */
+  get limit90(): ProfileMrRatelimitActionIngressLimit90 | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-100.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-100`. Access: read.
+ */
+export class ProfileMrRatelimitActionIngressLimit100 extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-ingress/limit-100"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-ingress/limit-100";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimitActionIngress;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-50.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-50`. Access: read.
+ */
+export class ProfileMrRatelimitActionIngressLimit50 extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-ingress/limit-50"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-ingress/limit-50";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimitActionIngress;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-75.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-75`. Access: read.
+ */
+export class ProfileMrRatelimitActionIngressLimit75 extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-ingress/limit-75"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-ingress/limit-75";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimitActionIngress;
+  /** priority-1. */
+  get priority1():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-2. */
+  get priority2():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-3. */
+  get priority3():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+  /** priority-4. */
+  get priority4():
+    | $kinds.Word<
+      | "none"
+      | "delay-25"
+      | "delay-50"
+      | "delay-100"
+      | "return-25"
+      | "return-50"
+      | "return-100"
+      | "drop-25"
+      | "drop-50"
+      | "drop-100"
+    >
+    | null;
+}
+
+/**
+ * ltm/profile/mr-ratelimit/action-ingress/limit-90.
+ *
+ * Kind `ltm/profile/mr-ratelimit/action-ingress/limit-90`. Access: read.
+ */
+export class ProfileMrRatelimitActionIngressLimit90 extends $kinds.KindObject<
+  "ltm/profile/mr-ratelimit/action-ingress/limit-90"
+> {
+  static readonly KIND: "ltm/profile/mr-ratelimit/action-ingress/limit-90";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileMrRatelimitActionIngress;
   /** priority-1. */
   get priority1():
     | $kinds.Word<
@@ -10987,6 +13440,110 @@ export class ProfileRewrite extends $kinds.KindObject<
   get splitTunneling(): boolean | null;
   /** uri-rules. */
   get uriRules(): $kinds.Parts<ProfileRewriteUriRule>;
+  /** request. */
+  get request(): ProfileRewriteRequest | null;
+  /** response. */
+  get response(): ProfileRewriteResponse | null;
+  /** set-cookie-rules. */
+  get setCookieRules(): $kinds.Parts<ProfileRewriteSetCookieRule>;
+}
+
+/**
+ * ltm/profile/rewrite/request.
+ *
+ * Kind `ltm/profile/rewrite/request`. Access: read.
+ */
+export class ProfileRewriteRequest extends $kinds.KindObject<
+  "ltm/profile/rewrite/request"
+> {
+  static readonly KIND: "ltm/profile/rewrite/request";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileRewrite;
+  /** insert-xforwarded-for. Default: `enabled`. */
+  get insertXforwardedFor(): boolean | null;
+  /** insert-xforwarded-host. Default: `disabled`. */
+  get insertXforwardedHost(): boolean | null;
+  /** insert-xforwarded-proto. Default: `disabled`. */
+  get insertXforwardedProto(): boolean | null;
+  /** rewrite-headers. Default: `enabled`. */
+  get rewriteHeaders(): boolean | null;
+}
+
+/**
+ * ltm/profile/rewrite/response.
+ *
+ * Kind `ltm/profile/rewrite/response`. Access: read.
+ */
+export class ProfileRewriteResponse extends $kinds.KindObject<
+  "ltm/profile/rewrite/response"
+> {
+  static readonly KIND: "ltm/profile/rewrite/response";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileRewrite;
+  /** rewrite-content. Default: `enabled`. */
+  get rewriteContent(): boolean | null;
+  /** rewrite-headers. Default: `enabled`. */
+  get rewriteHeaders(): boolean | null;
+}
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules`. Access: read.
+ */
+export class ProfileRewriteSetCookieRule extends $kinds.KindObject<
+  "ltm/profile/rewrite/set-cookie-rules"
+> {
+  static readonly KIND: "ltm/profile/rewrite/set-cookie-rules";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileRewrite;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** client. */
+  get client(): ProfileRewriteSetCookieRuleClient | null;
+  /** server. */
+  get server(): ProfileRewriteSetCookieRuleServer | null;
+}
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules/client.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules/client`. Access: read.
+ */
+export class ProfileRewriteSetCookieRuleClient extends $kinds.KindObject<
+  "ltm/profile/rewrite/set-cookie-rules/client"
+> {
+  static readonly KIND: "ltm/profile/rewrite/set-cookie-rules/client";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileRewriteSetCookieRule;
+  /** domain. */
+  get domain(): string | null;
+  /** path. */
+  get path(): string | null;
+}
+
+/**
+ * ltm/profile/rewrite/set-cookie-rules/server.
+ *
+ * Kind `ltm/profile/rewrite/set-cookie-rules/server`. Access: read.
+ */
+export class ProfileRewriteSetCookieRuleServer extends $kinds.KindObject<
+  "ltm/profile/rewrite/set-cookie-rules/server"
+> {
+  static readonly KIND: "ltm/profile/rewrite/set-cookie-rules/server";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileRewriteSetCookieRule;
+  /** domain. */
+  get domain(): string | null;
+  /** path. */
+  get path(): string | null;
 }
 
 /**
@@ -10999,10 +13556,58 @@ export class ProfileRewriteUriRule extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/profile/rewrite/uri-rules";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileRewrite;
   /** type. */
   get type(): $kinds.Word<"both" | "request" | "response"> | null;
+  /** client. */
+  get client(): ProfileRewriteUriRuleClient | null;
+  /** server. */
+  get server(): ProfileRewriteUriRuleServer | null;
+}
+
+/**
+ * ltm/profile/rewrite/uri-rules/client.
+ *
+ * Kind `ltm/profile/rewrite/uri-rules/client`. Access: read.
+ */
+export class ProfileRewriteUriRuleClient extends $kinds.KindObject<
+  "ltm/profile/rewrite/uri-rules/client"
+> {
+  static readonly KIND: "ltm/profile/rewrite/uri-rules/client";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileRewriteUriRule;
+  /** host. */
+  get host(): string | null;
+  /** path. */
+  get path(): string | null;
+  /** port. */
+  get port(): number | null;
+  /** scheme. */
+  get scheme(): string | null;
+}
+
+/**
+ * ltm/profile/rewrite/uri-rules/server.
+ *
+ * Kind `ltm/profile/rewrite/uri-rules/server`. Access: read.
+ */
+export class ProfileRewriteUriRuleServer extends $kinds.KindObject<
+  "ltm/profile/rewrite/uri-rules/server"
+> {
+  static readonly KIND: "ltm/profile/rewrite/uri-rules/server";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileRewriteUriRule;
+  /** host. */
+  get host(): string | null;
+  /** path. */
+  get path(): string | null;
+  /** port. */
+  get port(): number | null;
+  /** scheme. */
+  get scheme(): string | null;
 }
 
 /**
@@ -12504,7 +15109,7 @@ export class ProfileTdrFilter extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/profile/tdr/filters";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProfileTdr;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -12518,6 +15123,110 @@ export class ProfileTdrFilter extends $kinds.KindObject<
   get tdrFormat(): string | null;
   /** traffic-direction. */
   get trafficDirection(): $kinds.Word<"all" | "egress" | "ingress"> | null;
+  /** condition-pattern-1. */
+  get conditionPattern1(): ProfileTdrFilterConditionPattern1 | null;
+  /** condition-pattern-2. */
+  get conditionPattern2(): ProfileTdrFilterConditionPattern2 | null;
+  /** condition-pattern-3. */
+  get conditionPattern3(): ProfileTdrFilterConditionPattern3 | null;
+  /** condition-pattern-4. */
+  get conditionPattern4(): ProfileTdrFilterConditionPattern4 | null;
+}
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-1.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-1`. Access: read.
+ */
+export class ProfileTdrFilterConditionPattern1 extends $kinds.KindObject<
+  "ltm/profile/tdr/filters/condition-pattern-1"
+> {
+  static readonly KIND: "ltm/profile/tdr/filters/condition-pattern-1";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileTdrFilter;
+  /** cmp-operator. */
+  get cmpOperator():
+    | $kinds.Word<
+      "contains" | "ends-with" | "equal" | "none" | "not-equal" | "starts-with"
+    >
+    | null;
+  /** field-name. */
+  get fieldName(): string | null;
+  /** field-value. */
+  get fieldValue(): string | null;
+}
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-2.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-2`. Access: read.
+ */
+export class ProfileTdrFilterConditionPattern2 extends $kinds.KindObject<
+  "ltm/profile/tdr/filters/condition-pattern-2"
+> {
+  static readonly KIND: "ltm/profile/tdr/filters/condition-pattern-2";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileTdrFilter;
+  /** cmp-operator. */
+  get cmpOperator():
+    | $kinds.Word<
+      "contains" | "ends-with" | "equal" | "none" | "not-equal" | "starts-with"
+    >
+    | null;
+  /** field-name. */
+  get fieldName(): string | null;
+  /** field-value. */
+  get fieldValue(): string | null;
+}
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-3.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-3`. Access: read.
+ */
+export class ProfileTdrFilterConditionPattern3 extends $kinds.KindObject<
+  "ltm/profile/tdr/filters/condition-pattern-3"
+> {
+  static readonly KIND: "ltm/profile/tdr/filters/condition-pattern-3";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileTdrFilter;
+  /** cmp-operator. */
+  get cmpOperator():
+    | $kinds.Word<
+      "contains" | "ends-with" | "equal" | "none" | "not-equal" | "starts-with"
+    >
+    | null;
+  /** field-name. */
+  get fieldName(): string | null;
+  /** field-value. */
+  get fieldValue(): string | null;
+}
+
+/**
+ * ltm/profile/tdr/filters/condition-pattern-4.
+ *
+ * Kind `ltm/profile/tdr/filters/condition-pattern-4`. Access: read.
+ */
+export class ProfileTdrFilterConditionPattern4 extends $kinds.KindObject<
+  "ltm/profile/tdr/filters/condition-pattern-4"
+> {
+  static readonly KIND: "ltm/profile/tdr/filters/condition-pattern-4";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ProfileTdrFilter;
+  /** cmp-operator. */
+  get cmpOperator():
+    | $kinds.Word<
+      "contains" | "ends-with" | "equal" | "none" | "not-equal" | "starts-with"
+    >
+    | null;
+  /** field-name. */
+  get fieldName(): string | null;
+  /** field-value. */
+  get fieldValue(): string | null;
 }
 
 /**
@@ -12960,6 +15669,10 @@ export class Rule extends $kinds.KindObject<
   get plugin(): string | null;
   /** public-cert. */
   get publicCert(): string | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<RuleMetadata>;
+  /** api-raw-values. */
+  get apiRawValues(): RuleApiRawValues | null;
 }
 
 /** The fields of `ltm/rule` that an edit can set. */
@@ -13036,6 +15749,44 @@ export class RuleProfiler extends $kinds.KindObject<
 }
 
 /**
+ * ltm/rule/api-raw-values.
+ *
+ * Kind `ltm/rule/api-raw-values`. Access: read.
+ */
+export class RuleApiRawValues extends $kinds.KindObject<
+  "ltm/rule/api-raw-values"
+> {
+  static readonly KIND: "ltm/rule/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Rule;
+  /** verification-status. */
+  get verificationStatus(): string | null;
+}
+
+/**
+ * ltm/rule/metadata.
+ *
+ * Kind `ltm/rule/metadata`. Access: read.
+ */
+export class RuleMetadata extends $kinds.KindObject<
+  "ltm/rule/metadata"
+> {
+  static readonly KIND: "ltm/rule/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Rule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
  * ltm/snat.
  *
  * Kind `ltm/snat`. Access: read.
@@ -13079,6 +15830,10 @@ export class Snat extends $kinds.KindObject<
   get vlansEnabled(): boolean | null;
   /** vlans. */
   get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** metadata. */
+  get metadata(): $kinds.Parts<SnatMetadata>;
+  /** origins. */
+  get origins(): $kinds.Parts<SnatOrigin>;
 }
 
 /**
@@ -13127,6 +15882,48 @@ export class SnatTranslation extends $kinds.KindObject<
   get udpIdleTimeout(): number | "indefinite" | null;
   /** unit. Default: `1`. The device sets it. */
   get unit(): number | null;
+}
+
+/**
+ * ltm/snat/metadata.
+ *
+ * Kind `ltm/snat/metadata`. Access: read.
+ */
+export class SnatMetadata extends $kinds.KindObject<
+  "ltm/snat/metadata"
+> {
+  static readonly KIND: "ltm/snat/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Snat;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * ltm/snat/origins.
+ *
+ * Kind `ltm/snat/origins`. Access: read.
+ */
+export class SnatOrigin extends $kinds.KindObject<
+  "ltm/snat/origins"
+> {
+  static readonly KIND: "ltm/snat/origins";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Snat;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** listener-syncookie. */
+  get listenerSyncookie(): boolean | null;
 }
 
 /**
@@ -13665,6 +16462,18 @@ export class Virtual extends $kinds.KindObject<
   get lastModifiedTime(): Date | null;
   /** parent-name. */
   get parentName(): string | null;
+  /** security-nat-policy. */
+  get securityNatPolicy(): VirtualSecurityNatPolicy | null;
+  /** source-address-translation. */
+  get sourceAddressTranslation(): VirtualSourceAddressTranslation | null;
+  /** clone-pools. */
+  get clonePools(): $kinds.Parts<VirtualClonePool>;
+  /** metadata. */
+  get metadata(): $kinds.Parts<VirtualMetadata>;
+  /** persist. */
+  get persist(): $kinds.Parts<VirtualPersist>;
+  /** virtual-persist. */
+  get virtualPersist(): $kinds.Parts<VirtualVirtualPersist>;
   /** The links that have settings: each entry, by the name of its object. */
   get links(): { readonly profiles: $kinds.Parts<VirtualProfile> };
 }
@@ -13901,6 +16710,46 @@ export class VirtualAddress extends $kinds.KindObject<
   get trafficGroupName(): string | null;
   /** unit. Default: `1`. The device sets it. */
   get unit(): number | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<VirtualAddressMetadata>;
+}
+
+/**
+ * ltm/virtual-address/metadata.
+ *
+ * Kind `ltm/virtual-address/metadata`. Access: read.
+ */
+export class VirtualAddressMetadata extends $kinds.KindObject<
+  "ltm/virtual-address/metadata"
+> {
+  static readonly KIND: "ltm/virtual-address/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualAddress;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * ltm/virtual/clone-pools.
+ *
+ * Kind `ltm/virtual/clone-pools`. Access: read.
+ */
+export class VirtualClonePool extends $kinds.KindObject<
+  "ltm/virtual/clone-pools"
+> {
+  static readonly KIND: "ltm/virtual/clone-pools";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
+  /** context. */
+  get context(): $kinds.Word<"clientside" | "serverside"> | null;
 }
 
 /**
@@ -13953,6 +16802,342 @@ export class VirtualFwActive extends $kinds.KindObject<
   get virtualServer(): Virtual | null;
   /** The full path that `virtualServer` gives, also if the load did not read the object. */
   get virtualServerName(): string | null;
+  /** destination. */
+  get destination(): VirtualFwActiveDestination | null;
+  /** source. */
+  get source(): VirtualFwActiveSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<VirtualFwActiveIcmp>;
+}
+
+/**
+ * ltm/virtual/fw-active/destination.
+ *
+ * Kind `ltm/virtual/fw-active/destination`. Access: read.
+ */
+export class VirtualFwActiveDestination extends $kinds.KindObject<
+  "ltm/virtual/fw-active/destination"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActive;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<
+    $net.AddressList | $security.FirewallAddressList
+  >;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<VirtualFwActiveDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<VirtualFwActiveDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<VirtualFwActiveDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<VirtualFwActiveDestinationPort>;
+}
+
+/**
+ * ltm/virtual/fw-active/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-active/destination/addresses`. Access: read.
+ */
+export class VirtualFwActiveDestinationAddress extends $kinds.KindObject<
+  "ltm/virtual/fw-active/destination/addresses"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-active/destination/fqdns`. Access: read.
+ */
+export class VirtualFwActiveDestinationFqdns extends $kinds.KindObject<
+  "ltm/virtual/fw-active/destination/fqdns"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-active/destination/geo`. Access: read.
+ */
+export class VirtualFwActiveDestinationGeo extends $kinds.KindObject<
+  "ltm/virtual/fw-active/destination/geo"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-active/destination/ports`. Access: read.
+ */
+export class VirtualFwActiveDestinationPort extends $kinds.KindObject<
+  "ltm/virtual/fw-active/destination/ports"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/icmp.
+ *
+ * Kind `ltm/virtual/fw-active/icmp`. Access: read.
+ */
+export class VirtualFwActiveIcmp extends $kinds.KindObject<
+  "ltm/virtual/fw-active/icmp"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActive;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source.
+ *
+ * Kind `ltm/virtual/fw-active/source`. Access: read.
+ */
+export class VirtualFwActiveSource extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActive;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<
+    $net.AddressList | $security.FirewallAddressList
+  >;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<VirtualFwActiveSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<VirtualFwActiveSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<VirtualFwActiveSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<VirtualFwActiveSourcePort>;
+  /** identity. */
+  get identity(): VirtualFwActiveSourceIdentity | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-active/source/addresses`. Access: read.
+ */
+export class VirtualFwActiveSourceAddress extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source/addresses"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-active/source/fqdns`. Access: read.
+ */
+export class VirtualFwActiveSourceFqdns extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source/fqdns"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source/geo.
+ *
+ * Kind `ltm/virtual/fw-active/source/geo`. Access: read.
+ */
+export class VirtualFwActiveSourceGeo extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source/geo"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source/identity.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity`. Access: read.
+ */
+export class VirtualFwActiveSourceIdentity extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source/identity"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    VirtualFwActiveSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<VirtualFwActiveSourceIdentitySubscriber>;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<VirtualFwActiveSourceIdentityUserGroup>;
+  /** users. */
+  get users(): $kinds.Parts<VirtualFwActiveSourceIdentityUser>;
+}
+
+/**
+ * ltm/virtual/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+export class VirtualFwActiveSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-active/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-active/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/subscribers`. Access: read.
+ */
+export class VirtualFwActiveSourceIdentitySubscriber extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source/identity/subscribers"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/user-groups`. Access: read.
+ */
+export class VirtualFwActiveSourceIdentityUserGroup extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source/identity/user-groups"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-active/source/identity/users`. Access: read.
+ */
+export class VirtualFwActiveSourceIdentityUser extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source/identity/users"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-active/source/ports.
+ *
+ * Kind `ltm/virtual/fw-active/source/ports`. Access: read.
+ */
+export class VirtualFwActiveSourcePort extends $kinds.KindObject<
+  "ltm/virtual/fw-active/source/ports"
+> {
+  static readonly KIND: "ltm/virtual/fw-active/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -14005,6 +17190,360 @@ export class VirtualFwEnforcedPolicyRule extends $kinds.KindObject<
   get virtualServer(): Virtual | null;
   /** The full path that `virtualServer` gives, also if the load did not read the object. */
   get virtualServerName(): string | null;
+  /** destination. */
+  get destination(): VirtualFwEnforcedPolicyRuleDestination | null;
+  /** source. */
+  get source(): VirtualFwEnforcedPolicyRuleSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<VirtualFwEnforcedPolicyRuleIcmp>;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleDestination extends $kinds.KindObject<
+  "ltm/virtual/fw-enforced-policy-rules/destination"
+> {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<
+    $net.AddressList | $security.FirewallAddressList
+  >;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<VirtualFwEnforcedPolicyRuleDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<VirtualFwEnforcedPolicyRuleDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<VirtualFwEnforcedPolicyRuleDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<VirtualFwEnforcedPolicyRuleDestinationPort>;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleDestinationAddress
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/destination/addresses"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-enforced-policy-rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleDestinationFqdns
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/destination/fqdns"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-enforced-policy-rules/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleDestinationGeo
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/destination/geo"
+  > {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleDestinationPort
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/destination/ports"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-enforced-policy-rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleIcmp extends $kinds.KindObject<
+  "ltm/virtual/fw-enforced-policy-rules/icmp"
+> {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSource extends $kinds.KindObject<
+  "ltm/virtual/fw-enforced-policy-rules/source"
+> {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<
+    $net.AddressList | $security.FirewallAddressList
+  >;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<VirtualFwEnforcedPolicyRuleSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<VirtualFwEnforcedPolicyRuleSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<VirtualFwEnforcedPolicyRuleSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<VirtualFwEnforcedPolicyRuleSourcePort>;
+  /** identity. */
+  get identity(): VirtualFwEnforcedPolicyRuleSourceIdentity | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourceAddress extends $kinds.KindObject<
+  "ltm/virtual/fw-enforced-policy-rules/source/addresses"
+> {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourceFqdns extends $kinds.KindObject<
+  "ltm/virtual/fw-enforced-policy-rules/source/fqdns"
+> {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourceGeo extends $kinds.KindObject<
+  "ltm/virtual/fw-enforced-policy-rules/source/geo"
+> {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourceIdentity
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/source/identity"
+  > {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<
+    VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber
+  >;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<
+    VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup
+  >;
+  /** users. */
+  get users(): $kinds.Parts<VirtualFwEnforcedPolicyRuleSourceIdentityUser>;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourceIdentityUser
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/users"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-enforced-policy-rules/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `ltm/virtual/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+export class VirtualFwEnforcedPolicyRuleSourcePort extends $kinds.KindObject<
+  "ltm/virtual/fw-enforced-policy-rules/source/ports"
+> {
+  static readonly KIND: "ltm/virtual/fw-enforced-policy-rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -14057,6 +17596,393 @@ export class VirtualFwStagedPolicyRule extends $kinds.KindObject<
   get virtualServer(): Virtual | null;
   /** The full path that `virtualServer` gives, also if the load did not read the object. */
   get virtualServerName(): string | null;
+  /** destination. */
+  get destination(): VirtualFwStagedPolicyRuleDestination | null;
+  /** source. */
+  get source(): VirtualFwStagedPolicyRuleSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<VirtualFwStagedPolicyRuleIcmp>;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleDestination extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/destination"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<
+    $net.AddressList | $security.FirewallAddressList
+  >;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<VirtualFwStagedPolicyRuleDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<VirtualFwStagedPolicyRuleDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<VirtualFwStagedPolicyRuleDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<VirtualFwStagedPolicyRuleDestinationPort>;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleDestinationAddress
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-staged-policy-rules/destination/addresses"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-staged-policy-rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleDestinationFqdns
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-staged-policy-rules/destination/fqdns"
+  > {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleDestinationGeo extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/destination/geo"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleDestinationPort extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/destination/ports"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/icmp.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/icmp`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleIcmp extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/icmp"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSource extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/source"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<
+    $net.AddressList | $security.FirewallAddressList
+  >;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<VirtualFwStagedPolicyRuleSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<VirtualFwStagedPolicyRuleSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<VirtualFwStagedPolicyRuleSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<VirtualFwStagedPolicyRuleSourcePort>;
+  /** identity. */
+  get identity(): VirtualFwStagedPolicyRuleSourceIdentity | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourceAddress extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/source/addresses"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourceFqdns extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/source/fqdns"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourceGeo extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/source/geo"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourceIdentity extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/source/identity"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<
+    VirtualFwStagedPolicyRuleSourceIdentitySubscriber
+  >;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<
+    VirtualFwStagedPolicyRuleSourceIdentityUserGroup
+  >;
+  /** users. */
+  get users(): $kinds.Parts<VirtualFwStagedPolicyRuleSourceIdentityUser>;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-staged-policy-rules/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-staged-policy-rules/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-staged-policy-rules/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourceIdentityUser
+  extends $kinds.KindObject<
+    "ltm/virtual/fw-staged-policy-rules/source/identity/users"
+  > {
+  static readonly KIND:
+    "ltm/virtual/fw-staged-policy-rules/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `ltm/virtual/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+export class VirtualFwStagedPolicyRuleSourcePort extends $kinds.KindObject<
+  "ltm/virtual/fw-staged-policy-rules/source/ports"
+> {
+  static readonly KIND: "ltm/virtual/fw-staged-policy-rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/metadata.
+ *
+ * Kind `ltm/virtual/metadata`. Access: read.
+ */
+export class VirtualMetadata extends $kinds.KindObject<
+  "ltm/virtual/metadata"
+> {
+  static readonly KIND: "ltm/virtual/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
+}
+
+/**
+ * ltm/virtual/persist.
+ *
+ * Kind `ltm/virtual/persist`. Access: read.
+ */
+export class VirtualPersist extends $kinds.KindObject<
+  "ltm/virtual/persist"
+> {
+  static readonly KIND: "ltm/virtual/persist";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
+  /** default. Default: `no`. */
+  get default(): boolean | null;
 }
 
 /**
@@ -14069,7 +17995,7 @@ export class VirtualPolicy extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/virtual/policies";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Virtual;
 }
 
@@ -14092,7 +18018,7 @@ export class VirtualProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/virtual/profiles";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Virtual;
   /** Profile. */
   get profile(): VirtualProfileProfileTarget | null;
@@ -14117,6 +18043,28 @@ export class VirtualProfileEdit extends $kinds.KindEdit<
   keyof VirtualProfileFields
 > {
   static readonly KIND: "ltm/virtual/profiles";
+}
+
+/**
+ * ltm/virtual/security-nat-policy.
+ *
+ * Kind `ltm/virtual/security-nat-policy`. Access: read.
+ */
+export class VirtualSecurityNatPolicy extends $kinds.KindObject<
+  "ltm/virtual/security-nat-policy"
+> {
+  static readonly KIND: "ltm/virtual/security-nat-policy";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
+  /** policy. */
+  get policy(): $security.NatPolicy | null;
+  /** The full path that `policy` gives, also if the load did not read the object. */
+  get policyName(): string | null;
+  /** use-device-policy. Default: `no`. */
+  get useDevicePolicy(): boolean | null;
+  /** use-route-domain-policy. Default: `no`. */
+  get useRouteDomainPolicy(): boolean | null;
 }
 
 /**
@@ -14145,6 +18093,202 @@ export class VirtualSecurityNatRule extends $kinds.KindObject<
   get placeBefore(): string | null;
   /** status. Default: `enabled`. */
   get status(): string | null;
+  /** destination. */
+  get destination(): VirtualSecurityNatRuleDestination | null;
+  /** source. */
+  get source(): VirtualSecurityNatRuleSource | null;
+  /** translation. */
+  get translation(): VirtualSecurityNatRuleTranslation | null;
+}
+
+/**
+ * ltm/virtual/security-nat-rules/destination.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination`. Access: read.
+ */
+export class VirtualSecurityNatRuleDestination extends $kinds.KindObject<
+  "ltm/virtual/security-nat-rules/destination"
+> {
+  static readonly KIND: "ltm/virtual/security-nat-rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualSecurityNatRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<
+    $net.AddressList | $security.FirewallAddressList
+  >;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<VirtualSecurityNatRuleDestinationAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<VirtualSecurityNatRuleDestinationPort>;
+}
+
+/**
+ * ltm/virtual/security-nat-rules/destination/addresses.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination/addresses`. Access: read.
+ */
+export class VirtualSecurityNatRuleDestinationAddress extends $kinds.KindObject<
+  "ltm/virtual/security-nat-rules/destination/addresses"
+> {
+  static readonly KIND: "ltm/virtual/security-nat-rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualSecurityNatRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/security-nat-rules/destination/ports.
+ *
+ * Kind `ltm/virtual/security-nat-rules/destination/ports`. Access: read.
+ */
+export class VirtualSecurityNatRuleDestinationPort extends $kinds.KindObject<
+  "ltm/virtual/security-nat-rules/destination/ports"
+> {
+  static readonly KIND: "ltm/virtual/security-nat-rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualSecurityNatRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/security-nat-rules/source.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source`. Access: read.
+ */
+export class VirtualSecurityNatRuleSource extends $kinds.KindObject<
+  "ltm/virtual/security-nat-rules/source"
+> {
+  static readonly KIND: "ltm/virtual/security-nat-rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualSecurityNatRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<
+    $net.AddressList | $security.FirewallAddressList
+  >;
+  /** port-lists. */
+  get portLists(): $kinds.Links<$net.PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<VirtualSecurityNatRuleSourceAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<VirtualSecurityNatRuleSourcePort>;
+}
+
+/**
+ * ltm/virtual/security-nat-rules/source/addresses.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source/addresses`. Access: read.
+ */
+export class VirtualSecurityNatRuleSourceAddress extends $kinds.KindObject<
+  "ltm/virtual/security-nat-rules/source/addresses"
+> {
+  static readonly KIND: "ltm/virtual/security-nat-rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualSecurityNatRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/security-nat-rules/source/ports.
+ *
+ * Kind `ltm/virtual/security-nat-rules/source/ports`. Access: read.
+ */
+export class VirtualSecurityNatRuleSourcePort extends $kinds.KindObject<
+  "ltm/virtual/security-nat-rules/source/ports"
+> {
+  static readonly KIND: "ltm/virtual/security-nat-rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualSecurityNatRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * ltm/virtual/security-nat-rules/translation.
+ *
+ * Kind `ltm/virtual/security-nat-rules/translation`. Access: read.
+ */
+export class VirtualSecurityNatRuleTranslation extends $kinds.KindObject<
+  "ltm/virtual/security-nat-rules/translation"
+> {
+  static readonly KIND: "ltm/virtual/security-nat-rules/translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): VirtualSecurityNatRule;
+  /** destination. */
+  get destination(): string | null;
+  /** source. */
+  get source(): string | null;
+}
+
+/**
+ * ltm/virtual/source-address-translation.
+ *
+ * Kind `ltm/virtual/source-address-translation`. Access: read.
+ */
+export class VirtualSourceAddressTranslation extends $kinds.KindObject<
+  "ltm/virtual/source-address-translation"
+> {
+  static readonly KIND: "ltm/virtual/source-address-translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
+  /** pool. */
+  get pool(): LsnPool | Snatpool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. Default: `none`. */
+  get type(): $kinds.Word<"automap" | "lsn" | "snat" | "none"> | null;
+}
+
+/**
+ * ltm/virtual/virtual-persist.
+ *
+ * Kind `ltm/virtual/virtual-persist`. Access: read.
+ */
+export class VirtualVirtualPersist extends $kinds.KindObject<
+  "ltm/virtual/virtual-persist"
+> {
+  static readonly KIND: "ltm/virtual/virtual-persist";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** mode. */
+  get mode(): string | null;
+  /** partition. Default: `Common`. */
+  get partition(): string | null;
 }
 
 /** Each class that the link can lead to. `kind` tells them apart. */

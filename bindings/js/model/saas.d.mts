@@ -136,7 +136,7 @@ export class ApAiProfileProtectedEndpoint extends $kinds.KindObject<
 > {
   static readonly KIND: "saas/ap-ai/profile/protected-endpoints";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ApAiProfile;
   /** ai-endpoint. */
   get aiEndpoint(): boolean | null;
@@ -467,7 +467,7 @@ export class BdProfileBlockResponse extends $kinds.KindObject<
 > {
   static readonly KIND: "saas/bd/profile/block-responses";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BdProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -491,7 +491,7 @@ export class BdProfileMobileProtectedEndpoint extends $kinds.KindObject<
 > {
   static readonly KIND: "saas/bd/profile/mobile-protected-endpoints";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BdProfile;
   /** any-method. */
   get anyMethod(): boolean | null;
@@ -552,7 +552,7 @@ export class BdProfileProtectedEndpoint extends $kinds.KindObject<
 > {
   static readonly KIND: "saas/bd/profile/protected-endpoints";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BdProfile;
   /** any-method. */
   get anyMethod(): boolean | null;
@@ -615,7 +615,7 @@ export class BdProfileRedirectResponse extends $kinds.KindObject<
 > {
   static readonly KIND: "saas/bd/profile/redirect-responses";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BdProfile;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;

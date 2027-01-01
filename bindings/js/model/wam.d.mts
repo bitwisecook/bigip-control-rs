@@ -46,6 +46,30 @@ export class AdPolicy extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** ads. */
+  get ads(): $kinds.Parts<AdPolicyAd>;
+}
+
+/**
+ * wam/ad-policy/ads.
+ *
+ * Kind `wam/ad-policy/ads`. Access: read.
+ */
+export class AdPolicyAd extends $kinds.KindObject<
+  "wam/ad-policy/ads"
+> {
+  static readonly KIND: "wam/ad-policy/ads";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AdPolicy;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** preroll. Default: `no`. */
+  get preroll(): boolean | null;
+  /** url. */
+  get url(): string | null;
 }
 
 /**
@@ -125,6 +149,34 @@ export class Application extends $kinds.KindObject<
   get roiReportSmtpConfigName(): string | null;
   /** send-metadata. Default: `always`. */
   get sendMetadata(): $kinds.Word<"never" | "always" | "uncompressed"> | null;
+  /** hosts. */
+  get hosts(): $kinds.Parts<ApplicationHost>;
+}
+
+/**
+ * wam/application/hosts.
+ *
+ * Kind `wam/application/hosts`. Access: read.
+ */
+export class ApplicationHost extends $kinds.KindObject<
+  "wam/application/hosts"
+> {
+  static readonly KIND: "wam/application/hosts";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Application;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** code. */
+  get code(): string | null;
+  /** subdomain-number-of-http. */
+  get subdomainNumberOfHttp(): string | null;
+  /** subdomain-number-of-https. */
+  get subdomainNumberOfHttps(): string | null;
+  /** subdomain-prefix. Default: `wa`. */
+  get subdomainPrefix(): string | null;
 }
 
 /**
@@ -177,6 +229,46 @@ export class ObjectType extends $kinds.KindObject<
   get predefined(): string | null;
   /** symmetric-compression. */
   get symmetricCompression(): boolean | null;
+  /** extensions. */
+  get extensions(): $kinds.Parts<ObjectTypeExtension>;
+  /** mime-types. */
+  get mimeTypes(): $kinds.Parts<ObjectTypeMimeType>;
+}
+
+/**
+ * wam/object-type/extensions.
+ *
+ * Kind `wam/object-type/extensions`. Access: read.
+ */
+export class ObjectTypeExtension extends $kinds.KindObject<
+  "wam/object-type/extensions"
+> {
+  static readonly KIND: "wam/object-type/extensions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ObjectType;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+}
+
+/**
+ * wam/object-type/mime-types.
+ *
+ * Kind `wam/object-type/mime-types`. Access: read.
+ */
+export class ObjectTypeMimeType extends $kinds.KindObject<
+  "wam/object-type/mime-types"
+> {
+  static readonly KIND: "wam/object-type/mime-types";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ObjectType;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -231,7 +323,7 @@ export class PolicyNodes extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** invalidations. */
   get invalidations(): $kinds.Parts<PolicyNodesInvalidations>;
@@ -476,6 +568,8 @@ export class PolicyNodes extends $kinds.KindObject<
   get viewstateTag(): string | null;
   /** webp-quality. */
   get webpQuality(): number | null;
+  /** values. */
+  get values(): $kinds.Parts<PolicyNodesValue>;
 }
 
 /**
@@ -488,7 +582,7 @@ export class PolicyNodesInvalidations extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/invalidations";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyNodes;
   /** active. */
   get active(): boolean | null;
@@ -516,7 +610,7 @@ export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/invalidations/cache-content";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyNodesInvalidations;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -562,6 +656,33 @@ export class PolicyNodesInvalidationsCacheContent extends $kinds.KindObject<
     | null;
   /** value-case-sensitive. Default: `no`. */
   get valueCaseSensitive(): boolean | null;
+  /** values. */
+  get values(): $kinds.Parts<PolicyNodesInvalidationsCacheContentValue>;
+}
+
+/**
+ * wam/policy/nodes/invalidations/cache-content/values.
+ *
+ * Kind `wam/policy/nodes/invalidations/cache-content/values`. Access: read.
+ */
+export class PolicyNodesInvalidationsCacheContentValue
+  extends $kinds.KindObject<
+    "wam/policy/nodes/invalidations/cache-content/values"
+  > {
+  static readonly KIND: "wam/policy/nodes/invalidations/cache-content/values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodesInvalidationsCacheContent;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** can-be-empty. Default: `no`. */
+  get canBeEmpty(): boolean | null;
+  /** can-be-missing. Default: `no`. */
+  get canBeMissing(): boolean | null;
+  /** invert-match. Default: `no`. */
+  get invertMatch(): boolean | null;
 }
 
 /**
@@ -590,6 +711,32 @@ export class PolicyNodesInvalidationsRequest extends $kinds.KindObject<
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
   get valueCaseSensitive(): string | null;
+  /** values. */
+  get values(): PolicyNodesInvalidationsRequestValues | null;
+}
+
+/**
+ * wam/policy/nodes/invalidations/request/values.
+ *
+ * Kind `wam/policy/nodes/invalidations/request/values`. Access: read.
+ */
+export class PolicyNodesInvalidationsRequestValues extends $kinds.KindObject<
+  "wam/policy/nodes/invalidations/request/values"
+> {
+  static readonly KIND: "wam/policy/nodes/invalidations/request/values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodesInvalidationsRequest;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** can-be-empty. Default: `no`. */
+  get canBeEmpty(): string | null;
+  /** can-be-missing. Default: `no`. */
+  get canBeMissing(): string | null;
+  /** invert-match. Default: `no`. */
+  get invertMatch(): string | null;
 }
 
 /**
@@ -602,7 +749,7 @@ export class PolicyNodesMatching extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/matching";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyNodes;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -620,6 +767,32 @@ export class PolicyNodesMatching extends $kinds.KindObject<
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
   get valueCaseSensitive(): boolean | null;
+  /** values. */
+  get values(): $kinds.Parts<PolicyNodesMatchingValue>;
+}
+
+/**
+ * wam/policy/nodes/matching/values.
+ *
+ * Kind `wam/policy/nodes/matching/values`. Access: read.
+ */
+export class PolicyNodesMatchingValue extends $kinds.KindObject<
+  "wam/policy/nodes/matching/values"
+> {
+  static readonly KIND: "wam/policy/nodes/matching/values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodesMatching;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** can-be-empty. Default: `no`. */
+  get canBeEmpty(): boolean | null;
+  /** can-be-missing. Default: `no`. */
+  get canBeMissing(): boolean | null;
+  /** invert-match. Default: `no`. */
+  get invertMatch(): boolean | null;
 }
 
 /**
@@ -648,6 +821,8 @@ export class PolicyNodesProxy extends $kinds.KindObject<
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
   get valueCaseSensitive(): string | null;
+  /** values. */
+  get values(): PolicyNodesProxyValues | null;
 }
 
 /**
@@ -676,6 +851,56 @@ export class PolicyNodesProxyOverride extends $kinds.KindObject<
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
   get valueCaseSensitive(): string | null;
+  /** values. */
+  get values(): PolicyNodesProxyOverrideValues | null;
+}
+
+/**
+ * wam/policy/nodes/proxy-override/values.
+ *
+ * Kind `wam/policy/nodes/proxy-override/values`. Access: read.
+ */
+export class PolicyNodesProxyOverrideValues extends $kinds.KindObject<
+  "wam/policy/nodes/proxy-override/values"
+> {
+  static readonly KIND: "wam/policy/nodes/proxy-override/values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodesProxyOverride;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** can-be-empty. Default: `no`. */
+  get canBeEmpty(): string | null;
+  /** can-be-missing. Default: `no`. */
+  get canBeMissing(): string | null;
+  /** invert-match. Default: `no`. */
+  get invertMatch(): string | null;
+}
+
+/**
+ * wam/policy/nodes/proxy/values.
+ *
+ * Kind `wam/policy/nodes/proxy/values`. Access: read.
+ */
+export class PolicyNodesProxyValues extends $kinds.KindObject<
+  "wam/policy/nodes/proxy/values"
+> {
+  static readonly KIND: "wam/policy/nodes/proxy/values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodesProxy;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** can-be-empty. Default: `no`. */
+  get canBeEmpty(): string | null;
+  /** can-be-missing. Default: `no`. */
+  get canBeMissing(): string | null;
+  /** invert-match. Default: `no`. */
+  get invertMatch(): string | null;
 }
 
 /**
@@ -688,7 +913,7 @@ export class PolicyNodesSubstitutions extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/substitutions";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyNodes;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -733,6 +958,30 @@ export class PolicyNodesSubstitutions extends $kinds.KindObject<
 }
 
 /**
+ * wam/policy/nodes/values.
+ *
+ * Kind `wam/policy/nodes/values`. Access: read.
+ */
+export class PolicyNodesValue extends $kinds.KindObject<
+  "wam/policy/nodes/values"
+> {
+  static readonly KIND: "wam/policy/nodes/values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodes;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** can-be-empty. */
+  get canBeEmpty(): boolean | null;
+  /** can-be-missing. */
+  get canBeMissing(): boolean | null;
+  /** invert-match. */
+  get invertMatch(): boolean | null;
+}
+
+/**
  * wam/policy/nodes/variation.
  *
  * Kind `wam/policy/nodes/variation`. Access: read.
@@ -742,7 +991,7 @@ export class PolicyNodesVariation extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/variation";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PolicyNodes;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -764,6 +1013,36 @@ export class PolicyNodesVariation extends $kinds.KindObject<
   get description(): string | null;
   /** value-case-sensitive. Default: `no`. */
   get valueCaseSensitive(): boolean | null;
+  /** values. */
+  get values(): $kinds.Parts<PolicyNodesVariationValue>;
+}
+
+/**
+ * wam/policy/nodes/variation/values.
+ *
+ * Kind `wam/policy/nodes/variation/values`. Access: read.
+ */
+export class PolicyNodesVariationValue extends $kinds.KindObject<
+  "wam/policy/nodes/variation/values"
+> {
+  static readonly KIND: "wam/policy/nodes/variation/values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodesVariation;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** cache-as. */
+  get cacheAs(): $kinds.Word<"same" | "different"> | null;
+  /** can-be-empty. Default: `no`. */
+  get canBeEmpty(): boolean | null;
+  /** can-be-missing. Default: `no`. */
+  get canBeMissing(): boolean | null;
+  /** match-all. Default: `no`. */
+  get matchAll(): boolean | null;
+  /** invert-match. */
+  get invertMatch(): boolean | null;
 }
 
 /**

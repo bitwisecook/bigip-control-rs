@@ -69,6 +69,46 @@ export class LtmPools extends $kinds.KindObject<
   get objectId(): number | null;
   /** pool-member-references. */
   get poolMemberReferences(): $kinds.Links<LtmPoolMembers>;
+  /** stats-context. */
+  get statsContext(): LtmPoolsStatsContext | null;
+}
+
+/**
+ * cloud/ltm/pools/stats-context.
+ *
+ * Kind `cloud/ltm/pools/stats-context`. Access: read.
+ */
+export class LtmPoolsStatsContext extends $kinds.KindObject<
+  "cloud/ltm/pools/stats-context"
+> {
+  static readonly KIND: "cloud/ltm/pools/stats-context";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LtmPools;
+  /** stats. */
+  get stats(): $kinds.Parts<LtmPoolsStatsContextStat>;
+}
+
+/**
+ * cloud/ltm/pools/stats-context/stats.
+ *
+ * Kind `cloud/ltm/pools/stats-context/stats`. Access: read.
+ */
+export class LtmPoolsStatsContextStat extends $kinds.KindObject<
+  "cloud/ltm/pools/stats-context/stats"
+> {
+  static readonly KIND: "cloud/ltm/pools/stats-context/stats";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LtmPoolsStatsContext;
+  /** description. */
+  get description(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** update-type. */
+  get updateType(): $kinds.Word<"BASIC"> | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -99,6 +139,46 @@ export class LtmVirtualServers extends $kinds.KindObject<
   get poolReferenceName(): string | null;
   /** port. */
   get port(): number | null;
+  /** stats-context. */
+  get statsContext(): LtmVirtualServersStatsContext | null;
+}
+
+/**
+ * cloud/ltm/virtual-servers/stats-context.
+ *
+ * Kind `cloud/ltm/virtual-servers/stats-context`. Access: read.
+ */
+export class LtmVirtualServersStatsContext extends $kinds.KindObject<
+  "cloud/ltm/virtual-servers/stats-context"
+> {
+  static readonly KIND: "cloud/ltm/virtual-servers/stats-context";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LtmVirtualServers;
+  /** stats. */
+  get stats(): $kinds.Parts<LtmVirtualServersStatsContextStat>;
+}
+
+/**
+ * cloud/ltm/virtual-servers/stats-context/stats.
+ *
+ * Kind `cloud/ltm/virtual-servers/stats-context/stats`. Access: read.
+ */
+export class LtmVirtualServersStatsContextStat extends $kinds.KindObject<
+  "cloud/ltm/virtual-servers/stats-context/stats"
+> {
+  static readonly KIND: "cloud/ltm/virtual-servers/stats-context/stats";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LtmVirtualServersStatsContext;
+  /** description. */
+  get description(): string | null;
+  /** last-update-micros. */
+  get lastUpdateMicros(): number | null;
+  /** update-type. */
+  get updateType(): $kinds.Word<"BASIC"> | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**

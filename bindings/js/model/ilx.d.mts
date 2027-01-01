@@ -98,6 +98,32 @@ export class Plugin extends $kinds.KindObject<
   get stagedDirectory(): string | null;
   /** extensions. */
   get extensions(): $kinds.Parts<PluginExtension>;
+  /** directories. */
+  get directories(): PluginDirectories | null;
+  /** files. */
+  get files(): PluginFiles | null;
+}
+
+/**
+ * ilx/plugin/directories.
+ *
+ * Kind `ilx/plugin/directories`. Access: read.
+ */
+export class PluginDirectories extends $kinds.KindObject<
+  "ilx/plugin/directories"
+> {
+  static readonly KIND: "ilx/plugin/directories";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Plugin;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** directory-names. The device sets it. */
+  get directoryNames(): string | null;
+  /** file-names. The device sets it. */
+  get fileNames(): string | null;
 }
 
 /**
@@ -110,7 +136,7 @@ export class PluginExtension extends $kinds.KindObject<
 > {
   static readonly KIND: "ilx/plugin/extensions";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Plugin;
   /** allowed-route-domains. */
   get allowedRouteDomains(): string | null;
@@ -152,6 +178,28 @@ export class PluginExtension extends $kinds.KindObject<
   get logPublisher(): $sys.LogConfigPublisher | null;
   /** The full path that `logPublisher` gives, also if the load did not read the object. */
   get logPublisherName(): string | null;
+}
+
+/**
+ * ilx/plugin/files.
+ *
+ * Kind `ilx/plugin/files`. Access: read.
+ */
+export class PluginFiles extends $kinds.KindObject<
+  "ilx/plugin/files"
+> {
+  static readonly KIND: "ilx/plugin/files";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Plugin;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** directory-names. The device sets it. */
+  get directoryNames(): string | null;
+  /** file-names. The device sets it. */
+  get fileNames(): string | null;
 }
 
 /**
@@ -200,4 +248,64 @@ export class Workspace extends $kinds.KindObject<
   get nodeVersion(): string | null;
   /** rule. */
   get rule(): string | null;
+  /** extensions. */
+  get extensions(): WorkspaceExtensions | null;
+  /** files. */
+  get files(): WorkspaceFiles | null;
+  /** rules. */
+  get rules(): WorkspaceRules | null;
+}
+
+/**
+ * ilx/workspace/extensions.
+ *
+ * Kind `ilx/workspace/extensions`. Access: read.
+ */
+export class WorkspaceExtensions extends $kinds.KindObject<
+  "ilx/workspace/extensions"
+> {
+  static readonly KIND: "ilx/workspace/extensions";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Workspace;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+}
+
+/**
+ * ilx/workspace/files.
+ *
+ * Kind `ilx/workspace/files`. Access: read.
+ */
+export class WorkspaceFiles extends $kinds.KindObject<
+  "ilx/workspace/files"
+> {
+  static readonly KIND: "ilx/workspace/files";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Workspace;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+}
+
+/**
+ * ilx/workspace/rules.
+ *
+ * Kind `ilx/workspace/rules`. Access: read.
+ */
+export class WorkspaceRules extends $kinds.KindObject<
+  "ilx/workspace/rules"
+> {
+  static readonly KIND: "ilx/workspace/rules";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Workspace;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }

@@ -68,6 +68,30 @@ export class Datacenter extends $kinds.KindObject<
   get proberPreference():
     | $kinds.Word<"inside-datacenter" | "outside-datacenter" | "pool">
     | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<DatacenterMetadata>;
+}
+
+/**
+ * gtm/datacenter/metadata.
+ *
+ * Kind `gtm/datacenter/metadata`. Access: read.
+ */
+export class DatacenterMetadata extends $kinds.KindObject<
+  "gtm/datacenter/metadata"
+> {
+  static readonly KIND: "gtm/datacenter/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Datacenter;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -102,6 +126,46 @@ export class DistributedApp extends $kinds.KindObject<
   get persistence(): boolean | null;
   /** ttl-persistence. Default: `3600`. */
   get ttlPersistence(): number | null;
+  /** disabled-contexts. */
+  get disabledContexts(): $kinds.Parts<DistributedAppDisabledContext>;
+  /** wideips. */
+  get wideips(): $kinds.Parts<DistributedAppWideip>;
+}
+
+/**
+ * gtm/distributed-app/disabled-contexts.
+ *
+ * Kind `gtm/distributed-app/disabled-contexts`. Access: read.
+ */
+export class DistributedAppDisabledContext extends $kinds.KindObject<
+  "gtm/distributed-app/disabled-contexts"
+> {
+  static readonly KIND: "gtm/distributed-app/disabled-contexts";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DistributedApp;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+}
+
+/**
+ * gtm/distributed-app/wideips.
+ *
+ * Kind `gtm/distributed-app/wideips`. Access: read.
+ */
+export class DistributedAppWideip extends $kinds.KindObject<
+  "gtm/distributed-app/wideips"
+> {
+  static readonly KIND: "gtm/distributed-app/wideips";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DistributedApp;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -388,6 +452,32 @@ export class LinkObject extends $kinds.KindObject<
   get min(): number | null;
   /** of. */
   get of(): readonly string[] | null;
+  /** router-addresses. */
+  get routerAddresses(): $kinds.Parts<LinkRouterAddress>;
+}
+
+/**
+ * gtm/link/router-addresses.
+ *
+ * Kind `gtm/link/router-addresses`. Access: read.
+ */
+export class LinkRouterAddress extends $kinds.KindObject<
+  "gtm/link/router-addresses"
+> {
+  static readonly KIND: "gtm/link/router-addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): LinkObject;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** device-name. */
+  get deviceName(): string | null;
+  /** translation. */
+  get translation(): boolean | null;
 }
 
 /**
@@ -456,6 +546,10 @@ export class Listener extends $kinds.KindObject<
   get rules(): $kinds.Links<$ltm.Rule>;
   /** vlans. */
   get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** source-address-translation. */
+  get sourceAddressTranslation(): ListenerSourceAddressTranslation | null;
+  /** persist. */
+  get persist(): $kinds.Parts<ListenerPersist>;
 }
 
 /**
@@ -510,6 +604,10 @@ export class ListenerDohProxy extends $kinds.KindObject<
   get translatePort(): boolean | null;
   /** vlans. */
   get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** source-address-translation. */
+  get sourceAddressTranslation():
+    | ListenerDohProxySourceAddressTranslation
+    | null;
 }
 
 /**
@@ -522,10 +620,30 @@ export class ListenerDohProxyProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/listener-doh-proxy/profiles";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ListenerDohProxy;
   /** context. */
   get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
+}
+
+/**
+ * gtm/listener-doh-proxy/source-address-translation.
+ *
+ * Kind `gtm/listener-doh-proxy/source-address-translation`. Access: read.
+ */
+export class ListenerDohProxySourceAddressTranslation extends $kinds.KindObject<
+  "gtm/listener-doh-proxy/source-address-translation"
+> {
+  static readonly KIND: "gtm/listener-doh-proxy/source-address-translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ListenerDohProxy;
+  /** pool. */
+  get pool(): $ltm.Snatpool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"automap" | "snat" | "none"> | null;
 }
 
 /**
@@ -580,6 +698,10 @@ export class ListenerDohServer extends $kinds.KindObject<
   get translatePort(): boolean | null;
   /** vlans. */
   get vlans(): $kinds.Links<$net.TunnelsTunnel | $net.Vlan | $net.VlanGroup>;
+  /** source-address-translation. */
+  get sourceAddressTranslation():
+    | ListenerDohServerSourceAddressTranslation
+    | null;
 }
 
 /**
@@ -592,10 +714,47 @@ export class ListenerDohServerProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/listener-doh-server/profiles";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ListenerDohServer;
   /** context. */
   get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
+}
+
+/**
+ * gtm/listener-doh-server/source-address-translation.
+ *
+ * Kind `gtm/listener-doh-server/source-address-translation`. Access: read.
+ */
+export class ListenerDohServerSourceAddressTranslation
+  extends $kinds.KindObject<
+    "gtm/listener-doh-server/source-address-translation"
+  > {
+  static readonly KIND: "gtm/listener-doh-server/source-address-translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ListenerDohServer;
+  /** pool. */
+  get pool(): $ltm.Snatpool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. */
+  get type(): $kinds.Word<"automap" | "snat" | "none"> | null;
+}
+
+/**
+ * gtm/listener/persist.
+ *
+ * Kind `gtm/listener/persist`. Access: read.
+ */
+export class ListenerPersist extends $kinds.KindObject<
+  "gtm/listener/persist"
+> {
+  static readonly KIND: "gtm/listener/persist";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Listener;
+  /** default. Default: `no`. */
+  get default(): boolean | null;
 }
 
 /**
@@ -608,10 +767,30 @@ export class ListenerProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/listener/profiles";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Listener;
   /** context. Default: `all`. */
   get context(): $kinds.Word<"all" | "clientside" | "serverside"> | null;
+}
+
+/**
+ * gtm/listener/source-address-translation.
+ *
+ * Kind `gtm/listener/source-address-translation`. Access: read.
+ */
+export class ListenerSourceAddressTranslation extends $kinds.KindObject<
+  "gtm/listener/source-address-translation"
+> {
+  static readonly KIND: "gtm/listener/source-address-translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Listener;
+  /** pool. */
+  get pool(): $ltm.Snatpool | null;
+  /** The full path that `pool` gives, also if the load did not read the object. */
+  get poolName(): string | null;
+  /** type. Default: `none`. */
+  get type(): $kinds.Word<"automap" | "snat" | "none"> | null;
 }
 
 /**
@@ -730,6 +909,20 @@ export class MonitorExternal extends $kinds.KindObject<
   get timeout(): number | null;
   /** user-defined. */
   get userDefined(): string | null;
+}
+
+/**
+ * gtm/monitor/external/user-defined.
+ *
+ * Kind `gtm/monitor/external/user-defined`. Access: read.
+ */
+export class MonitorExternalUserDefined extends $kinds.KindObject<
+  "gtm/monitor/external/user-defined"
+> {
+  static readonly KIND: "gtm/monitor/external/user-defined";
+  static readonly ACCESS: "read";
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -2416,6 +2609,8 @@ export class PoolA extends $kinds.KindObject<
   get ratio(): boolean | null;
   /** require. */
   get require(): number | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolAMetadata>;
 }
 
 /**
@@ -2428,7 +2623,7 @@ export class PoolAMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/pool/a/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PoolA;
   /** member-order. */
   get memberOrder(): number | null;
@@ -2440,6 +2635,28 @@ export class PoolAMember extends $kinds.KindObject<
   get description(): string | null;
   /** monitor. Default: `default`. */
   get monitor(): string | null;
+}
+
+/**
+ * gtm/pool/a/metadata.
+ *
+ * Kind `gtm/pool/a/metadata`. Access: read.
+ */
+export class PoolAMetadata extends $kinds.KindObject<
+  "gtm/pool/a/metadata"
+> {
+  static readonly KIND: "gtm/pool/a/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolA;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -2588,6 +2805,8 @@ export class PoolAaaa extends $kinds.KindObject<
   get ratio(): boolean | null;
   /** require. */
   get require(): number | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolAaaaMetadata>;
 }
 
 /**
@@ -2600,7 +2819,7 @@ export class PoolAaaaMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/pool/aaaa/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PoolAaaa;
   /** member-order. */
   get memberOrder(): number | null;
@@ -2612,6 +2831,28 @@ export class PoolAaaaMember extends $kinds.KindObject<
   get description(): string | null;
   /** monitor. Default: `default`. */
   get monitor(): string | null;
+}
+
+/**
+ * gtm/pool/aaaa/metadata.
+ *
+ * Kind `gtm/pool/aaaa/metadata`. Access: read.
+ */
+export class PoolAaaaMetadata extends $kinds.KindObject<
+  "gtm/pool/aaaa/metadata"
+> {
+  static readonly KIND: "gtm/pool/aaaa/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolAaaa;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -2729,6 +2970,8 @@ export class PoolCname extends $kinds.KindObject<
   get members(): $kinds.Parts<PoolCnameMember>;
   /** ratio. */
   get ratio(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolCnameMetadata>;
 }
 
 /**
@@ -2741,7 +2984,7 @@ export class PoolCnameMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/pool/cname/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PoolCname;
   /** member-order. */
   get memberOrder(): number | null;
@@ -2751,6 +2994,28 @@ export class PoolCnameMember extends $kinds.KindObject<
   get enabled(): boolean | null;
   /** description. */
   get description(): string | null;
+}
+
+/**
+ * gtm/pool/cname/metadata.
+ *
+ * Kind `gtm/pool/cname/metadata`. Access: read.
+ */
+export class PoolCnameMetadata extends $kinds.KindObject<
+  "gtm/pool/cname/metadata"
+> {
+  static readonly KIND: "gtm/pool/cname/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolCname;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -2865,6 +3130,8 @@ export class PoolHttps extends $kinds.KindObject<
   get verifyMemberAvailability(): boolean | null;
   /** members. */
   get members(): $kinds.Parts<PoolHttpsMember>;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolHttpsMetadata>;
 }
 
 /**
@@ -2877,7 +3144,7 @@ export class PoolHttpsMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/pool/https/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PoolHttps;
   /** member-order. */
   get memberOrder(): number | null;
@@ -2887,6 +3154,28 @@ export class PoolHttpsMember extends $kinds.KindObject<
   get enabled(): boolean | null;
   /** description. */
   get description(): string | null;
+}
+
+/**
+ * gtm/pool/https/metadata.
+ *
+ * Kind `gtm/pool/https/metadata`. Access: read.
+ */
+export class PoolHttpsMetadata extends $kinds.KindObject<
+  "gtm/pool/https/metadata"
+> {
+  static readonly KIND: "gtm/pool/https/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolHttps;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3006,6 +3295,8 @@ export class PoolMx extends $kinds.KindObject<
   get members(): $kinds.Parts<PoolMxMember>;
   /** ratio. */
   get ratio(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolMxMetadata>;
 }
 
 /**
@@ -3018,7 +3309,7 @@ export class PoolMxMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/pool/mx/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PoolMx;
   /** member-order. */
   get memberOrder(): number | null;
@@ -3028,6 +3319,28 @@ export class PoolMxMember extends $kinds.KindObject<
   get enabled(): boolean | null;
   /** description. */
   get description(): string | null;
+}
+
+/**
+ * gtm/pool/mx/metadata.
+ *
+ * Kind `gtm/pool/mx/metadata`. Access: read.
+ */
+export class PoolMxMetadata extends $kinds.KindObject<
+  "gtm/pool/mx/metadata"
+> {
+  static readonly KIND: "gtm/pool/mx/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolMx;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3147,6 +3460,8 @@ export class PoolNaptr extends $kinds.KindObject<
   get members(): $kinds.Parts<PoolNaptrMember>;
   /** ratio. */
   get ratio(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolNaptrMetadata>;
 }
 
 /**
@@ -3159,7 +3474,7 @@ export class PoolNaptrMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/pool/naptr/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PoolNaptr;
   /** member-order. */
   get memberOrder(): number | null;
@@ -3169,6 +3484,28 @@ export class PoolNaptrMember extends $kinds.KindObject<
   get enabled(): boolean | null;
   /** description. */
   get description(): string | null;
+}
+
+/**
+ * gtm/pool/naptr/metadata.
+ *
+ * Kind `gtm/pool/naptr/metadata`. Access: read.
+ */
+export class PoolNaptrMetadata extends $kinds.KindObject<
+  "gtm/pool/naptr/metadata"
+> {
+  static readonly KIND: "gtm/pool/naptr/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolNaptr;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3288,6 +3625,8 @@ export class PoolSrv extends $kinds.KindObject<
   get members(): $kinds.Parts<PoolSrvMember>;
   /** ratio. */
   get ratio(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolSrvMetadata>;
 }
 
 /**
@@ -3300,7 +3639,7 @@ export class PoolSrvMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/pool/srv/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PoolSrv;
   /** member-order. */
   get memberOrder(): number | null;
@@ -3310,6 +3649,28 @@ export class PoolSrvMember extends $kinds.KindObject<
   get enabled(): boolean | null;
   /** description. */
   get description(): string | null;
+}
+
+/**
+ * gtm/pool/srv/metadata.
+ *
+ * Kind `gtm/pool/srv/metadata`. Access: read.
+ */
+export class PoolSrvMetadata extends $kinds.KindObject<
+  "gtm/pool/srv/metadata"
+> {
+  static readonly KIND: "gtm/pool/srv/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolSrv;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3424,6 +3785,8 @@ export class PoolSvcb extends $kinds.KindObject<
   get verifyMemberAvailability(): boolean | null;
   /** members. */
   get members(): $kinds.Parts<PoolSvcbMember>;
+  /** metadata. */
+  get metadata(): $kinds.Parts<PoolSvcbMetadata>;
 }
 
 /**
@@ -3436,7 +3799,7 @@ export class PoolSvcbMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/pool/svcb/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): PoolSvcb;
   /** member-order. */
   get memberOrder(): number | null;
@@ -3446,6 +3809,28 @@ export class PoolSvcbMember extends $kinds.KindObject<
   get enabled(): boolean | null;
   /** description. */
   get description(): string | null;
+}
+
+/**
+ * gtm/pool/svcb/metadata.
+ *
+ * Kind `gtm/pool/svcb/metadata`. Access: read.
+ */
+export class PoolSvcbMetadata extends $kinds.KindObject<
+  "gtm/pool/svcb/metadata"
+> {
+  static readonly KIND: "gtm/pool/svcb/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoolSvcb;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3486,7 +3871,7 @@ export class ProberPoolMember extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/prober-pool/members";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): ProberPool;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3563,6 +3948,26 @@ export class Region extends $kinds.KindObject<
   get regionNameName(): string | null;
   /** state. */
   get state(): string | null;
+  /** region-members. */
+  get regionMembers(): RegionRegionMembers | null;
+}
+
+/**
+ * gtm/region/region-members.
+ *
+ * Kind `gtm/region/region-members`. Access: read.
+ */
+export class RegionRegionMembers extends $kinds.KindObject<
+  "gtm/region/region-members"
+> {
+  static readonly KIND: "gtm/region/region-members";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Region;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -3589,6 +3994,8 @@ export class Rule extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** when. */
   get when(): string | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<RuleMetadata>;
 }
 
 /** The fields of `gtm/rule` that an edit can set. */
@@ -3618,6 +4025,28 @@ export class RuleEdit extends $kinds.KindEdit<
     key: $kinds.Key<"gtm/rule">,
     fields?: RuleFields,
   ): RuleEdit;
+}
+
+/**
+ * gtm/rule/metadata.
+ *
+ * Kind `gtm/rule/metadata`. Access: read.
+ */
+export class RuleMetadata extends $kinds.KindObject<
+  "gtm/rule/metadata"
+> {
+  static readonly KIND: "gtm/rule/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Rule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3719,6 +4148,36 @@ export class Server extends $kinds.KindObject<
   get of(): readonly string[] | null;
   /** require. */
   get require(): number | null;
+  /** addresses. */
+  get addresses(): ServerAddresses | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<ServerMetadata>;
+}
+
+/**
+ * gtm/server/addresses.
+ *
+ * Kind `gtm/server/addresses`. Access: read.
+ */
+export class ServerAddresses extends $kinds.KindObject<
+  "gtm/server/addresses"
+> {
+  static readonly KIND: "gtm/server/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Server;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** device-name. */
+  get deviceName(): string | null;
+  /** explicit-link-name. */
+  get explicitLinkName(): string | null;
+  /** translation. */
+  get translation(): string | null;
 }
 
 /**
@@ -3731,12 +4190,34 @@ export class ServerDevice extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/server/devices";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Server;
   /** addresses. */
   get addresses(): string | null;
   /** description. */
   get description(): string | null;
+}
+
+/**
+ * gtm/server/metadata.
+ *
+ * Kind `gtm/server/metadata`. Access: read.
+ */
+export class ServerMetadata extends $kinds.KindObject<
+  "gtm/server/metadata"
+> {
+  static readonly KIND: "gtm/server/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Server;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3749,7 +4230,7 @@ export class ServerVirtualServer extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/server/virtual-servers";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Server;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3787,6 +4268,8 @@ export class ServerVirtualServer extends $kinds.KindObject<
   get translationAddress(): string | null;
   /** translation-port. Default: `0`. */
   get translationPort(): number | null;
+  /** depends-on. */
+  get dependsOn(): $kinds.Parts<ServerVirtualServerDependsOn>;
   /** from. */
   get from(): readonly string[] | null;
   /** min. */
@@ -3795,6 +4278,24 @@ export class ServerVirtualServer extends $kinds.KindObject<
   get of(): readonly string[] | null;
   /** require. */
   get require(): number | null;
+}
+
+/**
+ * gtm/server/virtual-servers/depends-on.
+ *
+ * Kind `gtm/server/virtual-servers/depends-on`. Access: read.
+ */
+export class ServerVirtualServerDependsOn extends $kinds.KindObject<
+  "gtm/server/virtual-servers/depends-on"
+> {
+  static readonly KIND: "gtm/server/virtual-servers/depends-on";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ServerVirtualServer;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
 }
 
 /**
@@ -3900,8 +4401,34 @@ export class WideipA extends $kinds.KindObject<
   get aliases(): string | null;
   /** topology-prefer-edns0-client-subnet. */
   get topologyPreferEdns0ClientSubnet(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<WideipAMetadata>;
+  /** pools-cname. */
+  get poolsCname(): $kinds.Parts<WideipAPoolsCname>;
   /** pools. */
   get pools(): $kinds.Parts<WideipAPool>;
+}
+
+/**
+ * gtm/wideip/a/metadata.
+ *
+ * Kind `gtm/wideip/a/metadata`. Access: read.
+ */
+export class WideipAMetadata extends $kinds.KindObject<
+  "gtm/wideip/a/metadata"
+> {
+  static readonly KIND: "gtm/wideip/a/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipA;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3914,12 +4441,36 @@ export class WideipAPool extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/wideip/a/pools";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): WideipA;
   /** order. */
   get order(): number | null;
   /** ratio. */
   get ratio(): number | null;
+}
+
+/**
+ * gtm/wideip/a/pools-cname.
+ *
+ * Kind `gtm/wideip/a/pools-cname`. Access: read.
+ */
+export class WideipAPoolsCname extends $kinds.KindObject<
+  "gtm/wideip/a/pools-cname"
+> {
+  static readonly KIND: "gtm/wideip/a/pools-cname";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipA;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** order. */
+  get order(): number | null;
+  /** ratio. Default: `1`. */
+  get ratio(): number | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -3991,8 +4542,34 @@ export class WideipAaaa extends $kinds.KindObject<
   get aliases(): string | null;
   /** topology-prefer-edns0-client-subnet. */
   get topologyPreferEdns0ClientSubnet(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<WideipAaaaMetadata>;
+  /** pools-cname. */
+  get poolsCname(): $kinds.Parts<WideipAaaaPoolsCname>;
   /** pools. */
   get pools(): $kinds.Parts<WideipAaaaPool>;
+}
+
+/**
+ * gtm/wideip/aaaa/metadata.
+ *
+ * Kind `gtm/wideip/aaaa/metadata`. Access: read.
+ */
+export class WideipAaaaMetadata extends $kinds.KindObject<
+  "gtm/wideip/aaaa/metadata"
+> {
+  static readonly KIND: "gtm/wideip/aaaa/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipAaaa;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4005,12 +4582,36 @@ export class WideipAaaaPool extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/wideip/aaaa/pools";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): WideipAaaa;
   /** order. */
   get order(): number | null;
   /** ratio. */
   get ratio(): number | null;
+}
+
+/**
+ * gtm/wideip/aaaa/pools-cname.
+ *
+ * Kind `gtm/wideip/aaaa/pools-cname`. Access: read.
+ */
+export class WideipAaaaPoolsCname extends $kinds.KindObject<
+  "gtm/wideip/aaaa/pools-cname"
+> {
+  static readonly KIND: "gtm/wideip/aaaa/pools-cname";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipAaaa;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** order. */
+  get order(): number | null;
+  /** ratio. Default: `1`. */
+  get ratio(): number | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -4082,8 +4683,32 @@ export class WideipCname extends $kinds.KindObject<
   get aliases(): string | null;
   /** topology-prefer-edns0-client-subnet. */
   get topologyPreferEdns0ClientSubnet(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<WideipCnameMetadata>;
   /** pools. */
   get pools(): $kinds.Parts<WideipCnamePool>;
+}
+
+/**
+ * gtm/wideip/cname/metadata.
+ *
+ * Kind `gtm/wideip/cname/metadata`. Access: read.
+ */
+export class WideipCnameMetadata extends $kinds.KindObject<
+  "gtm/wideip/cname/metadata"
+> {
+  static readonly KIND: "gtm/wideip/cname/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipCname;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4096,7 +4721,7 @@ export class WideipCnamePool extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/wideip/cname/pools";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): WideipCname;
   /** order. */
   get order(): number | null;
@@ -4161,8 +4786,28 @@ export class WideipHttps extends $kinds.KindObject<
   get topologyPreferEdns0ClientSubnet(): boolean | null;
   /** ttl-persistence. */
   get ttlPersistence(): number | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<WideipHttpsMetadata>;
   /** pools. */
   get pools(): $kinds.Parts<WideipHttpsPool>;
+}
+
+/**
+ * gtm/wideip/https/metadata.
+ *
+ * Kind `gtm/wideip/https/metadata`. Access: read.
+ */
+export class WideipHttpsMetadata extends $kinds.KindObject<
+  "gtm/wideip/https/metadata"
+> {
+  static readonly KIND: "gtm/wideip/https/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipHttps;
+  /** persist. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4175,7 +4820,7 @@ export class WideipHttpsPool extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/wideip/https/pools";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): WideipHttps;
   /** order. */
   get order(): number | null;
@@ -4252,8 +4897,34 @@ export class WideipMx extends $kinds.KindObject<
   get aliases(): string | null;
   /** topology-prefer-edns0-client-subnet. */
   get topologyPreferEdns0ClientSubnet(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<WideipMxMetadata>;
+  /** pools-cname. */
+  get poolsCname(): $kinds.Parts<WideipMxPoolsCname>;
   /** pools. */
   get pools(): $kinds.Parts<WideipMxPool>;
+}
+
+/**
+ * gtm/wideip/mx/metadata.
+ *
+ * Kind `gtm/wideip/mx/metadata`. Access: read.
+ */
+export class WideipMxMetadata extends $kinds.KindObject<
+  "gtm/wideip/mx/metadata"
+> {
+  static readonly KIND: "gtm/wideip/mx/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipMx;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4266,12 +4937,36 @@ export class WideipMxPool extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/wideip/mx/pools";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): WideipMx;
   /** order. */
   get order(): number | null;
   /** ratio. */
   get ratio(): number | null;
+}
+
+/**
+ * gtm/wideip/mx/pools-cname.
+ *
+ * Kind `gtm/wideip/mx/pools-cname`. Access: read.
+ */
+export class WideipMxPoolsCname extends $kinds.KindObject<
+  "gtm/wideip/mx/pools-cname"
+> {
+  static readonly KIND: "gtm/wideip/mx/pools-cname";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipMx;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** order. */
+  get order(): number | null;
+  /** ratio. Default: `1`. */
+  get ratio(): number | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -4343,8 +5038,34 @@ export class WideipNaptr extends $kinds.KindObject<
   get aliases(): string | null;
   /** topology-prefer-edns0-client-subnet. */
   get topologyPreferEdns0ClientSubnet(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<WideipNaptrMetadata>;
+  /** pools-cname. */
+  get poolsCname(): $kinds.Parts<WideipNaptrPoolsCname>;
   /** pools. */
   get pools(): $kinds.Parts<WideipNaptrPool>;
+}
+
+/**
+ * gtm/wideip/naptr/metadata.
+ *
+ * Kind `gtm/wideip/naptr/metadata`. Access: read.
+ */
+export class WideipNaptrMetadata extends $kinds.KindObject<
+  "gtm/wideip/naptr/metadata"
+> {
+  static readonly KIND: "gtm/wideip/naptr/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipNaptr;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4357,12 +5078,36 @@ export class WideipNaptrPool extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/wideip/naptr/pools";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): WideipNaptr;
   /** order. */
   get order(): number | null;
   /** ratio. */
   get ratio(): number | null;
+}
+
+/**
+ * gtm/wideip/naptr/pools-cname.
+ *
+ * Kind `gtm/wideip/naptr/pools-cname`. Access: read.
+ */
+export class WideipNaptrPoolsCname extends $kinds.KindObject<
+  "gtm/wideip/naptr/pools-cname"
+> {
+  static readonly KIND: "gtm/wideip/naptr/pools-cname";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipNaptr;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** order. */
+  get order(): number | null;
+  /** ratio. Default: `1`. */
+  get ratio(): number | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -4434,8 +5179,34 @@ export class WideipSrv extends $kinds.KindObject<
   get aliases(): string | null;
   /** topology-prefer-edns0-client-subnet. */
   get topologyPreferEdns0ClientSubnet(): boolean | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<WideipSrvMetadata>;
+  /** pools-cname. */
+  get poolsCname(): $kinds.Parts<WideipSrvPoolsCname>;
   /** pools. */
   get pools(): $kinds.Parts<WideipSrvPool>;
+}
+
+/**
+ * gtm/wideip/srv/metadata.
+ *
+ * Kind `gtm/wideip/srv/metadata`. Access: read.
+ */
+export class WideipSrvMetadata extends $kinds.KindObject<
+  "gtm/wideip/srv/metadata"
+> {
+  static readonly KIND: "gtm/wideip/srv/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipSrv;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** persist. Default: `true`. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4448,12 +5219,36 @@ export class WideipSrvPool extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/wideip/srv/pools";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): WideipSrv;
   /** order. */
   get order(): number | null;
   /** ratio. */
   get ratio(): number | null;
+}
+
+/**
+ * gtm/wideip/srv/pools-cname.
+ *
+ * Kind `gtm/wideip/srv/pools-cname`. Access: read.
+ */
+export class WideipSrvPoolsCname extends $kinds.KindObject<
+  "gtm/wideip/srv/pools-cname"
+> {
+  static readonly KIND: "gtm/wideip/srv/pools-cname";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipSrv;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** order. */
+  get order(): number | null;
+  /** ratio. Default: `1`. */
+  get ratio(): number | null;
+  /** type. */
+  get type(): string | null;
 }
 
 /**
@@ -4513,8 +5308,28 @@ export class WideipSvcb extends $kinds.KindObject<
   get topologyPreferEdns0ClientSubnet(): boolean | null;
   /** ttl-persistence. */
   get ttlPersistence(): number | null;
+  /** metadata. */
+  get metadata(): $kinds.Parts<WideipSvcbMetadata>;
   /** pools. */
   get pools(): $kinds.Parts<WideipSvcbPool>;
+}
+
+/**
+ * gtm/wideip/svcb/metadata.
+ *
+ * Kind `gtm/wideip/svcb/metadata`. Access: read.
+ */
+export class WideipSvcbMetadata extends $kinds.KindObject<
+  "gtm/wideip/svcb/metadata"
+> {
+  static readonly KIND: "gtm/wideip/svcb/metadata";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): WideipSvcb;
+  /** persist. */
+  get persist(): boolean | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4527,7 +5342,7 @@ export class WideipSvcbPool extends $kinds.KindObject<
 > {
   static readonly KIND: "gtm/wideip/svcb/pools";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): WideipSvcb;
   /** order. */
   get order(): number | null;

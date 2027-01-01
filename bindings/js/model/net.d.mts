@@ -45,6 +45,54 @@ export class AddressList extends $kinds.KindObject<
   get description(): string | null;
   /** fqdns. */
   get fqdns(): readonly string[] | null;
+  /** address-lists. */
+  get addressLists(): $kinds.Parts<AddressListAddressList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<AddressListAddress>;
+  /** geo. */
+  get geo(): $kinds.Parts<AddressListGeo>;
+}
+
+/**
+ * net/address-list/address-lists.
+ *
+ * Kind `net/address-list/address-lists`. Access: read.
+ */
+export class AddressListAddressList extends $kinds.KindObject<
+  "net/address-list/address-lists"
+> {
+  static readonly KIND: "net/address-list/address-lists";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AddressList;
+}
+
+/**
+ * net/address-list/addresses.
+ *
+ * Kind `net/address-list/addresses`. Access: read.
+ */
+export class AddressListAddress extends $kinds.KindObject<
+  "net/address-list/addresses"
+> {
+  static readonly KIND: "net/address-list/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AddressList;
+}
+
+/**
+ * net/address-list/geo.
+ *
+ * Kind `net/address-list/geo`. Access: read.
+ */
+export class AddressListGeo extends $kinds.KindObject<
+  "net/address-list/geo"
+> {
+  static readonly KIND: "net/address-list/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): AddressList;
 }
 
 /**
@@ -115,6 +163,40 @@ export class BwcPolicy extends $kinds.KindObject<
   get tmPartitionName(): string | null;
   /** traffic-priority-map. */
   get trafficPriorityMap(): string | null;
+  /** categories. */
+  get categories(): $kinds.Parts<BwcPolicyCategory>;
+}
+
+/**
+ * net/bwc/policy/categories.
+ *
+ * Kind `net/bwc/policy/categories`. Access: read.
+ */
+export class BwcPolicyCategory extends $kinds.KindObject<
+  "net/bwc/policy/categories"
+> {
+  static readonly KIND: "net/bwc/policy/categories";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BwcPolicy;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** ip-tos. Default: `255`. */
+  get ipTos(): number | "pass-through" | null;
+  /** link-qos. Default: `255`. */
+  get linkQos(): number | "pass-through" | null;
+  /** max-cat-rate. */
+  get maxCatRate(): number | null;
+  /** max-cat-rate-percentage. */
+  get maxCatRatePercentage(): number | null;
+  /** traffic-priority-map. */
+  get trafficPriorityMap(): BwcPriorityGroup | null;
+  /** The full path that `trafficPriorityMap` gives, also if the load did not read the object. */
+  get trafficPriorityMapName(): string | null;
 }
 
 /**
@@ -151,7 +233,7 @@ export class BwcPriorityGroupPriorityClass extends $kinds.KindObject<
 > {
   static readonly KIND: "net/bwc/priority-group/priority-classes";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): BwcPriorityGroup;
   /** description. */
   get description(): string | null;
@@ -199,6 +281,24 @@ export class BwcTrafficGroup extends $kinds.KindObject<
   get description(): string | null;
   /** dynamic. */
   get dynamic(): string | null;
+  /** priority-classes. */
+  get priorityClasses(): $kinds.Parts<BwcTrafficGroupPriorityClass>;
+}
+
+/**
+ * net/bwc/traffic-group/priority-classes.
+ *
+ * Kind `net/bwc/traffic-group/priority-classes`. Access: read.
+ */
+export class BwcTrafficGroupPriorityClass extends $kinds.KindObject<
+  "net/bwc/traffic-group/priority-classes"
+> {
+  static readonly KIND: "net/bwc/traffic-group/priority-classes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): BwcTrafficGroup;
+  /** weight-percentage. */
+  get weightPercentage(): number | null;
 }
 
 /**
@@ -239,6 +339,24 @@ export class Cmetrics extends $kinds.KindObject<
   get ssthresh(): number | null;
   /** tmm. */
   get tmm(): number | null;
+  /** api-raw-values. */
+  get apiRawValues(): CmetricsApiRawValues | null;
+}
+
+/**
+ * net/cmetrics/api-raw-values.
+ *
+ * Kind `net/cmetrics/api-raw-values`. Access: read.
+ */
+export class CmetricsApiRawValues extends $kinds.KindObject<
+  "net/cmetrics/api-raw-values"
+> {
+  static readonly KIND: "net/cmetrics/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Cmetrics;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -407,6 +525,38 @@ export class DnsResolver extends $kinds.KindObject<
   get prefetch(): $kinds.Word<"no"> | null;
   /** qname-minimisation. Default: `no`. */
   get qnameMinimisation(): $kinds.Word<"no" | "yes"> | null;
+  /** forward-zones. */
+  get forwardZones(): $kinds.Parts<DnsResolverForwardZone>;
+}
+
+/**
+ * net/dns-resolver/forward-zones.
+ *
+ * Kind `net/dns-resolver/forward-zones`. Access: read.
+ */
+export class DnsResolverForwardZone extends $kinds.KindObject<
+  "net/dns-resolver/forward-zones"
+> {
+  static readonly KIND: "net/dns-resolver/forward-zones";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsResolver;
+  /** nameservers. */
+  get nameservers(): $kinds.Parts<DnsResolverForwardZoneNameserver>;
+}
+
+/**
+ * net/dns-resolver/forward-zones/nameservers.
+ *
+ * Kind `net/dns-resolver/forward-zones/nameservers`. Access: read.
+ */
+export class DnsResolverForwardZoneNameserver extends $kinds.KindObject<
+  "net/dns-resolver/forward-zones/nameservers"
+> {
+  static readonly KIND: "net/dns-resolver/forward-zones/nameservers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DnsResolverForwardZone;
 }
 
 /**
@@ -511,7 +661,7 @@ export class FdbTunnelRecord extends $kinds.KindObject<
 > {
   static readonly KIND: "net/fdb/tunnel/records";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): FdbTunnel;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -545,6 +695,36 @@ export class FdbVlan extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** records. */
+  get records(): $kinds.Parts<FdbVlanRecord>;
+}
+
+/**
+ * net/fdb/vlan/records.
+ *
+ * Kind `net/fdb/vlan/records`. Access: read.
+ */
+export class FdbVlanRecord extends $kinds.KindObject<
+  "net/fdb/vlan/records"
+> {
+  static readonly KIND: "net/fdb/vlan/records";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FdbVlan;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+  /** interface. */
+  get interface(): Interface | null;
+  /** The full path that `interface` gives, also if the load did not read the object. */
+  get interfaceName(): string | null;
+  /** trunk. */
+  get trunk(): Trunk | null;
+  /** The full path that `trunk` gives, also if the load did not read the object. */
+  get trunkName(): string | null;
 }
 
 /**
@@ -655,6 +835,8 @@ export class Interface extends $kinds.KindObject<
   get linkTrapsEnabled(): boolean | null;
   /** span-mode. */
   get spanMode(): boolean | null;
+  /** sflow. */
+  get sflow(): InterfaceSflow | null;
 }
 
 /**
@@ -679,6 +861,24 @@ export class InterfaceDdm extends $kinds.KindObject<
 > {
   static readonly KIND: "net/interface-ddm";
   static readonly ACCESS: "refer";
+}
+
+/**
+ * net/interface/sflow.
+ *
+ * Kind `net/interface/sflow`. Access: read.
+ */
+export class InterfaceSflow extends $kinds.KindObject<
+  "net/interface/sflow"
+> {
+  static readonly KIND: "net/interface/sflow";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Interface;
+  /** poll-interval. Default: `0`. */
+  get pollInterval(): number | null;
+  /** poll-interval-global. Default: `yes`. */
+  get pollIntervalGlobal(): boolean | null;
 }
 
 /**
@@ -989,6 +1189,24 @@ export class IpsecIkeSa extends $kinds.KindObject<
   get trafficSelector(): IpsecTrafficSelector | null;
   /** The full path that `trafficSelector` gives, also if the load did not read the object. */
   get trafficSelectorName(): string | null;
+  /** api-raw-values. */
+  get apiRawValues(): IpsecIkeSaApiRawValues | null;
+}
+
+/**
+ * net/ipsec/ike-sa/api-raw-values.
+ *
+ * Kind `net/ipsec/ike-sa/api-raw-values`. Access: read.
+ */
+export class IpsecIkeSaApiRawValues extends $kinds.KindObject<
+  "net/ipsec/ike-sa/api-raw-values"
+> {
+  static readonly KIND: "net/ipsec/ike-sa/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IpsecIkeSa;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -1101,6 +1319,24 @@ export class IpsecIpsecSa extends $kinds.KindObject<
   get trafficSelector(): IpsecTrafficSelector | null;
   /** The full path that `trafficSelector` gives, also if the load did not read the object. */
   get trafficSelectorName(): string | null;
+  /** api-raw-values. */
+  get apiRawValues(): IpsecIpsecSaApiRawValues | null;
+}
+
+/**
+ * net/ipsec/ipsec-sa/api-raw-values.
+ *
+ * Kind `net/ipsec/ipsec-sa/api-raw-values`. Access: read.
+ */
+export class IpsecIpsecSaApiRawValues extends $kinds.KindObject<
+  "net/ipsec/ipsec-sa/api-raw-values"
+> {
+  static readonly KIND: "net/ipsec/ipsec-sa/api-raw-values";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): IpsecIpsecSa;
+  /** api-anonymous. */
+  get apiAnonymous(): string | null;
 }
 
 /**
@@ -1465,6 +1701,38 @@ export class PortList extends $kinds.KindObject<
   get appServiceName(): string | null;
   /** description. */
   get description(): string | null;
+  /** port-lists. */
+  get portLists(): $kinds.Parts<PortListPortList>;
+  /** ports. */
+  get ports(): $kinds.Parts<PortListPort>;
+}
+
+/**
+ * net/port-list/port-lists.
+ *
+ * Kind `net/port-list/port-lists`. Access: read.
+ */
+export class PortListPortList extends $kinds.KindObject<
+  "net/port-list/port-lists"
+> {
+  static readonly KIND: "net/port-list/port-lists";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PortList;
+}
+
+/**
+ * net/port-list/ports.
+ *
+ * Kind `net/port-list/ports`. Access: read.
+ */
+export class PortListPort extends $kinds.KindObject<
+  "net/port-list/ports"
+> {
+  static readonly KIND: "net/port-list/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PortList;
 }
 
 /**
@@ -1815,6 +2083,342 @@ export class RouteDomainFwActive extends $kinds.KindObject<
   get status(): string | null;
   /** virtual-server. */
   get virtualServer(): string | null;
+  /** destination. */
+  get destination(): RouteDomainFwActiveDestination | null;
+  /** source. */
+  get source(): RouteDomainFwActiveSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<RouteDomainFwActiveIcmp>;
+}
+
+/**
+ * net/route-domain/fw-active/destination.
+ *
+ * Kind `net/route-domain/fw-active/destination`. Access: read.
+ */
+export class RouteDomainFwActiveDestination extends $kinds.KindObject<
+  "net/route-domain/fw-active/destination"
+> {
+  static readonly KIND: "net/route-domain/fw-active/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActive;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<RouteDomainFwActiveDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<RouteDomainFwActiveDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<RouteDomainFwActiveDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<RouteDomainFwActiveDestinationPort>;
+}
+
+/**
+ * net/route-domain/fw-active/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-active/destination/addresses`. Access: read.
+ */
+export class RouteDomainFwActiveDestinationAddress extends $kinds.KindObject<
+  "net/route-domain/fw-active/destination/addresses"
+> {
+  static readonly KIND: "net/route-domain/fw-active/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-active/destination/fqdns`. Access: read.
+ */
+export class RouteDomainFwActiveDestinationFqdns extends $kinds.KindObject<
+  "net/route-domain/fw-active/destination/fqdns"
+> {
+  static readonly KIND: "net/route-domain/fw-active/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/destination/geo.
+ *
+ * Kind `net/route-domain/fw-active/destination/geo`. Access: read.
+ */
+export class RouteDomainFwActiveDestinationGeo extends $kinds.KindObject<
+  "net/route-domain/fw-active/destination/geo"
+> {
+  static readonly KIND: "net/route-domain/fw-active/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/destination/ports.
+ *
+ * Kind `net/route-domain/fw-active/destination/ports`. Access: read.
+ */
+export class RouteDomainFwActiveDestinationPort extends $kinds.KindObject<
+  "net/route-domain/fw-active/destination/ports"
+> {
+  static readonly KIND: "net/route-domain/fw-active/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/icmp.
+ *
+ * Kind `net/route-domain/fw-active/icmp`. Access: read.
+ */
+export class RouteDomainFwActiveIcmp extends $kinds.KindObject<
+  "net/route-domain/fw-active/icmp"
+> {
+  static readonly KIND: "net/route-domain/fw-active/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActive;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/source.
+ *
+ * Kind `net/route-domain/fw-active/source`. Access: read.
+ */
+export class RouteDomainFwActiveSource extends $kinds.KindObject<
+  "net/route-domain/fw-active/source"
+> {
+  static readonly KIND: "net/route-domain/fw-active/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActive;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<TunnelsTunnel | Vlan | VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<RouteDomainFwActiveSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<RouteDomainFwActiveSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<RouteDomainFwActiveSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<RouteDomainFwActiveSourcePort>;
+  /** identity. */
+  get identity(): RouteDomainFwActiveSourceIdentity | null;
+}
+
+/**
+ * net/route-domain/fw-active/source/addresses.
+ *
+ * Kind `net/route-domain/fw-active/source/addresses`. Access: read.
+ */
+export class RouteDomainFwActiveSourceAddress extends $kinds.KindObject<
+  "net/route-domain/fw-active/source/addresses"
+> {
+  static readonly KIND: "net/route-domain/fw-active/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-active/source/fqdns`. Access: read.
+ */
+export class RouteDomainFwActiveSourceFqdns extends $kinds.KindObject<
+  "net/route-domain/fw-active/source/fqdns"
+> {
+  static readonly KIND: "net/route-domain/fw-active/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/source/geo.
+ *
+ * Kind `net/route-domain/fw-active/source/geo`. Access: read.
+ */
+export class RouteDomainFwActiveSourceGeo extends $kinds.KindObject<
+  "net/route-domain/fw-active/source/geo"
+> {
+  static readonly KIND: "net/route-domain/fw-active/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/source/identity.
+ *
+ * Kind `net/route-domain/fw-active/source/identity`. Access: read.
+ */
+export class RouteDomainFwActiveSourceIdentity extends $kinds.KindObject<
+  "net/route-domain/fw-active/source/identity"
+> {
+  static readonly KIND: "net/route-domain/fw-active/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    RouteDomainFwActiveSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<RouteDomainFwActiveSourceIdentitySubscriber>;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<RouteDomainFwActiveSourceIdentityUserGroup>;
+  /** users. */
+  get users(): $kinds.Parts<RouteDomainFwActiveSourceIdentityUser>;
+}
+
+/**
+ * net/route-domain/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+export class RouteDomainFwActiveSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "net/route-domain/fw-active/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-active/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/subscribers`. Access: read.
+ */
+export class RouteDomainFwActiveSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "net/route-domain/fw-active/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-active/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/user-groups`. Access: read.
+ */
+export class RouteDomainFwActiveSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "net/route-domain/fw-active/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-active/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-active/source/identity/users`. Access: read.
+ */
+export class RouteDomainFwActiveSourceIdentityUser extends $kinds.KindObject<
+  "net/route-domain/fw-active/source/identity/users"
+> {
+  static readonly KIND: "net/route-domain/fw-active/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-active/source/ports.
+ *
+ * Kind `net/route-domain/fw-active/source/ports`. Access: read.
+ */
+export class RouteDomainFwActiveSourcePort extends $kinds.KindObject<
+  "net/route-domain/fw-active/source/ports"
+> {
+  static readonly KIND: "net/route-domain/fw-active/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1857,6 +2461,367 @@ export class RouteDomainFwEnforcedPolicyRule extends $kinds.KindObject<
   get status(): string | null;
   /** virtual-server. */
   get virtualServer(): string | null;
+  /** destination. */
+  get destination(): RouteDomainFwEnforcedPolicyRuleDestination | null;
+  /** source. */
+  get source(): RouteDomainFwEnforcedPolicyRuleSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleIcmp>;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleDestination
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/destination"
+  > {
+  static readonly KIND: "net/route-domain/fw-enforced-policy-rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<
+    RouteDomainFwEnforcedPolicyRuleDestinationAddress
+  >;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleDestinationPort>;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleDestinationAddress
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/destination/addresses"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleDestinationFqdns
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/destination/fqdns"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleDestinationGeo
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/destination/geo"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleDestinationPort
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/destination/ports"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleIcmp extends $kinds.KindObject<
+  "net/route-domain/fw-enforced-policy-rules/icmp"
+> {
+  static readonly KIND: "net/route-domain/fw-enforced-policy-rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSource extends $kinds.KindObject<
+  "net/route-domain/fw-enforced-policy-rules/source"
+> {
+  static readonly KIND: "net/route-domain/fw-enforced-policy-rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<TunnelsTunnel | Vlan | VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleSourcePort>;
+  /** identity. */
+  get identity(): RouteDomainFwEnforcedPolicyRuleSourceIdentity | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourceAddress
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/source/addresses"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourceFqdns
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/source/fqdns"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourceGeo extends $kinds.KindObject<
+  "net/route-domain/fw-enforced-policy-rules/source/geo"
+> {
+  static readonly KIND: "net/route-domain/fw-enforced-policy-rules/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourceIdentity
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/source/identity"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<
+    RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber
+  >;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<
+    RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup
+  >;
+  /** users. */
+  get users(): $kinds.Parts<RouteDomainFwEnforcedPolicyRuleSourceIdentityUser>;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourceIdentityUser
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/source/identity/users"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `net/route-domain/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+export class RouteDomainFwEnforcedPolicyRuleSourcePort
+  extends $kinds.KindObject<
+    "net/route-domain/fw-enforced-policy-rules/source/ports"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-enforced-policy-rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1899,6 +2864,362 @@ export class RouteDomainFwStagedPolicyRule extends $kinds.KindObject<
   get status(): string | null;
   /** virtual-server. */
   get virtualServer(): string | null;
+  /** destination. */
+  get destination(): RouteDomainFwStagedPolicyRuleDestination | null;
+  /** source. */
+  get source(): RouteDomainFwStagedPolicyRuleSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<RouteDomainFwStagedPolicyRuleIcmp>;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleDestination extends $kinds.KindObject<
+  "net/route-domain/fw-staged-policy-rules/destination"
+> {
+  static readonly KIND: "net/route-domain/fw-staged-policy-rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<
+    RouteDomainFwStagedPolicyRuleDestinationAddress
+  >;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<RouteDomainFwStagedPolicyRuleDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<RouteDomainFwStagedPolicyRuleDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<RouteDomainFwStagedPolicyRuleDestinationPort>;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleDestinationAddress
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/destination/addresses"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleDestinationFqdns
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/destination/fqdns"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleDestinationGeo
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/destination/geo"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleDestinationPort
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/destination/ports"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/icmp.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/icmp`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleIcmp extends $kinds.KindObject<
+  "net/route-domain/fw-staged-policy-rules/icmp"
+> {
+  static readonly KIND: "net/route-domain/fw-staged-policy-rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSource extends $kinds.KindObject<
+  "net/route-domain/fw-staged-policy-rules/source"
+> {
+  static readonly KIND: "net/route-domain/fw-staged-policy-rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<TunnelsTunnel | Vlan | VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<RouteDomainFwStagedPolicyRuleSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<RouteDomainFwStagedPolicyRuleSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<RouteDomainFwStagedPolicyRuleSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<RouteDomainFwStagedPolicyRuleSourcePort>;
+  /** identity. */
+  get identity(): RouteDomainFwStagedPolicyRuleSourceIdentity | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourceAddress
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/source/addresses"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourceFqdns extends $kinds.KindObject<
+  "net/route-domain/fw-staged-policy-rules/source/fqdns"
+> {
+  static readonly KIND: "net/route-domain/fw-staged-policy-rules/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourceGeo extends $kinds.KindObject<
+  "net/route-domain/fw-staged-policy-rules/source/geo"
+> {
+  static readonly KIND: "net/route-domain/fw-staged-policy-rules/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourceIdentity
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/source/identity"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<
+    RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber
+  >;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<
+    RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup
+  >;
+  /** users. */
+  get users(): $kinds.Parts<RouteDomainFwStagedPolicyRuleSourceIdentityUser>;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourceIdentityUser
+  extends $kinds.KindObject<
+    "net/route-domain/fw-staged-policy-rules/source/identity/users"
+  > {
+  static readonly KIND:
+    "net/route-domain/fw-staged-policy-rules/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `net/route-domain/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+export class RouteDomainFwStagedPolicyRuleSourcePort extends $kinds.KindObject<
+  "net/route-domain/fw-staged-policy-rules/source/ports"
+> {
+  static readonly KIND: "net/route-domain/fw-staged-policy-rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -1927,6 +3248,159 @@ export class RouteDomainSecurityNatRule extends $kinds.KindObject<
   get placeBefore(): string | null;
   /** status. Default: `enabled`. */
   get status(): string | null;
+  /** destination. */
+  get destination(): RouteDomainSecurityNatRuleDestination | null;
+  /** source. */
+  get source(): RouteDomainSecurityNatRuleSource | null;
+  /** translation. */
+  get translation(): RouteDomainSecurityNatRuleTranslation | null;
+}
+
+/**
+ * net/route-domain/security-nat-rules/destination.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination`. Access: read.
+ */
+export class RouteDomainSecurityNatRuleDestination extends $kinds.KindObject<
+  "net/route-domain/security-nat-rules/destination"
+> {
+  static readonly KIND: "net/route-domain/security-nat-rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainSecurityNatRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<RouteDomainSecurityNatRuleDestinationAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<RouteDomainSecurityNatRuleDestinationPort>;
+}
+
+/**
+ * net/route-domain/security-nat-rules/destination/addresses.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination/addresses`. Access: read.
+ */
+export class RouteDomainSecurityNatRuleDestinationAddress
+  extends $kinds.KindObject<
+    "net/route-domain/security-nat-rules/destination/addresses"
+  > {
+  static readonly KIND:
+    "net/route-domain/security-nat-rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainSecurityNatRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/security-nat-rules/destination/ports.
+ *
+ * Kind `net/route-domain/security-nat-rules/destination/ports`. Access: read.
+ */
+export class RouteDomainSecurityNatRuleDestinationPort
+  extends $kinds.KindObject<
+    "net/route-domain/security-nat-rules/destination/ports"
+  > {
+  static readonly KIND: "net/route-domain/security-nat-rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainSecurityNatRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/security-nat-rules/source.
+ *
+ * Kind `net/route-domain/security-nat-rules/source`. Access: read.
+ */
+export class RouteDomainSecurityNatRuleSource extends $kinds.KindObject<
+  "net/route-domain/security-nat-rules/source"
+> {
+  static readonly KIND: "net/route-domain/security-nat-rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainSecurityNatRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<TunnelsTunnel | Vlan | VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<RouteDomainSecurityNatRuleSourceAddress>;
+  /** ports. */
+  get ports(): $kinds.Parts<RouteDomainSecurityNatRuleSourcePort>;
+}
+
+/**
+ * net/route-domain/security-nat-rules/source/addresses.
+ *
+ * Kind `net/route-domain/security-nat-rules/source/addresses`. Access: read.
+ */
+export class RouteDomainSecurityNatRuleSourceAddress extends $kinds.KindObject<
+  "net/route-domain/security-nat-rules/source/addresses"
+> {
+  static readonly KIND: "net/route-domain/security-nat-rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainSecurityNatRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/security-nat-rules/source/ports.
+ *
+ * Kind `net/route-domain/security-nat-rules/source/ports`. Access: read.
+ */
+export class RouteDomainSecurityNatRuleSourcePort extends $kinds.KindObject<
+  "net/route-domain/security-nat-rules/source/ports"
+> {
+  static readonly KIND: "net/route-domain/security-nat-rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainSecurityNatRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/route-domain/security-nat-rules/translation.
+ *
+ * Kind `net/route-domain/security-nat-rules/translation`. Access: read.
+ */
+export class RouteDomainSecurityNatRuleTranslation extends $kinds.KindObject<
+  "net/route-domain/security-nat-rules/translation"
+> {
+  static readonly KIND: "net/route-domain/security-nat-rules/translation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomainSecurityNatRule;
+  /** destination. */
+  get destination(): string | null;
+  /** source. */
+  get source(): string | null;
 }
 
 /**
@@ -1993,7 +3467,7 @@ export class RouterAdvertisementPrefix extends $kinds.KindObject<
 > {
   static readonly KIND: "net/router-advertisement/prefixes";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RouterAdvertisement;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -2053,7 +3527,7 @@ export class RoutingAccessListEntry extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/access-list/entries";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingAccessList;
   /** action. */
   get action(): $kinds.Word<"deny" | "permit"> | null;
@@ -2099,7 +3573,7 @@ export class RoutingAsPathEntry extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/as-path/entries";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingAsPath;
   /** action. */
   get action(): $kinds.Word<"deny" | "permit"> | null;
@@ -2149,7 +3623,7 @@ export class RoutingBfdMultihopPeer extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/bfd/multihop-peer";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingBfd;
   /** interval. Default: `50`. */
   get interval(): string | null;
@@ -2169,7 +3643,7 @@ export class RoutingBfdVlan extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/bfd/vlan";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingBfd;
   /** enabled. Default: `true`. */
   get enabled(): boolean | null;
@@ -2249,6 +3723,194 @@ export class RoutingBgp extends $kinds.KindObject<
   get updateDelay(): number | null;
   /** view. Default: `disabled`. */
   get viewValue(): boolean | null;
+  /** address-family. */
+  get addressFamily(): $kinds.Parts<RoutingBgpAddressFamily>;
+  /** bestpath. */
+  get bestpath(): RoutingBgpBestpath | null;
+  /** confederation. */
+  get confederation(): RoutingBgpConfederation | null;
+  /** dampening. */
+  get dampening(): RoutingBgpDampening | null;
+  /** graceful-restart. */
+  get gracefulRestart(): RoutingBgpGracefulRestart | null;
+  /** graceful-shutdown. */
+  get gracefulShutdown(): RoutingBgpGracefulShutdown | null;
+}
+
+/**
+ * net/routing/bgp/address-family.
+ *
+ * Kind `net/routing/bgp/address-family`. Access: read.
+ */
+export class RoutingBgpAddressFamily extends $kinds.KindObject<
+  "net/routing/bgp/address-family"
+> {
+  static readonly KIND: "net/routing/bgp/address-family";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgp;
+  /** auto-summary. Default: `disabled`. */
+  get autoSummary(): boolean | null;
+  /** network-synchronization. */
+  get networkSynchronization(): boolean | null;
+  /** aggregate-address. */
+  get aggregateAddress(): $kinds.Parts<RoutingBgpAddressFamilyAggregateAddress>;
+  /** distance. */
+  get distance(): RoutingBgpAddressFamilyDistance | null;
+  /** redistribute. */
+  get redistribute(): $kinds.Parts<RoutingBgpAddressFamilyRedistribute>;
+}
+
+/**
+ * net/routing/bgp/address-family/aggregate-address.
+ *
+ * Kind `net/routing/bgp/address-family/aggregate-address`. Access: read.
+ */
+export class RoutingBgpAddressFamilyAggregateAddress extends $kinds.KindObject<
+  "net/routing/bgp/address-family/aggregate-address"
+> {
+  static readonly KIND: "net/routing/bgp/address-family/aggregate-address";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpAddressFamily;
+  /** as-set. */
+  get asSet(): boolean | null;
+  /** summary-only. */
+  get summaryOnly(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/address-family/distance.
+ *
+ * Kind `net/routing/bgp/address-family/distance`. Access: read.
+ */
+export class RoutingBgpAddressFamilyDistance extends $kinds.KindObject<
+  "net/routing/bgp/address-family/distance"
+> {
+  static readonly KIND: "net/routing/bgp/address-family/distance";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpAddressFamily;
+  /** external. Default: `20`. */
+  get external(): number | null;
+  /** internal. Default: `200`. */
+  get internal(): number | null;
+  /** local. Default: `200`. */
+  get local(): number | null;
+}
+
+/**
+ * net/routing/bgp/address-family/redistribute.
+ *
+ * Kind `net/routing/bgp/address-family/redistribute`. Access: read.
+ */
+export class RoutingBgpAddressFamilyRedistribute extends $kinds.KindObject<
+  "net/routing/bgp/address-family/redistribute"
+> {
+  static readonly KIND: "net/routing/bgp/address-family/redistribute";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpAddressFamily;
+  /** route-map. */
+  get routeMap(): RoutingRouteMap | null;
+  /** The full path that `routeMap` gives, also if the load did not read the object. */
+  get routeMapName(): string | null;
+}
+
+/**
+ * net/routing/bgp/bestpath.
+ *
+ * Kind `net/routing/bgp/bestpath`. Access: read.
+ */
+export class RoutingBgpBestpath extends $kinds.KindObject<
+  "net/routing/bgp/bestpath"
+> {
+  static readonly KIND: "net/routing/bgp/bestpath";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgp;
+  /** as-path-ignore. */
+  get asPathIgnore(): boolean | null;
+  /** compare-confed-aspath. */
+  get compareConfedAspath(): boolean | null;
+  /** compare-originator-id. */
+  get compareOriginatorId(): boolean | null;
+  /** compare-routerid. */
+  get compareRouterid(): boolean | null;
+  /** tie-break-on-age. */
+  get tieBreakOnAge(): boolean | null;
+  /** med. */
+  get med(): RoutingBgpBestpathMed | null;
+}
+
+/**
+ * net/routing/bgp/bestpath/med.
+ *
+ * Kind `net/routing/bgp/bestpath/med`. Access: read.
+ */
+export class RoutingBgpBestpathMed extends $kinds.KindObject<
+  "net/routing/bgp/bestpath/med"
+> {
+  static readonly KIND: "net/routing/bgp/bestpath/med";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpBestpath;
+  /** confed. */
+  get confed(): boolean | null;
+  /** missing-as-worst. */
+  get missingAsWorst(): boolean | null;
+  /** remove-recv-med. */
+  get removeRecvMed(): boolean | null;
+  /** remove-send-med. */
+  get removeSendMed(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/confederation.
+ *
+ * Kind `net/routing/bgp/confederation`. Access: read.
+ */
+export class RoutingBgpConfederation extends $kinds.KindObject<
+  "net/routing/bgp/confederation"
+> {
+  static readonly KIND: "net/routing/bgp/confederation";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgp;
+  /** identifier. */
+  get identifier(): number | null;
+  /** peers. */
+  get peers(): readonly string[] | null;
+}
+
+/**
+ * net/routing/bgp/dampening.
+ *
+ * Kind `net/routing/bgp/dampening`. Access: read.
+ */
+export class RoutingBgpDampening extends $kinds.KindObject<
+  "net/routing/bgp/dampening"
+> {
+  static readonly KIND: "net/routing/bgp/dampening";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgp;
+  /** reachability-half-life. */
+  get reachabilityHalfLife(): number | null;
+  /** reuse. */
+  get reuse(): number | null;
+  /** route-map. */
+  get routeMap(): RoutingRouteMap | null;
+  /** The full path that `routeMap` gives, also if the load did not read the object. */
+  get routeMapName(): string | null;
+  /** state. */
+  get state(): boolean | null;
+  /** suppress. */
+  get suppress(): number | null;
+  /** suppress-max. */
+  get suppressMax(): number | null;
+  /** unreachability-half-life. */
+  get unreachabilityHalfLife(): number | null;
 }
 
 /**
@@ -2261,7 +3923,7 @@ export class RoutingBgpDistance extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/bgp/distance";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingBgp;
   /** access-list. */
   get accessList(): RoutingAccessList | null;
@@ -2269,6 +3931,46 @@ export class RoutingBgpDistance extends $kinds.KindObject<
   get accessListName(): string | null;
   /** distance. Default: `1`. */
   get distance(): number | null;
+}
+
+/**
+ * net/routing/bgp/graceful-restart.
+ *
+ * Kind `net/routing/bgp/graceful-restart`. Access: read.
+ */
+export class RoutingBgpGracefulRestart extends $kinds.KindObject<
+  "net/routing/bgp/graceful-restart"
+> {
+  static readonly KIND: "net/routing/bgp/graceful-restart";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgp;
+  /** graceful-reset. */
+  get gracefulReset(): boolean | null;
+  /** restart-time. */
+  get restartTime(): number | null;
+  /** stalepath-time. */
+  get stalepathTime(): number | null;
+}
+
+/**
+ * net/routing/bgp/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/graceful-shutdown`. Access: read.
+ */
+export class RoutingBgpGracefulShutdown extends $kinds.KindObject<
+  "net/routing/bgp/graceful-shutdown"
+> {
+  static readonly KIND: "net/routing/bgp/graceful-shutdown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgp;
+  /** capable. */
+  get capable(): boolean | null;
+  /** local-preference. */
+  get localPreference(): number | null;
+  /** mode. */
+  get mode(): boolean | null;
 }
 
 /**
@@ -2281,7 +3983,7 @@ export class RoutingBgpNeighbor extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/bgp/neighbor";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingBgp;
   /** advertisement-interval. */
   get advertisementInterval(): number | null;
@@ -2327,6 +4029,325 @@ export class RoutingBgpNeighbor extends $kinds.KindObject<
   get vlan(): Vlan | null;
   /** The full path that `vlan` gives, also if the load did not read the object. */
   get vlanName(): string | null;
+  /** address-family. */
+  get addressFamily(): $kinds.Parts<RoutingBgpNeighborAddressFamily>;
+  /** capability. */
+  get capability(): RoutingBgpNeighborCapability | null;
+  /** capability-negotiate. */
+  get capabilityNegotiate(): RoutingBgpNeighborCapabilityNegotiate | null;
+  /** graceful-shutdown. */
+  get gracefulShutdown(): RoutingBgpNeighborGracefulShutdown | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamily extends $kinds.KindObject<
+  "net/routing/bgp/neighbor/address-family"
+> {
+  static readonly KIND: "net/routing/bgp/neighbor/address-family";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighbor;
+  /** activate. Default: `enabled`. */
+  get activate(): boolean | null;
+  /** allow-as-in. */
+  get allowAsIn(): number | null;
+  /** as-override. */
+  get asOverride(): boolean | null;
+  /** next-hop-self. Default: `disabled`. */
+  get nextHopSelf(): boolean | null;
+  /** remove-private-as. */
+  get removePrivateAs(): boolean | null;
+  /** route-reflector-client. Default: `disabled`. */
+  get routeReflectorClient(): boolean | null;
+  /** route-server-client. Default: `disabled`. */
+  get routeServerClient(): boolean | null;
+  /** send-community. */
+  get sendCommunity(): $kinds.Word<"both" | "extended" | "standard"> | null;
+  /** soft-reconfiguration-inbound. Default: `disabled`. */
+  get softReconfigurationInbound(): boolean | null;
+  /** unsuppress-map. */
+  get unsuppressMap(): RoutingRouteMap | null;
+  /** The full path that `unsuppressMap` gives, also if the load did not read the object. */
+  get unsuppressMapName(): string | null;
+  /** weight. */
+  get weight(): number | null;
+  /** attribute-unchanged. */
+  get attributeUnchanged():
+    | RoutingBgpNeighborAddressFamilyAttributeUnchanged
+    | null;
+  /** capability. */
+  get capability(): RoutingBgpNeighborAddressFamilyCapability | null;
+  /** default-originate. */
+  get defaultOriginate():
+    | RoutingBgpNeighborAddressFamilyDefaultOriginate
+    | null;
+  /** distribute-list. */
+  get distributeList(): RoutingBgpNeighborAddressFamilyDistributeList | null;
+  /** filter-list. */
+  get filterList(): RoutingBgpNeighborAddressFamilyFilterList | null;
+  /** maximum-prefix. */
+  get maximumPrefix(): RoutingBgpNeighborAddressFamilyMaximumPrefix | null;
+  /** prefix-list. */
+  get prefixList(): RoutingBgpNeighborAddressFamilyPrefixList | null;
+  /** route-map. */
+  get routeMap(): RoutingBgpNeighborAddressFamilyRouteMap | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/attribute-unchanged.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/attribute-unchanged`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyAttributeUnchanged
+  extends $kinds.KindObject<
+    "net/routing/bgp/neighbor/address-family/attribute-unchanged"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/neighbor/address-family/attribute-unchanged";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamily;
+  /** as-path. */
+  get asPath(): boolean | null;
+  /** med. */
+  get med(): boolean | null;
+  /** next-hop. */
+  get nextHop(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/capability.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/capability`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyCapability
+  extends $kinds.KindObject<
+    "net/routing/bgp/neighbor/address-family/capability"
+  > {
+  static readonly KIND: "net/routing/bgp/neighbor/address-family/capability";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamily;
+  /** graceful-restart. Default: `enabled`. */
+  get gracefulRestart(): boolean | null;
+  /** orf. */
+  get orf(): RoutingBgpNeighborAddressFamilyCapabilityOrf | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/capability/orf.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/capability/orf`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyCapabilityOrf
+  extends $kinds.KindObject<
+    "net/routing/bgp/neighbor/address-family/capability/orf"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/neighbor/address-family/capability/orf";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamilyCapability;
+  /** prefix-list. Default: `disabled`. */
+  get prefixList():
+    | $kinds.Word<"both" | "disabled" | "receive" | "send">
+    | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/default-originate.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/default-originate`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyDefaultOriginate
+  extends $kinds.KindObject<
+    "net/routing/bgp/neighbor/address-family/default-originate"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/neighbor/address-family/default-originate";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamily;
+  /** route-map. */
+  get routeMap(): RoutingRouteMap | null;
+  /** The full path that `routeMap` gives, also if the load did not read the object. */
+  get routeMapName(): string | null;
+  /** state. Default: `disabled`. */
+  get state(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/distribute-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/distribute-list`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyDistributeList
+  extends $kinds.KindObject<
+    "net/routing/bgp/neighbor/address-family/distribute-list"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/neighbor/address-family/distribute-list";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamily;
+  /** in. */
+  get in(): RoutingAccessList | null;
+  /** The full path that `in` gives, also if the load did not read the object. */
+  get inName(): string | null;
+  /** out. */
+  get out(): RoutingAccessList | null;
+  /** The full path that `out` gives, also if the load did not read the object. */
+  get outName(): string | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/filter-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/filter-list`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyFilterList
+  extends $kinds.KindObject<
+    "net/routing/bgp/neighbor/address-family/filter-list"
+  > {
+  static readonly KIND: "net/routing/bgp/neighbor/address-family/filter-list";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamily;
+  /** in. */
+  get in(): RoutingAccessList | null;
+  /** The full path that `in` gives, also if the load did not read the object. */
+  get inName(): string | null;
+  /** out. */
+  get out(): RoutingAccessList | null;
+  /** The full path that `out` gives, also if the load did not read the object. */
+  get outName(): string | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/maximum-prefix.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/maximum-prefix`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyMaximumPrefix
+  extends $kinds.KindObject<
+    "net/routing/bgp/neighbor/address-family/maximum-prefix"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/neighbor/address-family/maximum-prefix";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamily;
+  /** threshold. Default: `1`. */
+  get threshold(): number | null;
+  /** value. Default: `0`. */
+  get value(): number | null;
+  /** warning-only. Default: `enabled`. */
+  get warningOnly(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/prefix-list.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/prefix-list`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyPrefixList
+  extends $kinds.KindObject<
+    "net/routing/bgp/neighbor/address-family/prefix-list"
+  > {
+  static readonly KIND: "net/routing/bgp/neighbor/address-family/prefix-list";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamily;
+  /** in. */
+  get in(): RoutingPrefixList | null;
+  /** The full path that `in` gives, also if the load did not read the object. */
+  get inName(): string | null;
+  /** out. */
+  get out(): RoutingPrefixList | null;
+  /** The full path that `out` gives, also if the load did not read the object. */
+  get outName(): string | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/address-family/route-map.
+ *
+ * Kind `net/routing/bgp/neighbor/address-family/route-map`. Access: read.
+ */
+export class RoutingBgpNeighborAddressFamilyRouteMap extends $kinds.KindObject<
+  "net/routing/bgp/neighbor/address-family/route-map"
+> {
+  static readonly KIND: "net/routing/bgp/neighbor/address-family/route-map";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighborAddressFamily;
+  /** in. */
+  get in(): RoutingRouteMap | null;
+  /** The full path that `in` gives, also if the load did not read the object. */
+  get inName(): string | null;
+  /** out. */
+  get out(): RoutingRouteMap | null;
+  /** The full path that `out` gives, also if the load did not read the object. */
+  get outName(): string | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/capability.
+ *
+ * Kind `net/routing/bgp/neighbor/capability`. Access: read.
+ */
+export class RoutingBgpNeighborCapability extends $kinds.KindObject<
+  "net/routing/bgp/neighbor/capability"
+> {
+  static readonly KIND: "net/routing/bgp/neighbor/capability";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighbor;
+  /** dynamic. */
+  get dynamic(): boolean | null;
+  /** route-refresh. */
+  get routeRefresh(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/capability-negotiate.
+ *
+ * Kind `net/routing/bgp/neighbor/capability-negotiate`. Access: read.
+ */
+export class RoutingBgpNeighborCapabilityNegotiate extends $kinds.KindObject<
+  "net/routing/bgp/neighbor/capability-negotiate"
+> {
+  static readonly KIND: "net/routing/bgp/neighbor/capability-negotiate";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighbor;
+  /** override. */
+  get override(): boolean | null;
+  /** state. */
+  get state(): boolean | null;
+  /** strict-match. */
+  get strictMatch(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/neighbor/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/neighbor/graceful-shutdown`. Access: read.
+ */
+export class RoutingBgpNeighborGracefulShutdown extends $kinds.KindObject<
+  "net/routing/bgp/neighbor/graceful-shutdown"
+> {
+  static readonly KIND: "net/routing/bgp/neighbor/graceful-shutdown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpNeighbor;
+  /** mode. */
+  get mode(): boolean | null;
+  /** timer. */
+  get timer(): number | null;
 }
 
 /**
@@ -2339,7 +4360,7 @@ export class RoutingBgpNetwork extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/bgp/network";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingBgp;
   /** backdoor. */
   get backdoor(): boolean | null;
@@ -2359,7 +4380,7 @@ export class RoutingBgpPeerGroup extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/bgp/peer-group";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingBgp;
   /** advertisement-interval. */
   get advertisementInterval(): number | null;
@@ -2399,6 +4420,325 @@ export class RoutingBgpPeerGroup extends $kinds.KindObject<
   get updateSource(): string | null;
   /** version. Default: `4`. */
   get version(): number | null;
+  /** address-family. */
+  get addressFamily(): $kinds.Parts<RoutingBgpPeerGroupAddressFamily>;
+  /** capability. */
+  get capability(): RoutingBgpPeerGroupCapability | null;
+  /** capability-negotiate. */
+  get capabilityNegotiate(): RoutingBgpPeerGroupCapabilityNegotiate | null;
+  /** graceful-shutdown. */
+  get gracefulShutdown(): RoutingBgpPeerGroupGracefulShutdown | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamily extends $kinds.KindObject<
+  "net/routing/bgp/peer-group/address-family"
+> {
+  static readonly KIND: "net/routing/bgp/peer-group/address-family";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroup;
+  /** activate. Default: `enabled`. */
+  get activate(): boolean | null;
+  /** allow-as-in. */
+  get allowAsIn(): number | null;
+  /** as-override. */
+  get asOverride(): boolean | null;
+  /** next-hop-self. Default: `disabled`. */
+  get nextHopSelf(): boolean | null;
+  /** remove-private-as. */
+  get removePrivateAs(): boolean | null;
+  /** route-reflector-client. Default: `disabled`. */
+  get routeReflectorClient(): boolean | null;
+  /** route-server-client. Default: `disabled`. */
+  get routeServerClient(): boolean | null;
+  /** send-community. */
+  get sendCommunity(): $kinds.Word<"both" | "extended" | "standard"> | null;
+  /** soft-reconfiguration-inbound. Default: `disabled`. */
+  get softReconfigurationInbound(): boolean | null;
+  /** unsuppress-map. */
+  get unsuppressMap(): RoutingRouteMap | null;
+  /** The full path that `unsuppressMap` gives, also if the load did not read the object. */
+  get unsuppressMapName(): string | null;
+  /** weight. */
+  get weight(): number | null;
+  /** attribute-unchanged. */
+  get attributeUnchanged():
+    | RoutingBgpPeerGroupAddressFamilyAttributeUnchanged
+    | null;
+  /** capability. */
+  get capability(): RoutingBgpPeerGroupAddressFamilyCapability | null;
+  /** default-originate. */
+  get defaultOriginate():
+    | RoutingBgpPeerGroupAddressFamilyDefaultOriginate
+    | null;
+  /** distribute-list. */
+  get distributeList(): RoutingBgpPeerGroupAddressFamilyDistributeList | null;
+  /** filter-list. */
+  get filterList(): RoutingBgpPeerGroupAddressFamilyFilterList | null;
+  /** maximum-prefix. */
+  get maximumPrefix(): RoutingBgpPeerGroupAddressFamilyMaximumPrefix | null;
+  /** prefix-list. */
+  get prefixList(): RoutingBgpPeerGroupAddressFamilyPrefixList | null;
+  /** route-map. */
+  get routeMap(): RoutingBgpPeerGroupAddressFamilyRouteMap | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/attribute-unchanged.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/attribute-unchanged`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyAttributeUnchanged
+  extends $kinds.KindObject<
+    "net/routing/bgp/peer-group/address-family/attribute-unchanged"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/peer-group/address-family/attribute-unchanged";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamily;
+  /** as-path. */
+  get asPath(): boolean | null;
+  /** med. */
+  get med(): boolean | null;
+  /** next-hop. */
+  get nextHop(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/capability.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/capability`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyCapability
+  extends $kinds.KindObject<
+    "net/routing/bgp/peer-group/address-family/capability"
+  > {
+  static readonly KIND: "net/routing/bgp/peer-group/address-family/capability";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamily;
+  /** graceful-restart. Default: `enabled`. */
+  get gracefulRestart(): boolean | null;
+  /** orf. */
+  get orf(): RoutingBgpPeerGroupAddressFamilyCapabilityOrf | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/capability/orf.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/capability/orf`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyCapabilityOrf
+  extends $kinds.KindObject<
+    "net/routing/bgp/peer-group/address-family/capability/orf"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/peer-group/address-family/capability/orf";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamilyCapability;
+  /** prefix-list. Default: `disabled`. */
+  get prefixList():
+    | $kinds.Word<"both" | "disabled" | "receive" | "send">
+    | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/default-originate.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/default-originate`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyDefaultOriginate
+  extends $kinds.KindObject<
+    "net/routing/bgp/peer-group/address-family/default-originate"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/peer-group/address-family/default-originate";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamily;
+  /** route-map. */
+  get routeMap(): RoutingRouteMap | null;
+  /** The full path that `routeMap` gives, also if the load did not read the object. */
+  get routeMapName(): string | null;
+  /** state. Default: `disabled`. */
+  get state(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/distribute-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/distribute-list`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyDistributeList
+  extends $kinds.KindObject<
+    "net/routing/bgp/peer-group/address-family/distribute-list"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/peer-group/address-family/distribute-list";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamily;
+  /** in. */
+  get in(): RoutingAccessList | null;
+  /** The full path that `in` gives, also if the load did not read the object. */
+  get inName(): string | null;
+  /** out. */
+  get out(): RoutingAccessList | null;
+  /** The full path that `out` gives, also if the load did not read the object. */
+  get outName(): string | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/filter-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/filter-list`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyFilterList
+  extends $kinds.KindObject<
+    "net/routing/bgp/peer-group/address-family/filter-list"
+  > {
+  static readonly KIND: "net/routing/bgp/peer-group/address-family/filter-list";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamily;
+  /** in. */
+  get in(): RoutingAccessList | null;
+  /** The full path that `in` gives, also if the load did not read the object. */
+  get inName(): string | null;
+  /** out. */
+  get out(): RoutingAccessList | null;
+  /** The full path that `out` gives, also if the load did not read the object. */
+  get outName(): string | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/maximum-prefix.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/maximum-prefix`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyMaximumPrefix
+  extends $kinds.KindObject<
+    "net/routing/bgp/peer-group/address-family/maximum-prefix"
+  > {
+  static readonly KIND:
+    "net/routing/bgp/peer-group/address-family/maximum-prefix";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamily;
+  /** threshold. Default: `1`. */
+  get threshold(): number | null;
+  /** value. Default: `0`. */
+  get value(): number | null;
+  /** warning-only. Default: `enabled`. */
+  get warningOnly(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/prefix-list.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/prefix-list`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyPrefixList
+  extends $kinds.KindObject<
+    "net/routing/bgp/peer-group/address-family/prefix-list"
+  > {
+  static readonly KIND: "net/routing/bgp/peer-group/address-family/prefix-list";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamily;
+  /** in. */
+  get in(): RoutingPrefixList | null;
+  /** The full path that `in` gives, also if the load did not read the object. */
+  get inName(): string | null;
+  /** out. */
+  get out(): RoutingPrefixList | null;
+  /** The full path that `out` gives, also if the load did not read the object. */
+  get outName(): string | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/address-family/route-map.
+ *
+ * Kind `net/routing/bgp/peer-group/address-family/route-map`. Access: read.
+ */
+export class RoutingBgpPeerGroupAddressFamilyRouteMap extends $kinds.KindObject<
+  "net/routing/bgp/peer-group/address-family/route-map"
+> {
+  static readonly KIND: "net/routing/bgp/peer-group/address-family/route-map";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroupAddressFamily;
+  /** in. */
+  get in(): RoutingRouteMap | null;
+  /** The full path that `in` gives, also if the load did not read the object. */
+  get inName(): string | null;
+  /** out. */
+  get out(): RoutingRouteMap | null;
+  /** The full path that `out` gives, also if the load did not read the object. */
+  get outName(): string | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/capability.
+ *
+ * Kind `net/routing/bgp/peer-group/capability`. Access: read.
+ */
+export class RoutingBgpPeerGroupCapability extends $kinds.KindObject<
+  "net/routing/bgp/peer-group/capability"
+> {
+  static readonly KIND: "net/routing/bgp/peer-group/capability";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroup;
+  /** dynamic. Default: `disabled`. */
+  get dynamic(): boolean | null;
+  /** route-refresh. Default: `enabled`. */
+  get routeRefresh(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/capability-negotiate.
+ *
+ * Kind `net/routing/bgp/peer-group/capability-negotiate`. Access: read.
+ */
+export class RoutingBgpPeerGroupCapabilityNegotiate extends $kinds.KindObject<
+  "net/routing/bgp/peer-group/capability-negotiate"
+> {
+  static readonly KIND: "net/routing/bgp/peer-group/capability-negotiate";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroup;
+  /** override. Default: `disabled`. */
+  get override(): boolean | null;
+  /** state. Default: `enabled`. */
+  get state(): boolean | null;
+  /** strict-match. Default: `disabled`. */
+  get strictMatch(): boolean | null;
+}
+
+/**
+ * net/routing/bgp/peer-group/graceful-shutdown.
+ *
+ * Kind `net/routing/bgp/peer-group/graceful-shutdown`. Access: read.
+ */
+export class RoutingBgpPeerGroupGracefulShutdown extends $kinds.KindObject<
+  "net/routing/bgp/peer-group/graceful-shutdown"
+> {
+  static readonly KIND: "net/routing/bgp/peer-group/graceful-shutdown";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingBgpPeerGroup;
+  /** mode. Default: `disabled`. */
+  get mode(): boolean | null;
+  /** timer. Default: `60`. */
+  get timer(): number | null;
 }
 
 /**
@@ -2437,7 +4777,7 @@ export class RoutingCommunityListEntry extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/community-list/entries";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingCommunityList;
   /** action. */
   get action(): $kinds.Word<"deny" | "permit"> | null;
@@ -2541,7 +4881,7 @@ export class RoutingExtcommunityListEntry extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/extcommunity-list/entries";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingExtcommunityList;
   /** action. */
   get action(): $kinds.Word<"deny" | "permit"> | null;
@@ -2587,7 +4927,7 @@ export class RoutingPrefixListEntry extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/prefix-list/entries";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingPrefixList;
   /** action. */
   get action(): $kinds.Word<"deny" | "permit"> | null;
@@ -2629,6 +4969,66 @@ export class RoutingProfileBgp extends $kinds.KindObject<
   get extendedAsnCap(): boolean | null;
   /** router-id. */
   get routerId(): $kinds.Word<"any6"> | null;
+  /** max-paths. */
+  get maxPaths(): RoutingProfileBgpMaxPaths | null;
+  /** nexthop-trigger. */
+  get nexthopTrigger(): RoutingProfileBgpNexthopTrigger | null;
+  /** rfc1771. */
+  get rfc1771(): RoutingProfileBgpRfc1771 | null;
+}
+
+/**
+ * net/routing/profile/bgp/max-paths.
+ *
+ * Kind `net/routing/profile/bgp/max-paths`. Access: read.
+ */
+export class RoutingProfileBgpMaxPaths extends $kinds.KindObject<
+  "net/routing/profile/bgp/max-paths"
+> {
+  static readonly KIND: "net/routing/profile/bgp/max-paths";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingProfileBgp;
+  /** ebgp. */
+  get ebgp(): number | null;
+  /** ibgp. */
+  get ibgp(): number | null;
+}
+
+/**
+ * net/routing/profile/bgp/nexthop-trigger.
+ *
+ * Kind `net/routing/profile/bgp/nexthop-trigger`. Access: read.
+ */
+export class RoutingProfileBgpNexthopTrigger extends $kinds.KindObject<
+  "net/routing/profile/bgp/nexthop-trigger"
+> {
+  static readonly KIND: "net/routing/profile/bgp/nexthop-trigger";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingProfileBgp;
+  /** delay. */
+  get delay(): number | null;
+  /** state. */
+  get state(): boolean | null;
+}
+
+/**
+ * net/routing/profile/bgp/rfc1771.
+ *
+ * Kind `net/routing/profile/bgp/rfc1771`. Access: read.
+ */
+export class RoutingProfileBgpRfc1771 extends $kinds.KindObject<
+  "net/routing/profile/bgp/rfc1771"
+> {
+  static readonly KIND: "net/routing/profile/bgp/rfc1771";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingProfileBgp;
+  /** path-select. */
+  get pathSelect(): boolean | null;
+  /** strict. */
+  get strict(): boolean | null;
 }
 
 /**
@@ -2665,10 +5065,468 @@ export class RoutingRouteMapEntry extends $kinds.KindObject<
 > {
   static readonly KIND: "net/routing/route-map/entries";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): RoutingRouteMap;
   /** action. */
   get action(): $kinds.Word<"deny" | "permit"> | null;
+  /** match. */
+  get match(): RoutingRouteMapEntryMatch | null;
+  /** set. */
+  get set(): RoutingRouteMapEntrySet | null;
+}
+
+/**
+ * net/routing/route-map/entries/match.
+ *
+ * Kind `net/routing/route-map/entries/match`. Access: read.
+ */
+export class RoutingRouteMapEntryMatch extends $kinds.KindObject<
+  "net/routing/route-map/entries/match"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntry;
+  /** as-path. */
+  get asPath(): RoutingAsPath | null;
+  /** The full path that `asPath` gives, also if the load did not read the object. */
+  get asPathName(): string | null;
+  /** metric. Default: `unset`. */
+  get metric(): number | "unset" | null;
+  /** origin. */
+  get origin(): $kinds.Word<"egp" | "igp" | "incomplete"> | null;
+  /** route-type. */
+  get routeType(): $kinds.Word<"external-type-1" | "external-type-2"> | null;
+  /** tag. Default: `unset`. */
+  get tag(): number | "unset" | null;
+  /** vlan. */
+  get vlan(): TunnelsTunnel | Vlan | VlanGroup | null;
+  /** The full path that `vlan` gives, also if the load did not read the object. */
+  get vlanName(): string | null;
+  /** community. */
+  get community(): RoutingRouteMapEntryMatchCommunity | null;
+  /** extcommunity. */
+  get extcommunity(): RoutingRouteMapEntryMatchExtcommunity | null;
+  /** ipv4. */
+  get ipv4(): RoutingRouteMapEntryMatchIpv4 | null;
+  /** ipv6. */
+  get ipv6(): RoutingRouteMapEntryMatchIpv6 | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/community.
+ *
+ * Kind `net/routing/route-map/entries/match/community`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchCommunity extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/community"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/community";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatch;
+  /** exact-match. */
+  get exactMatch(): $kinds.Word<"false" | "true" | "unset"> | null;
+  /** list. */
+  get list(): RoutingCommunityList | null;
+  /** The full path that `list` gives, also if the load did not read the object. */
+  get listName(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/extcommunity.
+ *
+ * Kind `net/routing/route-map/entries/match/extcommunity`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchExtcommunity extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/extcommunity"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/extcommunity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatch;
+  /** exact-match. */
+  get exactMatch(): $kinds.Word<"false" | "true" | "unset"> | null;
+  /** list. */
+  get list(): RoutingExtcommunityList | null;
+  /** The full path that `list` gives, also if the load did not read the object. */
+  get listName(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/ipv4.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchIpv4 extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/ipv4"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/ipv4";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatch;
+  /** address. */
+  get address(): RoutingRouteMapEntryMatchIpv4Address | null;
+  /** next-hop. */
+  get nextHop(): RoutingRouteMapEntryMatchIpv4NextHop | null;
+  /** peer. */
+  get peer(): RoutingRouteMapEntryMatchIpv4Peer | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/ipv4/address.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/address`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchIpv4Address extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/ipv4/address"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/ipv4/address";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatchIpv4;
+  /** access-list. */
+  get accessList(): RoutingAccessList | null;
+  /** The full path that `accessList` gives, also if the load did not read the object. */
+  get accessListName(): string | null;
+  /** prefix-list. */
+  get prefixList(): RoutingPrefixList | null;
+  /** The full path that `prefixList` gives, also if the load did not read the object. */
+  get prefixListName(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/ipv4/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/next-hop`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchIpv4NextHop extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/ipv4/next-hop"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/ipv4/next-hop";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatchIpv4;
+  /** access-list. */
+  get accessList(): RoutingAccessList | null;
+  /** The full path that `accessList` gives, also if the load did not read the object. */
+  get accessListName(): string | null;
+  /** prefix-list. */
+  get prefixList(): RoutingPrefixList | null;
+  /** The full path that `prefixList` gives, also if the load did not read the object. */
+  get prefixListName(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/ipv4/peer.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv4/peer`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchIpv4Peer extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/ipv4/peer"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/ipv4/peer";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatchIpv4;
+  /** access-list. */
+  get accessList(): RoutingAccessList | null;
+  /** The full path that `accessList` gives, also if the load did not read the object. */
+  get accessListName(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/ipv6.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchIpv6 extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/ipv6"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/ipv6";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatch;
+  /** address. */
+  get address(): RoutingRouteMapEntryMatchIpv6Address | null;
+  /** next-hop. */
+  get nextHop(): RoutingRouteMapEntryMatchIpv6NextHop | null;
+  /** peer. */
+  get peer(): RoutingRouteMapEntryMatchIpv6Peer | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/ipv6/address.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/address`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchIpv6Address extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/ipv6/address"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/ipv6/address";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatchIpv6;
+  /** access-list. */
+  get accessList(): RoutingAccessList | null;
+  /** The full path that `accessList` gives, also if the load did not read the object. */
+  get accessListName(): string | null;
+  /** prefix-list. */
+  get prefixList(): RoutingPrefixList | null;
+  /** The full path that `prefixList` gives, also if the load did not read the object. */
+  get prefixListName(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/ipv6/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/next-hop`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchIpv6NextHop extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/ipv6/next-hop"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/ipv6/next-hop";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatchIpv6;
+  /** access-list. */
+  get accessList(): RoutingAccessList | null;
+  /** The full path that `accessList` gives, also if the load did not read the object. */
+  get accessListName(): string | null;
+  /** prefix-list. */
+  get prefixList(): RoutingPrefixList | null;
+  /** The full path that `prefixList` gives, also if the load did not read the object. */
+  get prefixListName(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/match/ipv6/peer.
+ *
+ * Kind `net/routing/route-map/entries/match/ipv6/peer`. Access: read.
+ */
+export class RoutingRouteMapEntryMatchIpv6Peer extends $kinds.KindObject<
+  "net/routing/route-map/entries/match/ipv6/peer"
+> {
+  static readonly KIND: "net/routing/route-map/entries/match/ipv6/peer";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntryMatchIpv6;
+  /** access-list. */
+  get accessList(): RoutingAccessList | null;
+  /** The full path that `accessList` gives, also if the load did not read the object. */
+  get accessListName(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/set.
+ *
+ * Kind `net/routing/route-map/entries/set`. Access: read.
+ */
+export class RoutingRouteMapEntrySet extends $kinds.KindObject<
+  "net/routing/route-map/entries/set"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntry;
+  /** as-path-prepend. */
+  get asPathPrepend(): number | null;
+  /** atomic-aggregate. Default: `unset`. */
+  get atomicAggregate(): $kinds.Word<"false" | "true" | "unset"> | null;
+  /** level. */
+  get level(): $kinds.Word<"level-1" | "level-1-2" | "level-2"> | null;
+  /** local-preference. Default: `unset`. */
+  get localPreference(): number | "unset" | null;
+  /** origin. */
+  get origin(): $kinds.Word<"egp" | "igp" | "incomplete"> | null;
+  /** originator-id. */
+  get originatorId(): string | null;
+  /** tag. Default: `unset`. */
+  get tag(): number | "unset" | null;
+  /** weight. Default: `unset`. */
+  get weight(): number | "unset" | null;
+  /** aggregator. */
+  get aggregator(): RoutingRouteMapEntrySetAggregator | null;
+  /** community. */
+  get community(): RoutingRouteMapEntrySetCommunity | null;
+  /** dampening. */
+  get dampening(): RoutingRouteMapEntrySetDampening | null;
+  /** extcommunity. */
+  get extcommunity(): RoutingRouteMapEntrySetExtcommunity | null;
+  /** ip. */
+  get ip(): RoutingRouteMapEntrySetIp | null;
+  /** ipv6. */
+  get ipv6(): RoutingRouteMapEntrySetIpv6 | null;
+  /** metric. */
+  get metric(): RoutingRouteMapEntrySetMetric | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/aggregator.
+ *
+ * Kind `net/routing/route-map/entries/set/aggregator`. Access: read.
+ */
+export class RoutingRouteMapEntrySetAggregator extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/aggregator"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/aggregator";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySet;
+  /** address. */
+  get address(): string | null;
+  /** as. Default: `unset`. */
+  get as(): number | "unset" | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/community.
+ *
+ * Kind `net/routing/route-map/entries/set/community`. Access: read.
+ */
+export class RoutingRouteMapEntrySetCommunity extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/community"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/community";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySet;
+  /** additive. */
+  get additive(): $kinds.Word<"false" | "true" | "unset"> | null;
+  /** exact-set. */
+  get exactSet(): $kinds.Word<"false" | "true" | "unset"> | null;
+  /** list. */
+  get list(): RoutingCommunityList | null;
+  /** The full path that `list` gives, also if the load did not read the object. */
+  get listName(): string | null;
+  /** value. */
+  get value(): readonly string[] | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/dampening.
+ *
+ * Kind `net/routing/route-map/entries/set/dampening`. Access: read.
+ */
+export class RoutingRouteMapEntrySetDampening extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/dampening"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/dampening";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySet;
+  /** reachability-half-life. Default: `15`. */
+  get reachabilityHalfLife(): number | null;
+  /** reuse. Default: `750`. */
+  get reuse(): number | null;
+  /** suppress. Default: `2000`. */
+  get suppress(): number | null;
+  /** suppress-max. Default: `60`. */
+  get suppressMax(): number | null;
+  /** unreachability-half-life. Default: `1`. */
+  get unreachabilityHalfLife(): number | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/extcommunity.
+ *
+ * Kind `net/routing/route-map/entries/set/extcommunity`. Access: read.
+ */
+export class RoutingRouteMapEntrySetExtcommunity extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/extcommunity"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/extcommunity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySet;
+  /** rt. */
+  get rt(): readonly string[] | null;
+  /** soo. */
+  get soo(): readonly string[] | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/ip.
+ *
+ * Kind `net/routing/route-map/entries/set/ip`. Access: read.
+ */
+export class RoutingRouteMapEntrySetIp extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/ip"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/ip";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySet;
+  /** next-hop. */
+  get nextHop(): RoutingRouteMapEntrySetIpNextHop | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/ip/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/set/ip/next-hop`. Access: read.
+ */
+export class RoutingRouteMapEntrySetIpNextHop extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/ip/next-hop"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/ip/next-hop";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySetIp;
+  /** address. Default: `255.255.255.255`. */
+  get address(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/ipv6.
+ *
+ * Kind `net/routing/route-map/entries/set/ipv6`. Access: read.
+ */
+export class RoutingRouteMapEntrySetIpv6 extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/ipv6"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/ipv6";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySet;
+  /** next-hop. */
+  get nextHop(): RoutingRouteMapEntrySetIpv6NextHop | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/ipv6/next-hop.
+ *
+ * Kind `net/routing/route-map/entries/set/ipv6/next-hop`. Access: read.
+ */
+export class RoutingRouteMapEntrySetIpv6NextHop extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/ipv6/next-hop"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/ipv6/next-hop";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySetIpv6;
+  /** address. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+  get address(): string | null;
+  /** local. Default: `ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff`. */
+  get local(): string | null;
+}
+
+/**
+ * net/routing/route-map/entries/set/metric.
+ *
+ * Kind `net/routing/route-map/entries/set/metric`. Access: read.
+ */
+export class RoutingRouteMapEntrySetMetric extends $kinds.KindObject<
+  "net/routing/route-map/entries/set/metric"
+> {
+  static readonly KIND: "net/routing/route-map/entries/set/metric";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RoutingRouteMapEntrySet;
+  /** type. */
+  get type(): $kinds.Word<"external" | "internal" | "type-1" | "type-2"> | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -2799,6 +5657,337 @@ export class SelfFwActive extends $kinds.KindObject<
   get status(): string | null;
   /** virtual-server. */
   get virtualServer(): string | null;
+  /** destination. */
+  get destination(): SelfFwActiveDestination | null;
+  /** source. */
+  get source(): SelfFwActiveSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<SelfFwActiveIcmp>;
+}
+
+/**
+ * net/self/fw-active/destination.
+ *
+ * Kind `net/self/fw-active/destination`. Access: read.
+ */
+export class SelfFwActiveDestination extends $kinds.KindObject<
+  "net/self/fw-active/destination"
+> {
+  static readonly KIND: "net/self/fw-active/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActive;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<SelfFwActiveDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<SelfFwActiveDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<SelfFwActiveDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<SelfFwActiveDestinationPort>;
+}
+
+/**
+ * net/self/fw-active/destination/addresses.
+ *
+ * Kind `net/self/fw-active/destination/addresses`. Access: read.
+ */
+export class SelfFwActiveDestinationAddress extends $kinds.KindObject<
+  "net/self/fw-active/destination/addresses"
+> {
+  static readonly KIND: "net/self/fw-active/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/destination/fqdns.
+ *
+ * Kind `net/self/fw-active/destination/fqdns`. Access: read.
+ */
+export class SelfFwActiveDestinationFqdns extends $kinds.KindObject<
+  "net/self/fw-active/destination/fqdns"
+> {
+  static readonly KIND: "net/self/fw-active/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/destination/geo.
+ *
+ * Kind `net/self/fw-active/destination/geo`. Access: read.
+ */
+export class SelfFwActiveDestinationGeo extends $kinds.KindObject<
+  "net/self/fw-active/destination/geo"
+> {
+  static readonly KIND: "net/self/fw-active/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/destination/ports.
+ *
+ * Kind `net/self/fw-active/destination/ports`. Access: read.
+ */
+export class SelfFwActiveDestinationPort extends $kinds.KindObject<
+  "net/self/fw-active/destination/ports"
+> {
+  static readonly KIND: "net/self/fw-active/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/icmp.
+ *
+ * Kind `net/self/fw-active/icmp`. Access: read.
+ */
+export class SelfFwActiveIcmp extends $kinds.KindObject<
+  "net/self/fw-active/icmp"
+> {
+  static readonly KIND: "net/self/fw-active/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActive;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/source.
+ *
+ * Kind `net/self/fw-active/source`. Access: read.
+ */
+export class SelfFwActiveSource extends $kinds.KindObject<
+  "net/self/fw-active/source"
+> {
+  static readonly KIND: "net/self/fw-active/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActive;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<TunnelsTunnel | Vlan | VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<SelfFwActiveSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<SelfFwActiveSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<SelfFwActiveSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<SelfFwActiveSourcePort>;
+  /** identity. */
+  get identity(): SelfFwActiveSourceIdentity | null;
+}
+
+/**
+ * net/self/fw-active/source/addresses.
+ *
+ * Kind `net/self/fw-active/source/addresses`. Access: read.
+ */
+export class SelfFwActiveSourceAddress extends $kinds.KindObject<
+  "net/self/fw-active/source/addresses"
+> {
+  static readonly KIND: "net/self/fw-active/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/source/fqdns.
+ *
+ * Kind `net/self/fw-active/source/fqdns`. Access: read.
+ */
+export class SelfFwActiveSourceFqdns extends $kinds.KindObject<
+  "net/self/fw-active/source/fqdns"
+> {
+  static readonly KIND: "net/self/fw-active/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/source/geo.
+ *
+ * Kind `net/self/fw-active/source/geo`. Access: read.
+ */
+export class SelfFwActiveSourceGeo extends $kinds.KindObject<
+  "net/self/fw-active/source/geo"
+> {
+  static readonly KIND: "net/self/fw-active/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/source/identity.
+ *
+ * Kind `net/self/fw-active/source/identity`. Access: read.
+ */
+export class SelfFwActiveSourceIdentity extends $kinds.KindObject<
+  "net/self/fw-active/source/identity"
+> {
+  static readonly KIND: "net/self/fw-active/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    SelfFwActiveSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<SelfFwActiveSourceIdentitySubscriber>;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<SelfFwActiveSourceIdentityUserGroup>;
+  /** users. */
+  get users(): $kinds.Parts<SelfFwActiveSourceIdentityUser>;
+}
+
+/**
+ * net/self/fw-active/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-active/source/identity/subscriber-groups`. Access: read.
+ */
+export class SelfFwActiveSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "net/self/fw-active/source/identity/subscriber-groups"
+  > {
+  static readonly KIND: "net/self/fw-active/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-active/source/identity/subscribers`. Access: read.
+ */
+export class SelfFwActiveSourceIdentitySubscriber extends $kinds.KindObject<
+  "net/self/fw-active/source/identity/subscribers"
+> {
+  static readonly KIND: "net/self/fw-active/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-active/source/identity/user-groups`. Access: read.
+ */
+export class SelfFwActiveSourceIdentityUserGroup extends $kinds.KindObject<
+  "net/self/fw-active/source/identity/user-groups"
+> {
+  static readonly KIND: "net/self/fw-active/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/source/identity/users.
+ *
+ * Kind `net/self/fw-active/source/identity/users`. Access: read.
+ */
+export class SelfFwActiveSourceIdentityUser extends $kinds.KindObject<
+  "net/self/fw-active/source/identity/users"
+> {
+  static readonly KIND: "net/self/fw-active/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-active/source/ports.
+ *
+ * Kind `net/self/fw-active/source/ports`. Access: read.
+ */
+export class SelfFwActiveSourcePort extends $kinds.KindObject<
+  "net/self/fw-active/source/ports"
+> {
+  static readonly KIND: "net/self/fw-active/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwActiveSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2841,6 +6030,350 @@ export class SelfFwEnforcedPolicyRule extends $kinds.KindObject<
   get status(): string | null;
   /** virtual-server. */
   get virtualServer(): string | null;
+  /** destination. */
+  get destination(): SelfFwEnforcedPolicyRuleDestination | null;
+  /** source. */
+  get source(): SelfFwEnforcedPolicyRuleSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<SelfFwEnforcedPolicyRuleIcmp>;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/destination.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleDestination extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/destination"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<SelfFwEnforcedPolicyRuleDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<SelfFwEnforcedPolicyRuleDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<SelfFwEnforcedPolicyRuleDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<SelfFwEnforcedPolicyRuleDestinationPort>;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/addresses.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/addresses`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleDestinationAddress
+  extends $kinds.KindObject<
+    "net/self/fw-enforced-policy-rules/destination/addresses"
+  > {
+  static readonly KIND:
+    "net/self/fw-enforced-policy-rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/fqdns.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/fqdns`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleDestinationFqdns extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/destination/fqdns"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/geo.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/geo`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleDestinationGeo extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/destination/geo"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/destination/ports.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/destination/ports`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleDestinationPort extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/destination/ports"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/icmp.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/icmp`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleIcmp extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/icmp"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSource extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/source"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<TunnelsTunnel | Vlan | VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<SelfFwEnforcedPolicyRuleSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<SelfFwEnforcedPolicyRuleSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<SelfFwEnforcedPolicyRuleSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<SelfFwEnforcedPolicyRuleSourcePort>;
+  /** identity. */
+  get identity(): SelfFwEnforcedPolicyRuleSourceIdentity | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/addresses.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/addresses`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourceAddress extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/source/addresses"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/fqdns.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/fqdns`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourceFqdns extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/source/fqdns"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/geo.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/geo`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourceGeo extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/source/geo"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourceIdentity extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/source/identity"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<
+    SelfFwEnforcedPolicyRuleSourceIdentitySubscriber
+  >;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<
+    SelfFwEnforcedPolicyRuleSourceIdentityUserGroup
+  >;
+  /** users. */
+  get users(): $kinds.Parts<SelfFwEnforcedPolicyRuleSourceIdentityUser>;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "net/self/fw-enforced-policy-rules/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/subscribers`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "net/self/fw-enforced-policy-rules/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "net/self/fw-enforced-policy-rules/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/user-groups`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "net/self/fw-enforced-policy-rules/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "net/self/fw-enforced-policy-rules/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/identity/users.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/identity/users`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourceIdentityUser
+  extends $kinds.KindObject<
+    "net/self/fw-enforced-policy-rules/source/identity/users"
+  > {
+  static readonly KIND:
+    "net/self/fw-enforced-policy-rules/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-enforced-policy-rules/source/ports.
+ *
+ * Kind `net/self/fw-enforced-policy-rules/source/ports`. Access: read.
+ */
+export class SelfFwEnforcedPolicyRuleSourcePort extends $kinds.KindObject<
+  "net/self/fw-enforced-policy-rules/source/ports"
+> {
+  static readonly KIND: "net/self/fw-enforced-policy-rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwEnforcedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2883,6 +6416,344 @@ export class SelfFwStagedPolicyRule extends $kinds.KindObject<
   get status(): string | null;
   /** virtual-server. */
   get virtualServer(): string | null;
+  /** destination. */
+  get destination(): SelfFwStagedPolicyRuleDestination | null;
+  /** source. */
+  get source(): SelfFwStagedPolicyRuleSource | null;
+  /** icmp. */
+  get icmp(): $kinds.Parts<SelfFwStagedPolicyRuleIcmp>;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/destination.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleDestination extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/destination"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/destination";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<SelfFwStagedPolicyRuleDestinationAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<SelfFwStagedPolicyRuleDestinationFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<SelfFwStagedPolicyRuleDestinationGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<SelfFwStagedPolicyRuleDestinationPort>;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/destination/addresses.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/addresses`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleDestinationAddress extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/destination/addresses"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/destination/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/destination/fqdns.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/fqdns`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleDestinationFqdns extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/destination/fqdns"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/destination/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/destination/geo.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/geo`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleDestinationGeo extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/destination/geo"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/destination/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/destination/ports.
+ *
+ * Kind `net/self/fw-staged-policy-rules/destination/ports`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleDestinationPort extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/destination/ports"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/destination/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleDestination;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/icmp.
+ *
+ * Kind `net/self/fw-staged-policy-rules/icmp`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleIcmp extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/icmp"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/icmp";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRule;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSource extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/source"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/source";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRule;
+  /** address-lists. */
+  get addressLists(): $kinds.Links<AddressList | $security.FirewallAddressList>;
+  /** port-lists. */
+  get portLists(): $kinds.Links<PortList | $security.FirewallPortList>;
+  /** vlans. */
+  get vlans(): $kinds.Links<TunnelsTunnel | Vlan | VlanGroup>;
+  /** addresses. */
+  get addresses(): $kinds.Parts<SelfFwStagedPolicyRuleSourceAddress>;
+  /** fqdns. */
+  get fqdns(): $kinds.Parts<SelfFwStagedPolicyRuleSourceFqdns>;
+  /** geo. */
+  get geo(): $kinds.Parts<SelfFwStagedPolicyRuleSourceGeo>;
+  /** ports. */
+  get ports(): $kinds.Parts<SelfFwStagedPolicyRuleSourcePort>;
+  /** identity. */
+  get identity(): SelfFwStagedPolicyRuleSourceIdentity | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/addresses.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/addresses`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourceAddress extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/source/addresses"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/source/addresses";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/fqdns.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/fqdns`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourceFqdns extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/source/fqdns"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/source/fqdns";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/geo.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/geo`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourceGeo extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/source/geo"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/source/geo";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourceIdentity extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/source/identity"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/source/identity";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSource;
+  /** subscriber-groups. */
+  get subscriberGroups(): $kinds.Parts<
+    SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup
+  >;
+  /** subscribers. */
+  get subscribers(): $kinds.Parts<
+    SelfFwStagedPolicyRuleSourceIdentitySubscriber
+  >;
+  /** user-groups. */
+  get userGroups(): $kinds.Parts<SelfFwStagedPolicyRuleSourceIdentityUserGroup>;
+  /** users. */
+  get users(): $kinds.Parts<SelfFwStagedPolicyRuleSourceIdentityUser>;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/subscriber-groups.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/subscriber-groups`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourceIdentitySubscriberGroup
+  extends $kinds.KindObject<
+    "net/self/fw-staged-policy-rules/source/identity/subscriber-groups"
+  > {
+  static readonly KIND:
+    "net/self/fw-staged-policy-rules/source/identity/subscriber-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/subscribers.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/subscribers`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourceIdentitySubscriber
+  extends $kinds.KindObject<
+    "net/self/fw-staged-policy-rules/source/identity/subscribers"
+  > {
+  static readonly KIND:
+    "net/self/fw-staged-policy-rules/source/identity/subscribers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/user-groups.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/user-groups`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourceIdentityUserGroup
+  extends $kinds.KindObject<
+    "net/self/fw-staged-policy-rules/source/identity/user-groups"
+  > {
+  static readonly KIND:
+    "net/self/fw-staged-policy-rules/source/identity/user-groups";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/identity/users.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/identity/users`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourceIdentityUser extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/source/identity/users"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/source/identity/users";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSourceIdentity;
+  /** description. */
+  get description(): string | null;
+}
+
+/**
+ * net/self/fw-staged-policy-rules/source/ports.
+ *
+ * Kind `net/self/fw-staged-policy-rules/source/ports`. Access: read.
+ */
+export class SelfFwStagedPolicyRuleSourcePort extends $kinds.KindObject<
+  "net/self/fw-staged-policy-rules/source/ports"
+> {
+  static readonly KIND: "net/self/fw-staged-policy-rules/source/ports";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SelfFwStagedPolicyRuleSource;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** description. */
+  get description(): string | null;
 }
 
 /**
@@ -2965,7 +6836,7 @@ export class SfcChainHop extends $kinds.KindObject<
 > {
   static readonly KIND: "net/sfc/chain/hops";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): SfcChain;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3073,6 +6944,10 @@ export class Stp extends $kinds.KindObject<
   get priority(): number | null;
   /** vlans. */
   get vlans(): $kinds.Links<Vlan>;
+  /** interfaces. */
+  get interfaces(): $kinds.Parts<StpInterface>;
+  /** trunks. */
+  get trunks(): $kinds.Parts<StpTrunk>;
 }
 
 /**
@@ -3108,6 +6983,58 @@ export class StpGlobals extends $kinds.KindObject<
 }
 
 /**
+ * net/stp/interfaces.
+ *
+ * Kind `net/stp/interfaces`. Access: read.
+ */
+export class StpInterface extends $kinds.KindObject<
+  "net/stp/interfaces"
+> {
+  static readonly KIND: "net/stp/interfaces";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Stp;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** external-path-cost. Default: `0`. */
+  get externalPathCost(): number | null;
+  /** internal-path-cost. Default: `0`. */
+  get internalPathCost(): number | null;
+  /** priority. Default: `128`. */
+  get priority(): number | null;
+  /** type. Default: `interface`. */
+  get type(): string | null;
+}
+
+/**
+ * net/stp/trunks.
+ *
+ * Kind `net/stp/trunks`. Access: read.
+ */
+export class StpTrunk extends $kinds.KindObject<
+  "net/stp/trunks"
+> {
+  static readonly KIND: "net/stp/trunks";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Stp;
+  /** app-service. */
+  get appService(): $sys.ApplicationService | null;
+  /** The full path that `appService` gives, also if the load did not read the object. */
+  get appServiceName(): string | null;
+  /** external-path-cost. Default: `0`. */
+  get externalPathCost(): number | null;
+  /** internal-path-cost. Default: `0`. */
+  get internalPathCost(): number | null;
+  /** priority. Default: `128`. */
+  get priority(): number | null;
+  /** type. Default: `interface`. */
+  get type(): string | null;
+}
+
+/**
  * net/timer-policy.
  *
  * Kind `net/timer-policy`. Access: read.
@@ -3127,6 +7054,46 @@ export class TimerPolicy extends $kinds.KindObject<
   get tmPartition(): $auth.Partition | null;
   /** The full path that `tmPartition` gives, also if the load did not read the object. */
   get tmPartitionName(): string | null;
+  /** rules. */
+  get rules(): $kinds.Parts<TimerPolicyRule>;
+}
+
+/**
+ * net/timer-policy/rules.
+ *
+ * Kind `net/timer-policy/rules`. Access: read.
+ */
+export class TimerPolicyRule extends $kinds.KindObject<
+  "net/timer-policy/rules"
+> {
+  static readonly KIND: "net/timer-policy/rules";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TimerPolicy;
+  /** description. */
+  get description(): string | null;
+  /** ip-protocol. Default: `0`. */
+  get ipProtocol(): string | null;
+  /** destination-ports. */
+  get destinationPorts(): readonly string[] | null;
+  /** timers. */
+  get timers(): $kinds.Parts<TimerPolicyRuleTimer>;
+}
+
+/**
+ * net/timer-policy/rules/timers.
+ *
+ * Kind `net/timer-policy/rules/timers`. Access: read.
+ */
+export class TimerPolicyRuleTimer extends $kinds.KindObject<
+  "net/timer-policy/rules/timers"
+> {
+  static readonly KIND: "net/timer-policy/rules/timers";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TimerPolicyRule;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -3812,6 +7779,8 @@ export class Vlan extends $kinds.KindObject<
   get ipv6PrefixLen(): number | null;
   /** nti. Default: `0`. */
   get nti(): number | null;
+  /** sflow. */
+  get sflow(): VlanSflow | null;
 }
 
 /**
@@ -3882,7 +7851,7 @@ export class VlanInterface extends $kinds.KindObject<
 > {
   static readonly KIND: "net/vlan/interfaces";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Vlan;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
@@ -3894,6 +7863,28 @@ export class VlanInterface extends $kinds.KindObject<
   get tagged(): boolean | null;
   /** untagged. Default: `false`. */
   get untagged(): boolean | null;
+}
+
+/**
+ * net/vlan/sflow.
+ *
+ * Kind `net/vlan/sflow`. Access: read.
+ */
+export class VlanSflow extends $kinds.KindObject<
+  "net/vlan/sflow"
+> {
+  static readonly KIND: "net/vlan/sflow";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Vlan;
+  /** poll-interval. Default: `0`. */
+  get pollInterval(): number | null;
+  /** poll-interval-global. Default: `yes`. */
+  get pollIntervalGlobal(): boolean | null;
+  /** sampling-rate. Default: `0`. */
+  get samplingRate(): number | null;
+  /** sampling-rate-global. Default: `yes`. */
+  get samplingRateGlobal(): boolean | null;
 }
 
 /**
@@ -3928,7 +7919,7 @@ export class WccpService extends $kinds.KindObject<
 > {
   static readonly KIND: "net/wccp/services";
   static readonly ACCESS: "read";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Wccp;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;

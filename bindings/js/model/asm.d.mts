@@ -457,6 +457,26 @@ export class EventsIncidents extends $kinds.KindObject<
   get virtualServerName(): $ltm.Virtual | null;
   /** The full path that `virtualServerName` gives, also if the load did not read the object. */
   get virtualServerNameName(): string | null;
+  /** enforcement-state. */
+  get enforcementState(): EventsIncidentsEnforcementState | null;
+}
+
+/**
+ * asm/events/incidents/enforcement-state.
+ *
+ * Kind `asm/events/incidents/enforcement-state`. Access: read.
+ */
+export class EventsIncidentsEnforcementState extends $kinds.KindObject<
+  "asm/events/incidents/enforcement-state"
+> {
+  static readonly KIND: "asm/events/incidents/enforcement-state";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EventsIncidents;
+  /** attack-type-references. */
+  get attackTypeReferences(): readonly string[] | null;
+  /** violation-references. */
+  get violationReferences(): readonly string[] | null;
 }
 
 /**
@@ -607,6 +627,122 @@ export class EventsRequests extends $kinds.KindObject<
   get webSocketMessageType(): $kinds.Word<"continuation"> | null;
   /** web-socket-message-type-enums. */
   get webSocketMessageTypeEnums(): readonly string[] | null;
+  /** enforcement-state. */
+  get enforcementState(): EventsRequestsEnforcementState | null;
+  /** raw-request. */
+  get rawRequest(): EventsRequestsRawRequest | null;
+  /** raw-response. */
+  get rawResponse(): EventsRequestsRawResponse | null;
+}
+
+/**
+ * asm/events/requests/enforcement-state.
+ *
+ * Kind `asm/events/requests/enforcement-state`. Access: read.
+ */
+export class EventsRequestsEnforcementState extends $kinds.KindObject<
+  "asm/events/requests/enforcement-state"
+> {
+  static readonly KIND: "asm/events/requests/enforcement-state";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EventsRequests;
+  /** attack-type-references. */
+  get attackTypeReferences(): readonly string[] | null;
+  /** has-likely-false-positive-violations. */
+  get hasLikelyFalsePositiveViolations(): boolean | null;
+  /** has-request-violations. */
+  get hasRequestViolations(): boolean | null;
+  /** has-response-violations. */
+  get hasResponseViolations(): boolean | null;
+  /** has-staging-violations. */
+  get hasStagingViolations(): boolean | null;
+  /** has-violations. */
+  get hasViolations(): boolean | null;
+  /** is-alarmed. */
+  get isAlarmed(): boolean | null;
+  /** is-blocked. */
+  get isBlocked(): boolean | null;
+  /** is-unblocked. */
+  get isUnblocked(): boolean | null;
+  /** rating. */
+  get rating(): number | null;
+  /** severity. */
+  get severity(): $kinds.Word<"emergency"> | null;
+  /** severity-enums. */
+  get severityEnums(): readonly string[] | null;
+}
+
+/**
+ * asm/events/requests/raw-request.
+ *
+ * Kind `asm/events/requests/raw-request`. Access: read.
+ */
+export class EventsRequestsRawRequest extends $kinds.KindObject<
+  "asm/events/requests/raw-request"
+> {
+  static readonly KIND: "asm/events/requests/raw-request";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EventsRequests;
+  /** actual-size. */
+  get actualSize(): number | null;
+  /** compression-method. */
+  get compressionMethod(): $kinds.Word<"gzip"> | null;
+  /** compression-method-enums. */
+  get compressionMethodEnums(): readonly string[] | null;
+  /** http-request. */
+  get httpRequest(): string | null;
+  /** http-request-base64-encoded. */
+  get httpRequestBase64Encoded(): boolean | null;
+  /** http-request-unescaped. */
+  get httpRequestUnescaped(): string | null;
+  /** http-request-unescaped-base64-encoded. */
+  get httpRequestUnescapedBase64Encoded(): boolean | null;
+  /** is-base64-encoded. */
+  get isBase64Encoded(): boolean | null;
+  /** is-truncated. */
+  get isTruncated(): boolean | null;
+  /** was-compressed. */
+  get wasCompressed(): boolean | null;
+}
+
+/**
+ * asm/events/requests/raw-response.
+ *
+ * Kind `asm/events/requests/raw-response`. Access: read.
+ */
+export class EventsRequestsRawResponse extends $kinds.KindObject<
+  "asm/events/requests/raw-response"
+> {
+  static readonly KIND: "asm/events/requests/raw-response";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): EventsRequests;
+  /** actual-size. */
+  get actualSize(): number | null;
+  /** compression-method. */
+  get compressionMethod(): $kinds.Word<"gzip"> | null;
+  /** compression-method-enums. */
+  get compressionMethodEnums(): readonly string[] | null;
+  /** exclusion-reason. */
+  get exclusionReason(): string | null;
+  /** exclusion-reason-enums. */
+  get exclusionReasonEnums(): readonly string[] | null;
+  /** http-response. */
+  get httpResponse(): string | null;
+  /** http-response-base64-encoded. */
+  get httpResponseBase64Encoded(): boolean | null;
+  /** http-response-unescaped. */
+  get httpResponseUnescaped(): string | null;
+  /** http-response-unescaped-base64-encoded. */
+  get httpResponseUnescapedBase64Encoded(): boolean | null;
+  /** is-base64-encoded. */
+  get isBase64Encoded(): boolean | null;
+  /** is-truncated. */
+  get isTruncated(): boolean | null;
+  /** was-compressed. */
+  get wasCompressed(): boolean | null;
 }
 
 /**
@@ -799,6 +935,70 @@ export class OwaspPolicyScore extends $kinds.KindObject<
   get policyScore(): number | null;
   /** signature-staging-enabled. Default: `false`. */
   get signatureStagingEnabled(): boolean | null;
+  /** security-risks. */
+  get securityRisks(): $kinds.Parts<OwaspPolicyScoreSecurityRisk>;
+  /** signature-scores. */
+  get signatureScores(): OwaspPolicyScoreSignatureScores | null;
+}
+
+/**
+ * asm/owasp/policy-score/security-risks.
+ *
+ * Kind `asm/owasp/policy-score/security-risks`. Access: read.
+ */
+export class OwaspPolicyScoreSecurityRisk extends $kinds.KindObject<
+  "asm/owasp/policy-score/security-risks"
+> {
+  static readonly KIND: "asm/owasp/policy-score/security-risks";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): OwaspPolicyScore;
+  /** security-risk-score. */
+  get securityRiskScore(): number | null;
+}
+
+/**
+ * asm/owasp/policy-score/signature-scores.
+ *
+ * Kind `asm/owasp/policy-score/signature-scores`. Access: read.
+ */
+export class OwaspPolicyScoreSignatureScores extends $kinds.KindObject<
+  "asm/owasp/policy-score/signature-scores"
+> {
+  static readonly KIND: "asm/owasp/policy-score/signature-scores";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): OwaspPolicyScore;
+  /** s-q-l--injection. */
+  get sQLInjection(): OwaspPolicyScoreSignatureScoresSQLInjection | null;
+}
+
+/**
+ * asm/owasp/policy-score/signature-scores/s-q-l--injection.
+ *
+ * Kind `asm/owasp/policy-score/signature-scores/s-q-l--injection`. Access: read.
+ */
+export class OwaspPolicyScoreSignatureScoresSQLInjection
+  extends $kinds.KindObject<
+    "asm/owasp/policy-score/signature-scores/s-q-l--injection"
+  > {
+  static readonly KIND:
+    "asm/owasp/policy-score/signature-scores/s-q-l--injection";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): OwaspPolicyScoreSignatureScores;
+  /** enforced. */
+  get enforced(): number | null;
+  /** ignored. */
+  get ignored(): boolean | null;
+  /** name. */
+  get nameValue(): string | null;
+  /** score. */
+  get score(): number | null;
+  /** staging. */
+  get staging(): number | null;
+  /** total. */
+  get total(): number | null;
 }
 
 /**
@@ -1075,6 +1275,55 @@ export class PoliciesGraphqlProfile extends $kinds.KindObject<
   get sensitiveData(): readonly string[] | null;
   /** signature-overrides. */
   get signatureOverrides(): readonly string[] | null;
+  /** defense-attributes. */
+  get defenseAttributes(): PoliciesGraphqlProfileDefenseAttributes | null;
+  /** response-enforcement. */
+  get responseEnforcement(): PoliciesGraphqlProfileResponseEnforcement | null;
+}
+
+/**
+ * asm/policies/graphql-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/graphql-profiles/defense-attributes`. Access: read.
+ */
+export class PoliciesGraphqlProfileDefenseAttributes extends $kinds.KindObject<
+  "asm/policies/graphql-profiles/defense-attributes"
+> {
+  static readonly KIND: "asm/policies/graphql-profiles/defense-attributes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoliciesGraphqlProfile;
+  /** allow-introspection-queries. */
+  get allowIntrospectionQueries(): boolean | null;
+  /** maximum-batched-queries. */
+  get maximumBatchedQueries(): number | "any" | null;
+  /** maximum-query-cost. */
+  get maximumQueryCost(): number | "any" | null;
+  /** maximum-structure-depth. */
+  get maximumStructureDepth(): number | "any" | null;
+  /** maximum-total-length. */
+  get maximumTotalLength(): number | "any" | null;
+  /** maximum-value-length. */
+  get maximumValueLength(): number | "any" | null;
+  /** tolerate-parsing-warnings. */
+  get tolerateParsingWarnings(): boolean | null;
+}
+
+/**
+ * asm/policies/graphql-profiles/response-enforcement.
+ *
+ * Kind `asm/policies/graphql-profiles/response-enforcement`. Access: read.
+ */
+export class PoliciesGraphqlProfileResponseEnforcement
+  extends $kinds.KindObject<
+    "asm/policies/graphql-profiles/response-enforcement"
+  > {
+  static readonly KIND: "asm/policies/graphql-profiles/response-enforcement";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoliciesGraphqlProfile;
+  /** block-disallowed-patterns. */
+  get blockDisallowedPatterns(): boolean | null;
 }
 
 /**
@@ -1103,6 +1352,28 @@ export class PoliciesGwtProfile extends $kinds.KindObject<
   get metacharOverrides(): readonly string[] | null;
   /** signature-overrides. */
   get signatureOverrides(): readonly string[] | null;
+  /** defense-attributes. */
+  get defenseAttributes(): PoliciesGwtProfileDefenseAttributes | null;
+}
+
+/**
+ * asm/policies/gwt-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/gwt-profiles/defense-attributes`. Access: read.
+ */
+export class PoliciesGwtProfileDefenseAttributes extends $kinds.KindObject<
+  "asm/policies/gwt-profiles/defense-attributes"
+> {
+  static readonly KIND: "asm/policies/gwt-profiles/defense-attributes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoliciesGwtProfile;
+  /** maximum-total-length-of-g-w-t-data. */
+  get maximumTotalLengthOfGWTData(): number | "any" | null;
+  /** maximum-value-length. */
+  get maximumValueLength(): number | "any" | null;
+  /** tolerate-g-w-t-parsing-warnings. */
+  get tolerateGWTParsingWarnings(): boolean | null;
 }
 
 /**
@@ -1185,6 +1456,32 @@ export class PoliciesJsonProfile extends $kinds.KindObject<
   get isReferenced(): boolean | null;
   /** validation-files. */
   get validationFiles(): readonly string[] | null;
+  /** defense-attributes. */
+  get defenseAttributes(): PoliciesJsonProfileDefenseAttributes | null;
+}
+
+/**
+ * asm/policies/json-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/json-profiles/defense-attributes`. Access: read.
+ */
+export class PoliciesJsonProfileDefenseAttributes extends $kinds.KindObject<
+  "asm/policies/json-profiles/defense-attributes"
+> {
+  static readonly KIND: "asm/policies/json-profiles/defense-attributes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoliciesJsonProfile;
+  /** maximum-array-length. */
+  get maximumArrayLength(): number | "any" | null;
+  /** maximum-structure-depth. */
+  get maximumStructureDepth(): number | "any" | null;
+  /** maximum-total-length-of-j-s-o-n-data. */
+  get maximumTotalLengthOfJSONData(): number | "any" | null;
+  /** maximum-value-length. */
+  get maximumValueLength(): number | "any" | null;
+  /** tolerate-j-s-o-n-parsing-warnings. */
+  get tolerateJSONParsingWarnings(): boolean | null;
 }
 
 /**
@@ -1245,6 +1542,29 @@ export class PoliciesPlainTextProfile extends $kinds.KindObject<
   get metacharElementCheck(): boolean | null;
   /** signature-overrides. */
   get signatureOverrides(): readonly string[] | null;
+  /** defense-attributes. */
+  get defenseAttributes(): PoliciesPlainTextProfileDefenseAttributes | null;
+}
+
+/**
+ * asm/policies/plain-text-profiles/defense-attributes.
+ *
+ * Kind `asm/policies/plain-text-profiles/defense-attributes`. Access: read.
+ */
+export class PoliciesPlainTextProfileDefenseAttributes
+  extends $kinds.KindObject<
+    "asm/policies/plain-text-profiles/defense-attributes"
+  > {
+  static readonly KIND: "asm/policies/plain-text-profiles/defense-attributes";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PoliciesPlainTextProfile;
+  /** maximum-line-length. */
+  get maximumLineLength(): number | "any" | null;
+  /** maximum-total-length. */
+  get maximumTotalLength(): number | "any" | null;
+  /** perform-percent-decoding. */
+  get performPercentDecoding(): boolean | null;
 }
 
 /**
@@ -2051,6 +2371,197 @@ export class PolicyTemplates extends $kinds.KindObject<
   get templateTypeEnums(): readonly string[] | null;
   /** title. */
   get title(): string | null;
+  /** template-defaults. */
+  get templateDefaults(): PolicyTemplatesTemplateDefaults | null;
+}
+
+/**
+ * asm/policy-templates/template-defaults.
+ *
+ * Kind `asm/policy-templates/template-defaults`. Access: read.
+ */
+export class PolicyTemplatesTemplateDefaults extends $kinds.KindObject<
+  "asm/policy-templates/template-defaults"
+> {
+  static readonly KIND: "asm/policy-templates/template-defaults";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyTemplates;
+  /** application-language. */
+  get applicationLanguage(): $kinds.Word<"auto-detect" | "utf-8"> | null;
+  /** case-insensitive. */
+  get caseInsensitive(): boolean | null;
+  /** enable-behavioral-enforcement. */
+  get enableBehavioralEnforcement(): boolean | null;
+  /** enable-passive-mode. */
+  get enablePassiveMode(): boolean | null;
+  /** enforcement-mode. */
+  get enforcementMode(): $kinds.Word<"blocking" | "transparent"> | null;
+  /** enforcement-readiness-period. */
+  get enforcementReadinessPeriod(): number | null;
+  /** fully-automatic. */
+  get fullyAutomatic(): boolean | null;
+  /** learning-mode. */
+  get learningMode(): $kinds.Word<"automatic" | "disabled" | "manual"> | null;
+  /** minimum-accuracy-for-auto-added-signatures. */
+  get minimumAccuracyForAutoAddedSignatures():
+    | $kinds.Word<"high" | "medium">
+    | null;
+  /** protocol-independent. */
+  get protocolIndependent(): boolean | null;
+  /** server-technologies. */
+  get serverTechnologies(): readonly string[] | null;
+  /** signature-staging. */
+  get signatureStaging(): boolean | null;
+  /** type. */
+  get type(): $kinds.Word<"security"> | null;
+  /** learning-speed. */
+  get learningSpeed(): PolicyTemplatesTemplateDefaultsLearningSpeed | null;
+}
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed`. Access: read.
+ */
+export class PolicyTemplatesTemplateDefaultsLearningSpeed
+  extends $kinds.KindObject<
+    "asm/policy-templates/template-defaults/learning-speed"
+  > {
+  static readonly KIND: "asm/policy-templates/template-defaults/learning-speed";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyTemplatesTemplateDefaults;
+  /** traffic-tighten. */
+  get trafficTighten():
+    | PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten
+    | null;
+  /** trusted-traffic-loosen. */
+  get trustedTrafficLoosen():
+    | PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen
+    | null;
+  /** trusted-traffic-site-change-tracking. */
+  get trustedTrafficSiteChangeTracking():
+    | PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking
+    | null;
+  /** untrusted-traffic-loosen. */
+  get untrustedTrafficLoosen():
+    | PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen
+    | null;
+  /** untrusted-traffic-site-change-tracking. */
+  get untrustedTrafficSiteChangeTracking():
+    | PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking
+    | null;
+}
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/traffic-tighten.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/traffic-tighten`. Access: read.
+ */
+export class PolicyTemplatesTemplateDefaultsLearningSpeedTrafficTighten
+  extends $kinds.KindObject<
+    "asm/policy-templates/template-defaults/learning-speed/traffic-tighten"
+  > {
+  static readonly KIND:
+    "asm/policy-templates/template-defaults/learning-speed/traffic-tighten";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyTemplatesTemplateDefaultsLearningSpeed;
+  /** max-modification-suggestion-score. */
+  get maxModificationSuggestionScore(): number | null;
+  /** min-days-between-samples. */
+  get minDaysBetweenSamples(): number | null;
+  /** total-requests. */
+  get totalRequests(): number | null;
+}
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen`. Access: read.
+ */
+export class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficLoosen
+  extends $kinds.KindObject<
+    "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen"
+  > {
+  static readonly KIND:
+    "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-loosen";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyTemplatesTemplateDefaultsLearningSpeed;
+  /** different-sources. */
+  get differentSources(): number | null;
+  /** max-days-between-samples. */
+  get maxDaysBetweenSamples(): number | null;
+  /** min-hours-between-samples. */
+  get minHoursBetweenSamples(): number | null;
+}
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking`. Access: read.
+ */
+export class PolicyTemplatesTemplateDefaultsLearningSpeedTrustedTrafficSiteChangeTracking
+  extends $kinds.KindObject<
+    "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking"
+  > {
+  static readonly KIND:
+    "asm/policy-templates/template-defaults/learning-speed/trusted-traffic-site-change-tracking";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyTemplatesTemplateDefaultsLearningSpeed;
+  /** different-sources. */
+  get differentSources(): number | null;
+  /** max-days-between-samples. */
+  get maxDaysBetweenSamples(): number | null;
+  /** min-minutes-between-samples. */
+  get minMinutesBetweenSamples(): number | null;
+}
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen`. Access: read.
+ */
+export class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficLoosen
+  extends $kinds.KindObject<
+    "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen"
+  > {
+  static readonly KIND:
+    "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-loosen";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyTemplatesTemplateDefaultsLearningSpeed;
+  /** different-sources. */
+  get differentSources(): number | null;
+  /** max-days-between-samples. */
+  get maxDaysBetweenSamples(): number | null;
+  /** min-hours-between-samples. */
+  get minHoursBetweenSamples(): number | null;
+}
+
+/**
+ * asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking.
+ *
+ * Kind `asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking`. Access: read.
+ */
+export class PolicyTemplatesTemplateDefaultsLearningSpeedUntrustedTrafficSiteChangeTracking
+  extends $kinds.KindObject<
+    "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking"
+  > {
+  static readonly KIND:
+    "asm/policy-templates/template-defaults/learning-speed/untrusted-traffic-site-change-tracking";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyTemplatesTemplateDefaultsLearningSpeed;
+  /** different-sources. */
+  get differentSources(): number | null;
+  /** max-days-between-samples. */
+  get maxDaysBetweenSamples(): number | null;
+  /** min-minutes-between-samples. */
+  get minMinutesBetweenSamples(): number | null;
 }
 
 /**
@@ -2063,7 +2574,7 @@ export class PolicyAccessProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/access-profile";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Profile name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -2142,7 +2653,7 @@ export class PolicyBruteForce extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/brute-force";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Login page. The name of a URL of the policy, such as https:/login, or default. Only a replacement of the object changes it. */
   get url(): string | null;
@@ -2351,7 +2862,7 @@ export class PolicyCookie extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/cookie";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Cookie name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -2418,7 +2929,7 @@ export class PolicyCsrfUrl extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/csrf-url";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Method. Only a replacement of the object changes it. */
   get method(): $kinds.Word<"any" | "GET" | "POST"> | null;
@@ -2471,7 +2982,7 @@ export class PolicyDeceptionResponsePage extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/deception-response-page";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Status code. Only a replacement of the object changes it. */
   get statusCode(): string | null;
@@ -2510,7 +3021,7 @@ export class PolicyDisallowedGeolocation extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/disallowed-geolocation";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Country code. The ISO code, such as NZ. Only a replacement of the object changes it. */
   get countryCode(): string | null;
@@ -2543,7 +3054,7 @@ export class PolicyFiletype extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/filetype";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** File type. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -2622,7 +3133,7 @@ export class PolicyFlow extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/flow";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it. */
   get fromUrl(): string | null;
@@ -2681,7 +3192,7 @@ export class PolicyFlowParameter extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/flow-parameter";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** From URL. A URL such as https:/a, or - for an entry point. Only a replacement of the object changes it. */
   get fromUrl(): string | null;
@@ -2768,7 +3279,7 @@ export class PolicyHeader extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/header";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Header name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -2843,7 +3354,7 @@ export class PolicyHostName extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/host-name";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Host name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -2878,7 +3389,7 @@ export class PolicyIpException extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/ip-exception";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** IP address. Only a replacement of the object changes it. */
   get address(): string | null;
@@ -2943,7 +3454,7 @@ export class PolicyLoginPage extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/login-page";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Login URL. The name of a URL of the policy, such as https:/login. Only a replacement of the object changes it. */
   get url(): string | null;
@@ -3052,7 +3563,7 @@ export class PolicyMethod extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/method";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Method. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -3087,7 +3598,7 @@ export class PolicyMicroservice extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/microservice";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Host name. Only a replacement of the object changes it. */
   get hostName(): string | null;
@@ -3156,7 +3667,7 @@ export class PolicyNavigationParameter extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/navigation-parameter";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** URL. The path of the URL, without the protocol. Only a replacement of the object changes it. */
   get url(): string | null;
@@ -3191,7 +3702,7 @@ export class PolicyParameter extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/parameter";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Parameter name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -3270,7 +3781,7 @@ export class PolicyRedirectionDomain extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/redirection-domain";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Domain name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -3309,7 +3820,7 @@ export class PolicyResponsePage extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/response-page";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Type. Only a replacement of the object changes it. */
   get type(): string | null;
@@ -3382,7 +3893,7 @@ export class PolicySection extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/section";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Section. Only a replacement of the object changes it. */
   get type(): string | null;
@@ -3425,7 +3936,7 @@ export class PolicyServerTechnology extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/server-technology";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Server technology. Only a replacement of the object changes it. */
   get serverTechnology(): ServerTechnologies | null;
@@ -3458,7 +3969,7 @@ export class PolicySignatureSet extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/signature-set";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Signature set. Only a replacement of the object changes it. */
   get signatureSet(): SignatureSets | null;
@@ -3503,7 +4014,7 @@ export class PolicySsrfHost extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/ssrf-host";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Host. Only a replacement of the object changes it. */
   get host(): string | null;
@@ -3538,7 +4049,7 @@ export class PolicyUrl extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/url";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Protocol. Only a replacement of the object changes it. */
   get protocol(): $kinds.Word<"http" | "https"> | null;
@@ -3729,7 +4240,7 @@ export class PolicyUrlParameter extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/url-parameter";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** URL. Only a replacement of the object changes it. */
   get url(): string | null;
@@ -3808,7 +4319,7 @@ export class PolicyWebhook extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/webhook";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -3873,7 +4384,7 @@ export class PolicyWebsocketUrl extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/websocket-url";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Protocol. Only a replacement of the object changes it. */
   get protocol(): $kinds.Word<"ws" | "wss"> | null;
@@ -4002,7 +4513,7 @@ export class PolicyXmlProfile extends $kinds.KindObject<
 > {
   static readonly KIND: "asm/policy/xml-profile";
   static readonly ACCESS: "manage";
-  /** The object that has this part. */
+  /** The object that has this part or this nested block. */
   get parent(): Policy;
   /** Profile name. Only a replacement of the object changes it. */
   get nameValue(): string | null;
@@ -4193,6 +4704,29 @@ export class ServerTechnologies extends $kinds.KindObject<
   get serverTechnologyDisplayName(): string | null;
   /** server-technology-name. */
   get serverTechnologyName(): string | null;
+  /** server-technology-references. */
+  get serverTechnologyReferences(): readonly ServerTechnologiesServerTechnologyReference[];
+}
+
+/**
+ * asm/server-technologies/server-technology-references.
+ *
+ * Kind `asm/server-technologies/server-technology-references`. Access: read.
+ */
+export class ServerTechnologiesServerTechnologyReference
+  extends $kinds.KindObject<
+    "asm/server-technologies/server-technology-references"
+  > {
+  static readonly KIND: "asm/server-technologies/server-technology-references";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): ServerTechnologies;
+  /** link. */
+  get link(): string | null;
+  /** server-technology-name. */
+  get serverTechnologyName(): ServerTechnologies | null;
+  /** The full path that `serverTechnologyName` gives, also if the load did not read the object. */
+  get serverTechnologyNameName(): string | null;
 }
 
 /**
@@ -4245,6 +4779,8 @@ export class SignatureSets extends $kinds.KindObject<
   get signatureCount(): number | null;
   /** type-enums. */
   get typeEnums(): readonly string[] | null;
+  /** filter. */
+  get filter(): SignatureSetsFilter | null;
 }
 
 /** The fields of `asm/signature-sets` that an edit can set. */
@@ -4292,6 +4828,62 @@ export class SignatureSetsEdit extends $kinds.KindEdit<
     key: $kinds.Key<"asm/signature-sets">,
     fields?: SignatureSetsFields,
   ): SignatureSetsEdit;
+}
+
+/**
+ * asm/signature-sets/filter.
+ *
+ * Kind `asm/signature-sets/filter`. Access: read.
+ */
+export class SignatureSetsFilter extends $kinds.KindObject<
+  "asm/signature-sets/filter"
+> {
+  static readonly KIND: "asm/signature-sets/filter";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SignatureSets;
+  /** accuracy-filter. */
+  get accuracyFilter(): $kinds.Word<"all" | "ge"> | null;
+  /** accuracy-filter-enums. */
+  get accuracyFilterEnums(): readonly string[] | null;
+  /** accuracy-value. */
+  get accuracyValue(): $kinds.Word<"all" | "high" | "low" | "medium"> | null;
+  /** accuracy-value-enums. */
+  get accuracyValueEnums(): readonly string[] | null;
+  /** has-cve. */
+  get hasCve(): $kinds.Word<"all"> | null;
+  /** has-cve-enums. */
+  get hasCveEnums(): readonly string[] | null;
+  /** last-updated-filter. */
+  get lastUpdatedFilter(): $kinds.Word<"all"> | null;
+  /** last-updated-filter-enums. */
+  get lastUpdatedFilterEnums(): readonly string[] | null;
+  /** last-updated-value. */
+  get lastUpdatedValue(): string | null;
+  /** risk-filter. */
+  get riskFilter(): $kinds.Word<"all"> | null;
+  /** risk-filter-enums. */
+  get riskFilterEnums(): readonly string[] | null;
+  /** risk-value. */
+  get riskValue(): $kinds.Word<"all"> | null;
+  /** risk-value-enums. */
+  get riskValueEnums(): readonly string[] | null;
+  /** signature-type. */
+  get signatureType(): $kinds.Word<"all" | "request" | "response"> | null;
+  /** signature-type-enums. */
+  get signatureTypeEnums(): readonly string[] | null;
+  /** tag-filter. */
+  get tagFilter(): $kinds.Word<"all" | "untagged"> | null;
+  /** tag-filter-enums. */
+  get tagFilterEnums(): readonly string[] | null;
+  /** tag-policy-value. */
+  get tagPolicyValue(): string | null;
+  /** tag-value. */
+  get tagValue(): string | null;
+  /** user-defined-filter. */
+  get userDefinedFilter(): $kinds.Word<"all"> | null;
+  /** user-defined-filter-enums. */
+  get userDefinedFilterEnums(): readonly string[] | null;
 }
 
 /**
@@ -4368,6 +4960,28 @@ export class SignatureSystemGroups extends $kinds.KindObject<
   get displayOrder(): number | null;
   /** id. */
   get id(): string | null;
+  /** signature-system-references. */
+  get signatureSystemReferences(): $kinds.Parts<
+    SignatureSystemGroupsSignatureSystemReference
+  >;
+}
+
+/**
+ * asm/signature-system-groups/signature-system-references.
+ *
+ * Kind `asm/signature-system-groups/signature-system-references`. Access: read.
+ */
+export class SignatureSystemGroupsSignatureSystemReference
+  extends $kinds.KindObject<
+    "asm/signature-system-groups/signature-system-references"
+  > {
+  static readonly KIND:
+    "asm/signature-system-groups/signature-system-references";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): SignatureSystemGroups;
+  /** link. */
+  get link(): string | null;
 }
 
 /**
@@ -4452,6 +5066,8 @@ export class Signatures extends $kinds.KindObject<
   get signatureTypeEnums(): readonly string[] | null;
   /** tag-policy. */
   get tagPolicy(): string | null;
+  /** references. */
+  get references(): readonly SignaturesReference[];
 }
 
 /** The fields of `asm/signatures` that an edit can set. */
@@ -4487,6 +5103,24 @@ export class SignaturesEdit extends $kinds.KindEdit<
     key: $kinds.Key<"asm/signatures">,
     fields?: SignaturesFields,
   ): SignaturesEdit;
+}
+
+/**
+ * asm/signatures/references.
+ *
+ * Kind `asm/signatures/references`. Access: read.
+ */
+export class SignaturesReference extends $kinds.KindObject<
+  "asm/signatures/references"
+> {
+  static readonly KIND: "asm/signatures/references";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Signatures;
+  /** type. */
+  get type(): $kinds.Word<"cve" | "url"> | null;
+  /** value. */
+  get value(): string | null;
 }
 
 /**
@@ -4599,6 +5233,24 @@ export class TasksApiProtectionProfileConfig extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksApiProtectionProfileConfigResult | null;
+}
+
+/**
+ * asm/tasks/api-protection-profile-config/result.
+ *
+ * Kind `asm/tasks/api-protection-profile-config/result`. Access: read.
+ */
+export class TasksApiProtectionProfileConfigResult extends $kinds.KindObject<
+  "asm/tasks/api-protection-profile-config/result"
+> {
+  static readonly KIND: "asm/tasks/api-protection-profile-config/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksApiProtectionProfileConfig;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -4623,6 +5275,24 @@ export class TasksApplyPolicy extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksApplyPolicyResult | null;
+}
+
+/**
+ * asm/tasks/apply-policy/result.
+ *
+ * Kind `asm/tasks/apply-policy/result`. Access: read.
+ */
+export class TasksApplyPolicyResult extends $kinds.KindObject<
+  "asm/tasks/apply-policy/result"
+> {
+  static readonly KIND: "asm/tasks/apply-policy/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksApplyPolicy;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -4655,6 +5325,24 @@ export class TasksApplyServerTechnologies extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksApplyServerTechnologiesResult | null;
+}
+
+/**
+ * asm/tasks/apply-server-technologies/result.
+ *
+ * Kind `asm/tasks/apply-server-technologies/result`. Access: read.
+ */
+export class TasksApplyServerTechnologiesResult extends $kinds.KindObject<
+  "asm/tasks/apply-server-technologies/result"
+> {
+  static readonly KIND: "asm/tasks/apply-server-technologies/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksApplyServerTechnologies;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -4681,6 +5369,26 @@ export class TasksAssociateIdlFilesToGraphqlProfile extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksAssociateIdlFilesToGraphqlProfileResult | null;
+}
+
+/**
+ * asm/tasks/associate-idl-files-to-graphql-profile/result.
+ *
+ * Kind `asm/tasks/associate-idl-files-to-graphql-profile/result`. Access: read.
+ */
+export class TasksAssociateIdlFilesToGraphqlProfileResult
+  extends $kinds.KindObject<
+    "asm/tasks/associate-idl-files-to-graphql-profile/result"
+  > {
+  static readonly KIND:
+    "asm/tasks/associate-idl-files-to-graphql-profile/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksAssociateIdlFilesToGraphqlProfile;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -4713,6 +5421,28 @@ export class TasksAssociateJsonValidationFilesToJsonProfile
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksAssociateJsonValidationFilesToJsonProfileResult | null;
+}
+
+/**
+ * asm/tasks/associate-json-validation-files-to-json-profile/result.
+ *
+ * Kind `asm/tasks/associate-json-validation-files-to-json-profile/result`. Access: read.
+ */
+export class TasksAssociateJsonValidationFilesToJsonProfileResult
+  extends $kinds.KindObject<
+    "asm/tasks/associate-json-validation-files-to-json-profile/result"
+  > {
+  static readonly KIND:
+    "asm/tasks/associate-json-validation-files-to-json-profile/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksAssociateJsonValidationFilesToJsonProfile;
+  /** message. */
+  get message(): string | null;
+  /** missing-files. */
+  get missingFiles(): readonly string[] | null;
 }
 
 /**
@@ -4745,6 +5475,28 @@ export class TasksAssociateXmlValidationFilesToXmlProfile
   get statusEnums(): readonly string[] | null;
   /** xml-validation-files. */
   get xmlValidationFiles(): readonly string[] | null;
+  /** result. */
+  get result(): TasksAssociateXmlValidationFilesToXmlProfileResult | null;
+}
+
+/**
+ * asm/tasks/associate-xml-validation-files-to-xml-profile/result.
+ *
+ * Kind `asm/tasks/associate-xml-validation-files-to-xml-profile/result`. Access: read.
+ */
+export class TasksAssociateXmlValidationFilesToXmlProfileResult
+  extends $kinds.KindObject<
+    "asm/tasks/associate-xml-validation-files-to-xml-profile/result"
+  > {
+  static readonly KIND:
+    "asm/tasks/associate-xml-validation-files-to-xml-profile/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksAssociateXmlValidationFilesToXmlProfile;
+  /** message. */
+  get message(): string | null;
+  /** missing-files. */
+  get missingFiles(): readonly string[] | null;
 }
 
 /**
@@ -4779,6 +5531,71 @@ export class TasksBulk extends $kinds.KindObject<
   get timeoutSeconds(): number | null;
   /** transaction. Default: `true`. */
   get transaction(): boolean | null;
+  /** commands. */
+  get commands(): readonly TasksBulkCommand[];
+  /** result. */
+  get result(): TasksBulkResult | null;
+}
+
+/**
+ * asm/tasks/bulk/commands.
+ *
+ * Kind `asm/tasks/bulk/commands`. Access: read.
+ */
+export class TasksBulkCommand extends $kinds.KindObject<
+  "asm/tasks/bulk/commands"
+> {
+  static readonly KIND: "asm/tasks/bulk/commands";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksBulk;
+  /** method. */
+  get method(): string | null;
+  /** uri. */
+  get uri(): string | null;
+  /** body. */
+  get body(): TasksBulkCommandBody | null;
+}
+
+/**
+ * asm/tasks/bulk/commands/body.
+ *
+ * Kind `asm/tasks/bulk/commands/body`. Access: read.
+ */
+export class TasksBulkCommandBody extends $kinds.KindObject<
+  "asm/tasks/bulk/commands/body"
+> {
+  static readonly KIND: "asm/tasks/bulk/commands/body";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksBulkCommand;
+  /** enforcement-mode. */
+  get enforcementMode():
+    | $kinds.Word<
+      | "blocking"
+      | "enforce-urls-in-list"
+      | "ignore-urls-in-list"
+      | "transparent"
+    >
+    | null;
+}
+
+/**
+ * asm/tasks/bulk/result.
+ *
+ * Kind `asm/tasks/bulk/result`. Access: read.
+ */
+export class TasksBulkResult extends $kinds.KindObject<
+  "asm/tasks/bulk/result"
+> {
+  static readonly KIND: "asm/tasks/bulk/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksBulk;
+  /** file-size. */
+  get fileSize(): number | null;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -4805,6 +5622,26 @@ export class TasksCheckSignatures extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksCheckSignaturesResult | null;
+}
+
+/**
+ * asm/tasks/check-signatures/result.
+ *
+ * Kind `asm/tasks/check-signatures/result`. Access: read.
+ */
+export class TasksCheckSignaturesResult extends $kinds.KindObject<
+  "asm/tasks/check-signatures/result"
+> {
+  static readonly KIND: "asm/tasks/check-signatures/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksCheckSignatures;
+  /** message. */
+  get message(): string | null;
+  /** updates-available. */
+  get updatesAvailable(): boolean | null;
 }
 
 /**
@@ -4831,6 +5668,26 @@ export class TasksCheckThreatCampaigns extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksCheckThreatCampaignsResult | null;
+}
+
+/**
+ * asm/tasks/check-threat-campaigns/result.
+ *
+ * Kind `asm/tasks/check-threat-campaigns/result`. Access: read.
+ */
+export class TasksCheckThreatCampaignsResult extends $kinds.KindObject<
+  "asm/tasks/check-threat-campaigns/result"
+> {
+  static readonly KIND: "asm/tasks/check-threat-campaigns/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksCheckThreatCampaigns;
+  /** message. */
+  get message(): string | null;
+  /** updates-available. */
+  get updatesAvailable(): boolean | null;
 }
 
 /**
@@ -4861,6 +5718,28 @@ export class TasksExportDataProtection extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksExportDataProtectionResult | null;
+}
+
+/**
+ * asm/tasks/export-data-protection/result.
+ *
+ * Kind `asm/tasks/export-data-protection/result`. Access: read.
+ */
+export class TasksExportDataProtectionResult extends $kinds.KindObject<
+  "asm/tasks/export-data-protection/result"
+> {
+  static readonly KIND: "asm/tasks/export-data-protection/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksExportDataProtection;
+  /** file. */
+  get file(): string | null;
+  /** file-size. */
+  get fileSize(): number | null;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -4903,6 +5782,8 @@ export class TasksExportPolicy extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksExportPolicyResult | null;
 }
 
 /**
@@ -4935,6 +5816,48 @@ export class TasksExportPolicyTemplate extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksExportPolicyTemplateResult | null;
+}
+
+/**
+ * asm/tasks/export-policy-template/result.
+ *
+ * Kind `asm/tasks/export-policy-template/result`. Access: read.
+ */
+export class TasksExportPolicyTemplateResult extends $kinds.KindObject<
+  "asm/tasks/export-policy-template/result"
+> {
+  static readonly KIND: "asm/tasks/export-policy-template/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksExportPolicyTemplate;
+  /** file. */
+  get file(): string | null;
+  /** file-size. */
+  get fileSize(): number | null;
+  /** message. */
+  get message(): string | null;
+}
+
+/**
+ * asm/tasks/export-policy/result.
+ *
+ * Kind `asm/tasks/export-policy/result`. Access: read.
+ */
+export class TasksExportPolicyResult extends $kinds.KindObject<
+  "asm/tasks/export-policy/result"
+> {
+  static readonly KIND: "asm/tasks/export-policy/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksExportPolicy;
+  /** file. */
+  get file(): string | null;
+  /** file-size. */
+  get fileSize(): number | null;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -4971,6 +5894,26 @@ export class TasksExportRequests extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksExportRequestsResult | null;
+}
+
+/**
+ * asm/tasks/export-requests/result.
+ *
+ * Kind `asm/tasks/export-requests/result`. Access: read.
+ */
+export class TasksExportRequestsResult extends $kinds.KindObject<
+  "asm/tasks/export-requests/result"
+> {
+  static readonly KIND: "asm/tasks/export-requests/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksExportRequests;
+  /** file. */
+  get file(): string | null;
+  /** file-size. */
+  get fileSize(): number | null;
 }
 
 /**
@@ -5011,6 +5954,28 @@ export class TasksExportSignatures extends $kinds.KindObject<
   get statusEnums(): readonly string[] | null;
   /** tag. */
   get tag(): string | null;
+  /** result. */
+  get result(): TasksExportSignaturesResult | null;
+}
+
+/**
+ * asm/tasks/export-signatures/result.
+ *
+ * Kind `asm/tasks/export-signatures/result`. Access: read.
+ */
+export class TasksExportSignaturesResult extends $kinds.KindObject<
+  "asm/tasks/export-signatures/result"
+> {
+  static readonly KIND: "asm/tasks/export-signatures/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksExportSignatures;
+  /** file. */
+  get file(): string | null;
+  /** file-size. */
+  get fileSize(): number | null;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5041,6 +6006,26 @@ export class TasksExportSuggestions extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksExportSuggestionsResult | null;
+}
+
+/**
+ * asm/tasks/export-suggestions/result.
+ *
+ * Kind `asm/tasks/export-suggestions/result`. Access: read.
+ */
+export class TasksExportSuggestionsResult extends $kinds.KindObject<
+  "asm/tasks/export-suggestions/result"
+> {
+  static readonly KIND: "asm/tasks/export-suggestions/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksExportSuggestions;
+  /** file-size. */
+  get fileSize(): number | null;
+  /** suggestions. */
+  get suggestions(): string | null;
 }
 
 /**
@@ -5081,6 +6066,26 @@ export class TasksExportToFile extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksExportToFileResult | null;
+}
+
+/**
+ * asm/tasks/export-to-file/result.
+ *
+ * Kind `asm/tasks/export-to-file/result`. Access: read.
+ */
+export class TasksExportToFileResult extends $kinds.KindObject<
+  "asm/tasks/export-to-file/result"
+> {
+  static readonly KIND: "asm/tasks/export-to-file/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksExportToFile;
+  /** file. */
+  get file(): string | null;
+  /** file-size. */
+  get fileSize(): number | null;
 }
 
 /**
@@ -5108,6 +6113,28 @@ export class TasksGetVulnerabilityAssessmentSubscriptions
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksGetVulnerabilityAssessmentSubscriptionsResult | null;
+}
+
+/**
+ * asm/tasks/get-vulnerability-assessment-subscriptions/result.
+ *
+ * Kind `asm/tasks/get-vulnerability-assessment-subscriptions/result`. Access: read.
+ */
+export class TasksGetVulnerabilityAssessmentSubscriptionsResult
+  extends $kinds.KindObject<
+    "asm/tasks/get-vulnerability-assessment-subscriptions/result"
+  > {
+  static readonly KIND:
+    "asm/tasks/get-vulnerability-assessment-subscriptions/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksGetVulnerabilityAssessmentSubscriptions;
+  /** message. */
+  get message(): string | null;
+  /** subscriptions. */
+  get subscriptions(): readonly string[] | null;
 }
 
 /**
@@ -5146,6 +6173,24 @@ export class TasksImportCertificate extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksImportCertificateResult | null;
+}
+
+/**
+ * asm/tasks/import-certificate/result.
+ *
+ * Kind `asm/tasks/import-certificate/result`. Access: read.
+ */
+export class TasksImportCertificateResult extends $kinds.KindObject<
+  "asm/tasks/import-certificate/result"
+> {
+  static readonly KIND: "asm/tasks/import-certificate/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksImportCertificate;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5184,6 +6229,24 @@ export class TasksImportDataProtection extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksImportDataProtectionResult | null;
+}
+
+/**
+ * asm/tasks/import-data-protection/result.
+ *
+ * Kind `asm/tasks/import-data-protection/result`. Access: read.
+ */
+export class TasksImportDataProtectionResult extends $kinds.KindObject<
+  "asm/tasks/import-data-protection/result"
+> {
+  static readonly KIND: "asm/tasks/import-data-protection/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksImportDataProtection;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5234,6 +6297,24 @@ export class TasksImportOpenApi extends $kinds.KindObject<
   get statusEnums(): readonly string[] | null;
   /** username. */
   get username(): string | null;
+  /** result. */
+  get result(): TasksImportOpenApiResult | null;
+}
+
+/**
+ * asm/tasks/import-open-api/result.
+ *
+ * Kind `asm/tasks/import-open-api/result`. Access: read.
+ */
+export class TasksImportOpenApiResult extends $kinds.KindObject<
+  "asm/tasks/import-open-api/result"
+> {
+  static readonly KIND: "asm/tasks/import-open-api/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksImportOpenApi;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5278,6 +6359,8 @@ export class TasksImportPolicy extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksImportPolicyResult | null;
 }
 
 /**
@@ -5314,6 +6397,44 @@ export class TasksImportPolicyTemplate extends $kinds.KindObject<
   get statusEnums(): readonly string[] | null;
   /** title. */
   get title(): string | null;
+  /** result. */
+  get result(): TasksImportPolicyTemplateResult | null;
+}
+
+/**
+ * asm/tasks/import-policy-template/result.
+ *
+ * Kind `asm/tasks/import-policy-template/result`. Access: read.
+ */
+export class TasksImportPolicyTemplateResult extends $kinds.KindObject<
+  "asm/tasks/import-policy-template/result"
+> {
+  static readonly KIND: "asm/tasks/import-policy-template/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksImportPolicyTemplate;
+  /** message. */
+  get message(): string | null;
+}
+
+/**
+ * asm/tasks/import-policy/result.
+ *
+ * Kind `asm/tasks/import-policy/result`. Access: read.
+ */
+export class TasksImportPolicyResult extends $kinds.KindObject<
+  "asm/tasks/import-policy/result"
+> {
+  static readonly KIND: "asm/tasks/import-policy/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksImportPolicy;
+  /** allow-parent-policy. */
+  get allowParentPolicy(): boolean | null;
+  /** message. */
+  get message(): string | null;
+  /** policy-attributes. */
+  get policyAttributes(): string | null;
 }
 
 /**
@@ -5356,6 +6477,28 @@ export class TasksImportVulnerabilities extends $kinds.KindObject<
   get statusEnums(): readonly string[] | null;
   /** subscription-id. */
   get subscriptionId(): string | null;
+  /** result. */
+  get result(): TasksImportVulnerabilitiesResult | null;
+}
+
+/**
+ * asm/tasks/import-vulnerabilities/result.
+ *
+ * Kind `asm/tasks/import-vulnerabilities/result`. Access: read.
+ */
+export class TasksImportVulnerabilitiesResult extends $kinds.KindObject<
+  "asm/tasks/import-vulnerabilities/result"
+> {
+  static readonly KIND: "asm/tasks/import-vulnerabilities/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksImportVulnerabilities;
+  /** message. */
+  get message(): string | null;
+  /** total-vulnerability-count. */
+  get totalVulnerabilityCount(): number | null;
+  /** vulnerable-hosts. */
+  get vulnerableHosts(): readonly string[] | null;
 }
 
 /**
@@ -5384,6 +6527,27 @@ export class TasksInitiateVulnerabilityAssessment extends $kinds.KindObject<
   get statusEnums(): readonly string[] | null;
   /** subscription-id. */
   get subscriptionId(): string | null;
+  /** result. */
+  get result(): TasksInitiateVulnerabilityAssessmentResult | null;
+}
+
+/**
+ * asm/tasks/initiate-vulnerability-assessment/result.
+ *
+ * Kind `asm/tasks/initiate-vulnerability-assessment/result`. Access: read.
+ */
+export class TasksInitiateVulnerabilityAssessmentResult
+  extends $kinds.KindObject<
+    "asm/tasks/initiate-vulnerability-assessment/result"
+  > {
+  static readonly KIND: "asm/tasks/initiate-vulnerability-assessment/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksInitiateVulnerabilityAssessment;
+  /** message. */
+  get message(): string | null;
+  /** scan-id. */
+  get scanId(): string | null;
 }
 
 /**
@@ -5410,6 +6574,24 @@ export class TasksPolicyDiff extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksPolicyDiffResult | null;
+}
+
+/**
+ * asm/tasks/policy-diff/result.
+ *
+ * Kind `asm/tasks/policy-diff/result`. Access: read.
+ */
+export class TasksPolicyDiffResult extends $kinds.KindObject<
+  "asm/tasks/policy-diff/result"
+> {
+  static readonly KIND: "asm/tasks/policy-diff/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksPolicyDiff;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5446,6 +6628,24 @@ export class TasksPolicyMerge extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksPolicyMergeResult | null;
+}
+
+/**
+ * asm/tasks/policy-merge/result.
+ *
+ * Kind `asm/tasks/policy-merge/result`. Access: read.
+ */
+export class TasksPolicyMergeResult extends $kinds.KindObject<
+  "asm/tasks/policy-merge/result"
+> {
+  static readonly KIND: "asm/tasks/policy-merge/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksPolicyMerge;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5478,6 +6678,24 @@ export class TasksResolveVulnerabilities extends $kinds.KindObject<
   get statusEnums(): readonly string[] | null;
   /** vulnerability-references. */
   get vulnerabilityReferences(): readonly string[] | null;
+  /** result. */
+  get result(): TasksResolveVulnerabilitiesResult | null;
+}
+
+/**
+ * asm/tasks/resolve-vulnerabilities/result.
+ *
+ * Kind `asm/tasks/resolve-vulnerabilities/result`. Access: read.
+ */
+export class TasksResolveVulnerabilitiesResult extends $kinds.KindObject<
+  "asm/tasks/resolve-vulnerabilities/result"
+> {
+  static readonly KIND: "asm/tasks/resolve-vulnerabilities/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksResolveVulnerabilities;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5504,6 +6722,25 @@ export class TasksTerminateVulnerabilityAssessment extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksTerminateVulnerabilityAssessmentResult | null;
+}
+
+/**
+ * asm/tasks/terminate-vulnerability-assessment/result.
+ *
+ * Kind `asm/tasks/terminate-vulnerability-assessment/result`. Access: read.
+ */
+export class TasksTerminateVulnerabilityAssessmentResult
+  extends $kinds.KindObject<
+    "asm/tasks/terminate-vulnerability-assessment/result"
+  > {
+  static readonly KIND: "asm/tasks/terminate-vulnerability-assessment/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksTerminateVulnerabilityAssessment;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5530,6 +6767,24 @@ export class TasksUpdateEnforcer extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksUpdateEnforcerResult | null;
+}
+
+/**
+ * asm/tasks/update-enforcer/result.
+ *
+ * Kind `asm/tasks/update-enforcer/result`. Access: read.
+ */
+export class TasksUpdateEnforcerResult extends $kinds.KindObject<
+  "asm/tasks/update-enforcer/result"
+> {
+  static readonly KIND: "asm/tasks/update-enforcer/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksUpdateEnforcer;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5566,6 +6821,24 @@ export class TasksUpdateSignatures extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksUpdateSignaturesResult | null;
+}
+
+/**
+ * asm/tasks/update-signatures/result.
+ *
+ * Kind `asm/tasks/update-signatures/result`. Access: read.
+ */
+export class TasksUpdateSignaturesResult extends $kinds.KindObject<
+  "asm/tasks/update-signatures/result"
+> {
+  static readonly KIND: "asm/tasks/update-signatures/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksUpdateSignatures;
+  /** message. */
+  get message(): string | null;
 }
 
 /**
@@ -5600,6 +6873,24 @@ export class TasksUpdateThreatCampaigns extends $kinds.KindObject<
   get status(): $kinds.Word<"NEW" | "COMPLETED" | "FAILURE"> | null;
   /** status-enums. */
   get statusEnums(): readonly string[] | null;
+  /** result. */
+  get result(): TasksUpdateThreatCampaignsResult | null;
+}
+
+/**
+ * asm/tasks/update-threat-campaigns/result.
+ *
+ * Kind `asm/tasks/update-threat-campaigns/result`. Access: read.
+ */
+export class TasksUpdateThreatCampaignsResult extends $kinds.KindObject<
+  "asm/tasks/update-threat-campaigns/result"
+> {
+  static readonly KIND: "asm/tasks/update-threat-campaigns/result";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): TasksUpdateThreatCampaigns;
+  /** message. */
+  get message(): string | null;
 }
 
 /**

@@ -18,7 +18,11 @@ export const {
   LtmNodeAddresses,
   LtmPoolMembers,
   LtmPools,
+  LtmPoolsStatsContext,
+  LtmPoolsStatsContextStat,
   LtmVirtualServers,
+  LtmVirtualServersStatsContext,
+  LtmVirtualServersStatsContextStat,
   ServicesIapp,
 } = define([
   ["CmDeviceGroup", "cloud/cm/device-group", "refer", []],
@@ -30,6 +34,16 @@ export const {
     ["lastUpdateMicros", "last-update-micros", "integer"],
     ["objectId", "object-id", "integer"],
     ["poolMemberReferences", "pool-member-references", "links", { to: ["cloud/ltm/pool-members"] }],
+    ["statsContext", "stats-context", "block", { to: ["cloud/ltm/pools/stats-context"], fixed: true }],
+  ]],
+  ["LtmPoolsStatsContext", "cloud/ltm/pools/stats-context", "read", [
+    ["stats", "stats", "block-map", { to: ["cloud/ltm/pools/stats-context/stats"], fixed: true }],
+  ]],
+  ["LtmPoolsStatsContextStat", "cloud/ltm/pools/stats-context/stats", "read", [
+    ["description", "description", "text"],
+    ["lastUpdateMicros", "last-update-micros", "integer"],
+    ["updateType", "update-type", "text"],
+    ["value", "value", "text"],
   ]],
   ["LtmVirtualServers", "cloud/ltm/virtual-servers", "read", [
     ["address", "address", "address"],
@@ -39,6 +53,16 @@ export const {
     ["objectId", "object-id", "integer"],
     ["poolReference", "pool-reference", "link", { to: ["cloud/ltm/pools"] }],
     ["port", "port", "integer"],
+    ["statsContext", "stats-context", "block", { to: ["cloud/ltm/virtual-servers/stats-context"], fixed: true }],
+  ]],
+  ["LtmVirtualServersStatsContext", "cloud/ltm/virtual-servers/stats-context", "read", [
+    ["stats", "stats", "block-map", { to: ["cloud/ltm/virtual-servers/stats-context/stats"], fixed: true }],
+  ]],
+  ["LtmVirtualServersStatsContextStat", "cloud/ltm/virtual-servers/stats-context/stats", "read", [
+    ["description", "description", "text"],
+    ["lastUpdateMicros", "last-update-micros", "integer"],
+    ["updateType", "update-type", "text"],
+    ["value", "value", "text"],
   ]],
   ["ServicesIapp", "cloud/services/iapp", "read", [
     ["items", "items", "list"],

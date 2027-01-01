@@ -18,8 +18,13 @@ export const {
   Ilx,
   NodeVersion,
   Plugin,
+  PluginDirectories,
   PluginExtension,
+  PluginFiles,
   Workspace,
+  WorkspaceExtensions,
+  WorkspaceFiles,
+  WorkspaceRules,
 } = define([
   ["Ilx", "ilx", "refer", []],
   ["GlobalSettings", "ilx/global-settings", "read", [
@@ -41,6 +46,13 @@ export const {
     ["revision", "revision", "integer"],
     ["stagedDirectory", "staged-directory", "text"],
     ["extensions", "extensions", "parts", { to: ["ilx/plugin/extensions"], fixed: true }],
+    ["directories", "directories", "block", { to: ["ilx/plugin/directories"], fixed: true }],
+    ["files", "files", "block", { to: ["ilx/plugin/files"], fixed: true }],
+  ]],
+  ["PluginDirectories", "ilx/plugin/directories", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["directoryNames", "directory-names", "text", { fixed: true }],
+    ["fileNames", "file-names", "text", { fixed: true }],
   ]],
   ["PluginExtension", "ilx/plugin/extensions", "read", [
     ["allowedRouteDomains", "allowed-route-domains", "text"],
@@ -62,6 +74,11 @@ export const {
     ["traceLevel", "trace-level", "integer"],
     ["logPublisher", "log-publisher", "link", { to: ["sys/log-config/publisher"] }],
   ]],
+  ["PluginFiles", "ilx/plugin/files", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+    ["directoryNames", "directory-names", "text", { fixed: true }],
+    ["fileNames", "file-names", "text", { fixed: true }],
+  ]],
   ["Workspace", "ilx/workspace", "read", [
     ["tmPartition", "tm-partition", "link", { to: ["auth/partition"] }],
     ["stagedDirectory", "staged-directory", "text", { fixed: true }],
@@ -77,5 +94,17 @@ export const {
     ["fromWorkspace", "from-workspace", "link", { to: ["ilx/workspace"] }],
     ["nodeVersion", "node-version", "text"],
     ["rule", "rule", "text"],
+    ["extensions", "extensions", "block", { to: ["ilx/workspace/extensions"], fixed: true }],
+    ["files", "files", "block", { to: ["ilx/workspace/files"], fixed: true }],
+    ["rules", "rules", "block", { to: ["ilx/workspace/rules"], fixed: true }],
+  ]],
+  ["WorkspaceExtensions", "ilx/workspace/extensions", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+  ]],
+  ["WorkspaceFiles", "ilx/workspace/files", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
+  ]],
+  ["WorkspaceRules", "ilx/workspace/rules", "read", [
+    ["appService", "app-service", "link", { to: ["sys/application/service"] }],
   ]],
 ]);

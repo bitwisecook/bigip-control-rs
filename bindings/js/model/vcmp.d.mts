@@ -98,6 +98,24 @@ export class Guest extends $kinds.KindObject<
   get virtualDiskName(): string | null;
   /** vlans. */
   get vlans(): $kinds.Links<$net.Vlan>;
+  /** capabilities. */
+  get capabilities(): $kinds.Parts<GuestCapability>;
+}
+
+/**
+ * vcmp/guest/capabilities.
+ *
+ * Kind `vcmp/guest/capabilities`. Access: read.
+ */
+export class GuestCapability extends $kinds.KindObject<
+  "vcmp/guest/capabilities"
+> {
+  static readonly KIND: "vcmp/guest/capabilities";
+  static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Guest;
+  /** value. */
+  get value(): number | null;
 }
 
 /**
