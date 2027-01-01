@@ -16,7 +16,7 @@ use thiserror::Error;
 
 pub use catalog::{
     AssignmentGrant, AssignmentKey, Catalog, DefinitionGrant, DefinitionKind, DefinitionPin,
-    DeploymentKey, ResolvedAssignment,
+    DeploymentKey, ImportMode, ResolvedAssignment, ResolvedImport,
 };
 
 /// The role assigned by the caller to a document in a stream.

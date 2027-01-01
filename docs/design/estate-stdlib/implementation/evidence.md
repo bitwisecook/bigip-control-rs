@@ -57,3 +57,30 @@ A43's address and projection-edge assertions require later allocation and
 shared release work. Registered payload schemas, expression interpretation and
 mandate intersection belong to the subsequent compiler and registry passes.
 T02 is eligible.
+
+## T02 typed operations and composition
+
+T01's exact reader and catalogue at `f3dbba6cc` are the prerequisites.
+The fixture cases exercise I01, I02, I03, I10 and I12 for read selection and
+pure composition. With the method check omitted, the read-expression test
+failed because it obtained a question for the DNS writer's apply operation.
+The same call returns a blocker with the check restored.
+
+The pure registry validates request and response types, selected purpose and
+scope, and the declared operation lifecycle. Composition checks required slots
+and defaults, delegates each edit explicitly and retains both locations when an
+edit conflicts. TLS fixtures compare equivalent effective settings for a
+borrowed parent and standalone fragments, then verify that rotated material
+requires an authorised child. Import lookup checks the exact content and
+accountable owner as well as export form and consumer. Reachable value
+dependency tests return the full cycle without touching unrelated values.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-estate --test estate_contract` | 24 passed, including 6 typed import, registry and composition cases. |
+
+These tests make zero mutating calls and establish no installed-profile or
+vendor qualification. Evidence validation, general purpose selection across
+multiple sources, effect execution and cross-language handlers require later
+passes. Certificate handles represent supplied public identity descriptors
+until the pack and custody provider verify actual material. T03 is eligible.

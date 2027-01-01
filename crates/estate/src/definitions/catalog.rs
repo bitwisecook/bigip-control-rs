@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, btree_map::Entry};
 
 use serde_json::Value;
 
-use super::{DefinitionError, Digest, Document, DocumentRole, Location};
+use super::{DefinitionError, Digest, Document, DocumentRole, Location, pointer};
 
 /// One of the four kinds of portable definition.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd)]
@@ -80,6 +80,25 @@ pub struct ResolvedAssignment<'catalog> {
     pub estate: &'catalog Document,
 }
 
+/// The selected use of an authenticated export.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ImportMode {
+    Value,
+    Borrow,
+    Derive,
+}
+
+/// An exact export and its declaring source. Installing or attaching a borrowed
+/// projection requires independent owner and consumer authority later.
+#[derive(Debug)]
+pub struct ResolvedImport<'catalog> {
+    pub pin: DefinitionPin,
+    pub definition: &'catalog Document,
+    pub export: &'catalog Value,
+    pub mode: ImportMode,
+    pub source: Location,
+}
+
 /// An immutable-pin catalogue. Reading or populating this catalogue performs no
 /// external effects and grants no permission to use a record.
 #[derive(Debug, Default)]
@@ -150,6 +169,22 @@ impl Catalog {
         key: &AssignmentKey,
         grant: &AssignmentGrant,
     ) -> Result<ResolvedAssignment<'_>, DefinitionError> {
+        let assignment = self.check_assignment(key, grant)?;
+        let domain = &key.deployment.domain;
+        let definition = self.lookup(assignment, "/definition", domain, grant)?;
+        let estate = self.lookup(assignment, "/estate", domain, grant)?;
+        Ok(ResolvedAssignment {
+            assignment,
+            definition,
+            estate,
+        })
+    }
+
+    fn check_assignment(
+        &self,
+        key: &AssignmentKey,
+        grant: &AssignmentGrant,
+    ) -> Result<&Document, DefinitionError> {
         if &grant.assignment != key {
             return Err(DefinitionError::OutsideGrant {
                 at: catalog_location(),
@@ -166,13 +201,82 @@ impl Catalog {
                 at: assignment.failure_at(""),
             });
         }
-        let domain = &key.deployment.domain;
-        let definition = self.lookup(assignment, "/definition", domain, grant)?;
-        let estate = self.lookup(assignment, "/estate", domain, grant)?;
-        Ok(ResolvedAssignment {
-            assignment,
+        Ok(assignment)
+    }
+
+    /// Resolve one reachable import of an authenticated definition. The returned
+    /// export grants no installation authority.
+    ///
+    /// # Errors
+    ///
+    /// Rejects ungranted definitions, absent exports and incompatible import forms.
+    pub fn resolve_import(
+        &self,
+        parent: &DefinitionPin,
+        alias: &str,
+        grant: &AssignmentGrant,
+    ) -> Result<ResolvedImport<'_>, DefinitionError> {
+        self.check_assignment(&grant.assignment, grant)?;
+        let document = self.granted_definition(parent, grant, catalog_location)?;
+        let path = pointer("/imports", alias);
+        let pin_path = format!("{path}/pin");
+        let pin = read_pin(
+            document,
+            &pin_path,
+            &parent.domain,
+            parent.partition.as_deref(),
+        )?;
+        let definition = self.granted_definition(&pin, grant, || document.failure_at(&pin_path))?;
+        let export_name = text(document, &format!("{path}/export"))?;
+        let export_path = pointer("/exports", export_name);
+        let export = definition.value().pointer(&export_path).ok_or_else(|| {
+            DefinitionError::Unavailable {
+                at: document.failure_at(&path),
+            }
+        })?;
+        if export.get("consumers").is_some_and(|consumers| {
+            !consumers.as_array().is_some_and(|entries| {
+                entries
+                    .iter()
+                    .any(|entry| entry.as_str() == Some(&grant.assignment.deployment.tenant))
+            })
+        }) {
+            return Err(DefinitionError::OutsideGrant {
+                at: document.failure_at(&path),
+            });
+        }
+        let mode = match (
+            text(document, &format!("{path}/as"))?,
+            definition
+                .value()
+                .pointer("/spec/form")
+                .and_then(Value::as_str),
+        ) {
+            ("value", Some("value")) => ImportMode::Value,
+            ("borrow", Some("installed")) => ImportMode::Borrow,
+            ("derive", Some("template")) => ImportMode::Derive,
+            _ => {
+                return Err(document
+                    .input_error(&path, "import use is incompatible with the selected export"));
+            }
+        };
+        if let Some(representation) = document.value().pointer(&format!("{path}/representation")) {
+            let exact = definition.value().pointer("/spec/representation") == Some(representation);
+            let one_of = definition
+                .value()
+                .pointer("/spec/representations")
+                .and_then(Value::as_array)
+                .is_some_and(|options| options.contains(representation));
+            if !exact && !one_of {
+                return Err(document.input_error(&path, "import representation is unavailable"));
+            }
+        }
+        Ok(ResolvedImport {
+            pin,
             definition,
-            estate,
+            export,
+            mode,
+            source: document.failure_at(&path),
         })
     }
 
@@ -184,23 +288,25 @@ impl Catalog {
         grant: &AssignmentGrant,
     ) -> Result<&Document, DefinitionError> {
         let pin = read_pin(referring, path, domain, None)?;
-        let permitted =
-            grant
-                .definitions
-                .get(&pin)
-                .ok_or_else(|| DefinitionError::OutsideGrant {
-                    at: referring.failure_at(path),
-                })?;
+        self.granted_definition(&pin, grant, || referring.failure_at(path))
+    }
+
+    fn granted_definition(
+        &self,
+        pin: &DefinitionPin,
+        grant: &AssignmentGrant,
+        location: impl Fn() -> Location,
+    ) -> Result<&Document, DefinitionError> {
+        let permitted = grant
+            .definitions
+            .get(pin)
+            .ok_or_else(|| DefinitionError::OutsideGrant { at: location() })?;
         let document = self
             .definitions
-            .get(&pin)
-            .ok_or_else(|| DefinitionError::Unavailable {
-                at: referring.failure_at(path),
-            })?;
+            .get(pin)
+            .ok_or_else(|| DefinitionError::Unavailable { at: location() })?;
         if permitted.content != document.digest() || permitted.owner != text(document, "/owner")? {
-            return Err(DefinitionError::OutsideGrant {
-                at: referring.failure_at(path),
-            });
+            return Err(DefinitionError::OutsideGrant { at: location() });
         }
         Ok(document)
     }

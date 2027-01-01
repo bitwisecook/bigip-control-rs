@@ -346,3 +346,65 @@ fn assignment_sets_ignore_order_and_reject_duplicates() {
         Err(DefinitionError::Input { at, reason: "duplicate set element" }) if at.path == "/subjectScope/sites/1"
     ));
 }
+
+#[test]
+fn borrowed_exports_require_the_exact_owner_and_declared_consumer() {
+    use bigip_estate::definitions::ImportMode;
+
+    let mut catalog = Catalog::default();
+    let mut grants = BTreeMap::new();
+    let mut workload = None;
+    for doc in read_stream(
+        "roots.yaml",
+        example!("portable-roots"),
+        &[DocumentRole::Definition; 4],
+    )
+    .unwrap()
+    {
+        let grant = DefinitionGrant {
+            owner: doc.value()["owner"].as_str().unwrap().into(),
+            content: doc.digest(),
+        };
+        let pin = catalog.insert_definition("example", None, doc).unwrap();
+        if pin.id == "support/help" {
+            workload = Some(pin.clone());
+        }
+        grants.insert(pin, grant);
+    }
+    let assignment = read_stream(
+        "assignments.yaml",
+        example!("portable-assignments"),
+        &[
+            DocumentRole::Assignment,
+            DocumentRole::Assignment,
+            DocumentRole::Assignment,
+            DocumentRole::Assignment,
+            DocumentRole::Snapshot,
+            DocumentRole::ClaimSet,
+        ],
+    )
+    .unwrap()
+    .into_iter()
+    .nth(3)
+    .unwrap();
+    let content = assignment.digest();
+    let key = catalog.insert_assignment(assignment).unwrap();
+    let mut grant = AssignmentGrant {
+        assignment: key,
+        content,
+        definitions: grants,
+    };
+    let workload = workload.unwrap();
+    let import = catalog
+        .resolve_import(&workload, "security", &grant)
+        .unwrap();
+    assert_eq!(import.mode, ImportMode::Borrow);
+    assert_eq!(import.pin.id, "security/public-web");
+    assert_eq!(import.export["type"], "WafPolicy");
+    assert_eq!(import.source.path, "/imports/security");
+    grant.definitions.get_mut(&import.pin).unwrap().owner = "support".into();
+    assert!(matches!(
+        catalog.resolve_import(&workload, "security", &grant),
+        Err(DefinitionError::OutsideGrant { at }) if at.path == "/imports/security/pin"
+    ));
+}

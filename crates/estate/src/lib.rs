@@ -33,6 +33,8 @@
 mod address;
 mod call;
 mod change;
+pub mod composition;
+pub mod contracts;
 pub mod definitions;
 mod error;
 mod field;
