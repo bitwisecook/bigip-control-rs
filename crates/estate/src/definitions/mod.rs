@@ -11,6 +11,7 @@ mod yaml;
 use std::collections::BTreeMap;
 use std::fmt;
 
+use serde::{Serialize, Serializer};
 use serde_json::Value;
 use thiserror::Error;
 
@@ -104,6 +105,22 @@ impl fmt::Display for Digest {
         }
         Ok(())
     }
+}
+
+impl Serialize for Digest {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.collect_str(self)
+    }
+}
+
+pub(crate) fn digest_payload<T: Serialize>(
+    tag: &str,
+    value: &T,
+) -> Result<Digest, serde_json::Error> {
+    Ok(canonical::digest_payload(
+        tag,
+        &serde_json::to_value(value)?,
+    ))
 }
 
 /// A failed definition read or resolution.

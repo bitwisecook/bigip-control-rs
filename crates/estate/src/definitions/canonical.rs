@@ -38,6 +38,18 @@ pub(super) fn digest(role: DocumentRole, value: &Value) -> Digest {
     Digest(hash.finalize().into())
 }
 
+pub(super) fn digest_payload(tag: &str, value: &Value) -> Digest {
+    let mut hash = Sha256::new();
+    hash.update(b"[");
+    string(&mut hash, tag);
+    hash.update(b",");
+    string(&mut hash, SCHEMA_FINGERPRINT);
+    hash.update(b",");
+    encode(&mut hash, value);
+    hash.update(b"]");
+    Digest(hash.finalize().into())
+}
+
 fn encode(hash: &mut Sha256, value: &Value) {
     match value {
         Value::Null => hash.update(b"null"),

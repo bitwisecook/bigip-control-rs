@@ -38,6 +38,7 @@ pub mod contracts;
 pub mod definitions;
 mod error;
 mod field;
+pub mod inventory;
 mod item;
 mod placement;
 mod snapshot;

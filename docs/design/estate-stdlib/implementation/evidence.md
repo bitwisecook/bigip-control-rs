@@ -84,3 +84,28 @@ vendor qualification. Evidence validation, general purpose selection across
 multiple sources, effect execution and cross-language handlers require later
 passes. Certificate handles represent supplied public identity descriptors
 until the pack and custody provider verify actual material. T03 is eligible.
+
+## T03 scoped inventory and publication
+
+T02's typed registry and composition at `b161efa09` are the prerequisites.
+The embedded inventory tests exercise I02, I08 and I12 for A21, A22, A23, A24
+and the access-epoch portion of A38. In the first negative-control run, a
+copied cursor used by a second reader returned the next row. Restoring the
+principal binding made the same request return a cursor error.
+
+Tests compare public rows, projected fields, both ends of a returned edge and
+the continuation for filtered and full grants. A partial empty result returns
+unknown for a previously known row. A failed publication keeps the last
+complete head. The older writer loses its fence while staging and a replay
+of a successfully published manifest returns its original pin.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-estate --test estate_contract` | 30 passed, including 6 inventory cases. |
+| `cargo +1.101.0 clippy --locked --offline -p bigip-estate --all-targets -- -D warnings` | Passed. |
+| `cargo +1.101.0 metadata --locked --offline` for the Python and WebAssembly manifests | Both passed after regenerating only the parser dependency entries. |
+
+The producer and reader grants in these tests are synthetic. Publication is an
+embedded conditional operation. Distributed storage, subscriptions and device
+inventory adapters need separate tests. There are zero attempts against a
+device or external provider. T04 is eligible.
