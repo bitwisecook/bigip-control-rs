@@ -93,7 +93,7 @@ impl DeltaEntry {
     /// Each value is the SHA-256 digest of its UTF-8 bytes.
     #[must_use]
     pub fn pool_description(object: impl Into<String>, before: &str, after: &str) -> Self {
-        Self::pool_field(object.into(), "description", before, after)
+        Self::native_field("ltm/pool", object.into(), "description", before, after)
     }
 
     /// The reviewed change between two qualified pool balancing algorithms.
@@ -104,7 +104,8 @@ impl DeltaEntry {
         before: ReviewedPoolBalancing,
         after: ReviewedPoolBalancing,
     ) -> Self {
-        Self::pool_field(
+        Self::native_field(
+            "ltm/pool",
             object.into(),
             "load-balancing-mode",
             before.native(),
@@ -112,11 +113,24 @@ impl DeltaEntry {
         )
     }
 
-    fn pool_field(object: String, field: &str, before: &str, after: &str) -> Self {
+    /// The reviewed change to an explicitly configured HTTP monitor timeout.
+    /// Values are the SHA-256 digests of the canonical decimal seconds.
+    #[must_use]
+    pub fn http_monitor_timeout(object: impl Into<String>, before: u32, after: u32) -> Self {
+        Self::native_field(
+            "ltm/monitor/http",
+            object.into(),
+            "timeout",
+            &before.to_string(),
+            &after.to_string(),
+        )
+    }
+
+    fn native_field(kind: &str, object: String, field: &str, before: &str, after: &str) -> Self {
         use sha2::{Digest, Sha256};
 
         Self {
-            kind: "ltm/pool".into(),
+            kind: kind.into(),
             object,
             path: vec![field.into()],
             before: Some(Sha256::digest(before.as_bytes()).into()),

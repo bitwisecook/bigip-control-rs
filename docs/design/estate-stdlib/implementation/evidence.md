@@ -644,8 +644,13 @@ additional live pushes qualified a change from round robin to member-level
 least connections and a single pool transaction that restored round robin
 while also changing the description. The stock reader proved the exact one
 and two field deltas, and independent receiver reads verified both outcomes.
-Other native changes and Shop's complete push footprint need their own
-coverage evidence.
+A separate live push changed an HTTP monitor timeout from 21 to 26 seconds.
+The cache decoder required the seconds and milliseconds to denote the same
+value and rejected any other effective field change. The receiver had already
+persisted the approved value. The writer required its own native save of the
+isolated partition. Independent saved reads then returned 26 seconds on both
+members under the same converged revision. Other native changes and Shop's
+complete push footprint need their own coverage evidence.
 
 The NetBox 4.7 service reader resolves one explicitly selected physical-device
 service through its address and interface records. It verifies native tenant,

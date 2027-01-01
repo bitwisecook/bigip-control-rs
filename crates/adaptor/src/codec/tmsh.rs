@@ -919,28 +919,6 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         use crate::codec::zonerunner::Shell as _;
         use base64::Engine as _;
 
-        #[derive(serde::Deserialize)]
-        #[serde(deny_unknown_fields)]
-        struct PoolChanges {
-            object: String,
-            changes: Vec<PoolChange>,
-        }
-
-        #[derive(serde::Deserialize)]
-        #[serde(deny_unknown_fields)]
-        struct PoolChange {
-            field: PoolField,
-            before: [u8; 32],
-            after: [u8; 32],
-        }
-
-        #[derive(serde::Deserialize)]
-        #[serde(rename_all = "kebab-case")]
-        enum PoolField {
-            Description,
-            LoadBalancingMode,
-        }
-
         let group = &intent.target.group;
         ha::validate_group(group)?;
         let before = self.config_sync_group(call, group)?;
@@ -982,44 +960,92 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         if reply.exit != Some(0) || !reply.stderr.is_empty() {
             return Err(ha::incomplete());
         }
-        let evidence: Option<PoolChanges> =
-            serde_json::from_slice(&reply.stdout).map_err(|_| ha::incomplete())?;
-        let Some(evidence) = evidence else {
-            return Ok(None);
-        };
-        let delta = ha::Delta {
-            group: group.clone(),
-            writer: intent.writer.clone(),
-            previous: intent.previous.clone(),
-            pending: expected.clone(),
-            complete: true,
-            entries: evidence
-                .changes
-                .iter()
-                .map(|change| ha::DeltaEntry {
-                    kind: "ltm/pool".into(),
-                    object: evidence.object.clone(),
-                    path: vec![
-                        match change.field {
-                            PoolField::Description => "description",
-                            PoolField::LoadBalancingMode => "load-balancing-mode",
-                        }
-                        .into(),
-                    ],
-                    before: Some(change.before),
-                    after: Some(change.after),
-                })
-                .collect(),
-        };
-        if !ha::full_name(&evidence.object)
-            || delta.entries.len() != evidence.changes.len()
-            || !delta.matches(intent)
-            || self.config_sync_group(call, group)? != before
-        {
+        let delta = decode_pending_native_delta(&reply.stdout, intent)?;
+        if delta.is_some() && self.config_sync_group(call, group)? != before {
             return Err(ha::incomplete());
         }
-        Ok(Some(delta))
+        Ok(delta)
     }
+}
+
+fn decode_pending_native_delta(
+    bytes: &[u8],
+    intent: &crate::baseline::ha::GroupSync,
+) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
+    use crate::baseline::ha;
+
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct NativeChanges {
+        kind: NativeKind,
+        object: String,
+        changes: Vec<NativeChange>,
+    }
+
+    #[derive(serde::Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct NativeChange {
+        field: NativeField,
+        before: [u8; 32],
+        after: [u8; 32],
+    }
+
+    #[derive(serde::Deserialize)]
+    #[serde(rename_all = "kebab-case")]
+    enum NativeField {
+        Description,
+        LoadBalancingMode,
+        Timeout,
+    }
+
+    #[derive(Clone, Copy, serde::Deserialize)]
+    #[serde(rename_all = "kebab-case")]
+    enum NativeKind {
+        Pool,
+        Monitor,
+    }
+
+    let evidence: Option<NativeChanges> =
+        serde_json::from_slice(bytes).map_err(|_| ha::incomplete())?;
+    let Some(evidence) = evidence else {
+        return Ok(None);
+    };
+    let entries = evidence
+        .changes
+        .iter()
+        .map(|change| {
+            let (kind, field) = match (evidence.kind, &change.field) {
+                (NativeKind::Pool, NativeField::Description) => ("ltm/pool", "description"),
+                (NativeKind::Pool, NativeField::LoadBalancingMode) => {
+                    ("ltm/pool", "load-balancing-mode")
+                }
+                (NativeKind::Monitor, NativeField::Timeout) => ("ltm/monitor/http", "timeout"),
+                _ => return Err(ha::incomplete()),
+            };
+            Ok(ha::DeltaEntry {
+                kind: kind.into(),
+                object: evidence.object.clone(),
+                path: vec![field.into()],
+                before: Some(change.before),
+                after: Some(change.after),
+            })
+        })
+        .collect::<Result<std::collections::BTreeSet<_>, _>>()?;
+    let delta = ha::Delta {
+        group: intent.target.group.clone(),
+        writer: intent.writer.clone(),
+        previous: intent.previous.clone(),
+        pending: intent.target.expected.clone(),
+        complete: true,
+        entries,
+    };
+    if !ha::full_name(&evidence.object)
+        || delta.entries.len() != evidence.changes.len()
+        || !delta.matches(intent)
+    {
+        return Err(ha::incomplete());
+    }
+    Ok(Some(delta))
 }
 
 /// Whether a stanza is the folder. tmsh gives its name relative to `/`.
