@@ -235,7 +235,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
 - [ ] **15. A typed and linked model in every binding.** James asked for this on 2026-12-24. The design comes to the steward before the build.
   - [ ] The adaptor and the estate give a typed object for each kind, with a type for each property. The adaptor knows what `list` and `show` give, and what each object provides. A driver that cannot provide something gives an error.
   - [ ] Each property of each object has a type, and a link where it names another object. James set this measure on 2026-12-24. It covers everything that the drivers together give, through the adaptor and into the estate, the workloads and DO. A check in the repository counts the open properties of each kind, and fails if a count goes up. At the start, 721 of 3,492 properties from the REST read of 21.1.0.4 have a type or a link. That is only the top level, so the full number is larger. The sign-off needs a count of zero, or a reason for each exception.
-  - [ ] The schema says for each set of words whether it is open or closed, and open is the default. A class with an open set reads and writes a word that it does not know. A list has the type of its items.
+  - [x] The schema says for each set of words whether it is open or closed, and open is the default. A class with an open set reads and writes a word that it does not know. A list has the type of its items.
   - [ ] The count covers nested properties at every depth. A nested block without its own type is a gap, and not an exception. James asked for this on 2026-12-24.
   - [ ] The count also covers statistics, the kinds that have no fields yet, and what only tmsh or an archive gives.
   - [ ] The documents of DO, AS3 and FAST have the same form of types, from the schemas that F5 publishes. One reader checks a declaration before a preview. An error names the property, and never the value of a secret.
@@ -254,17 +254,17 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [x] The typed-view protocol and each native binding keep the optional observation time. A message of an earlier version has no time, and its view then has none.
   - [x] The reads that protect a write never come from the cache: the check before the write, the readback, the recovery, the leases and the fences. A test shows it for each one.
 - [ ] **17. Full support for the BigDB variables, `sys db`.** James asked for this on 2026-12-24. The design comes to the steward before the build.
-  - [ ] Each command of tmsh for `sys db` has a call, and the REST driver gives the same.
-  - [ ] Each variable has its type, its default, its permitted values and some basic information, from the `BigDB.dat` of the device or the archive. A variable that the source does not describe says so.
-  - [ ] A preview refuses a value that the definition of that version does not permit, and names the variable. A secret value stays out of errors, previews and the journal.
+  - [x] Each command of tmsh for `sys db` has a call, and the REST driver gives the same. The [test of both drivers](../crates/adaptor/tests/variables.rs) compares them.
+  - [x] Each variable has its type, its default, its permitted values and some basic information, from the `BigDB.dat` of the device or the archive. A variable that the source does not describe says so.
+  - [x] A preview refuses a value that the definition of that version does not permit, and names the variable. A secret value stays out of errors, previews and the journal.
   - [ ] A reset to the default, the readback, the recovery and a pair with ConfigSync have a lab record.
-  - [ ] An archive gives the same view as a device, where it has the data. Every binding has the native form.
+  - [x] An archive gives the same view as a device, where it has the data. Every binding has the native form.
 - [ ] **18. AS3 and FAST deployment, AS3 first.** James chose this on 2026-12-24. 4b has it, after the types of the documents in chunk 15. The design is in [Engines](design/layers.md#engines).
-  - [ ] The preview of an AS3 declaration is the native difference from the dry run of AS3. It shows the footprint, which is the whole partition of each tenant, and each object there that AS3 would delete.
-  - [ ] A commit goes once, as a task. After a lost reply or a restart of the program, the recovery reads the task and the stored declaration, and sends nothing again.
+  - [x] The preview of an AS3 declaration is the native difference from the dry run of AS3. It shows the footprint, which is the whole partition of each tenant, and each object there that AS3 would delete.
+  - [x] A commit goes once, as a task. After a lost reply or a restart of the program, the recovery reads the task and the stored declaration, and sends nothing again. These are [fixture results](../crates/adaptor/src/codec/as3/tests.rs).
   - [ ] The previous declaration is the inverse. `adopt` finds a tenant that is already on the device. A native step into the partition of a tenant is refused.
-  - [ ] The SDK checks the installed version and the declaration before the send. A secret goes as a reference and stays out of errors, previews and the journal.
-  - [ ] FAST gives an AS3 declaration from a template and its parameters, and uses the same path.
+  - [x] The SDK checks the installed version and the declaration before the send. A secret goes as a reference and stays out of errors, previews and the journal.
+  - [x] FAST gives an AS3 declaration from a template and its parameters, and uses the same path.
   - [x] Every binding has the native form, with a commented example.
   - [ ] The lab repeats the preview, a commit, a refused declaration, a lost reply, the inverse and `adopt` on lab1 or lab2, with the public packages of F5. Someone copies them in by hand, because the devices stay off the internet.
 - [ ] **19. Python, architecture and design documentation.** Roll out the reviewed `ObservedObject` pilot across the Python guides, native manuals and API reference, and the rearchitecture's architecture and design documents. Use the same reviewed layout to finish the documentation for every binding.
