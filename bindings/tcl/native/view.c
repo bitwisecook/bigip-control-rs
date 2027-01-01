@@ -42,6 +42,19 @@ observation_out(State *state, const bigip_observation *observation, const bigip_
     if (bigip_observation_revision(observation, &revision)) {
         put(value, "revision", new_revision(revision));
     }
+    const bigip_classification classification = bigip_observation_classification(observation);
+    Tcl_Obj *evidence = Tcl_NewDictObj();
+    const char *kind = "unknown";
+    if (classification.kind == BIGIP_CLASSIFICATION_SYSTEM || classification.kind == BIGIP_CLASSIFICATION_USER) {
+        kind = classification.kind == BIGIP_CLASSIFICATION_SYSTEM ? "system" : "user";
+        put(evidence, "field", new_text(state, classification.field));
+        put(evidence, "source", new_text(state, classification.source));
+        if (classification.has_revision) {
+            put(evidence, "revision", new_revision(classification.revision));
+        }
+    }
+    put(evidence, "kind", Tcl_NewStringObj(kind, -1));
+    put(value, "classification", evidence);
     Tcl_Obj *fields = Tcl_NewDictObj();
     /* The driver of each field that another driver gave, because the driver of the source does
      * not give it. */

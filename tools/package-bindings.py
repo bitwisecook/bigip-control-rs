@@ -435,6 +435,7 @@ def java_package(package, scratch, env):
     # The tests of the typed layer: lifecycle, secrets, cancellation, errors and durable outcomes.
     run("javac", "--release", "21", "-encoding", "UTF-8", "-cp", f"{jar}{os.pathsep}{example}", "-d", example,
         BINDING / "java/test/adaptor/AdaptorTest.java", BINDING / "java/test/adaptor/CertificateExpiryTest.java",
+        BINDING / "java/test/adaptor/ClassificationTest.java",
         BINDING / "java/test/adaptor/TlsFindingsTest.java",
         BINDING / "java/test/adaptor/TlsRolloutTest.java",
         BINDING / "java/test/transport/TlsHandshakeTest.java", BINDING / "java/test/transport/TlsInspectionTest.java",
@@ -459,6 +460,7 @@ def java_package(package, scratch, env):
     run(*java, "AdaptorTest", env=env)
     run(java_executable, *java[1:], "RrdArchiveTest", env=offline_env)
     run(str(Path(java_executable).resolve()), *java[1:], "CertificateExpiryTest", env=offline_env)
+    run(str(Path(java_executable).resolve()), *java[1:], "ClassificationTest", env=offline_env)
     run(sys.executable, ROOT / "bindings/tests/test_tls_findings.py", *client, "TlsFindingsTest", env=offline_env)
     run(*client, "TlsRolloutTest", ROOT / "fixtures", env=offline_env)
     run(sys.executable, ROOT / "bindings/tests/test_http_probe.py", *client, "HttpProbeTest", env=env)
@@ -566,6 +568,7 @@ def kotlin_package(package, scratch, env):
         "--", Path(java_executable).resolve(), *java[1:], "RestCatalogueHttpsKt", env=env)
     run(java_executable, *java[1:], "RrdArchiveTestKt", env=dict(env, PATH=""))
     run(java_executable, *java[1:], "CertificateExpiryTestKt", env=dict(env, PATH=""))
+    run(java_executable, *java[1:], "ClassificationTestKt", env=dict(env, PATH=""))
     run(sys.executable, ROOT / "bindings/tests/test_tls_findings.py",
         Path(java_executable).resolve(), *java[1:], "TlsFindingsTestKt", env=dict(env, PATH=""))
     run(java_executable, *java[1:], "TlsRolloutTestKt", ROOT / "fixtures", env=dict(env, PATH=""))
