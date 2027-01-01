@@ -643,6 +643,17 @@ satisfied, with convergence proved and acknowledgement still false. Other
 native changes and Shop's complete push footprint need their own coverage
 evidence.
 
+The NetBox 4.7 service reader resolves one explicitly selected physical-device
+service through its address and interface records. It verifies native tenant,
+site, VRF, parent and protocol/port scope. Reordered snapshots yield the same
+result. A moving address, incomplete visibility, an unrelated parent and
+missing explicit bindings prevent qualification. The transport fixture also
+rejects a wrong or ambiguous API version and checks the exact GET paths.
+Service registration does not supply readiness. Live NetBox, VM services,
+fallback and IPAM coverage remain open. The response fields follow the
+[NetBox service model](https://netbox.readthedocs.io/en/stable/models/ipam/service/)
+and [REST API](https://netbox.readthedocs.io/en/stable/integrations/rest-api/).
+
 The floating handoff fixture keeps its two public port projections on the
 same authority across a writer change, updates the receiver views, and
 invalidates the selection material. The remote-private fixture uses one

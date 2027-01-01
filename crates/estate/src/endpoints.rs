@@ -6,6 +6,7 @@
 pub mod consul;
 pub mod docker;
 pub mod kubernetes;
+pub mod netbox;
 
 use std::{
     collections::{BTreeMap, BTreeSet},

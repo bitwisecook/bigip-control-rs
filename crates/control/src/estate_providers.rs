@@ -8,6 +8,7 @@ use std::{fmt, num::NonZeroU16};
 mod certificate;
 mod consul;
 mod docker;
+mod netbox;
 mod openbao;
 pub use certificate::{
     CertificateValidationError, ImportedCertificate, IssuerTrust, certificate_public_key,
@@ -15,6 +16,7 @@ pub use certificate::{
 };
 pub use consul::{ConsulHttp, ConsulScope};
 pub use docker::{DockerHttp, DockerScope};
+pub use netbox::{NetBoxHttp, NetBoxScope};
 pub use openbao::{OpenBaoKv, OpenBaoScope};
 
 use bigip_driver_rest::encode;

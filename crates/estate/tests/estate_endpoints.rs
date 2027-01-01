@@ -24,6 +24,9 @@ mod docker;
 #[path = "estate_endpoints/kubernetes.rs"]
 mod kubernetes;
 
+#[path = "estate_endpoints/netbox.rs"]
+mod netbox;
+
 struct Response {
     generation: &'static str,
     visibility: Visibility,
