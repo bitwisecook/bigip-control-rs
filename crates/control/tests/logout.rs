@@ -15,7 +15,7 @@ use bigip_control::credential::Password;
 use bigip_control::driver::rest::RestDriver;
 use bigip_control::transport::https::Options;
 use bigip_control::transport::{Connection, HttpExchange, HttpRequest};
-use bigip_control::{Call, Problem};
+use bigip_control::{Call, Class, Problem};
 use rustls::pki_types::PrivateKeyDer;
 
 /// The number of logins, and the tokens that the device still has.
@@ -23,6 +23,7 @@ use rustls::pki_types::PrivateKeyDer;
 struct Tokens {
     logins: usize,
     valid: BTreeSet<String>,
+    refuses: bool,
 }
 
 #[derive(Clone)]
@@ -84,6 +85,12 @@ fn device() -> Device {
 fn answer(tokens: &mut Tokens, first: &str) -> (u16, String) {
     if first.starts_with("POST /mgmt/shared/authn/login ") {
         tokens.logins += 1;
+        if tokens.refuses {
+            return (
+                401,
+                r#"{"code":401,"message":"Authentication failed."}"#.into(),
+            );
+        }
         let token = format!("T{}", tokens.logins);
         let body = serde_json::json!({"token": {
             "token": token, "timeout": 1200, "kind": "shared:authz:tokens:authtokenitemstate",
@@ -195,6 +202,37 @@ fn the_shell_over_rest_shares_the_login() {
     assert_eq!(device.count(), (1, 1));
     adaptor.close();
     assert_eq!(device.count(), (1, 0));
+}
+
+#[test]
+fn a_refused_login_goes_once_for_each_load() {
+    let device = device();
+    device.tokens.lock().unwrap().refuses = true;
+    let connection = device.connect();
+    let adaptor = Adaptor::open(Device::drivers(&connection), providers()).unwrap();
+    let east = adaptor.device("east").unwrap();
+    let pool = east.key("ltm/pool", "/Common/web").unwrap();
+    for loads in 1..=2 {
+        let error = east
+            .load(&Call::new(), std::slice::from_ref(&pool))
+            .unwrap_err();
+        assert_eq!(error.problem().class, Class::Unauthenticated, "{error:?}");
+        assert_eq!(device.count(), (loads, 0));
+    }
+}
+
+#[test]
+fn each_adaptor_uses_its_own_provider_or_is_refused() {
+    let connection = device().connect();
+    let open = |providers| Adaptor::open(Device::drivers(&connection), providers);
+    let shared = providers();
+    let first = open(shared.clone()).unwrap();
+    let same = open(shared).unwrap();
+    let refused = open(providers()).unwrap_err();
+    assert_eq!(refused.problem().code, "bigip.credentials.shared");
+    first.close();
+    drop(same);
+    open(providers()).unwrap();
 }
 
 struct Unpark(std::thread::Thread);

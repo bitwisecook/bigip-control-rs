@@ -361,8 +361,9 @@ bool bigip_providers_set_secrets(bigip_providers *providers,
 typedef bool (*bigip_credentials_function)(void *context, const char *authority, const char *account,
                                            bigip_secret_answer *answer);
 /**
- * Gives the providers the credentials function. When the adaptor opens, each connection without
- * one gets it. `release` frees the context after its last use, or is NULL. Returns false if an
+ * Gives the providers the credentials function. When the adaptor opens, each connection gets it. A
+ * connection that another open adaptor uses with other providers is an error, with the code
+ * `bigip.credentials.shared`. `release` frees the context after its last use, or is NULL. Returns false if an
  * argument is missing: the context is then still yours.
  */
 bool bigip_providers_set_credentials(bigip_providers *providers, bigip_credentials_function function,

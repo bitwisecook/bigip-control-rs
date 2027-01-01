@@ -41,7 +41,7 @@ use bigip_adaptor::{
     Appliance, Bound, Cached, Changes, DeviceIdentity, ObservationSource, Preview, Read, Source,
     View,
 };
-use bigip_call::credential::CredentialProvider;
+use bigip_call::credential::{CredentialProvider, Owner};
 use bigip_call::secret::SecretToken;
 use bigip_call::{Call, Class, Conflict, Error, Problem, RunRef};
 use bigip_driver_rest::logout;
@@ -203,7 +203,9 @@ impl Providers {
 
     /// The providers with the function that gives the password of an
     /// account at each login. When the adaptor opens, it puts the function
-    /// in each connection that has no provider of its own. No connection or
+    /// in each connection that has no provider of its own. Two open adaptors
+    /// with one connection must have the same provider: clone these
+    /// providers, or give each adaptor its own connection. No connection or
     /// driver keeps a password.
     #[must_use]
     pub fn credentials(mut self, provider: Arc<dyn CredentialProvider>) -> Self {
@@ -238,6 +240,8 @@ struct Shared {
     devices: RwLock<BTreeMap<String, Registered>>,
     store: Arc<dyn Store>,
     allocators: BTreeMap<String, Arc<dyn AllocationProvider>>,
+    /// The use of the credentials of its connections, until the close.
+    owner: Mutex<Option<Arc<Owner>>>,
 }
 
 impl Drop for Shared {
@@ -286,12 +290,14 @@ impl Adaptor {
     ///
     /// # Errors
     /// `invalid`, code `bigip.adaptor.duplicate`, for an authority that has
-    /// drivers twice, and code `bigip.adaptor.drivers` for drivers that do not
-    /// go together.
+    /// drivers twice, code `bigip.adaptor.drivers` for drivers that do not
+    /// go together, and code `bigip.credentials.shared` for a connection that
+    /// another open adaptor uses with another credentials provider.
     pub fn open<'a, D: Into<Driver>>(
         drivers: impl IntoIterator<Item = (&'a str, D)>,
         providers: Providers,
     ) -> Result<Self, Error> {
+        let owner = Arc::new(Owner::default());
         let mut devices = BTreeMap::new();
         // A device can be the ConfigSync peer of another one, so a write to one
         // empties the caches of all.
@@ -306,7 +312,9 @@ impl Adaptor {
                 )
                 .into());
             }
-            entry.fill(providers.credentials.as_ref());
+            entry
+                .claim(providers.credentials.as_ref(), &owner)
+                .map_err(|problem| problem.device(authority))?;
             let reader = entry.reader(authority);
             let changes = changes.peer();
             let opened = entry.open(authority, &providers, &changes)?;
@@ -341,6 +349,7 @@ impl Adaptor {
             devices: RwLock::new(devices),
             store: providers.store,
             allocators: providers.allocators,
+            owner: Mutex::new(Some(owner)),
         })))
     }
 
@@ -354,6 +363,11 @@ impl Adaptor {
     /// of the last clone of the adaptor, its devices and its connections does
     /// the same.
     pub fn close(&self) {
+        self.0
+            .owner
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .take();
         let devices: Vec<_> = self
             .0
             .devices

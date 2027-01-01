@@ -17,7 +17,7 @@ use bigip_adaptor::leaf::{NamedSource, NamedWrites};
 use bigip_adaptor::ordered::{self, Ordered};
 use bigip_adaptor::port::Transactions;
 use bigip_adaptor::{Bound, CacheOptions, Cached, Changes, Source, Writes, stats};
-use bigip_call::credential::CredentialProvider;
+use bigip_call::credential::{CredentialProvider, Owner};
 use bigip_call::secret::SecretToken;
 use bigip_call::{Class, Error, Problem};
 use bigip_driver_archive::{ArchiveDriver, Format};
@@ -416,11 +416,18 @@ impl Driver {
         }
     }
 
-    /// Puts the provider in each connection that has none.
-    pub(super) fn fill(&self, provider: Option<&Arc<dyn CredentialProvider>>) {
-        for connection in self.connection_refs() {
-            connection.fill(provider);
-        }
+    /// Puts the provider of an adaptor in each connection, unless the
+    /// connection has one of its own.
+    pub(super) fn claim(
+        &self,
+        provider: Option<&Arc<dyn CredentialProvider>>,
+        owner: &Arc<Owner>,
+    ) -> Result<(), Problem> {
+        let Some(provider) = provider else {
+            return Ok(());
+        };
+        self.connection_refs()
+            .try_for_each(|connection| connection.claim(provider, owner))
     }
 
     pub(super) fn connections(&self) -> Vec<Connection> {

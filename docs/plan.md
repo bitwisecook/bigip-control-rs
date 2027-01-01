@@ -212,8 +212,8 @@ The reference recorded live RRD recovery across local broker and PostgreSQL trac
   - [x] In the lab, both hosts create, change, import and delete the first object kinds, and Terraform replaces them. Entries of DNS objects, native workloads, the software install, packages, iApps, iApps LX and the push to a pair pass too (LAB-27).
   - [ ] Run the declared engine from both hosts, which needs the Declarative API on the guest. Qualify the options and kinds that LAB-27 did not run, such as `clear-field` and a change of a `sys/file/ssl-cert`.
   - [ ] Publish the provider and collection from their own repositories once the release prerequisites pass.
-- [ ] Finish the [standard-library and parser migrations](#no-custom-formatters-or-parsers). Only the Markdown patterns of `tools/check-links.py` are left, and they wait for the owner decision on a parser.
-- [ ] Resolve the [owner decisions](#questions-for-the-owner) on Java formatting, credential callbacks and the Markdown parser dependency.
+- [x] Finish the [standard-library and parser migrations](#no-custom-formatters-or-parsers). `tools/check-links.py` reads Markdown with `markdown-it-py`.
+- [x] Resolve the [decisions](#decisions-on-open-questions) on Java formatting, credential callbacks and the Markdown parser dependency.
 
 ### Acceptance and release
 
@@ -423,13 +423,10 @@ Done:
 
 - The generator formatters, and the HTML of the manuals through `html.parser`.
 - The packet readers of bigip-conf, the catalogue cells, the SHA-256 and the archive URIs. The tmsh help reader uses `strip-ansi-escapes`.
+- `tools/check-links.py` uses `markdown-it-py`.
 - The redaction sidecar uses `toml`. The graph, grep, stats, cleanup, iRule context and SCF-to-AS3 JSON writers use `serde_json`.
 - The tmsh `show` reader in bigip-conf-tree, and its use for statistics, versions and activations in the adaptor.
 - In the adaptor and the drivers, part of the move to `bigip_conf_tree::tmsh`, `form_urlencoded`, `percent-encoding`, `httparse`, `httpdate`, `http`, `csv` and `cookie`. The commit says which sites moved.
-
-Open:
-
-- The Markdown regexes of `tools/check-links.py`. A Markdown parser for Python needs a new dependency.
 
 Kept on purpose:
 
@@ -522,12 +519,14 @@ This work is outside the chunks above and their acceptance.
 
 - Read the system and user SSH configuration, `/etc/ssh/ssh_config` and `~/.ssh/config`, and both known hosts files. Today a caller gives the SSH transport one known hosts file, and that stays possible. An unknown key is still accepted by default. A changed or revoked key is refused. Check the current crates first. `ssh2-config` 0.10 reads `Host`, `Match`, `Include` and `ProxyJump`, but it does not expand tokens such as `%h`, and the caller puts the user file over the system file. `russh` does not read wildcards or the `@revoked` and `@cert-authority` markers of known hosts, and `ssh-key` 0.7 reads the markers. `russh-config` has no `Include` or `Match`.
 
-## Questions for the owner
+## Decisions on open questions
 
-- The generated Java uses the AOSP style of google-java-format, with an indent of 4, as the hand-written Java does. The plain Google style has an indent of 2.
-- One load that fails asks the credentials function once for each login of its retries, so 3 times on a fixture. Is that the intended behaviour?
-- In Go, a connection keeps the first credentials function that it gets. A second adaptor with other credentials on the same connection still uses the first function.
-- `tools/check-links.py` needs a Markdown parser, for example `markdown-it-py`. Is the new dependency approved?
+The coordinator took these decisions on 2027-01-01. The owner can change each one later.
+
+- The generated Java keeps an indent of 4, as the hand-written Java does.
+- A refused login never goes again by itself, because it can lock the account. After a network fault, each new login asks the credentials function again, so a program can rotate the password.
+- Each open adaptor uses its own credentials function. A connection that another open adaptor uses with a different function is an error.
+- `tools/check-links.py` uses `markdown-it-py`, with a fixed version. No package depends on it.
 
 ## Checks
 

@@ -26,7 +26,7 @@
 //! ```
 
 use std::fmt;
-use std::sync::{Arc, PoisonError, RwLock};
+use std::sync::{Arc, PoisonError, RwLock, Weak};
 
 use zeroize::Zeroize as _;
 
@@ -102,18 +102,38 @@ where
 /// The place for the provider of a connection. Clones share one place, so the
 /// adaptor can fill it after the connection is made.
 #[derive(Clone, Default)]
-pub struct CredentialSlot(Arc<RwLock<Option<Arc<dyn CredentialProvider>>>>);
+pub struct CredentialSlot(Arc<RwLock<Option<Held>>>);
+
+struct Held {
+    provider: Arc<dyn CredentialProvider>,
+    /// The adaptors that use the provider. `None` for a provider that the
+    /// program gave to the connection itself.
+    owners: Option<Vec<Weak<Owner>>>,
+}
+
+/// The use of a slot by one open adaptor. Its drop ends the use.
+#[derive(Debug, Default)]
+pub struct Owner(());
+
+impl Held {
+    fn fixed(provider: Arc<dyn CredentialProvider>) -> Self {
+        Self {
+            provider,
+            owners: None,
+        }
+    }
+}
 
 impl CredentialSlot {
     /// A slot with a provider.
     #[must_use]
     pub fn with(provider: Arc<dyn CredentialProvider>) -> Self {
-        Self(Arc::new(RwLock::new(Some(provider))))
+        Self(Arc::new(RwLock::new(Some(Held::fixed(provider)))))
     }
 
     /// Puts the provider in the slot, in place of the provider that it has.
     pub fn set(&self, provider: Arc<dyn CredentialProvider>) {
-        *self.0.write().unwrap_or_else(PoisonError::into_inner) = Some(provider);
+        *self.0.write().unwrap_or_else(PoisonError::into_inner) = Some(Held::fixed(provider));
     }
 
     /// Puts the provider in the slot only if it has none. True if it did.
@@ -122,8 +142,45 @@ impl CredentialSlot {
         if slot.is_some() {
             return false;
         }
-        *slot = Some(Arc::clone(provider));
+        *slot = Some(Held::fixed(Arc::clone(provider)));
         true
+    }
+
+    /// Puts the provider of an adaptor in the slot, for as long as `owner` lives.
+    /// A provider that the program gave to the connection stays. The provider
+    /// of an adaptor that is closed does not.
+    ///
+    /// # Errors
+    /// `invalid` with `bigip.credentials.shared` if an open adaptor uses the
+    /// slot with another provider.
+    pub fn claim(
+        &self,
+        provider: &Arc<dyn CredentialProvider>,
+        owner: &Arc<Owner>,
+    ) -> Result<(), Problem> {
+        let mut slot = self.0.write().unwrap_or_else(PoisonError::into_inner);
+        let mut owners = Vec::new();
+        if let Some(held) = slot.as_mut() {
+            let Some(users) = held.owners.as_mut() else {
+                return Ok(());
+            };
+            users.retain(|user| user.strong_count() > 0);
+            if !users.is_empty() && !Arc::ptr_eq(&held.provider, provider) {
+                return Err(Problem::new(
+                    Class::Invalid,
+                    "bigip.credentials.shared",
+                    "another open adaptor uses this connection with its own credentials \
+                     provider: close that adaptor, or make a new connection",
+                ));
+            }
+            owners = std::mem::take(users);
+        }
+        owners.push(Arc::downgrade(owner));
+        *slot = Some(Held {
+            provider: Arc::clone(provider),
+            owners: Some(owners),
+        });
+        Ok(())
     }
 
     /// True if the slot has a provider.
@@ -151,7 +208,8 @@ impl CredentialSlot {
             .0
             .read()
             .unwrap_or_else(PoisonError::into_inner)
-            .clone()
+            .as_ref()
+            .map(|held| Arc::clone(&held.provider))
             .ok_or_else(|| {
                 Problem::new(
                     Class::Invalid,
@@ -204,6 +262,27 @@ mod tests {
         assert_eq!(slot.resolve(&call, "a", "u").unwrap().reveal(), "first-u");
         slot.set(provider("third"));
         assert_eq!(slot.resolve(&call, "a", "u").unwrap().reveal(), "third-u");
+    }
+
+    #[test]
+    fn an_open_adaptor_keeps_its_provider_and_a_closed_one_does_not() {
+        let slot = CredentialSlot::default();
+        let password = || slot.resolve(&Call::new(), "a", "u").unwrap();
+        let (shared, first, same) = (provider("first"), Arc::default(), Arc::default());
+        slot.claim(&shared, &first).unwrap();
+        slot.claim(&shared, &same).unwrap();
+        drop(first);
+        let refused = slot.claim(&provider("second"), &Arc::default());
+        assert_eq!(refused.unwrap_err().code, "bigip.credentials.shared");
+        assert_eq!(password().reveal(), "first-u");
+        drop(same);
+        assert_eq!(password().reveal(), "first-u");
+        slot.claim(&provider("second"), &Arc::default()).unwrap();
+        assert_eq!(password().reveal(), "second-u");
+
+        slot.set(provider("own"));
+        slot.claim(&provider("third"), &Arc::default()).unwrap();
+        assert_eq!(password().reveal(), "own-u");
     }
 
     #[test]

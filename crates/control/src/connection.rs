@@ -9,7 +9,7 @@ use std::path::Path;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use bigip_call::credential::{CredentialProvider, CredentialSlot};
+use bigip_call::credential::{CredentialProvider, CredentialSlot, Owner};
 use bigip_call::{Call, Class, Error, Problem};
 use bigip_transport::{
     ByteSource, FileCarrier, HttpExchange, HttpReply, HttpRequest, ShellCarrier, ShellReply,
@@ -569,6 +569,19 @@ impl Connection {
         if let Some(provider) = provider {
             self.0.credentials.fill(provider);
         }
+    }
+
+    /// Puts the provider of an adaptor in the slot while the adaptor is open.
+    pub(crate) fn claim(
+        &self,
+        provider: &Arc<dyn CredentialProvider>,
+        owner: &Arc<Owner>,
+    ) -> Result<(), Problem> {
+        // A connection without an account never asks a provider.
+        if self.0.account.is_none() {
+            return Ok(());
+        }
+        self.0.credentials.claim(provider, owner)
     }
 
     /// Gives back the token of the iControl REST login. The connection logs in

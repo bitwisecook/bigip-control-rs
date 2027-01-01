@@ -122,8 +122,10 @@ name as the source, and errors and the journal have it. A recovery needs the nam
   connection. The library overwrites the slice after the login. An error or an
   empty password fails the login with the code `bigip.credentials.failed`, of
   the class unauthenticated. A login without a function is
-  `bigip.credentials.none`. `Open` gives the function to each connection that
-  has none yet, and a connection keeps the first one that it gets.
+  `bigip.credentials.none`. `Open` gives the function to each connection of
+  the adaptor. If another open adaptor uses the connection with its own
+  function, `Open` fails with `bigip.credentials.shared`: close that adaptor,
+  or make a new connection.
 
 ## Load a view
 

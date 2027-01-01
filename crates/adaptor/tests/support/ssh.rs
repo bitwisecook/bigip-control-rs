@@ -47,6 +47,9 @@ impl Drop for KnownHosts {
 /// and the input.
 pub type Log = Arc<Mutex<Vec<(Option<String>, String)>>>;
 
+/// The entry of the log for a login with a wrong password.
+pub const REFUSED: &str = "a refused login";
+
 /// How a connection ends after a request arrives, with no reply.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Cut {
@@ -223,6 +226,9 @@ impl server::Handler for Connection {
     type Error = russh::Error;
 
     async fn auth_password(&mut self, _: &str, password: &str) -> Result<Auth, russh::Error> {
+        if password != "fixture" {
+            self.log.lock().unwrap().push((None, REFUSED.into()));
+        }
         Ok(if self.login == Login::Bash && password == "fixture" {
             Auth::Accept
         } else {

@@ -643,10 +643,11 @@ impl Problem {
     }
 
     /// True when the class and the delivery permit a second try of the same
-    /// request. A driver asks this; the adaptor decides by the retry class.
+    /// request. A refused login is not retryable, because the appliance can
+    /// lock the account. A driver asks this; the adaptor decides by the retry class.
     #[must_use]
     pub fn retryable(&self) -> bool {
-        if !self.class.is_transient() && self.class != Class::Unauthenticated {
+        if !self.class.is_transient() {
             return false;
         }
         match self.delivery {

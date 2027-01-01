@@ -246,9 +246,7 @@ func TestAConnectionChecksItsAuthorityAndItsCarrier(t *testing.T) {
 func TestEachLoginAsksTheCredentialsFunction(t *testing.T) {
 	ctx := context.Background()
 	load := func(providers native.Providers) error {
-		// No device listens on port 1, so no login sends a password. A
-		// connection keeps the first credentials function that it gets, so each
-		// load has a new one.
+		// No device listens on port 1, so no login sends a password.
 		https := connection(t)(native.HTTPS("127.0.0.1:1", "deploy", native.TLSOptions{}))
 		adaptor, device := open(t, native.Drivers{"east-a": {native.RestDriver{Connection: https}}}, providers)
 		defer adaptor.Close()

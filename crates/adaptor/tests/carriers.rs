@@ -12,14 +12,14 @@ use bigip_adaptor::{
     Bound, Read, View, codec::archive::ArchiveCodec, codec::rest::RestCodec,
     codec::tmsh::TmshCodec, load,
 };
-use bigip_call::{Call, Delivery};
+use bigip_call::{Call, Class, Delivery};
 use bigip_driver_rest::RestDriver;
 use bigip_driver_tmsh::TmshDriver;
 use bigip_object::{FieldState, Observation, Presence};
 use bigip_transport::{ShellCarrier, ShellRequest};
 use bigip_transport_file::Bytes;
 use bigip_transport_shell_over_rest::ShellOverRest;
-use support::ssh::{Cut, Log, Login, serve, serve_cut, serve_logged};
+use support::ssh::{Cut, Log, Login, REFUSED, serve, serve_cut, serve_logged};
 use support::{Case, Device, cases};
 
 fn view(case: &Case, bound: &Bound) -> View {
@@ -161,6 +161,19 @@ fn a_cut_ssh_connection_is_a_lost_reply_and_not_a_success() {
             assert!(driver.list_all(&soon, "ltm pool").is_err());
         }
     }
+}
+
+#[test]
+fn a_refused_password_goes_once() {
+    let log = Log::default();
+    let case = Arc::new(cases().remove(0));
+    let (mut ssh, _hosts) = serve_logged(case, Login::Bash, log.clone());
+    ssh.password = "wrong".into();
+    let driver = TmshDriver::new(ssh);
+    let problem = driver.list_all(&Call::new(), "ltm pool").unwrap_err();
+    assert_eq!(problem.class, Class::Unauthenticated, "{problem:?}");
+    assert!(!problem.retryable());
+    assert_eq!(*log.lock().unwrap(), [(None, REFUSED.to_owned())]);
 }
 
 #[test]

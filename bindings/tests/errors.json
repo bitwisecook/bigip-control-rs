@@ -182,13 +182,13 @@
           "seconds": null
         },
         "retry_class": null,
-        "retryable": true,
+        "retryable": false,
         "source": "driver:rest",
         "target": {
           "object": "ltm pool /P/checkout"
         }
       },
-      "retryable": true,
+      "retryable": false,
       "type": "UnauthenticatedError"
     },
     {

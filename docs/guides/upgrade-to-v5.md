@@ -15,6 +15,13 @@ main branch.
   not have. In v4 the preview was empty.
 - A load does not use the answers of a cache. A program that can use an earlier answer
   asks for it with `load_kept`, or the name of that call in its language.
+- Two open adaptors cannot use one connection with different credentials functions.
+  The second one fails to open, with `bigip.credentials.shared`. In v4 it used the
+  function of the first adaptor. Make one connection for each adaptor, or give both the
+  same providers.
+- A refused login is not retryable, and the SDK sends it one time for each request. In
+  v4 a wrong password over SSH went to the device three times, which can lock the
+  account.
 - A preview or an unfinished run of v4 can be stale. Let each run end before you change
   the version.
 

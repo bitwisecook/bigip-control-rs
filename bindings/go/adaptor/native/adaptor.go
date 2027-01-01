@@ -36,9 +36,10 @@ type Providers struct {
 	Secrets secret.SecretResolver
 	// Credentials gives the password of an account at each login, so a
 	// rotation needs no new connection. It runs in a goroutine of its own.
-	// Open gives it to each connection that has no credentials function yet; a
-	// connection keeps the first one that it gets. A login without one fails
-	// with the code bigip.credentials.none.
+	// Open gives it to each connection. If another open adaptor uses the
+	// connection with its own function, Open fails with the code
+	// bigip.credentials.shared. A login without a function fails with the code
+	// bigip.credentials.none.
 	Credentials CredentialsFunc
 }
 

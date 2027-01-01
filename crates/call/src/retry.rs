@@ -265,8 +265,9 @@ impl<'a> Retrying<'a> {
         self.record(problem);
         let policy = self.call.retry_policy();
         let tries = u32::try_from(self.tries.len()).unwrap_or(u32::MAX) - self.limited.0;
-        // Another try gets the same certificate or the same wrong content.
-        if problem.class == Class::Integrity
+        // Another try gets the same certificate or the same wrong content. Another
+        // login with a refused password can lock the account.
+        if matches!(problem.class, Class::Integrity | Class::Unauthenticated)
             || tries >= policy.max_attempts()
             || !policy.permits(self.class)
             || !self.class.driver_may_resend(delivery)
@@ -468,6 +469,16 @@ mod tests {
         let mut read = Retrying::new(&call, RetryClass::Read);
         let tries = (0..100).take_while(|_| read.again_limited(&limited, Some(Duration::ZERO)));
         assert_eq!(tries.count(), 10);
+    }
+
+    #[test]
+    fn a_refused_login_does_not_go_again() {
+        let refused = Problem::new(Class::Unauthenticated, "bigip.transport.ssh", "refused");
+        assert_eq!(refused.delivery, Delivery::NotSent);
+        assert!(!refused.retryable());
+        for class in [RetryClass::Read, RetryClass::Once] {
+            assert!(!Retrying::new(&quick(), class).again(&refused, None));
+        }
     }
 
     #[test]
