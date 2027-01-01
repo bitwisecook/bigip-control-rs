@@ -4,8 +4,12 @@
 
 Read these as data examples for design review. The proposed `estate.design/v1` documents are separate from today's concrete native document version 1. They are neither deployable input nor a new requirement to store YAML. A `---` boundary separates independent documents.
 
+Start with [the proposed authoring boundary](authoring.md). It separates the three kinds of assignment, uses requirements without operation lists and demonstrates two applications under the same policy. The original matrix remains useful as a worked expansion. Its inline roster and provider choices use the shorthand explained below.
+
 | File | Meaning |
 |---|---|
+| [portable-roots.yaml](portable-roots.yaml) | An application-neutral HA estate, a shared policy and two separate application owners |
+| [portable-assignments.yaml](portable-assignments.yaml) | Onboarding, security release, Store and Help assignments, followed by separate inventory and claims |
 | [workloads.yaml](workloads.yaml) | Three complete revisions of one Shop application. Select one. No inheritance or hidden incremental patch |
 | [shared.yaml](shared.yaml) | WAF, HTTP profile, iRule, TLS settings, trust bundle and monitor template |
 | [onboarding.yaml](onboarding.yaml) | One portable baseline for all three estates |

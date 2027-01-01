@@ -51,6 +51,8 @@ If the public pair lacks WAF, `verify` reports a gap. It never silently provisio
 
 ## Ordering and failure
 
+Verify per-self-IP service lockdown against the explicit management and service policy. A permitted self-IP service must have an identified owner and restricted attachment. On handoff VLANs reject management exposure or an ambiguous 443 response. Verify that a service probe reached the intended virtual and verify failed-origin behaviour. Keep fixed self addresses and dynamic VIPs in the same physical conflict accounting domain.
+
 1. **Bootstrap outside the target.** Resolve inventory, trust, clock and recovery credentials through an already available path. Reject a cycle such as needing the device's future DNS to reach its credential service. Plan for loss of the management route and identify the recovery route before disruptive changes.
 2. **Inspect first.** Distinguish missing, unreadable and unmanaged. Capture software, hardware, ownership, active traffic, persistence, pending saves, installed extensions and current group state. Check [vendor coverage for the exact build](vendor-catalogue.md#acquiring-defaults-during-onboarding-and-upgrades). Request any missing reference facts through an authorised read. Protect the actual prior state and recovery references.
 3. **Determine impact.** Calculate device-wide effects, drains, exclusions with workload writers, dependent service availability and maintenance budget. Acquire the appropriate physical and group conflicts. Avoid a simultaneous disruptive change on all required survivors.

@@ -14,7 +14,33 @@ Start with the smallest useful interface. A team with a service directory needs 
 
 A product integration has no privileged planner path. Switching a stock implementation for customer code should leave the consuming definition, placement logic, approval and failure semantics unchanged. A new customer-specific operation is needed only if an existing contract cannot express the result or its guarantees.
 
-## The common shape
+## Four shapes for an author
+
+| Shape | Smallest author-facing form | Lifecycle |
+|---|---|---|
+| `Read<Q,T>` | `read(call, query) → Reading<T>` | Bounded observation with source identity and coverage |
+| `Hold<S,V>` | `ensure(call, operation, slot, spec) → Held<V>` and `inspect` | Durable right or allocated value. Register release, renewal and a distinct commit only when meaningful. A non-recyclable issued ID may support only retirement |
+| `Change<K,D>` | `apply(call, operation, key, expected, delta) → ChangeResult` and `inspect` | Attributed conditional change to an existing authority |
+| `Rule<I,O>` | `evaluate(input) → Decision<O>` | Pure, bounded result and reasons over declared values |
+
+These are authoring shapes. The operation directory describes domain vocabulary, optional features and planner internals. A provider author implements a selected shape. For a lookup-only source implement just `Read`. A certificate order can share the recovery pattern of `Hold` while retaining issuer-specific pending, validation and revocation semantics. Identity issuance has different retirement rules from IPAM. A generic method cannot imply that revoking a certificate or recycling a number is safe.
+
+```text
+Reading<T> = (result: T | AbsentProof | Ambiguous | Unknown,
+              coverage = Partial, revision?, validUntil?, sourceRefs?, gaps?)
+Held<V> = (operationRef, recordRef?, value?, state, owner, epoch?, validUntil?, proofRef?)
+ChangeResult = (operationRef, delivery, state, newRevision?, proofRef?)
+```
+
+The registry checks the call and fills the question ID, generation, canonical input digest, binding pin, requested scope, authenticated producer, observation window and deadlines. The reader supplies the source's actual revision, visibility, omissions and validity. A binding can cap coverage and validity. It cannot certify facts omitted by the reader. Store each fact once. In flattened examples `EndpointSet.coverage` and `validUntil` are views of the accepted evidence. Disagreeing duplicates are invalid. An empty result with default coverage remains partial.
+
+Bind qualification evidence to the implementation and configuration digest, operation family, source version, access mode, tested guarantees, test-suite version and expiry. A provider's own claim is a request for a capability. Require matching conformance evidence for destructive uses, including ACL filtering and final-page failure. Every membership writer requires explicit per-change and cumulative removal limits. Default to zero automatic removals. Complete data cannot bypass those limits.
+
+### One address lifecycle
+
+Use the existing [allocation provider](../../../crates/execution/src/allocation.rs) as the address specialisation of `Hold`. The host resolves a durable slot to `Proposal.id` and its prior journal record. A scoped lookup uses that index and inspection. Availability is a read of candidates with coverage. Proposal construction is pure. A new approved ensure reaches `Allocations::reserve` once per operation. The existing journal remains authoritative for tentative, committed, released, expired, refused and unknown states. Command IDs and permits wrap that protocol at admission. No second reservation state machine is required. A durable provider can establish immediate commitment where independently proved.
+
+### Registry and execution envelopes
 
 These are language-neutral signatures. The [operation reference](interfaces.md) defines the envelopes. The [domain records](records.md) define the values they carry. A language can expose a function, protocol, interface or trait for each port. Use typed methods at the public boundary. The registry does the dispatch.
 

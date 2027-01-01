@@ -20,7 +20,8 @@ Some reads have privileged side effects in a vendor system. Issuing a credential
 ### Descriptor and routing
 
 ```text
-OperationType = namespace / family . verb @ major
+Family = namespace / family @ major
+OperationType = (Family, verb)     displayed as namespace / family . verb @ major
 Contract = (type, minorRange, kind, inputSchema, outputSchema,
             allowedConsumerKinds, scopeKeys, sensitivity, requiredProofs,
             effectFootprint?, inspectType?, inverseType?, limits)
@@ -33,7 +34,7 @@ Need = (root, path, localAlias, purpose, contract, typedArgs,
         requiredGuarantees, requiredScope, evidencePolicy)
 ```
 
-For example `std/endpoints.resolve@1` identifies an operation type. `op-701` identifies one admitted effect. Short names in tables omit `std/` and `@1`. A provider ID is local to the estate. An authority ID identifies the underlying system and scope. Multiple read clients may reach the same authority.
+For example `std/endpoints.resolve@1` means `resolve` in family `std/endpoints@1`. The family version governs the typed methods, their semantics and the conformance suite. An optional compatible method is negotiated as a capability. A breaking change advances the family major. `op-701` identifies one admitted effect. Short names in tables omit `std/` and `@1`. A provider ID is local to the estate. An authority ID identifies the underlying system and scope. Multiple read clients may reach the same authority.
 
 1. Validate the requirement against the subject kind, contract and declared parameters. Derive the requested scope from the assignment and placement. An input may narrow it.
 2. Select by purpose, operation and explicit estate routing rule. Resolve hierarchy by named delegation. Overlapping rules with different owners require an explicit partition or precedence for reads. For effects require a unique writer for the conflict domain or proved shared exclusion.

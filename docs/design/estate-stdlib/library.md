@@ -17,7 +17,7 @@ The public interface is the stable part. The **stock** column supplies reusable 
 | Vendor objects | [Versioned lookup and explanation](vendor-catalogue.md), offline reference facts, scoped observations and effective settings | Compare a planned upgrade, map a local profile to an approved parent, show affected consumers |
 | Identity and naming | Supplied IDs, local durable registry profile, deterministic namespace recipe, parent/child issuance, aliases, forward and reverse lookups, format and preserve-existing rules | HTTP registry reference service contract, customer parsers and recognisers |
 | Capacity | Fixed, borrowed, local exclusive range, NetBox IPAM, held and committed allocations, accounting and recovery | Enterprise IPAM and quota gateways, Infoblox network views, cloud private IP assignments |
-| Endpoint discovery | Literal addresses, DNS A/AAAA and SRV, AWS EC2 and Cloud Map, NetBox, Consul Health, Kubernetes EndpointSlices, Docker, supplied service directory, verified output sets | Autoscaling group membership, target groups, Azure and Google Cloud equivalents |
+| Endpoint discovery | Literal addresses, DNS A/AAAA and SRV, AWS target groups, EC2 and Cloud Map, NetBox, Consul Health, Kubernetes EndpointSlices, Docker, supplied service directory, verified output sets | Autoscaling group membership, Azure and Google Cloud equivalents |
 | DNS | Scoped resolution, supplied authoritative state, RFC 2136 changes, delegated publication, challenge TXT changes, BIG-IP DNS projection | Managed DNS APIs by zone and view, delegated record custody |
 | TLS and trust | Imported material, CSR handoff, generic ACME, Let's Encrypt presets, private ACME including step-ca, OpenBao PKI, trust bundles | AWS Private CA, enterprise certificate broker and Microsoft CA gateway profiles |
 | Secrets | Worker-only handles, supplied resolver, OpenBao KV v2, version checks, lease contract | Hardware-backed key handles, cloud vaults and customer brokers |
@@ -71,6 +71,8 @@ The [available-IPs interface](https://github.com/netbox-community/pynetbox/blob/
 
 ## Endpoint sources
 
+Exercise the reader contract first against DNS, EndpointSlices, AWS target groups and Consul. They require different TTL, identity, paging, health and visibility semantics. Then qualify richer EC2, NetBox and Cloud Map selections. These priorities describe a proposed pilot. They leave the complete catalogue and independent language delivery goal intact.
+
 ```text
 EndpointQuery<S> = (selector: S, scope, family, transport, portPolicy,
                     allowedSpaces, readinessPolicy, expectedCardinality)
@@ -87,6 +89,7 @@ Keep source entity identity separate from physical socket identity. A changed AW
 | FQDN | Absolute name, resolver binding, view, family, port, vantage and alias limits | Follow bounded CNAMEs, detect loops, collect A/AAAA, use the limiting TTL and policy freshness. Preserve negative answer evidence separately from transport failure |
 | SRV | Service name, protocol, target resolver policy and priority handling | Resolve targets with their ports and retain priority and weight. Require an explicit compatible reduction before mapping into pool semantics |
 | EC2 | Account, region, VPC, ID, exact `Name` or tags, instance state, interface/address policy and port | Check actual account and region. Page results where applicable. For one-ID or one-name lookup require exactly one eligible identity. For set selection keep all matches. Reject ambiguous NICs and unintended public addresses |
+| AWS target group | Account, region, group ARN, target type, zone and permitted port policy | Use [DescribeTargetHealth](https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_DescribeTargetHealth.html). Interpret [target IDs](https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_TargetDescription.html) by type. Resolve instance IDs through an approved address reader. Validate IP targets in the selected space. Reject unsupported target types. Preserve registration, health and drain separately. A filtered subset cannot authorise removal |
 | AWS Cloud Map | Account, region, namespace, service, attribute and health filters | Keep provider instance identity and declared traffic port. A bounded or health-filtered result cannot prove complete membership. See the [backend contract](../external-backends.md#endpoint-sources) |
 | Docker | Approved engine, labels, network and port interpretation | Select the explicitly published host socket or reachable container interface. Port mapping must resolve from the serving network. Engine access is delegated by the host |
 | NetBox | Instance, tenant, site, service or device selector, VRF, address policy and port | Follow the [service](https://netbox.readthedocs.io/en/stable/models/ipam/service/) to its permitted addresses. Require explicit fallback when unbound. Retain the service and address IDs. Registration alone says nothing about readiness |

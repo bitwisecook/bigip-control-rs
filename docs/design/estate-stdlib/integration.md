@@ -58,8 +58,9 @@ Take [Shop revision 1](examples/workloads.yaml) in the single-site GTM estate. T
 |---|---|---|
 | East edge, platform | `ltm/profile/http` parent `/Common/http` and released child for `platform/http@4` | Qualify parent against observed build, verify effective child fields. Workload borrows only the installation |
 | East edge, security | `asm/policy` installation for `commerce/shop-waf@12` | Verify approved content, blocking mode, applied state, peer state and owner epoch |
-| East edge, Shop | `ltm/monitor/http` at `/Commerce/east-edge-svc-901-ready` | GET for `/readyz` with specified host and status predicate where supported |
-| East edge, Shop | `ltm/pool` at `/Commerce/east-edge-svc-901-website` | Bind the monitor and two member entries `192.0.2.21:8080` and `192.0.2.22:8080`. Resolve node names and ownership independently |
+| East edge, Shop | `ltm/virtual-address` for `203.0.113.40` | Bind the address slot, traffic group and advertisement policy. Track all listener edges before retirement |
+| East edge, Shop | `ltm/monitor/http` at `/Commerce/east-edge-be-011-ready` | GET for `/readyz` with specified host and status predicate where supported |
+| East edge, Shop | `ltm/pool` at `/Commerce/east-edge-be-011-website` | Use the website backend ID `be-011`. Bind the monitor and two member entries `192.0.2.21:8080` and `192.0.2.22:8080`. Resolve node names and ownership independently |
 | East edge, qualified custody and Shop | Certificate, chain and key references, then `ltm/profile/client-ssl` at `/Commerce/east-edge-svc-901-client` | Attach the approved identity for `shop.example.com` with the effective settings. Verify role, key match, chain and selection. Preserve custody boundaries |
 | East edge, Shop | LTM policy rule and virtual attachment for the WAF bridge | Resolve the exact WAF policy and required web security profile. Manage only authorised entries. Borrowed bridges require proof of both entries |
 | East edge, Shop | `ltm/virtual` at `/Commerce/east-edge-svc-901-web` | Address `203.0.113.40:443`, TCP, restricted ingress, HTTP and client TLS, WAF bridge, pool and return policy. Verify peer convergence and effective service |

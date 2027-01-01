@@ -19,6 +19,8 @@ The proposed first milestone is a read-only, hand-managed pair. Agree on the pla
 | [Version shared projections independently](shared-releases.md) | Renew a leaf across two sites, retain the previous attachment and hold a site still serving the wrong leaf |
 | [Prove the complete traffic path](examples/four-tier.md) | The same Shop workload can use an HA pair or an estate with separate T3 SNAT pairs, priority failover and observed return hops |
 | [Enforce scoped reads and replay](inventory.md#scoped-views-and-links) | A changed grant invalidates both the visible snapshot and its stream position |
+| [Hand over to external agents](maintenance.md) | A dead replica can be isolated under a reviewed floor. A fixed T2 address needs a fresh proof before T1 activation |
+| [Check the authoring boundary](examples/authoring.md) | Add Help alongside Store without editing a shared policy, placement rule or estate. Replace the appliance without republishing either assignment |
 
 ## Start here
 
@@ -29,7 +31,7 @@ The proposed first milestone is a read-only, hand-managed pair. Agree on the pla
 | How much must I implement to plug in my own source? | [Small interfaces and a worked substitution](provider-api.md) |
 | What can a user define, compose and override? | [Definitions and composition](definitions.md) |
 | What belongs in the common network model and what belongs to BIG-IP? | [Device boundary](device-boundary.md) |
-| What does an application or platform team actually write? | [Shop examples and expected plans](shop.md) and [input documents](examples/README.md) |
+| What does an application or platform team actually write? | [Portable authoring](examples/authoring.md), [Shop examples and expected plans](shop.md) and [input documents](examples/README.md) |
 | What does each member receive, including the idle peers? | [Original nine selections](examples/device-views.md) and [three further selections with separate T3](examples/four-tier.md#physical-device-results) |
 | How would I adapt an integration for my environment? | [Provider recipe cards](examples/provider-recipes.md) |
 | What operations can any definition request? | [Interfaces, records and extensions](interfaces.md) |

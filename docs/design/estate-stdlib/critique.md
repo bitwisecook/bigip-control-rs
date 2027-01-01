@@ -28,7 +28,7 @@ Six changes matter most, in this order:
 
 ## Separation of concerns
 
-The rule in [definitions.md](definitions.md?plain=1#L7) is right: a definition says what, an assignment says where, and the estate gives it meaning. The example files break that rule in four places.
+The rule in [definitions.md](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/definitions.md?plain=1#L7) is right: a definition says what, an assignment says where, and the estate gives it meaning. The example files break that rule in four places.
 
 ```mermaid
 flowchart TB
@@ -48,7 +48,7 @@ A dashed line is a name that belongs to the other side. A solid line is a pin th
 
 ### The estate policy knows one application
 
-`platform/estate-policy@5` belongs to the platform team, and all three estates import it. It contains `allowedPublic: [web, redirect]`, which are Shop’s own listener keys. It also contains `publicName: shop.example.com`, the tenant `commerce`, and the purposes `shop-tls` and `commerce-production` ([policy.yaml](examples/policy.yaml?plain=1#L64)). A second application needs a new policy revision, then three new estate revisions, then a new pin for Shop.
+`platform/estate-policy@5` belongs to the platform team, and all three estates import it. It contains `allowedPublic: [web, redirect]`, which are Shop’s own listener keys. It also contains `publicName: shop.example.com`, the tenant `commerce`, and the purposes `shop-tls` and `commerce-production` ([policy.yaml](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/examples/policy.yaml?plain=1#L64)). A second application needs a new policy revision, then three new estate revisions, then a new pin for Shop.
 
 **Fix.** The policy speaks in classes, such as “exposure class public-web may publish in zones granted to the tenant”. The listener declares its class. The tenant, the zone grant and the purpose map for one application go in its assignment.
 
@@ -66,7 +66,7 @@ The three kinds of root are placed in three ways. The workload has [assignment.y
 
 ### The workload knows the providers’ protocol
 
-Every Shop revision lists `lookup, availability, reserve, inspect, commit, release` for its address. It already says `disposition: ensure`, which implies all six. The list does harm too: [reservations.md](reservations.md?plain=1#L44) permits an allocator without a native commit, and [provider-api.md](provider-api.md?plain=1#L50) leaves commit out of the minimum allocator. Shop would refuse both.
+Every Shop revision lists `lookup, availability, reserve, inspect, commit, release` for its address. It already says `disposition: ensure`, which implies all six. The list does harm too: [reservations.md](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/reservations.md?plain=1#L44) permits an allocator without a native commit, and [provider-api.md](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/provider-api.md?plain=1#L50) leaves commit out of the minimum allocator. Shop would refuse both.
 
 Revision 3 also names `letsencrypt`, DNS-01, the challenge zone and the key custodian. Those are estate choices. The workload needs “a publicly trusted server certificate for shop.example.com”.
 
@@ -76,7 +76,7 @@ The reverse also happens. Shop publishes DNS records, and its database and cache
 
 ## Interfaces
 
-The [operation inventory](interfaces.md?plain=1#L87) lists 96 operations, and most of them are the same few shapes with different nouns. A clean set is small in shapes and rich in typed values.
+The [operation inventory](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/interfaces.md?plain=1#L87) lists 96 operations, and most of them are the same few shapes with different nouns. A clean set is small in shapes and rich in typed values.
 
 ### Four shapes cover almost all of it
 
@@ -112,7 +112,7 @@ Renewal and a separate commit are optional traits, for providers that have them.
 
 ### “One function” is really a page of envelope
 
-The promise in provider-api.md is the right one: a team supplies one function. But the full `Answer` has 6 fields, `Evidence` has 12, `EndpointSet` has 5 and each `Endpoint` has 13. The author of an endpoint reader returns an EndpointSet, but the draft does not say who fills in the envelope around it. Coverage, revision and validity appear in both `Evidence` and `EndpointSet`, although [records.md](records.md?plain=1#L5) says they need not be duplicated. If the two disagree, nothing says which one wins.
+The promise in provider-api.md is the right one: a team supplies one function. But the full `Answer` has 6 fields, `Evidence` has 12, `EndpointSet` has 5 and each `Endpoint` has 13. The author of an endpoint reader returns an EndpointSet, but the draft does not say who fills in the envelope around it. Coverage, revision and validity appear in both `Evidence` and `EndpointSet`, although [records.md](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/records.md?plain=1#L5) says they need not be duplicated. If the two disagree, nothing says which one wins.
 
 **Fix.** The author returns a `Reading`. The registry adds the question ID, digest, binding, scope, producer and observation time. The draft also contains no host-language code at all. One 20-line provider in Rust and one in Python would test this page better than more prose.
 
@@ -142,7 +142,7 @@ A provider declares its own `complete-for-requested-scope`, `exclusive-space` an
 
 ## Feedback and planning
 
-Splitting feedback into evidence dependencies and material dependencies is the best idea in [planning.md](planning.md?plain=1#L88). The main example is filed under the wrong one, and the handover to the user’s agents needs more detail.
+Splitting feedback into evidence dependencies and material dependencies is the best idea in [planning.md](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/planning.md?plain=1#L88). The main example is filed under the wrong one, and the handover to the user’s agents needs more detail.
 
 | Kind | Question it answers | Approval |
 | --- | --- | --- |
@@ -160,7 +160,7 @@ The draft treats the T1 pool members as unknown until T2 reports them, and asks 
 
 The user’s agents and workers own everything that happens after a plan: watching, retrying, renewing and reacting. Control Offsite is one example. The library is right to have no loop of its own. What it owes those agents is a complete handover.
 
-Much of that is already in [HostResult](review.md?plain=1#L29). It returns the dependency predicates to watch, the evidence expiries, a suggested wake time, outstanding attempts and protected resources. The [event sequence](review.md?plain=1#L40) also covers stale and repeated events well. Five things are missing or unclear.
+Much of that is already in [HostResult](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/review.md?plain=1#L29). It returns the dependency predicates to watch, the evidence expiries, a suggested wake time, outstanding attempts and protected resources. The [event sequence](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/review.md?plain=1#L40) also covers stale and repeated events well. Five things are missing or unclear.
 
 ### An agent is not told what must stay true
 
@@ -168,7 +168,7 @@ An agent learns which inputs the plan used and when evidence expires. It does no
 
 **Fix.** Return a list of maintenance conditions with the accepted result. Each has a predicate, a place to observe it from, a deadline, the exposure that it protects, and the requests that can answer a failure. For the global Shop, one of them is “`east-l7-1` serves `svc-901` on 443, as seen from East ingress”.
 
-Between two agent runs, only the device can react. The design should say which conditions also have a BIG-IP monitor. The [T1 ingress block](examples/device-views.md?plain=1#L87) names none for its pools. A TCP monitor may not be enough there: `service-down-immediate-action` [defaults to none](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/ltm/ltm_virtual/), so a T2 listener with every origin down can probably still complete a handshake. That inference needs a lab test.
+Between two agent runs, only the device can react. The design should say which conditions also have a BIG-IP monitor. The [T1 ingress block](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/examples/device-views.md?plain=1#L87) names none for its pools. A TCP monitor may not be enough there: `service-down-immediate-action` [defaults to none](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/ltm/ltm_virtual/), so a T2 listener with every origin down can probably still complete a handshake. That inference needs a lab test.
 
 ### An agent can see a failure and have no valid request to make
 
@@ -186,14 +186,14 @@ The host may approve by automated policy, and that is the right owner. But the l
 
 The design has three kinds of root: workload, shared and onboarding. Agents also start work from accepted state. Two common jobs have no clear entry:
 
-- **Take a device out of service.** Onboarding can [replace a unit](onboarding.md?plain=1#L29) “after isolating the old one”, but no request does the isolating: cover the capacity, drain the ingress and move the traffic groups.
+- **Take a device out of service.** Onboarding can [replace a unit](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/onboarding.md?plain=1#L29) “after isolating the old one”, but no request does the isolating: cover the capacity, drain the ingress and move the traffic groups.
 - **Renew a certificate on fields that no workload owns.** The design reaches a certificate only through a workload or shared definition.
 
 **Fix.** Define a small set of maintenance requests. Each names the accepted binding, the expected generation, the goal and the limits. They use the same planning and proof rules, and need no invented workload.
 
 ### The step between observations is too loose
 
-The [planning functions](planning.md?plain=1#L15) include `advance`, which returns Progress, Waiting, Settled or Blocked. That is the function that an agent calls most, and the draft gives it one line. HostResult then carries only an optional `suggestedWake`, although [reconciliation.md](../reconciliation.md?plain=1#L143) already defines four wake conditions.
+The [planning functions](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/planning.md?plain=1#L15) include `advance`, which returns Progress, Waiting, Settled or Blocked. That is the function that an agent calls most, and the draft gives it one line. HostResult then carries only an optional `suggestedWake`, although [reconciliation.md](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/reconciliation.md?plain=1#L143) already defines four wake conditions.
 
 **Fix.** Make `advance` the main contract for agents. For each observation it returns at most one permitted action, or a wait with one of those wake conditions, or a hold with a typed reason and the evidence that would clear it. Use one set of outcome words for every executor.
 
@@ -209,13 +209,13 @@ The catalogue chooses the right sources and describes their failure cases well. 
 
 ### Start with a few real readers
 
-Prove the endpoint interface on four different sources before the catalogue grows: DNS, Kubernetes EndpointSlices, AWS target groups and Consul. They disagree on health, paging and coverage, so they test it well. The draft lists target groups as a [later extension](library.md?plain=1#L20).
+Prove the endpoint interface on four different sources before the catalogue grows: DNS, Kubernetes EndpointSlices, AWS target groups and Consul. They disagree on health, paging and coverage, so they test it well. The draft lists target groups as a [later extension](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/library.md?plain=1#L20).
 
 **Fix.** Write those four as the first `Read<EndpointQuery, Endpoint>` providers, in SDK crates that a host can also use. Start from adaptors that a host already has, where they exist. EC2, NetBox and Cloud Map come next.
 
 ### Write each stock provider once
 
-[bindings.md](bindings.md?plain=1#L7) requires an independent implementation of every stock provider in every language, and says that a wrapper does not count. The stock column holds about 14 external integrations, and there are 13 language targets. That is about 180 implementations. Each needs fixtures, a lost-reply transcript and live qualification, and the set includes ACME clients and key custody in C and Tcl.
+[bindings.md](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/bindings.md?plain=1#L7) requires an independent implementation of every stock provider in every language, and says that a wrapper does not count. The stock column holds about 14 external integrations, and there are 13 language targets. That is about 180 implementations. Each needs fixtures, a lost-reply transcript and live qualification, and the set includes ACME clients and key custody in C and Tcl.
 
 The rest of the SDK does the opposite: one Rust core with native bindings. The real need is that a customer can *replace* a provider in their own language, and that does not depend on who wrote the stock one.
 
@@ -257,7 +257,7 @@ These are everyday settings that a real application needs and the model has no f
 
 ## Suggested core and order of work
 
-The draft plans to freeze the schemas first and compile one path second ([integration.md](integration.md?plain=1#L108)). Reverse that. Freeze after two different paths work.
+The draft plans to freeze the schemas first and compile one path second ([integration.md](https://github.com/bitwisecook/bigip-control-rs/blob/789d3e2abdd377812564cce9ca152d3b956658177fee47fa17e5ceac7570a547/docs/design/estate-stdlib/integration.md?plain=1#L108)). Reverse that. Freeze after two different paths work.
 
 1. **Fix the boundaries on paper.** Write one assignment type, split the estate into three records, and add a second application to the examples. If the second application touches a platform file, the boundary is still wrong.
 2. **Write the four shapes in Rust.** Move the allocation trait to `Hold` and write the first four endpoint readers on `Read`.

@@ -58,6 +58,8 @@ All 24 rows below are represented as 12 paired East and West identities. Prefix 
 
 The [web](device-views.md#web) and [private](device-views.md#private) tables supply only the application fields, ports, checks, backend sockets, issued identities and caller classes. Replace their addressing, ingress and source translation instructions with this estate's rules. The two T2 listening addresses per site come from verified front-end outputs. A local self address needs qualification for the intended service. Otherwise return a requirement for a dedicated handoff VIP and preview the changed identity and paths before use.
 
+The example assumes independent site-sharded databases, one writer in each site. A single global writer requires the [remote-private variant](authoring.md#interpreting-the-original-shop-data) and explicit cross-site egress and return evidence. With fixed handoff addresses, render the complete T1 and T2 candidate when selection is sealed. Use [the exact endpoint gate](../planning.md#a-fixed-address-evidence-gate) before admission of traffic, including application-aware checks of HTTPS and the redirect from ingress. Verify port lockdown and exclude management responses. A newly allocated, previously unknown handoff address requires a subsequent exact plan.
+
 | Site | Public and internal destinations | T1 pool for each required port | Amber web / private gateway → backend source | Blue web / private gateway → backend source |
 |---|---|---|---|---|
 | East | `203.0.113.40` and `10.42.9.10` | `10.42.8.21` and `10.42.8.22` | `10.42.20.51 / 10.42.22.51 → 10.42.7.81` | `10.42.20.52 / 10.42.22.52 → 10.42.7.82` |

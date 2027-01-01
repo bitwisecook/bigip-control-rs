@@ -34,6 +34,7 @@ Typical selector payloads follow. Account, view or cluster fields can be fixed i
 | Literal | Typed endpoints and network space | Address family and port source |
 | DNS | Absolute owner, type and view | Vantage, alias budget and target-port rule |
 | EC2 | Account, region, VPC and one of instance ID, exact name or tag predicate | State filter, NIC, primary or secondary, public or private, single or set |
+| AWS target group | Account, region, group ARN, target type and permitted address space | Port interpretation, readiness, drain, zone and instance-address resolution |
 | NetBox | Instance, tenant, site, service or device key, VRF or global | Address bindings, explicit interface and allowed fallback |
 | Consul | Instance, datacentre, scoped namespace and service | Tags, passing policy, service or node address and port |
 | Kubernetes | Cluster, namespace, service identity, port and family | Accepted controllers, condition policy and zone preference |

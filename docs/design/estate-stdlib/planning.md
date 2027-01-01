@@ -12,7 +12,7 @@ resume(continuation, acceptedAnswers, verifiedOutputs, suppliedTime) → same ch
 preview(candidate, observations) → Preview
 qualify(candidate, currentProofs) → Qualified | NeedsInputs | Blocked
 admit(planRef, expectedVersions, approvals, requestId) → Run | Duplicate | Conflict
-advance(run, suppliedEvents, budget) → Progress | Waiting | Settled | Blocked
+advance(run, expectedVersion, suppliedEvents, time, budget) → Progress | Waiting | Settled | Blocked
 explain(ref, scope, cursor) → Page<Decision>
 ```
 
@@ -25,6 +25,7 @@ These are the proposed high-level views of [intent planning](../api/intent.md), 
 | Preparation | Exact external operations or prerequisite units, costs, possible outcomes, release rules and unresolved dependants | Review and admit this bounded stage only |
 | Candidate | Fully determined changes for the next executable stage, gate predicates and any later unresolved objectives | Review, qualify and admit |
 | Blocked | Reasons, affected scope, retained work and safe next actions | Supply proof, change the request or stop |
+| Progress | Updated checkpoint and at most one exact next action for this decision | Check the required grant and permit before a submission. See [agent handover](maintenance.md) |
 | Waiting | Work references, event predicates, deadlines or expiry warnings | Host arranges the next invocation |
 | Settled | Verified state, status, remaining retention and dependency index changes | Persist and return. There is no implicit refresh |
 
@@ -103,7 +104,7 @@ A four-tier estate lets different application devices pick up work. The estate s
 3. Each selected member obtains a local projection and proves the correct listener, service identity, port, TLS/WAF state, site, interface, reachability and readiness. Confirm the self IP belongs to the expected front-end attachment and actually receives this service. A self IP by itself is insufficient. Use a dedicated approved handoff VIP where that combination is unsupported or conflicts with another service.
 4. An accepted handoff record includes `(serviceId, cohort, placementId, siteId, targetId, attachmentId, space, family, address, transport, port, listenerKey, observedRevision, servingProof, validUntil)`, plus the output metadata above.
 5. Join on service, cohort, selection epoch, site, handoff space, address family, transport and intended listener port. Reconcile translated addresses with the T1 vantage. Deduplicate physical sockets and verify distinct eligible targets. Never use a stale result to replace a missing slot.
-6. Produce a T1 pool candidate, preview its exact members and validate the actual routes, ingress restrictions and inverse. T1 activation needs verified T2 capacity. T0 publication needs the required T1 and application path checks at every eligible receiver.
+6. With fixed handoff addresses, preview T1 and T2 together immediately after sealing. Compare each reported endpoint with its approved slot. Only matching service proofs open the gate. If an endpoint is allocated later, first admit its producer and render the exact dependent candidate after that result. In both cases T1 needs verified T2 capacity and T0 needs T1 and application path checks at every eligible receiver.
 
 | Report for East HTTPS | Disposition |
 |---|---|
@@ -111,13 +112,13 @@ A four-tier estate lets different application devices pick up work. The estate s
 | Duplicate slot 1, identical evidence | Acknowledge, count once |
 | West slot 1, `10.43.8.21:443` | Exclude from East, eligible only for a matching West join |
 | East slot 2, old placement epoch | Retain as history, hold East with one of two |
-| East slot 2, `east-l7-2`, `10.42.8.22:443`, current verified listener | Seal East with two. Preview exactly `.21:443` and `.22:443` |
+| East slot 2, `east-l7-2`, `10.42.8.22:443`, current verified listener | Both approved endpoints now have evidence. Release the existing gate for `.21:443` and `.22:443` |
 
 The port 80 redirect needs its own handoff evidence where it runs at T2. A late third worker cannot silently expand either T1 pool. A failed gate preserves the last verified pool, or leaves a new listener inactive. A newly selected replacement requires a successor placement and exact preview.
 
-### A material feedback example
+### A fixed-address evidence gate
 
-This is the data dependency for one site and one port. The other site and the redirect each get their own join. Question and proof fields use abbreviated references for readability.
+For the original global estate both addresses are known when selection is sealed. Bind them before approving the combined T2 and T1 plan. Each T2 returns its site and front-end address with its service proof. The join verifies that the observed endpoints exactly match the desired T1 pool. Give the other site and the redirect their own gates.
 
 ```yaml
 port:
@@ -133,6 +134,7 @@ outputs:
 consume:
   target: east-ingress
   field: pools.to-web-443.members
+  approved: ["10.42.8.21:443", "10.42.8.22:443"]
   from: verify-t2.servingFrontend
   where: {site: east, space: east-default, family: ipv4, port: 443, transport: tcp}
   require: {allSlots: true, distinctPhysicalTargets: 2}
@@ -140,10 +142,14 @@ consume:
   onIncomplete: hold
 result:
   members: ["10.42.8.21:443", "10.42.8.22:443"]
-  action: preview-child
+  action: satisfy-existing-gate
 ```
 
-The host retains the complete output envelopes and the evidence referenced by `proof-a` and `proof-b`. In this example the handoff role maps to a distinct VLAN within `east-default`. Validate that mapping and the ingress vantage before joining. The child plan depends on the sealed selection, both attachment versions and both listener proofs. If slot 2 is replaced, recompute the affected pool even if the new worker reports the same socket. The socket diff may be empty while identity and readiness still require new evidence.
+Retain the complete output envelopes and both proofs. Verify the handoff VLAN in `east-default` and the ingress vantage. A different worker on the same target can supply fresh proofs under an appropriate grant. Changing the selected target, attachment generation or actual address invalidates the dependent decision even if a socket happens to compare equal.
+
+### A material feedback example
+
+Suppose the algorithm can draw any two eligible global T2 devices and their handoff addresses do not exist yet. After the draw, seal the selected physical identities, placement epochs and site constraints. An authorised producer reserves a front-end address for each target, verifies its attachment and reports `(target, site, address, port, allocationRef, epoch, evidence)`. The planner groups the results by site, rejects stale or cross-site records and creates the exact T1 member sets. For example, two East results of `10.42.8.61:443` and `10.42.8.62:443` now determine the previously unknown East pool. Verify the actual address rights and scope. Store a checkpoint and preview a child containing those sockets and T2 projections. The child's own serving checks remain evidence gates. Likewise an issued identity or allocator-selected next free IP requires a child when it determines actual writes.
 
 ## Failure and supersession
 

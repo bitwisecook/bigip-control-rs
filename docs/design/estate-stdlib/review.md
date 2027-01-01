@@ -29,13 +29,16 @@ HostRequest = (requestId, mode, principalRef, assignmentRef, desiredRevision,
 HostResult = (status, observedDeploymentVersion, candidateRefs, nextQuestions,
               dependencyRequests, acceptedFacts, dependencyIndexDelta,
               verifiedBindingChanges, outstandingAttempts, protectedResources,
-              evidenceExpiries, suggestedWake?, redactedDiagnostics, traceRef)
+              evidenceExpiries, maintenanceConditions, nextAction?, wake,
+              redactedDiagnostics, traceRef)
 Dependency = (authority, bindingRevision, selectedScope, selectorType,
               predicateDomain, consumedFields, affectedSubjects, inputRevision,
               expiry?, requiredConsistency)
 ```
 
 An accepted result can be paged and persisted. Disclosing a dependency is subject to the same scope as the source. Keep a safe rescan scope when a predicate is opaque. A name selector for AWS must match an instance that did not exist in the previous answer. An index of old instance IDs alone is insufficient.
+
+The [agent handover](maintenance.md) defines `advance`, wake conditions, agent-initiated repairs and the minimum evidence an agent receives even after settlement. An external host can use this contract with no standing SDK process.
 
 ### Event sequence to review
 
@@ -125,7 +128,7 @@ These are intended tests of the design. They have not been run against live prov
 
 ## Implementation gates
 
-Freeze the first versions of [input and admission](admission.md), [continuity](continuity.md), [shared release](shared-releases.md), [inventory](inventory.md) and [host delivery](../execution-contracts.md) contracts before broadening the standard library. Version any subsequent incompatible change. For each gate record both SDK and host revisions, input and pack versions, test scope, grants, injected faults, expected and actual effects, counters, observations, recovery result and unresolved gaps. All five gates still need implementation evidence.
+Set the invariants of [input and admission](admission.md), [continuity](continuity.md), [shared release](shared-releases.md), [inventory](inventory.md) and [host delivery](../execution-contracts.md) before the pilots. Exercise both the pair and routed paths before freezing their first wire schemas. Broaden the standard library only after those contracts are stable. Version subsequent incompatible changes. For each gate record both SDK and host revisions, input and pack versions, test scope, grants, injected faults, expected and actual effects, counters, observations, recovery result and unresolved gaps. All five gates still need implementation evidence.
 
 | Gate | Trial | Evidence to advance |
 |---|---|---|

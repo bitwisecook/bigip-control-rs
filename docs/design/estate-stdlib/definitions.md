@@ -26,11 +26,12 @@ Definition<K> {
 }
 Assignment {
   id, revision, deployment: DeploymentKey, incarnation, definition: Pin,
-  estate: Pin, subjectScope, arguments, overrides, policyRefs, priorBindingRef?
+  estate: Pin | CompatibleEstate, subjectScope, arguments, overrides,
+  purposeMap?, policyRefs, priorBindingRef?
 }
 Pin = {kind, id, revision, domain?, partition?}
 Parameter = {type, required, default?, allowed?, overrideBy?}
-Requirement = {contract, purpose, operations, constraints?, when?, scopeFrom?}
+Requirement = {contract, purpose, disposition?, constraints?, when?, scopeFrom?}
 Import = {pin, export, as: value | borrow | derive, representation?, selection?}
 Export = {type, from, scope, consumers?, evidence?}
 ```
@@ -40,6 +41,7 @@ Export = {type, from, scope, consumers?, evidence?}
 - Optional maps and lists default to empty. Absence leaves a field unmanaged unless a pack declares an explicit default or whole-object coverage. Null, clearing a field, a failed lookup and omission are distinct. Reject duplicate keys, unknown executable fields, implicit type coercion, cyclic imports and ambiguous references.
 - Parameters have a type and may have a default. Evaluate defaults only when the caller supplied no value. A constraint narrows the allowed set. Empty intersections block compilation. Require explicit units for durations, byte counts and capacities.
 - A requirement is a local alias for an operation contract and purpose. A consumer can constrain the allowed issuer, selector, view, family, source instance or scope. The estate supplies a compatible binding or a diagnostic. Nothing automatically falls back to another source.
+- Author the need and disposition. Derive and check the complete operation set from the selected provider lifecycle and recipe. Earlier examples with `operations` show an expanded binding. The [second application test](examples/authoring.md) shows the author-facing form. Assignment purpose mappings select only routes and zones delegated by policy.
 - Resolve a field from a literal, parameter, pinned import, dimension, typed lookup result, resource reference, accepted predecessor output or named function of declared inputs. A reserved value cannot appear before an admitted producer. Carry source paths and revisions through every expansion. Strings are data unless the schema explicitly declares a template.
 - In the examples, `{param: x}`, `{import: x}`, `{value: x}`, `{read: alias.operation, input: …}` and `{output: step.field}` denote expressions. A field declared as a reference may use its local key directly. An expression cannot access the host environment.
 
@@ -51,8 +53,8 @@ Export = {type, from, scope, consumers?, evidence?}
 | `addresses` | Map of logical slots to purpose, family, sharing scope, visibility and allocation disposition. Listeners name a slot. Two uses of one slot share an allocation only when their projected scopes agree. |
 | `certificates` | Existing certificate pin or request with names, issuer purpose, challenge policy, key custody and validity conditions. Export a versioned material handle. |
 | `services` | Optional named sets of listener and backend references with their own ID, inherited settings, caller dependencies and generation. Use stable keys. Cross-service uses refer to an export. |
-| `listeners` | Stable service key, audience, destination slot, port, transport, optional FQDN and publication policy, source classes, TLS mode, profiles, policies, iRules, routes and logging. |
-| `backends` | Literal set or endpoint requirement, selector, transport, port policy, server TLS/trust, health and minimums, membership and drain policy. |
+| `listeners` | Stable service key, audience, exposure class, destination slot, port, transport, optional FQDN and publication policy (view, TTL, balancing, persistence), source classes, client-address requirement, TLS mode, profiles, policies, iRules, routes and logging. |
+| `backends` | Scoped literals or endpoint requirement, selector, transport, port policy, balancing, session persistence, server TLS/trust, health and minimums, cardinality scope (site or deployment), remote-path eligibility, membership and drain policy. |
 | `consumers` | Directed application dependency with caller, listener, required behaviour and optional externally supplied credential reference. Distinguish application behaviour from device configuration. |
 | `components` | Escape to [typed application components](../application-schema.md#application-document) for module-specific kinds, content, slots, dimensions, controls, dependencies and claims. |
 | `release` | Requested gates, order, minimum verified capacity, allowed mechanisms, failure policy, retention and rollback objectives. Estate limits can narrow these. |
@@ -193,7 +195,7 @@ The following sections describe information used when binding an estate. Publish
 | Placement | Selectors, role expansion, locality, replica counts, spread, exclusion, quotas, affinity, eligible paths, capacity accounting and tie-break rules. |
 | Providers | Versioned operation bindings by purpose and scope, grants, capabilities, worker routes, trust and connection references. Bootstrap inputs must resolve before dependent targets exist. |
 | Policy | Naming, ownership, assignment rights, release, approval, validation, retention, recovery, freshness, budgets and operation-specific fallbacks. |
-| Assignments | Pinned roots and their scope, arguments and overrides. May also be supplied separately by the host. |
+| Assignment selection rules | Allowed owners, eligible roles, delegated overrides and accepted definition types. Store the assignments outside the estate to avoid circular pins. |
 
 The estate maps the role of a business service to a traffic topology. A role can collapse onto an existing authority or expand across hundreds of units. Tiers have no built-in ordinal meaning. A group can synchronise one folder and have per-device configuration elsewhere. Treat a network route, an actual packet path, configuration sharing and failover as separate relationships.
 

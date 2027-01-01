@@ -1,0 +1,123 @@
+api: estate.design/v1
+kind: estate
+id: branch-pair
+revision: "1"
+owner: network-platform
+spec:
+  scope: {domain: example, environment: production}
+  inventory: {source: branch-inventory, select: {site: east, group: branch-edge}}
+  roles:
+    edge:
+      capabilities: [tcp, http, tls, waf.enforce]
+      members: 2
+      serving: active-standby
+      delivery: manual-sync
+      writerRule: qualified-group-writer
+      attachments: [public, origins]
+  exposure:
+    public-web: {role: edge, ports: [443], require: [protected-origin, verified-service, authorised-zone]}
+  providerRoutes:
+    site: inventory-reader
+    public-address: local-range
+    published-name: authorised-dns
+    server-identity: approved-acme
+    policy-source: reviewed-content
+    origin-members: branch-directory
+  release: {minimumServingAuthorities: 1, require: [peer-convergence, saved, served], maxAutomaticRemovals: 0}
+---
+api: estate.design/v1
+kind: shared
+id: security/public-web
+revision: "1"
+owner: security
+requires:
+  source: {contract: "std/artefacts@1", purpose: policy-source, disposition: pinned}
+spec:
+  form: installed
+  representation: asm/policy
+  content: {provider: source, ref: security/public-web/v1, format: awaf-json}
+  settings: {enforcement: blocking}
+  capabilities: [waf.enforce]
+  release: {strategy: side-by-side, require: [content, applied, convergence]}
+exports:
+  protection: {type: WafPolicy, from: content, scope: authority, consumers: [commerce, support]}
+---
+api: estate.design/v1
+kind: workload
+id: commerce/store
+revision: "1"
+owner: commerce
+requires:
+  vip: {contract: "std/capacity@1", purpose: public-address, disposition: ensure}
+  identity: {contract: "std/certificates@1", purpose: server-identity, disposition: ensure}
+  publication: {contract: "std/dns@1", purpose: published-name, disposition: ensure}
+  members: {contract: "std/endpoints@1", purpose: origin-members, disposition: read}
+imports:
+  security: {pin: {kind: shared, id: security/public-web, revision: "1"}, export: protection, as: borrow}
+  health: {pin: {kind: shared, id: platform/health, revision: "2"}, export: monitor, as: derive}
+spec:
+  addresses:
+    public: {source: vip, family: ipv4, scope: per-site, visibility: public}
+  certificates:
+    server: {source: identity, names: [store.example.com], trust: public, usage: server}
+  listeners:
+    checkout:
+      address: public
+      hostname: store.example.com
+      exposureClass: public-web
+      visibility: public
+      publish: {source: publication, ttlSeconds: 120, selection: eligible-site, persistence: none}
+      transport: tcp
+      port: 443
+      protocol: https
+      clientAddress: preserve
+      clientTls: {certKeys: [server]}
+      waf: {import: security}
+      forward: origin
+  backends:
+    origin:
+      source: members
+      selector: {schema: service-key@1, namespace: commerce, id: store}
+      protocol: http
+      port: 8080
+      balance: round-robin
+      persistence: none
+      health: {derive: health, arguments: {path: /readyz}, minimum: 1}
+---
+api: estate.design/v1
+kind: workload
+id: support/help
+revision: "1"
+owner: support
+requires:
+  vip: {contract: "std/capacity@1", purpose: public-address, disposition: ensure}
+  identity: {contract: "std/certificates@1", purpose: server-identity, disposition: ensure}
+  publication: {contract: "std/dns@1", purpose: published-name, disposition: ensure}
+imports:
+  security: {pin: {kind: shared, id: security/public-web, revision: "1"}, export: protection, as: borrow}
+spec:
+  addresses:
+    public: {source: vip, family: ipv4, scope: per-site, visibility: public}
+  certificates:
+    server: {source: identity, names: [help.example.com], trust: public, usage: server}
+  listeners:
+    helpdesk:
+      address: public
+      hostname: help.example.com
+      exposureClass: public-web
+      visibility: public
+      publish: {source: publication, ttlSeconds: 60, selection: eligible-site, persistence: none}
+      transport: tcp
+      port: 443
+      protocol: https
+      clientAddress: preserve
+      clientTls: {certKeys: [server]}
+      waf: {import: security}
+      forward: tickets
+  backends:
+    tickets:
+      endpoints: [{space: east-default, address: 192.0.2.61, port: 8080}]
+      protocol: http
+      balance: round-robin
+      persistence: none
+      health: {path: /health, status: 200, minimum: 1}

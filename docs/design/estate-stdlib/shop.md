@@ -65,6 +65,8 @@ With the GTM estate the pair is still the HTTPS authority. The DNS authority now
 
 ## 3. AWS Shop across two sites
 
+The original fixture uses one independent writable database per site. This is a site-sharded application assumption. A single replicated database needs the [deployment-wide writer rule](examples/authoring.md#interpreting-the-original-shop-data) and remote-private routing proof. Also confirm the client identity required at WAF and logging. T1 source translation hides the original address from T2. A source-dependent policy disqualifies this variant unless an approved mechanism preserves its required identity.
+
 The service graph has distinct paths. DNS answers a question. It does not carry the HTTP connection.
 
 ```text
