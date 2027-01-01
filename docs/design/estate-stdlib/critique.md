@@ -14,7 +14,7 @@ Six changes matter most, in this order:
 2. Split the estate into slow policy and fast inventory. Today one revision holds both, so a device swap re-pins every application.
 3. Replace 96 operations with four interface shapes, and let an author return a small result that the SDK wraps.
 4. Settle on one allocation contract. This design must not add another.
-5. Add a third kind of feedback, the runtime obligation, and let a change that only removes failed capacity go through.
+5. Give the user’s agents a complete handover: what must stay true, and a valid request for removing failed capacity.
 6. Write stock providers once in Rust and offer them in every language. Keep native code for the customer’s own functions.
 
 **Keep these as they are:**
@@ -23,7 +23,7 @@ Six changes matter most, in this order:
 - Four outcomes that stay apart: found, proved absent, partial and unknown.
 - The two-session test, and inspecting a lost reply instead of sending it again.
 - Borrowing a shared object without owning it.
-- No daemon in the SDK. The host owns time.
+- No daemon in the SDK. The user’s agents own time and ongoing maintenance.
 - Names assigned after placement, from a stable identity.
 
 ## Separation of concerns
@@ -134,7 +134,7 @@ The draft maps its terms to the SDK trait, but it keeps its own operations and s
 
 A provider declares its own `complete-for-requested-scope`, `exclusive-space` and `inspect-by-key`, and the planner removes pool members on the strength of the first. A customer’s first directory reader can easily forget the ACL case and say “complete”.
 
-**Fix.** Default coverage to partial. Let a binding carry the result of its conformance run, and let the estate require it. Add a limit on removals for each plan that no claim of completeness can lift.
+**Fix.** Default coverage to partial. Let a binding carry the result of its conformance run, and let the estate require it. The draft already holds on too many removals. Make that limit a required setting that no claim of completeness can lift.
 
 ### What a version belongs to
 
@@ -142,13 +142,13 @@ A provider declares its own `complete-for-requested-scope`, `exclusive-space` an
 
 ## Feedback and planning
 
-Splitting feedback into evidence dependencies and material dependencies is the best idea in [planning.md](planning.md?plain=1#L88). It needs a third kind, and the main example is filed under the wrong one.
+Splitting feedback into evidence dependencies and material dependencies is the best idea in [planning.md](planning.md?plain=1#L88). The main example is filed under the wrong one, and the handover to the user’s agents needs more detail.
 
 | Kind | Question it answers | Approval |
 | --- | --- | --- |
 | Evidence | Is the thing I planned for there yet? | The first approval holds |
 | Material | What is the value? | A new child plan |
-| **Runtime obligation (missing)** | What keeps this true after the caller has gone? | Part of the first plan |
+| **Maintenance condition (to hand over)** | What must the agents keep true after this plan? | The agents’ own policy decides |
 
 ### The T2 to T1 example is evidence, not material
 
@@ -156,33 +156,52 @@ The draft treats the T1 pool members as unknown until T2 reports them, and asks 
 
 **Fix.** Seal the selection, then plan T2 and T1 together. T1 waits behind an evidence gate. That removes one preview and one approval for each site and port. Keep child plans for values that really are unknown, such as “next free address” or an issued certificate.
 
-### Nothing keeps T1 safe after the plan ends
+### The design hands over to the right place
 
-A plan proves that T2 serves, then the library goes idle by design. If `east-l7-1` fails that night, only a BIG-IP monitor can take it out of the T1 pool. The [ingress block](examples/device-views.md?plain=1#L87) names no monitor for that pool.
+The user’s agents and workers own everything that happens after a plan: watching, retrying, renewing and reacting. Control Offsite is one example. The library is right to have no loop of its own. What it owes those agents is a complete handover.
 
-A TCP monitor may not be enough. `service-down-immediate-action` [defaults to none](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/ltm/ltm_virtual/), so a T2 listener with every origin down can probably still complete a handshake. That inference needs a lab test.
+Much of that is already in [HostResult](review.md?plain=1#L29). It returns the dependency predicates to watch, the evidence expiries, a suggested wake time, outstanding attempts and protected resources. The [event sequence](review.md?plain=1#L40) also covers stale and repeated events well. Five things are missing or unclear.
 
-**Fix.** For each gate that must stay true, the plan names the device mechanism that enforces it: a monitor, a minimum, or a GTM dependency. A gate with no such mechanism is shown to the approver as “checked once”.
+### An agent is not told what must stay true
 
-### Holding is not always the safe choice
+An agent learns which inputs the plan used and when evidence expires. It does not learn which served conditions the result still relies on, what each one protects, or what to do when one fails. Each agent author must work that out from the plan.
 
-The global estate has two T2 units for each site, needs two (`minimumHandoff: 2`), requires `allSlots: true`, and sets `onIncomplete: hold`. When one unit dies there is no third to replace it. The planner then refuses every T1 change, including the one that removes the dead member. The draft mentions a “separate authorised mitigation” twice and never designs it.
+**Fix.** Return a list of maintenance conditions with the accepted result. Each has a predicate, a place to observe it from, a deadline, the exposure that it protects, and the requests that can answer a failure. For the global Shop, one of them is “`east-l7-1` serves `svc-901` on 443, as seen from East ingress”.
 
-**Fix.** Make the rule asymmetric. Adding exposure needs complete proof. Removing a target that is proved failed needs only a capacity floor, and has its own pre-approved plan type.
+Between two agent runs, only the device can react. The design should say which conditions also have a BIG-IP monitor. The [T1 ingress block](examples/device-views.md?plain=1#L87) names none for its pools. A TCP monitor may not be enough there: `service-down-immediate-action` [defaults to none](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/ltm/ltm_virtual/), so a T2 listener with every origin down can probably still complete a handshake. That inference needs a lab test.
 
-### Exact approval does not converge under churn
+### An agent can see a failure and have no valid request to make
 
-Policy sets `approval: exact`, and a material change during approval can invalidate the candidate. An autoscaling group that changes faster than its approver answers never gets a pool update. “An automated policy may approve” moves the problem to the host.
+The global estate has two T2 units for each site, needs two (`minimumHandoff: 2`), requires `allSlots: true`, and sets `onIncomplete: hold`. When one unit dies there is no third to replace it. The agent notices, but the T1 join can only hold, so a plan that removes the dead member is refused too. The draft leaves this to a “separate authorised mitigation” and never defines one.
 
-**Fix.** Let an approval cover a bounded envelope as well as a digest: this pool, members from this selector, inside these prefixes, at most N changes, never below M ready. The SDK checks each exact candidate against the envelope and records both.
+**Fix.** Split the target from the floor. `minimumHandoff` is one number that does both jobs today. With a target of two and a floor of one, an agent can ask to remove a target that is proved failed. Adding exposure still needs complete proof. The agents decide when to ask, and their policy decides whether to allow it.
+
+### Every agent would write its own approval limits
+
+The host may approve by automated policy, and that is the right owner. But the library gives the policy only an exact digest to accept. Each agent author must then write the same checks over the differences: this pool, members from this selector, inside these prefixes, at most N changes, never below M ready.
+
+**Fix.** Ship those limits as a standard `Rule`. It takes the exact candidate and the user’s limits, and returns a decision with reasons. The approval still binds the exact digest. This is a convenience for agents and does not block the design.
+
+### Some maintenance does not start from a definition
+
+The design has three kinds of root: workload, shared and onboarding. Agents also start work from accepted state. Two common jobs have no clear entry:
+
+- **Take a device out of service.** Onboarding can [replace a unit](onboarding.md?plain=1#L29) “after isolating the old one”, but no request does the isolating: cover the capacity, drain the ingress and move the traffic groups.
+- **Renew a certificate on fields that no workload owns.** The design reaches a certificate only through a workload or shared definition.
+
+**Fix.** Define a small set of maintenance requests. Each names the accepted binding, the expected generation, the goal and the limits. They use the same planning and proof rules, and need no invented workload.
+
+### The step between observations is too loose
+
+The [planning functions](planning.md?plain=1#L15) include `advance`, which returns Progress, Waiting, Settled or Blocked. That is the function that an agent calls most, and the draft gives it one line. HostResult then carries only an optional `suggestedWake`, although [reconciliation.md](../reconciliation.md?plain=1#L143) already defines four wake conditions.
+
+**Fix.** Make `advance` the main contract for agents. For each observation it returns at most one permitted action, or a wait with one of those wake conditions, or a hold with a typed reason and the evidence that would clear it. Use one set of outcome words for every executor.
 
 ### The global Shop probably cannot go live
 
 Each site’s `database` backend must be exactly one *writable* PostgreSQL primary, East on `10.42.3.11` and West on `10.43.3.11`. A failed database fails website readiness, and `eligibleSites: all-selected` needs both sites. With one primary and a replica, West never becomes ready, so nothing is published. It works only with a multi-writer database or two unrelated ones.
 
 **Fix.** Cardinality needs a scope: one per site, or one per deployment. A backend also needs a way to say “reach the primary in the other site”, which becomes a cross-site path in the plan.
-
-Database failover has the same gap. The directory returns only the current primary, so a failover waits for the host to notice, plan and approve. Put all the nodes in the pool and let a monitor choose the primary. The database owner must still fence the old one, as shop.md says.
 
 ## The standard library of real sources
 
@@ -224,7 +243,7 @@ These are everyday settings that a real application needs and the model has no f
 
 | Finding | Why it matters | Change |
 | --- | --- | --- |
-| Independent owners share one sync group | ConfigSync delivers a whole device group, so a Shop sync also carries a half-finished security release. Only onboarding mentions unrelated pending changes | Make the delivery unit part of the planning model, with one queue for each group |
+| Independent owners share one sync group | ConfigSync delivers a whole device group, so a Shop sync also carries a half-finished security release. Only onboarding mentions unrelated pending changes | Name the delivery unit in the plan, so that the agents can queue work for each group |
 | OTLP allows two source networks | A virtual server’s `source` takes [one address or network](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/ltm/ltm_virtual/). `10.42.1.0/24` and `10.42.2.0/24` do not merge exactly into one, and no mechanism is named | Name the mechanism. It can change the listener count |
 | T2 accepts only `10.42.8.11` and `.12` | Automap [prefers floating self IPs](https://community.f5.com/discussions/technicalforum/snat-automap---floating-ip-choice/250840). Add one to the T1 pair and T2 can refuse all traffic | Use an explicit SNAT pool that the estate owns |
 | No port lockdown on self IPs | The T2 listener shares a self IP on port 443. A probe could reach the management interface if lockdown allows it | Put `allow-service` in the onboarding definition |
@@ -234,7 +253,7 @@ These are everyday settings that a real application needs and the model has no f
 | `10.42.9.11` and `.12` are excluded by hand | They are self IPs from a different authority than the VIP range. This is the collision that the design warns about | Put self IPs in the same allocator domain |
 | `platform/health@2` is never imported | The template form has no working example | Use it in revision 2 |
 | Retirement waits for every consumer | In a large fleet, one unreachable device blocks it for ever | Retire for each authority |
-| Certificate renewal goes back to the host for approval | Let’s Encrypt moves to [45 days on 16 February 2028](https://letsencrypt.org/2025/12/02/from-90-to-45.html), so it becomes a monthly change on every T2 | A good first use of the approval envelope |
+| Certificate renewal becomes frequent | Let’s Encrypt moves to [45 days on 16 February 2028](https://letsencrypt.org/2025/12/02/from-90-to-45.html), so the agents will renew about monthly on every T2 | Return the renewal time as a maintenance condition |
 
 ## Suggested core and order of work
 
@@ -244,7 +263,7 @@ The draft plans to freeze the schemas first and compile one path second ([integr
 2. **Write the four shapes in Rust.** Move the allocation trait to `Hold` and write the first four endpoint readers on `Read`.
 3. **Compile the website on the pair.** Real code, literal backends, a local address range. Compare the result with a native document written by hand.
 4. **Replace one reader in Python.** This proves the one-function promise.
-5. **Add the global estate.** One plan for T2 and T1, evidence gates, runtime obligations, and the test where one T2 unit dies.
+5. **Add the global estate.** One plan for T2 and T1, evidence gates and maintenance conditions. Test it with a small example agent that removes a dead T2 unit.
 6. **Freeze the schemas**, then add providers and languages.
 
 Turn the 26 acceptance scenarios into test names at step 2. None of them can run today, and the example files have no schema to check them against.
