@@ -71,7 +71,7 @@ def inspect(root):
 
 # The script reads two length-prefixed messages as Tcl lists. The messages
 # are never interpreted as Tcl scripts or substituted into the script text.
-POOL_DESCRIPTION = b"""
+POOL_CHANGES = b"""
 fconfigure stdin -encoding binary -translation binary
 proc pool_fields {} {
     if {[gets stdin length] < 1 || ![string is integer -strict $length] || $length < 1 || $length > 4096} {
@@ -93,21 +93,32 @@ proc pool_fields {} {
 set before [pool_fields]
 set after [pool_fields]
 if {[lsort [dict keys $before]] ne [lsort [dict keys $after]]} { exit 1 }
-foreach key [dict keys $before] {
-    if {$key ni {pool_description pool_transaction_id} && [dict get $before $key] ne [dict get $after $key]} {
-        exit 1
-    }
-}
 set object [dict get $after pool_name]
 if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $object]} { exit 1 }
-set previous [dict get $before pool_description]
-set pending [dict get $after pool_description]
-if {$previous eq {} || $pending eq {} || $previous eq $pending} { exit 1 }
-binary scan [encoding convertto utf-8 $previous] H* before_hex
-binary scan [encoding convertto utf-8 $pending] H* after_hex
+set modes [dict create 0 round-robin 2 least-connections-member]
 puts $object
-puts $before_hex
-puts $after_hex
+foreach key [lsort [dict keys $before]] {
+    set previous [dict get $before $key]
+    set pending [dict get $after $key]
+    if {$previous eq $pending || $key eq {pool_transaction_id}} { continue }
+    switch -exact -- $key {
+        pool_description {
+            if {$previous eq {} || $pending eq {}} { exit 1 }
+            set field description
+        }
+        pool_lb_mode {
+            set previous [dict get $modes $previous]
+            set pending [dict get $modes $pending]
+            set field load-balancing-mode
+        }
+        default { exit 1 }
+    }
+    binary scan [encoding convertto utf-8 $previous] H* before_hex
+    binary scan [encoding convertto utf-8 $pending] H* after_hex
+    puts $field
+    puts $before_hex
+    puts $after_hex
+}
 """
 
 
@@ -115,7 +126,7 @@ def pool_fields(before, after):
     read_end, write_end = os.pipe()
     try:
         with os.fdopen(write_end, "wb") as program:
-            program.write(POOL_DESCRIPTION)
+            program.write(POOL_CHANGES)
         inputs = [entry.encode("utf-8") for entry in (before, after)]
         if any(len(entry) > 4096 for entry in inputs):
             return None
@@ -136,9 +147,16 @@ def pool_fields(before, after):
                 return None
         if interpreter.returncode != 0:
             return None
-        object_name, previous, pending = output.decode("ascii").splitlines()
+        items = output.decode("ascii").splitlines()
+        if not items:
+            return None
+        object_name, lines = items[0], items[1:]
+        if not lines or len(lines) % 3:
+            return None
         digest = lambda value: list(hashlib.sha256(bytes(bytearray.fromhex(value))).digest())
-        return dict(object=object_name, before=digest(previous), after=digest(pending))
+        changes = [dict(field=field, before=digest(previous), after=digest(pending))
+                   for field, previous, pending in zip(lines[::3], lines[1::3], lines[2::3])]
+        return dict(object=object_name, changes=changes)
     finally:
         os.close(read_end)
 
@@ -161,7 +179,7 @@ def matches(mark, revision_tuple):
     return mark == {key: revision_tuple[key] for key in ("originator", "id", "timestamp")}
 
 
-def compare_description(cache, configuration, intent):
+def compare_pool(cache, configuration, intent):
     group = intent["target"]["group"]
     if not re.search(br"(?m)^\s+asm-sync disabled\s*$", configuration):
         return None
@@ -192,7 +210,7 @@ try:
     else:
         intent = json.loads(base64.b64decode(sys.argv[2]))
         configuration = read_command(base64.b64decode(sys.argv[3]))
-        print(json.dumps(compare_description(cache, configuration, intent)))
+        print(json.dumps(compare_pool(cache, configuration, intent)))
 except Exception:
     # Parser errors can include the protected configuration, so keep them local.
     raise SystemExit(1)

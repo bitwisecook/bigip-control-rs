@@ -921,10 +921,24 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
 
         #[derive(serde::Deserialize)]
         #[serde(deny_unknown_fields)]
-        struct PoolDescription {
+        struct PoolChanges {
             object: String,
+            changes: Vec<PoolChange>,
+        }
+
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct PoolChange {
+            field: PoolField,
             before: [u8; 32],
             after: [u8; 32],
+        }
+
+        #[derive(serde::Deserialize)]
+        #[serde(rename_all = "kebab-case")]
+        enum PoolField {
+            Description,
+            LoadBalancingMode,
         }
 
         let group = &intent.target.group;
@@ -968,32 +982,43 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         if reply.exit != Some(0) || !reply.stderr.is_empty() {
             return Err(ha::incomplete());
         }
-        let evidence: Option<PoolDescription> =
+        let evidence: Option<PoolChanges> =
             serde_json::from_slice(&reply.stdout).map_err(|_| ha::incomplete())?;
         let Some(evidence) = evidence else {
             return Ok(None);
         };
-        if !ha::full_name(&evidence.object)
-            || evidence.before == evidence.after
-            || self.config_sync_group(call, group)? != before
-        {
-            return Err(ha::incomplete());
-        }
-        Ok(Some(ha::Delta {
+        let delta = ha::Delta {
             group: group.clone(),
             writer: intent.writer.clone(),
             previous: intent.previous.clone(),
             pending: expected.clone(),
             complete: true,
-            entries: [ha::DeltaEntry {
-                kind: "ltm/pool".into(),
-                object: evidence.object,
-                path: vec!["description".into()],
-                before: Some(evidence.before),
-                after: Some(evidence.after),
-            }]
-            .into(),
-        }))
+            entries: evidence
+                .changes
+                .iter()
+                .map(|change| ha::DeltaEntry {
+                    kind: "ltm/pool".into(),
+                    object: evidence.object.clone(),
+                    path: vec![
+                        match change.field {
+                            PoolField::Description => "description",
+                            PoolField::LoadBalancingMode => "load-balancing-mode",
+                        }
+                        .into(),
+                    ],
+                    before: Some(change.before),
+                    after: Some(change.after),
+                })
+                .collect(),
+        };
+        if !ha::full_name(&evidence.object)
+            || delta.entries.len() != evidence.changes.len()
+            || !delta.matches(intent)
+            || self.config_sync_group(call, group)? != before
+        {
+            return Err(ha::incomplete());
+        }
+        Ok(Some(delta))
     }
 }
 

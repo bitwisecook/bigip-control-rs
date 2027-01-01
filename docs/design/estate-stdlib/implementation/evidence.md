@@ -639,9 +639,13 @@ convergence. A separate live run dropped the successful native reply and
 blocked subsequent reads in the submitting process. Lab3 independently
 reported the intended description. A fresh process resumed the original
 journal request with a carrier that blocks all sends. The result was
-satisfied, with convergence proved and acknowledgement still false. Other
-native changes and Shop's complete push footprint need their own coverage
-evidence.
+satisfied, with convergence proved and acknowledgement still false. Two
+additional live pushes qualified a change from round robin to member-level
+least connections and a single pool transaction that restored round robin
+while also changing the description. The stock reader proved the exact one
+and two field deltas, and independent receiver reads verified both outcomes.
+Other native changes and Shop's complete push footprint need their own
+coverage evidence.
 
 The NetBox 4.7 service reader resolves one explicitly selected physical-device
 service through its address and interface records. It verifies native tenant,

@@ -72,17 +72,53 @@ pub struct DeltaEntry {
     pub after: Option<[u8; 32]>,
 }
 
+/// The balancing algorithms with an exact stock incremental cache mapping.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ReviewedPoolBalancing {
+    RoundRobin,
+    LeastConnectionsMember,
+}
+
+impl ReviewedPoolBalancing {
+    const fn native(self) -> &'static str {
+        match self {
+            Self::RoundRobin => "round-robin",
+            Self::LeastConnectionsMember => "least-connections-member",
+        }
+    }
+}
+
 impl DeltaEntry {
     /// The reviewed change between two explicitly set pool descriptions.
     /// Each value is the SHA-256 digest of its UTF-8 bytes.
     #[must_use]
     pub fn pool_description(object: impl Into<String>, before: &str, after: &str) -> Self {
+        Self::pool_field(object.into(), "description", before, after)
+    }
+
+    /// The reviewed change between two qualified pool balancing algorithms.
+    /// Values are the SHA-256 digests of the canonical native algorithm names.
+    #[must_use]
+    pub fn pool_balancing(
+        object: impl Into<String>,
+        before: ReviewedPoolBalancing,
+        after: ReviewedPoolBalancing,
+    ) -> Self {
+        Self::pool_field(
+            object.into(),
+            "load-balancing-mode",
+            before.native(),
+            after.native(),
+        )
+    }
+
+    fn pool_field(object: String, field: &str, before: &str, after: &str) -> Self {
         use sha2::{Digest, Sha256};
 
         Self {
             kind: "ltm/pool".into(),
-            object: object.into(),
-            path: vec!["description".into()],
+            object,
+            path: vec![field.into()],
             before: Some(Sha256::digest(before.as_bytes()).into()),
             after: Some(Sha256::digest(after.as_bytes()).into()),
         }
