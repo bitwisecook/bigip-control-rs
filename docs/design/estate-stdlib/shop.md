@@ -41,10 +41,10 @@ Count one listener per logical native destination on each configuration authorit
 ## 1. Website on one HA pair
 
 1. Resolve `shop-pair@1` to `commerce/shop@1` and `pair@17`. Join `baseline-pair` to the [member snapshot](examples/placements.yaml). Verify platform baseline 7 on `east-edge-a` and `east-edge-b`. Select one LTM configuration authority. The active role, eligible writer and sync direction require separate evidence.
-2. Resolve the workload, web and website backend identities. Obtain the exact installations from `release-shop-waf-pair` and `release-http-pair`. Resolve the public slot. On initial creation the selected local allocator supplies `203.0.113.40`. Verify the pinned certificate and key handle, WAF policy, HTTP profile and TLS settings.
+2. Resolve the workload, web and website backend identities. Join `release-shop-waf-pair` and `release-http-pair`. On an empty pair the [deployment policy](examples/README.md#deployment-policy-for-the-shop-examples) adds two owner stages. Security applies the WAF. Network platform qualifies the vendor parent and creates the HTTP profile. Verify both releases on both peers. On a populated pair reuse each verified pin independently. Resolve the public slot. On initial creation the selected local allocator supplies `203.0.113.40`. Verify the pinned certificate and key handle and TLS settings.
 3. Build the concrete projection below. Include local native reference keys, desired owned fields, dependencies and observed before-images. Every existing object needs ownership or a declared borrowed relationship.
-4. Qualify, review and admit the change. Verify durable address rights before possible exposure. Prepare the pool, monitor and client TLS assets, attach the approved dependencies, stage and enable the restricted listener under the available mechanism. Apply and verify sync, saved state and the actual serving role as required.
-5. Probe the listener with the correct SNI and Host, expected certificate, WAF enforcement and response. Review and publish the A record through the external authority. The DNS owner can withhold the write if the prior record differs.
+4. Qualify, review and admit the change. Verify durable address rights before possible exposure. Prepare the monitor, pool and client TLS assets. Prove the website minimum. Register the pending shared attachments and stage the listener for restricted testing. Verify sync, saved state and the actual serving role.
+5. Probe the VIP with the correct SNI and Host, expected certificate, WAF enforcement and response. Permit client access only after the restricted path passes. Confirm service from the client network. Only then publish the A record through the external authority and verify the answer and request by name. A changed DNS baseline holds the write.
 
 | Concrete managed projection | Effective value |
 |---|---|
@@ -62,7 +62,7 @@ The writer's view shows one set of managed objects. The peer's view shows the sa
 
 On the same estate, changing revision 1 to 2 keeps the web identity and address. Both backends derive a five-second monitor with a 16-second timeout from `platform/health@2`, overriding its path to `/readyz`. The new rules select `/assets/` before the default website route. A second pool receives `192.0.2.31:8080` and `192.0.2.32:8080`, with the same health path and minimum of one. TCP 80 redirects to the fixed HTTPS host using 308 and retains path and query. Verify a representative website request, an asset request and the redirect. Neither the redirect nor a pool needs a second public VIP.
 
-With the GTM estate the pair is still the HTTPS authority. The DNS authority now needs its supported site/server representation, a reference to the verified public listener, a monitored answer pool and an A wide IP. Prove delegation and any existing DNS ownership. The private pair is idle for this workload. Moving an already live name from one authority to another needs an explicit transfer and convergence plan. Selecting another estate in the examples models a separate deployment.
+With the GTM estate the pair is still the HTTPS authority. Prove delegation and any existing DNS ownership early. Defer the first Shop GTM write until the VIP passes the website, asset and redirect tests. Then create the required site/server representation, listener reference, monitored answer pool and A wide IP in dependency order. Verify the answer and served result. The private pair is idle for this workload. Moving an already live name from one authority to another needs an explicit transfer and convergence plan. Selecting another estate in the examples models a separate deployment.
 
 ## 3. AWS Shop across two sites
 
@@ -109,17 +109,34 @@ Each private name resolves to the same site-local private VIP in its own DNS vie
 
 ### Stage trace
 
-| Stage | Consumes | Produces or holds |
+Use the [inside-out rule](planning.md#inside-out-deployment) for both global variants. This is the order of effects. The rendered device views can all be reviewed in advance.
+
+| Stage | Required before starting | Proof that releases the next work |
 |---|---|---|
-| Platform and shared | Assignment, baseline and installed pins | Eligible members, authorities and independent projection proofs |
-| Preparation | Identity, allocation and certificate requirements | Verified service IDs, four managed address slots, issued material reference. Unknown effects remain protected |
-| Private site | Source classes, routes, directory and exact addresses | Four private VIP paths per site, internal DNS and positive and negative probes |
-| T2 | Sealed membership, self IPs, confirmed certificate and policies, EC2 sets | Verified listeners on both handoff ports per selected unit |
-| T1 | Exact [verified output join](planning.md#t2-selection-and-t1-pool-construction) | Two site ingress projections with independent same-site pools and public path evidence |
-| T0 | Both eligible sites, current DNS baselines, delegation and health | Reviewed public answer set, authoritative and client-side verification |
+| Platform and inputs | Authenticated assignments, placement and approved reservations | Baselines, identities, address rights, selected targets, directory and EC2 sets. For routed egress verify T3 and both return paths from the relevant test attachments |
+| Shared and TLS | Selected web authorities and owner grants | Reuse or install HTTP, WAF, iRule and trust bundle. Verify every required installation, issuer result and key. The ACME TXT challenge is scoped to validation |
+| Private services | Fenced DB primary, healthy cache, collectors and log receivers, authorised routes and sources | Install private pools and monitors. Prove minimums, then the restricted virtuals on 5432, 6379, 4317 and 6514. Test permitted callers and denials against the VIP |
+| Internal DNS | Working destination for each name in its site and view | Publish private records only after their virtuals work. Verify application-side resolution and service use. Prove web and assets readiness through the required internal paths |
+| T2 | Working internal paths, verified shared installations, origin health and handoff address | Create pools and verify their minimums. Attach the security controls and test each listener from ingress on 443 and 80, including TLS, WAF, both routes, logging, redirect and return. Record the [exact endpoint set](planning.md#t2-selection-and-t1-pool-construction) |
+| T1 | All selected T2s and ports proved. No earlier Shop writes here | Build each same-site pool and VIP. Verify both peers, actual traffic owner, restricted path, then client access by VIP with correct hostname and both ports |
+| T0 or external public DNS | All intended VIPs working through to the application, current DNS baselines, delegation and health | Publish only the reviewed public answer set. Verify each writer, resolver view and end-to-end request by name |
 | Finish | Configuration, serving and retention evidence | Bindings, consumer edges, protected prior generation, outstanding observations and deadlines for the host |
 
-If West T2 is incomplete, the example's all-selected gate prevents a new global publication. Existing serving paths stay in place unless a separate mitigation is approved. A policy permitting partial publication would require a distinct reviewed answer set and proof that the remaining site can carry the load.
+For Shop 3, initial deployment requires proof of all four declared internal services. Runtime options such as bypassing an unavailable cache or continuing during an OTLP outage concern an already established service. They cannot silently waive initial readiness. Prove the log receiver with a test event first and the actual edge log after T2 exists. Likewise, use a direct VIP probe before private DNS and a by-name check afterwards.
+
+### One missing proof
+
+In the four-tier estate the selected T2s are East 1 and 2, West 1 and 2. Shop 3 requires **eight distinct endpoint proofs**. Both public addresses and all pool members are already known.
+
+| Observation | First permitted action | Still withheld |
+|---|---|---|
+| Seven proofs arrive. West 2 on `10.43.8.22:443` serves the wrong leaf | Inspect and repair that installation under its owner, then repeat the exact check | Zero T1 writes at either site and zero public DNS writes. The seven successful proofs cannot fill the missing slot |
+| West 2 passes. East 1's redirect evidence has expired | Refresh East 1 on `10.42.8.21:80`. Recheck every prerequisite under the same pins | T1 remains untouched. A replay of the earlier result cannot extend its validity |
+| All eight are current | Create T1 pools for each site's two endpoints on their respective ports, then the T1 virtuals | Zero public DNS writes |
+| Both pairs synced. West VIP fails the assets request | Diagnose West through the selected T2 and egress path. Recheck capacity and return traffic | Neither DNS writer may add Shop, even though East works |
+| Both VIPs pass all checks | Apply the reviewed GTM changes and verify both authoritative views and client requests | Hold completion if either writer is uncertain. Retain all possibly visible destinations |
+
+During an upgrade, preserve the prior verified path until its successor qualifies. A partial rollout would need its own reviewed membership, exposure policy and proof of remaining capacity. A timeout cannot select that rollout.
 
 ## A later AWS change
 

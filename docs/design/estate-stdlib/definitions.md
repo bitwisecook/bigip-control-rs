@@ -117,8 +117,8 @@ A value import needs content integrity and access permission. An installed impor
 
 1. The owner publishes an immutable revision. The host retains its content and any parent revisions. A draft can be previewed, never used as installed proof.
 2. An assignment selects the authorities. Resolve dependencies recursively and analyse the effect on current, pending and retained consumers. Prefer parallel versions. If an in-place replacement affects another owner, require a coordinated plan and their authorisation.
-3. Deploy through the owner's plan. Verify the actual representation, content, parent identity, applied state, peer convergence and persistence required by that release. A path match alone is insufficient.
-4. Register the consumer edge against an active epoch before the consumer can attach. A missing installation returns `NeedsDependency` with the requested projection. The host can run the owner's plan independently.
+3. Apply the [installation policy](shared-releases.md#on-demand-installation) at each selected authority. A missing on-demand installation adds the owner's work to the requesting plan. Verify the actual representation, content, parent identity, applied state, peer convergence and persistence required by that release. A path match alone is insufficient.
+4. Register the consumer edge against an active epoch before the consumer can attach. If the required installation must come from outside this plan, return `NeedsDependency` with the exact request. Keep affected outer writes blocked until the service behind them is [verified](planning.md#inside-out-deployment).
 5. The consumer changes its pin under its own review. Preserve old edges through doubt and rollback. Deleting the consumer does not delete the provider.
 6. Transition `Active → Retiring` under the same exclusion used to attach. Block new edges. Recheck all live, pending, retained and external references. A gap blocks deletion. Verify absence before `Retired`. A cancelled retirement reopens with a new epoch.
 

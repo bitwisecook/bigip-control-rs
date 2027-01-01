@@ -22,6 +22,7 @@ The proposed first milestone is a read-only, hand-managed pair. Agree on the pla
 
 | Design decision | Worked test |
 |---|---|
+| [Deploy from the inside out](planning.md#inside-out-deployment) | Install a missing [shared dependency](shared-releases.md#on-demand-installation) with Shop. Withhold one T2 proof and observe zero T1 writes. Withhold the VIP probe and observe zero service DNS writes |
 | [Replace placement and delivery independently](admission.md) | A new broker can deliver the same work to another permitted agent. A different target requires a new placement decision |
 | [Share continuity accounting across controllers](continuity.md) | Maintenance and pool replacement affect different native keys but cannot both remove the last spare path |
 | [Version shared projections independently](shared-releases.md) | Renew a leaf across two sites, retain the previous attachment and hold a site still serving the wrong leaf |
@@ -79,6 +80,8 @@ For the reasoning behind these changes, compare the [original critique](critique
 Every arrow across an authority boundary carries a typed request, a scoped answer or a receipt. A review of a proposed placement can be useful with an unresolved address. An executable device change requires the exact address and a checked baseline. A host may perform the steps in one invocation when it already holds all the evidence and approvals.
 
 **The caller owns time between invocations.** BIG-IP Control can answer a question, calculate a plan, run a bounded part of an admitted operation, verify it or tell the caller what it still needs. It installs no daemon, watcher, renewal schedule or refresh loop. An AWS instance change on Tuesday has no effect until the customer's daemon, Control Offsite or a person supplies new evidence and requests work. A timer or event subscription in a host remains that host's responsibility.
+
+**The first write follows proof.** Render the complete proposal where possible. Execute from providers towards their consumers. In the [Shop trace](shop.md#stage-trace), shared releases and internal application paths support T2. Verified T2 service unlocks T1. A working public virtual server unlocks DNS. Withdrawal runs from the outside in.
 
 ### The two-session test
 

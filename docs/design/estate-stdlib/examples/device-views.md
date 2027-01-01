@@ -106,9 +106,11 @@ Only AWS Shop selects this block. Use one site-local VIP on VLAN 109, four disti
 | `otel.shop.internal` | `10.42.9.10:4317 → 10.42.5.11:4317, 10.42.5.12:4317` | `10.43.9.10:4317 → 10.43.5.11:4317, 10.43.5.12:4317` | Web and assets, collector readiness |
 | `logs.shop.internal` | `10.42.9.10:6514 → 10.42.6.11:6514` | `10.43.9.10:6514 → 10.43.6.11:6514` | Edge sender, TLS and log delivery |
 
-The private DNS owner publishes the four A records in the site-specific view only, with a TTL of 60 seconds. Check both permitted and denied paths. No private name, port or address enters a public pool, route, redirect or wide IP.
+The private DNS owner publishes each A record only after its virtual server passes permitted and denied path tests, in the site-specific view with a TTL of 60 seconds. Verify resolution and use from the intended caller. No private name, port or address enters a public pool, route, redirect or wide IP.
 
 ### DNS
+
+These are the final device views. Apply the [inside-out write order](../planning.md#inside-out-deployment). The first Shop DNS write follows verified public virtual servers, even when every address was known before deployment. An ACME validation record has a separate owner and cannot steer traffic.
 
 **DNS East** has an eligible East server virtual representing `203.0.113.40:443`. **DNS Global** adds West at `198.51.100.40:443`. Each DNS authority needs its own qualified site and server references, server virtual entries, monitored A pool with the matching entries and A wide IP `shop.example.com`. The eligible set contains public addresses only. Balance eligible public answers by round robin without persistence at a TTL of 120 seconds. Use the same TTL for the external A record on the standalone pair. The 80 redirect has a separate readiness check on revisions 2 and 3. Prove delegation, desired answers, stale-answer handling and serving health before completing cutover.
 

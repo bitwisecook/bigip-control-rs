@@ -39,6 +39,30 @@ Start with [Store and Help](authoring.md) for a small pair. For Shop pick a row 
 6. Apply the EC2 mapping in the services mandate to the site's account, region and VPC and match the common state, application tag and each row's component tag. The service directory supplies private addresses. The workload supplies destination ports. `heldExample` and `issuedExample` illustrate preparation results. They establish no prior ownership.
 7. Project only the selected site VIPs into public DNS. The private zones and the ACME challenge each require independent rights. Verify delegation, prior contents and reachability before activation.
 
+## Deployment policy for the Shop examples
+
+Supply this pinned policy alongside the estate as the release portion of [PlanningInput.policy](../planning.md#the-callers-view) for all twelve Shop selections. It narrows the estate's existing `release` rules. The same definition and assignment pins are used when the target is empty and when it is already populated.
+
+```yaml
+id: platform/service-delivery
+revision: "1"
+sharedResources:
+  defaults: {deployment: preinstalled, retention: retain}
+  rules:
+    - match: {form: installed, ownerMandate: platform/release@1}
+      deployment: on-demand
+      retention: retain
+readiness:
+  beforeFirstWrite: all-required-predecessors
+  initialIngress: all-selected-web-targets-and-ports
+  serviceDns: verified-destinations-in-view
+  onIncomplete: hold
+```
+
+Match a rule against the producer's authenticated assignment. One match overrides the specified defaults. Reject conflicting matches. A rule cannot override the owner's grants or widen the selected path. An operator can supply a stricter policy, such as requiring an existing release everywhere. A changed policy needs a new pin and candidate. See the [installation modes](../shared-releases.md#on-demand-installation).
+
+For the first two-site release, `initialIngress` requires all selected web targets at **both** sites before any Shop T1 write. Each site still builds its own pool from its own endpoints. A change to a previously verified site can reuse fresh evidence elsewhere. The DNS rule requires the exact destination and service in the applicable view. The public answer set also needs the estate's `all-selected` coverage. The private view is site-local. See the [worked failure](../shop.md#one-missing-proof).
+
 ## Join physical address occupancy
 
 The [site snapshot](observations.yaml) defines the conflict key after translating each allocator space to the observed physical network. In these examples East and West have distinct `siteSpace` values. Within a site, every authority using the same routed space participates, including externally owned devices. A different tenant, inventory provider, prefix record or VIP purpose does not create an independent address.

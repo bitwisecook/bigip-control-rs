@@ -95,6 +95,8 @@ An AS3-owned tenant can conflict with a native edit to an object it would regene
 
 ## Admission and crash boundaries
 
+The [inside-out deployment rule](planning.md#inside-out-deployment) applies to write admission, including writes that an adapter labels as preparation. A combined preview can include T1 and T2. Store the conditional dependency and proof requirements with that decision. Keep T1 work ineligible until the last required T2 check passes. The dispatcher and the issuer of the single-use permit both compare the recorded versions with current evidence. A failed comparison releases no write. Record the missing predecessor and re-evaluate after verification. Claims, reservations and a place in a queue convey no permission to skip this check.
+
 Use [RunStore, Outbox and WorkLedger](../execution-contracts.md#public-ports). In one transaction check the input and claim versions, reserve affected service transitions, commit the immutable candidate and decision, update pending bindings, and append the work and outbox record. When separate authorities are necessary, record a bounded preparation, inspect each external effect and obtain durable exclusion before allowing any dependent permit. A best-effort sequence of independent writes cannot enforce a shared invariant.
 
 | Interruption | Resume from durable state | Forbidden outcome |
@@ -106,6 +108,7 @@ Use [RunStore, Outbox and WorkLedger](../execution-contracts.md#public-ports). I
 | Permit consumed, device acceptance uncertain | Inspect original target, correlation and baseline. Preserve effects and service claims until settled | Treat a lease timeout as proof of non-delivery |
 | Device accepts, result is lost | Inspect the operation and required independent readback. An identical value without attribution may still be unknown | Blind replay or automatic compensation |
 | Receipt recorded, verification missing | Deduplicate the receipt and run only the outstanding checks | Expose traffic from an unverified receipt |
+| Dependency proof expires between dispatch and submission | Refuse the permit, refresh the exact predicate and compare material inputs | Deploy the next layer on the strength of the original queue entry |
 | Verification committed, event acknowledgement lost | Return the stored result and complete pending delivery bookkeeping | Charge the availability budget again |
 
 A provider replacement must preserve an inspection route for every unresolved operation, keyed by source incarnation, implementation version, authority, request and correlation. Resolve the operation before retiring that inspection route. If resolution is impossible, hold replacement of that scope. There is no requirement to maintain an older SDK or translate persisted trial data. Never silently inspect a new source for an old effect.

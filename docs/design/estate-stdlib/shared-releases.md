@@ -32,6 +32,33 @@ The material digest protects equality and integrity. It cannot replace the revis
 
 **Installed.** The owner publishes and verifies a projection. The consumer obtains an attachment edge. A materialisation can contain multiple native objects with different module semantics. A group rendered into an LTM data group and a firewall address list needs a projection proof for each. If one representation loses relevant data, refuse it even if the collection names match.
 
+## On-demand installation
+
+**A workload can be the first consumer on an empty device.** A request to deploy Shop includes the work required to install its shared dependencies. `as: borrow` means the shared owner controls the installed object. The installation can be new. A value contributes fields and a template produces a consumer-owned instance. Follow installed imports inside either one recursively.
+
+The estate supplies a deployment policy for installed resources. Check it against the release owner's constraints, the authenticated assignment and the consumer's permission to use the export. A rule can narrow scope and choose a delivery mode. It cannot grant a write. Resolve the matching release assignment by exact definition pin, owner, estate, effective target scope, export and representation. Names such as `release-shop-waf-pair` are fixture labels. An ambiguous match blocks the plan.
+
+| Deployment mode | What happens when the exact installation is missing |
+|---|---|
+| `on-demand` | Add an owner-controlled prerequisite for each selected authority that needs the export. Prepare only reachable dependencies |
+| `eager` | The owner's release targets the declared estate scope independently. Join the required part of that release or request its completion. A consumer cannot widen it |
+| `preinstalled` | Require fresh proof of an existing installation. Report the missing dependency without scheduling a write |
+| `external` | Return the request and proof contract for the external owner. Resume from a verified result under the same pins |
+
+With no authorised installation policy, use `preinstalled`. A vendor parent uses the [vendor lookup and target qualification](vendor-catalogue.md) even when its child is installed on demand. A name match or incomplete inventory never proves either ownership or absence.
+
+### One request, separate authorities
+
+1. Walk the actual references from the root and expand the chosen estate path. For each required export, select the exact prior binding or resolve an eligible release. Reuse an attested installation, renew stale evidence for unchanged material or inspect an uncertain prior operation before proposing creation. Do not silently adopt a foreign object or substitute a new head for a pinned revision.
+2. Where an installation is needed, use `catalogue.project` under the matched release assignment. Resolve its inputs, parents, data groups and other requirements by the same rules. Bound depth and fan-out. Reject a cycle with its reference chain. Charge all generated objects and any overlap to the placement before sealing it.
+3. Group compatible demands by owner assignment and incarnation, `ProjectionKey`, effective inputs and exact material. Use one conditional installation claim per target and revision. Two simultaneous consumers of the same candidate join the same operation or wait and re-read. Different desired material on one native key requires [impact assessment](#publication-migration-and-retirement). Never let the first consumer become the owner.
+4. Return one dependency graph for review. Each new installation runs as a separately authorised stage with its own principal, footprint, approval, continuity reservation and recovery. The host can route those stages to different workers. A missing grant leaves the dependent work waiting or blocked. A missing external prerequisite returns `NeedsDependency`. The library starts no background task.
+5. Apply and verify each producer, publish its exact installation for selection and use a conditional pending edge before attachment. A new material result fixes the next exact candidate. A matching proof for an already fixed pin can satisfy an [evidence gate](planning.md#two-ways-to-consume-an-output). Verify effective use through the listener before counting that path as ready.
+
+For example, two selected T2s need the same WAF definition. One has a valid installation. The other needs an approved parent and child. The plan shows one reuse, two ordered security installations on the second authority and two attachment checks. Both listeners must pass before any required ingress pool can change. If a security write succeeds and Shop subsequently fails, the release and its evidence remain attributable to security. Retry starts by inspecting that installation.
+
+At the last detach, `retain` keeps the resource available and `owner-managed` awaits an explicit retirement decision. With `while-required` the planner may propose retirement once all uses clear. With `retire-after` the host must also supply evidence that the specified grace period has elapsed. The owner still fences and verifies retirement in every case. The grace period never overrides a rollback edge. An application rollback cannot delete another consumer's dependency.
+
 ## Stable owner and consumer ports
 
 | Port | Input → outcome |

@@ -71,6 +71,10 @@ One member represents each pair's floating gateway. With a threshold of one acti
 
 F5 documents [routes through a gateway pool](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/net/net_route/), [member priorities and the activation threshold](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/ltm/ltm_pool/) and [Auto Last Hop on virtual servers](https://techdocs.f5.com/kb/en-us/products/big-ip_ltm/manuals/product/ltm-concepts-11-5-1/3.html). These are separate features. Require a supported target-specific composition and live proof before this example can qualify.
 
+## Deployment order
+
+Read the path diagram from client to origin for traffic. Work from origin to client for deployment. Prove the existing T3 gateways and return behaviour from qualified test paths. Prepare missing shared releases and the required private services. Verify each T2 handoff from the ingress attachment before writing anything for Shop on T1. Prove the actual routed round trip through each new T1 VIP before touching Shop on T0. Verify public answers last. The [eight-proof example](../shop.md#one-missing-proof) shows how a missing or expired result stops the release. Neither the observation of a T3 pair nor a successful config sync substitutes for serving evidence.
+
 ## Prove both directions
 
 Use a synthetic East request from `192.0.2.201:51000` for `shop.example.com`. The sample origin ranges for revisions 1 and 2 also use documentation space. Distinguish the outside ingress and origin routing contexts, and verify those paths independently. The ports below illustrate one possible trace. A real device can select different ephemeral ports.

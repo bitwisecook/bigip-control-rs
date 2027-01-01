@@ -21,7 +21,7 @@ These are the proposed high-level views of [intent planning](../api/intent.md), 
 | Result | What the host gets | Possible action |
 |---|---|---|
 | NeedsInputs | Question batch and replayable continuation | Answer locally, query providers, or return missing evidence |
-| NeedsDependency | Pin, target, required representation, owner and missing proof | Ask the authorised owner for a verified projection |
+| NeedsDependency | Exact dependency, target, owner, required proof, waiting consumers and reason it cannot be produced here | Obtain the missing owner assignment or external result. An authorised on-demand installation enters the plan as preparation |
 | Preparation | Exact external operations or prerequisite units, costs, possible outcomes, release rules and unresolved dependants | Review and admit this bounded stage only |
 | Candidate | Fully determined changes for the next executable stage, gate predicates and any later unresolved objectives | Review, qualify and admit |
 | Blocked | Reasons, affected scope, retained work and safe next actions | Supply proof, change the request or stop |
@@ -39,7 +39,7 @@ Compile the [scoped input vector](admission.md#scoped-input-vector) from these s
 2. **Expand logical requirements.** Validate expressions, compose settings, expand bounded dimensions and build the service, dependency and publication graphs. Keep placements symbolic. Distinguish application behaviour, platform dependencies and device work. Reject cycles that have no qualified activation mechanism.
 3. **Request evidence.** Fetch the needed inventory slice, source answers, previous assignments, allocation and name bindings, ownership and current device projections. Carry coverage and unavailable candidates. Only the host performs I/O.
 4. **Consider placements.** Filter candidates by capabilities, observed readiness, paths in both directions, locality, visibility, constraints, permission, delivery, capacity and inverse requirements. Prefer valid prior placements. Apply the registered deterministic score and tie-break or validate a recorded external choice. Explain each rejection. [Seal selected slots](admission.md#pull-and-direct-placement) separately from the work delivery route.
-5. **Expand the selected path.** A logical listener can need several linked concrete listeners. Turn inter-authority relationships into endpoints or other declared projections. An object link requiring locality cannot become a path string on another authority. Account for all generated resources and repeat bounded placement when expansion creates new demands.
+5. **Expand the selected path.** A logical listener can need several linked concrete listeners. Turn inter-authority relationships into endpoints or other declared projections. An object link requiring locality cannot become a path string on another authority. Recursively add [shared installation work](shared-releases.md#on-demand-installation) for the authorities that actually consume it. Account for all generated resources and repeat bounded placement when expansion creates new demands.
 6. **Select release stages.** For a new installation, prepare dependencies before exposure. For an update, include coexistence, drain and rollback. Validate control points, intermediate capacities, failure domains and irreversibility. A shared revision and a baseline have their own owners and approvals. Derive the [continuity obligations](continuity.md) for all affected consumers, including concurrent controllers.
 7. **Resolve reservation decisions.** Reuse bindings, record proposals or return a preparation stage. Search never performs a speculative reservation. A returned value that changes feasibility starts a new validated pass. Preserve or dispose of earlier holds explicitly.
 8. **Name and render.** Apply naming rules after selection. Derive canonical keys, claims, concrete links, pack projections, access profiles, native change units and expected values. Check collision domains, prior bindings, undeclared consumers, field ownership, engine footprints and output predicates again.
@@ -64,6 +64,56 @@ ResourceView = (logicalOrigins, nativeKey, management, effectiveFields,
 A full render includes effective managed fields and references for every generated object, the coverage of untouched fields, and scope boundaries. Show external actions, shared dependencies and prerequisites separately. A pasteable native representation is optional and must match a qualified pack. Redact handles where access requires it. Do not claim to reconstruct an entire appliance from a workload.
 
 For a synchronised HA group, show one writer, the common desired projection on both members, any local baseline changes, explicit sync if required, and separate peer, persistence and serving evidence. For independent peers show separate before-images, changes and recovery. Confirm actual delivery per scope. GTM configuration sharing is its own authority decision. Failover state does not establish configuration convergence.
+
+## Inside-out deployment
+
+**Prove the service behind each layer before the first write to the layer that consumes it.** A planner can render every known target for review. A worker cannot install even a disabled T1 pool, monitor or virtual server for this release while a required T2 is unproved. Service DNS waits for a verified virtual server and a successful request through it. This rule applies equally to an initial deployment, a new destination on a live service and a replacement path.
+
+### Derive the order from use
+
+Build the graph from the selected estate path, workload references, resolved shared imports, onboarding requirements and the device pack's actual effects. A listener depends on its pools, effective policies and lower services. A redirect depends on its destination. A publication depends on the paths it advertises. Reverse those relationships for execution. Tier numbers have no scheduling meaning. An HA pair needs no dummy T1 or T2. On the routed estate T3 is an externally proved prerequisite, with zero Shop writes.
+
+1. **Start at the leaves.** Read inventory, authenticate owners, check routes and reserve approved inputs. Verify external services. Prepare required shared installations under their owners. Each producer emits a scoped proof. Independent branches can progress together.
+2. **Join every required predecessor.** Freeze the exact membership at approval. Account for every selected target, port, serving path and failure domain in the join. Where a pool declares a health minimum, prove its complete membership and that minimum. A minimum for surviving an incident cannot satisfy an incomplete installation.
+3. **Permit one bounded change.** A complete join releases the first write to the consuming layer. Restrict its candidate to a test path until its own exposure requirements hold. Verify actual delivery, effective settings, peer convergence, persistence and service behaviour. Emit a new proof for the next layer. An accepted task, an address, a sync receipt or a green TCP check alone cannot advance the graph.
+4. **Publish last for each name and view.** After the target VIP works, create or change the service record or GTM objects. Verify authoritative answers, expected resolver behaviour and a request by name. A private name can now support a higher service. The public name waits for the entire advertised path. A redirect on the same address needs its own proof even when it declares no separate DNS record.
+
+An edge protects the consumer of a specific result. Unrelated applications can proceed. The estate can require a wider join, such as a first release across all selected sites. In that case the planner must prove the whole set before releasing any of its protected writes. Preserve separate evidence for each site and port. A device that performs several roles still has separate stages. For example, a single pair can host Shop's private and public virtual servers. The private checks precede the dependent web release even when both use the same writer.
+
+### Enforce order at the first write
+
+```text
+ReadinessGate = (consumerStage, protectedEffects, requiredOutputs,
+                 membershipPin, predicate, proofMaxAge, onFailure)
+GateDecision  = (gateRef, candidateDigest, observedVersions, acceptedProofs,
+                 missingOrInvalid, checkedAt, validUntil, result)
+result        = Ready | Waiting | Replan | Blocked
+```
+
+Use the [output records](#step-outputs) below for both produced and externally verified facts. Bind the assignment incarnation, exact material and projection pins, site, path, authority, member incarnations, placement and writer epochs, port, protocol and probe vantage where applicable. A readiness decision expires with its earliest required proof, allowing for clock uncertainty. Recheck the transitive requirements at dispatch and immediately before each effect. A queue message carries a work reference only. The agent must obtain a current permit even after restart, replay or reassignment.
+
+| Condition | Decision and observable result |
+|---|---|
+| All current proofs cover the exact approved dependencies | `Ready` for the named operation only. Journal the proof references with the permit |
+| Missing, expired or inconclusive evidence, including a lost reply | `Waiting`. Return the exact missing checks and blocked effects. Inspect uncertain writes. Obtain fresh evidence for unchanged inputs |
+| Changed endpoint, cohort, authority, attachment, projection or write scope | `Replan`. Invalidate dependent permits and preview the affected successor from the last verified checkpoint |
+| Failed required check, forbidden effect or impossible proof order | `Blocked`. Stop new exposure. Explain the failed path and retain any still-needed dependencies |
+
+Include every effect that can implement or expose the next layer. This covers generated children, member enables, route and advertisement changes, indirect writes through a tenant replacement, sync of a pending delta and GTM auto-discovery. Split a batch that would install both sides of an unsatisfied gate. If isolation or ordering cannot be enforced, refuse that mechanism. The same check applies to a custom planner, queue or device adapter.
+
+### Prove a path before its consumer exists
+
+For T2, use an authorised test source on the ingress attachment with equivalent filtering, source translation or adjacency. Address the handoff directly. Preserve the intended SNI and Host, exercise the routes, validate TLS and WAF behaviour and observe the return path. Check the redirect separately. Pre-existing probe infrastructure can supply this proof without creating Shop objects on T1. A direct management-side probe cannot establish the ingress path. If no equivalent test is available, require an independently qualified test path or hold.
+
+After T1 is installed, pin the hostname to the VIP for an outside probe without changing DNS. Verify the real T1 → T2 → origin flow, including the selected return route. Test the public VIP itself under restricted admission before opening client access. An unadvertised address can still receive direct, cached or wildcard traffic. Treat the first effect that could admit real clients as exposure and enforce the [continuity rules](continuity.md) there. If a probe would require premature public access, hold the deployment.
+
+DNS inventory reads, delegation checks and name reservations without a serving answer can run early. An explicitly authorised ACME DNS-01 TXT challenge proves domain control and cannot route service traffic. It can precede certificate issuance under its own grant. It cannot grant an A, AAAA, alias, delegation or wide IP change. Apply the service gate to every way of advertising the destination, including private views.
+
+### Change and withdrawal
+
+Apply the order to the changed path. Reuse an unchanged dependency only with current proof. Keep the prior verified path serving while qualifying its replacement. A pool-only repair can finish with zero T1 or DNS writes. When an exposed path loses proof, freeze new exposure and evaluate the approved continuity or incident policy. An expired observation alone authorises no destructive action.
+
+Withdraw from the outside in. Remove the affected destination from publication or steering, verify propagation and account for cached answers, direct callers, persistence and open flows. Stop new admissions at the outer listener before draining it. Detach upstream references and prove drain before withdrawing the next inner service. Preserve shared installations through all active, pending, uncertain and rollback uses. A failed first deployment with no published name has no DNS change to undo. A partial publication requires inspection of every writer before cleanup.
 
 ## Step outputs
 
@@ -104,7 +154,7 @@ A four-tier estate lets different application devices pick up work. The estate s
 3. Each selected member obtains a local projection and proves the correct listener, service identity, port, TLS/WAF state, site, interface, reachability and readiness. Confirm the self IP belongs to the expected front-end attachment and actually receives this service. A self IP by itself is insufficient. Use a dedicated approved handoff VIP where that combination is unsupported or conflicts with another service.
 4. An accepted handoff record includes `(serviceId, cohort, placementId, siteId, targetId, attachmentId, space, family, address, transport, port, listenerKey, observedRevision, servingProof, validUntil)`, plus the output metadata above.
 5. Join on service, cohort, selection epoch, site, handoff space, address family, transport and intended listener port. Reconcile translated addresses with the T1 vantage. Deduplicate physical sockets and verify distinct eligible targets. Never use a stale result to replace a missing slot.
-6. With fixed handoff addresses, preview T1 and T2 together immediately after sealing. Compare each reported endpoint with its approved slot. Only matching service proofs open the gate. If an endpoint is allocated later, first admit its producer and render the exact dependent candidate after that result. In both cases T1 needs verified T2 capacity and T0 needs T1 and application path checks at every eligible receiver.
+6. With fixed handoff addresses, preview T1 and T2 together immediately after sealing. Compare each reported endpoint with its approved slot. If an endpoint is allocated later, first admit its producer and render the exact dependent candidate after that result. In both cases satisfy every required join before the first T1 write. T0 then needs T1 and application path checks at every eligible receiver. See the [Shop trace](shop.md#stage-trace) for the complete release.
 
 | Report for East HTTPS | Disposition |
 |---|---|
@@ -112,9 +162,9 @@ A four-tier estate lets different application devices pick up work. The estate s
 | Duplicate slot 1, identical evidence | Acknowledge, count once |
 | West slot 1, `10.43.8.21:443` | Exclude from East, eligible only for a matching West join |
 | East slot 2, old placement epoch | Retain as history, hold East with one of two |
-| East slot 2, `east-l7-2`, `10.42.8.22:443`, current verified listener | Both approved endpoints now have evidence. Release the existing gate for `.21:443` and `.22:443` |
+| East slot 2, `east-l7-2`, `10.42.8.22:443`, current verified listener | The East HTTPS join is complete. Check the remaining required sites and ports before the first T1 write |
 
-The port 80 redirect needs its own handoff evidence where it runs at T2. A late third worker cannot silently expand either T1 pool. A failed gate preserves the last verified pool, or leaves a new listener inactive. A newly selected replacement requires a successor placement and exact preview.
+The port 80 redirect needs its own handoff evidence where it runs at T2. A late third worker cannot silently expand either T1 pool. A failed T2 join preserves the last verified T1 pool. For a new installation there are zero Shop writes on T1. A newly selected replacement requires a successor placement and exact preview.
 
 ### A fixed-address evidence gate
 
