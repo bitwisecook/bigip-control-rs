@@ -145,7 +145,7 @@ module BigIP
       parts = row.fetch("parts").to_h { |part, record| [part, from_projection(record, key)] }
       revision = row["revision"]
       new(key, row.fetch("source").freeze, row.fetch("presence").to_sym,
-          revision && Integer(revision, 10), fields.freeze, parts.freeze, {}.freeze, {}.freeze)
+          revision && Integer(revision, 10), fields.freeze, parts.freeze, {}.freeze, {}.freeze, {}.freeze)
     end
 
     # The Field of a catalogue name, or nil if the source did not give it.
