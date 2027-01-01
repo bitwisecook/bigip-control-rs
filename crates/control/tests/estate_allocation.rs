@@ -294,18 +294,20 @@ fn compensation_requires_proof_and_rejects_protected_consumers() {
 #[cfg(unix)]
 #[test]
 fn local_range_reopens_a_durable_hold_when_no_candidate_is_left() {
+    use std::os::unix::fs::DirBuilderExt as _;
+
     use bigip_control::allocation::{
         AllocationProvider, Family, LocalRange, LocalRangeConfig, Proposal, Query, Status,
     };
 
-    let directory = std::env::temp_dir().join(format!("estate-local-range-{}", std::process::id()));
     struct Cleanup(std::path::PathBuf);
     impl Drop for Cleanup {
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
     }
-    use std::os::unix::fs::DirBuilderExt as _;
+
+    let directory = std::env::temp_dir().join(format!("estate-local-range-{}", std::process::id()));
     std::fs::DirBuilder::new()
         .mode(0o700)
         .create(&directory)
