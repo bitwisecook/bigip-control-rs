@@ -23,7 +23,7 @@ fn native_log_replay_keeps_opcode_attribution() {
     };
 
     let result = replay(&log, &scope, RecordOrder::OldestFirst);
-    assert!(result.malformed_lines.is_empty());
+    assert_eq!(result.malformed_lines, [] as [usize; 0]);
     assert_eq!(result.incomplete_events, 0);
     assert_eq!(result.frames.len(), 2);
     assert_eq!(result.instructions.len(), 1);
