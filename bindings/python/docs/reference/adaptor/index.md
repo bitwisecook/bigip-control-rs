@@ -322,7 +322,9 @@ with an explicit route domain and port.
 from bigip_control import Endpoint
 from bigip_control.adaptor.tcp import TCPListenerScope, TCPTuple, listener_tcp_connection
 
+# Name the two ends of one connection. `%0` is the route domain.
 query = TCPTuple(Endpoint.parse("192.0.2.1%0:51000"), Endpoint.parse("192.0.2.2%0:443"))
+# Find it in the connection table of the device, and only at this virtual server.
 sample = listener_tcp_connection(
     driver,
     enrolled,
@@ -361,6 +363,7 @@ from datetime import timedelta
 from bigip_control.adaptor.tcp import TCPListenerScope, observe_tls_listener
 from bigip_control.transport.tls import SniMode
 
+# Do a TLS handshake, and find the same connection on the device while it is open.
 observation = observe_tls_listener(
     driver,
     enrolled,
@@ -415,12 +418,14 @@ address, the application's authority, and a reviewed scope.
 from datetime import timedelta
 from bigip_control.transport.http_probe import Protocol, Request, observe
 
+# Send one request to this address, and make sure that the certificate has this name.
 evidence = observe(Request(
     endpoint="192.0.2.10:443", authority="checkout.example",
     vantage="support-eu1", scope_revision="checkout-v2",
     resource="/health", protocol=Protocol.HTTP3,
     timeout=timedelta(seconds=2),
 ))
+# Show the status, the address that answered, and the time to the headers in nanoseconds.
 print(evidence.status, evidence.peer, evidence.headers_elapsed_ns)
 ```
 
@@ -437,6 +442,7 @@ connection.
 from datetime import timedelta
 from bigip_control.transport.tls import SniMode, probe_handshake
 
+# Do a TLS handshake without a server name. The device then gives its default certificate.
 evidence = probe_handshake(
     endpoint,
     verification_name="checkout.example",

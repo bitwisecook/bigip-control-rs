@@ -129,12 +129,14 @@ pools.
 ```python
 from bigip_control.driver.rest import InventoryRequest, inventory_snapshot
 
+# Read the virtual servers and the pools one time.
 snapshot = inventory_snapshot(driver, [
     InventoryRequest("site", "ltm/virtual", "Common", ("default-pool",)),
     InventoryRequest("site", "ltm/pool", "Common", ("description",)),
 ])
 listener = snapshot.view.get("ltm/virtual", "/Common/front")
 if listener is not None:
+    # Follow the link from the virtual server to its pool. The link uses the snapshot.
     link = snapshot.link(listener.ref, "default-pool")
     if link.target is not None:
         print(link.target.name)
@@ -202,6 +204,7 @@ Every criterion must match. Neither search nor paging contacts the device.
 ```python
 from bigip_control.driver.rest import InventoryAddress, InventoryField, InventoryName
 
+# Find the virtual servers with almost this name, with this address and with this pool.
 matches = snapshot.search(
     InventoryName("chekout", max_edits=1),
     InventoryAddress("192.0.2.1", "destination", route_domain=42),
@@ -209,6 +212,7 @@ matches = snapshot.search(
     kind="ltm/virtual",
     partition="Common",
 )
+# Show the names of the first 50. The search uses the snapshot.
 page = matches.page(50)
 for row in page.rows:
     print(row.key.name)

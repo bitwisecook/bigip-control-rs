@@ -25,9 +25,11 @@ copy from your local server and read the browser console.
 import init, { NativeAdaptor, NativeDrivers, NativeFixture, useBrowserClock }
   from "bigip-control-wasm";
 
+// Load the WebAssembly module, and give it the clock of the browser.
 await init();
 useBrowserClock();
 
+// Make a pool with one member, and open an adaptor on it. The device is only in memory.
 const pool = "/Tenant/App/web";
 const member = "/Tenant/App/web1:80";
 const fixture = NativeFixture.withPool(pool, JSON.stringify([[member, 2]]));
@@ -36,6 +38,7 @@ drivers.addFixture("site", fixture);
 const adaptor = NativeAdaptor.open(drivers);
 const device = adaptor.device("site");
 
+// Put the new ratio of a member in the draft of a transaction.
 function draft(memberName) {
   const transaction = device.transaction();
   transaction.set(device.key("ltm/pool", pool), JSON.stringify(["members", memberName, "ratio"]), "5");
@@ -88,13 +91,17 @@ continue other unsettled fixture runs and returns their statuses as JSON.
 <!-- example-links: dynamic-browser-recover -->
 
 ```javascript
+// Let the device do the commit, but lose its reply.
 fixture.fault("PATCH", "/mgmt/tm/transaction", true);
 try {
   transaction.commit();
 } catch (error) {
   if (typeof error !== "string") throw error;
+  // The error is a text with a JSON object in it. Its kind tells that the result is not known.
   const record = JSON.parse(error);
   if (record.kind !== "in-doubt") throw error;
+  // The transaction keeps its run. Ask the run for the result. This does not send the change
+  // again.
   const run = transaction.run;
   if (!run) throw error;
   console.log(run.id, JSON.parse(run.status()).state);

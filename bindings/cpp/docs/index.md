@@ -74,6 +74,7 @@ The example uses a REST driver and a tmsh driver that you already created.
 ```cpp
 using namespace std::chrono_literals;
 
+// Use REST first, and then tmsh. A cache in front of the two keeps an object for one second.
 const auto ordered = bigip::Driver::ordered({rest, tmsh});
 const auto cached = ordered.cached(1s, 1024 * 1024);
 bigip::Drivers drivers;
@@ -81,6 +82,7 @@ drivers.add("east-a", cached);
 const auto adaptor = bigip::adaptor::Adaptor::open(drivers);
 const auto device = adaptor.device("east-a");
 
+// `load` always reads from the device. `load_kept` can give the object from the cache.
 const auto fresh = device.load(selection);
 const auto recent = device.load_kept(selection, 1s);
 ```
@@ -841,6 +843,7 @@ the name for TLS verification. HTTP/1.x also accepts a separate Host override.
 
 ```cpp
 namespace http = bigip::transport::http;
+// Send one request to this address, and make sure that the certificate has this name.
 http::Request request;
 request.vantage = "support-eu1";
 request.scope_revision = "checkout-v2";
@@ -850,6 +853,7 @@ request.resource = "/health";
 request.protocol = http::Protocol::http3;
 request.timeout = std::chrono::seconds(2);
 const auto result = http::observe(request);
+// Show the status and the address that answered.
 std::cout << result.status << " from " << result.peer << '\n';
 ```
 
@@ -902,9 +906,11 @@ Use `bigip::tls::with_verified_connection` from `bigip/tls.hpp` to keep a
 verified socket open while matching its connection row.
 
 ```cpp
+// Do a TLS handshake. The library calls the function while the connection is open.
 auto [handshake, sample] = bigip::tls::with_verified_connection(
     endpoint, verification_name, bigip::tls::Sni::omit, ca_pem,
     std::chrono::seconds{3}, [&](const bigip::tls::LiveConnection &live) {
+        // Find the same connection on the device, in the time that is left.
         const bigip::stats::TcpTuple tuple{
             {live.local.ip, live.local.port, client_route_domain},
             {live.peer.ip, live.peer.port, listener_route_domain}};

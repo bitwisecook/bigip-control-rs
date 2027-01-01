@@ -64,12 +64,14 @@ Supply the trusted CA roots as PEM. Choose `-sni omit` to exercise the listener'
 default selection while still verifying the name.
 
 ```tcl
+# Read the certificate of your authority.
 set ca [open site-ca.pem r]
 try {
     set roots [read $ca]
 } finally {
     close $ca
 }
+# Do a TLS handshake with a server name, and make sure that the certificate has this name.
 set tls [::bigip::tls probe_handshake 192.0.2.42:443 shop.example \
     -sni named -ca_pem $roots -timeout 3000]
 set servingCertificate [dict get $tls leaf_der]
@@ -87,12 +89,14 @@ the fleet rollout verifier.
 network. Pass the authority, vantage and reviewed scope revision with the request.
 
 ```tcl
+# Read the certificate of your authority.
 set ca [open site-ca.pem r]
 try {
     set roots [read $ca]
 } finally {
     close $ca
 }
+# Send one request to this address, and show the status of the reply.
 set response [::bigip::http_probe observe 192.0.2.42:443 shop.example edge-west shop-v3 \
     -resource /health -ca_pem $roots -timeout 3000]
 puts [dict get $response status]

@@ -24,10 +24,13 @@ import io.github.bitwisecook.bigip.kotlin.adaptor.WorkloadAssociations.Source
 import io.github.bitwisecook.bigip.kotlin.adaptor.WorkloadAssociations.WorkloadId
 import kotlinx.coroutines.withTimeout
 
+// Your register says that this workload uses this pool.
 val workload = WorkloadId("registry", "checkout")
 val objectId = ObjectId("east", adaptor.device("east").key("ltm/pool", "/Tenant/checkout"))
 val source = Source("registry", listOf(Match(workload, objectId)), revision = "r7")
 adaptor.estate().use { estate ->
+    // Ask for the objects of the workload. The library calls your function, and does not read the
+    // device.
     val report = withTimeout(1_000) {
         estate.workloadAssociations(workload) { selected ->
             check(selected == workload)

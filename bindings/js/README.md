@@ -834,17 +834,20 @@ build. Each request selects catalogue fields from one partition. A scan reads
 the captured evidence locally.
 
 ```javascript
+// Read two kinds of objects one time. After this step, nothing reads from the device.
 const snapshot = await driver.inventorySnapshot([
   { authority: "site", kind: "ltm/virtual", partition: "Common", fields: ["default-pool"] },
   { authority: "site", kind: "ltm/pool", partition: "Common", fields: ["description"] },
 ]);
 try {
+  // Go through the virtual servers, 50 at a time.
   const scan = snapshot.scan({ kind: "ltm/virtual", fields: ["default-pool"] });
   try {
     let after = null;
     do {
       const page = scan.page(50, after);
       for (const listener of page.rows) {
+        // Follow the link to the default pool in the same snapshot.
         const link = snapshot.link(listener.key, "default-pool");
         if (link.reason === "resolved") console.log(listener.key.name, link.observation.key.name);
       }
@@ -879,6 +882,7 @@ partition. The set reuses the original connection, field selection and row
 budget.
 
 ```javascript
+// Name the two groups of objects, and read them.
 const pools = { kind: "ltm/pool", partition: "Common" };
 const listeners = { kind: "ltm/virtual", partition: "Common" };
 const set = await driver.inventorySet([
@@ -886,8 +890,10 @@ const set = await driver.inventorySet([
   { authority: "site", ...listeners, fields: ["default-pool"] },
 ], { signal });
 try {
+  // A snapshot does not change, also when the set reads again.
   const before = set.snapshot();
   try {
+    // Read only the pools again. The new snapshot has the new pools and the same virtual servers.
     await set.refresh([pools], { signal });
     const after = set.snapshot();
     try {
@@ -918,12 +924,14 @@ IP matches on the snapshot's existing revision. For example, an IP search can
 select a single written route domain without collapsing distinct object names.
 
 ```javascript
+// Find the virtual servers that have this address in route domain 42.
 const search = snapshot.search({
   kind: "ltm/virtual",
   partition: "Common",
   criteria: [{ type: "address", ip: "192.0.2.1", routeDomain: { mode: "exact", id: 42 } }],
 });
 try {
+  // The search uses the snapshot. It does not read from the device.
   const page = search.page(50);
   for (const listener of page.rows) console.log(listener.key.name);
 } finally {
@@ -964,9 +972,11 @@ and makes no writes.
 import { Adaptor, Connection, FixtureDevice, RestDriver } from "bigip-control";
 import { CachedDriver, ListDriver } from "bigip-control/driver";
 
+// Make a pool with one member. The device is only in memory.
 const path = "/P/web";
 const fixture = FixtureDevice.withPool(path, [["/P/node:80", 2]]);
 const rest = new RestDriver(Connection.fixture(fixture));
+// Put a list of drivers behind a cache. The cache keeps an object for 60 seconds.
 const tree = new CachedDriver(new ListDriver([rest], "ordered"), {
   maxAgeMilliseconds: 60_000,
 });
@@ -975,7 +985,9 @@ const adaptor = await Adaptor.open({ east: tree });
 try {
   const device = adaptor.device("east");
   const key = device.key("ltm/pool", path);
+  // `load` always reads from the device.
   const fresh = await device.load({ keys: [key] });
+  // `loadKept` can give the object from the cache, if it is less than 10 seconds old.
   const kept = await device.loadKept({ keys: [key], maxAgeMilliseconds: 10_000 });
   console.log(fresh.observation(key)?.presence, kept.observation(key)?.presence);
 } finally {
@@ -1400,9 +1412,11 @@ immutable receipt with the exact byte count as a `bigint`.
 ```js
 import { open } from "node:fs/promises";
 
+// Make a new file that only this user can read.
 const output = await open(privateStagingPath, "wx", 0o600);
 let receipt;
 try {
+  // The device encrypts the archive. The library writes each part to the file as it arrives.
   receipt = await device.downloadEncryptedUCS(reviewed, {
     async write(bytes) { await output.writeFile(bytes); },
     async flush() { await output.sync(); },
@@ -1442,8 +1456,10 @@ own their data and neither projection makes a device request.
 ```javascript
 import { certificateFindings, sslProfileFindings } from "bigip-control";
 
+// Load the certificates. A certificate that the library cannot read is in `unread`, with a reason.
 const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
 const { certificates, unread } = certificateFindings(view);
+// Load two SSL profiles, and the cipher group and the rule that they use.
 const profiles = await device.load({ keys: [
   device.key("ltm/profile/client-ssl", "/Common/front"),
   device.key("ltm/profile/client-ssl", "/Common/clientssl"),
@@ -1602,6 +1618,7 @@ name. HTTP/1.x also accepts a separate Host override.
 ```js
 import { observeHTTP } from "bigip-control/transport";
 
+// Send one request to this address, and make sure that the certificate has this name.
 const evidence = await observeHTTP({
   endpoint: "192.0.2.10:443",
   authority: "checkout.example",
@@ -1611,6 +1628,7 @@ const evidence = await observeHTTP({
   protocol: "HTTP/3",
   timeoutMs: 2000,
 });
+// Show the status, the address that answered, and the time to the headers in nanoseconds.
 console.log(evidence.status, evidence.peer, evidence.headersElapsedNs);
 ```
 

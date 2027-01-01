@@ -36,10 +36,12 @@ Save this program as a browser module in a bundler project with
 import init, { invoke } from "bigip-control-wasm";
 
 await init();
+// Each call has a version, an operation and an input, as JSON.
 function request(input) {
   return JSON.parse(invoke(JSON.stringify({ version: 1, operation: "monitor_policy", input })));
 }
 
+// The first monitor rule is good. The second one needs two monitors, and has only one.
 const accepted = request("/Common/tcp");
 const refused = request("min 2 of { /Common/tcp }");
 

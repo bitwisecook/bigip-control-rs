@@ -49,12 +49,14 @@ or unpacked TypeScript manual with the Node.js binding installed.
 import { readFileSync } from "node:fs";
 import { invoke, type ReplayInput } from "bigip-control/protocol";
 
+// Name the virtual server, the iRule and the event, and give the recorded lines.
 const input: ReplayInput = {
   virtual_path: "/Common/checkout_vs",
   rule: "/Common/checkout_branch",
   event: "HTTP_REQUEST",
   records: readFileSync("fixtures/profiler/branch-trace.txt", "utf8"),
 };
+// Make the profile from the record. Nothing connects to a device.
 const report = invoke("profile_replay", input);
 console.log(report.frames[0]?.frame, report.opcode_stacks.length);
 ```

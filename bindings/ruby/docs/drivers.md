@@ -114,14 +114,17 @@ authority, physical member, software version and build. Duplicate object keys
 raise an SDK error. Observation and link lookups use the captured evidence.
 
 ```ruby
+# Read the virtual servers and the pools one time.
 snapshot = driver.inventory_snapshot([
   BigIP::InventoryRequest.new(authority: "site", kind: "ltm/virtual", partition: "Common",
                              fields: ["default-pool"]),
   BigIP::InventoryRequest.new(authority: "site", kind: "ltm/pool", partition: "Common")
 ])
+# Go through the virtual servers of the snapshot, 100 at a time.
 scan = snapshot.scan("ltm/virtual", fields: ["default-pool"])
 page = scan.page(100)
 page.rows.each { |row| puts row.key.name }
+# The cursor is there only if there are more objects.
 if page.next_cursor
   following = scan.page(100, after: page.next_cursor)
 end

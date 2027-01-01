@@ -287,8 +287,10 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.time.Duration;
 
+// Use the bytes of the address, so that Java does not ask DNS.
 var endpoint = new InetSocketAddress(
     InetAddress.getByAddress(new byte[] {(byte) 192, 0, 2, 10}), 443);
+// Send one request to this address, and make sure that the certificate has this name.
 var evidence = HttpProbe.observe(new HttpProbe.Request(
     endpoint, "support-eu1", "checkout-v2", "checkout.example",
     "/health", null, HttpProbe.Protocol.HTTP_3, HttpProbe.Method.HEAD,

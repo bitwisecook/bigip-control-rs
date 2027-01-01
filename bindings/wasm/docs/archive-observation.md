@@ -53,11 +53,13 @@ browser example below.
 ```javascript
 import { inventoryRows } from "bigip-control-wasm/browser";
 
+// Go through the pools of the partition, 50 at a time.
 const scan = nativeView.scan("ltm/pool", "Tenant", JSON.stringify(["description"]));
 try {
   const page = scan.page(50);
   try {
     for (const pool of inventoryRows(page)) console.log(pool.key.name);
+    // The cursor is there only if there are more pools.
     const cursor = page.next();
     if (cursor !== undefined) {
       try {
@@ -94,11 +96,13 @@ Import the selected document texts into the browser's WASM package:
 import { NativeProjectedSnapshot } from "bigip-control-wasm";
 import { inventoryLink, loadedView } from "bigip-control-wasm/browser";
 
+// Make one snapshot from two saved documents.
 const snapshot = NativeProjectedSnapshot.fromDocuments([virtualDocument, poolDocument]);
 try {
   const view = loadedView(snapshot);
   const listener = view.keys().find(key => key.name === "/Common/checkout");
   if (listener !== undefined) {
+    // Follow the link from the virtual server to its pool.
     const link = inventoryLink(snapshot, listener, "default-pool");
     if (link.reason === "resolved") console.log(link.observation.key.name);
   }
@@ -123,6 +127,7 @@ must match.
 ```javascript
 import { inventoryRows, searchInventory } from "bigip-control-wasm/browser";
 
+// Find the virtual servers with almost this name, and with this address in route domain 42.
 const search = searchInventory(snapshot, {
   kind: "ltm/virtual",
   criteria: [
@@ -133,6 +138,7 @@ const search = searchInventory(snapshot, {
   fields: ["destination", "default-pool"],
 });
 try {
+  // Show the names of the first 50.
   const page = search.page(50);
   try {
     for (const listener of inventoryRows(page)) console.log(listener.key.name);

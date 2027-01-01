@@ -413,11 +413,13 @@ device I/O. Comparison requires write permission because AS3 can record its
 comparison state on the device. Review the preview before admitting a run.
 
 ```go
+// Put an AS3 declaration for one tenant in a draft. This sends nothing to the device.
 draft, err := device.AS3Workload(document, "Shop", "payments", requestID)
 if err != nil {
     return err
 }
 defer draft.Close()
+// Read the present state of the tenant, and show what the declaration would change.
 if err := draft.Compare(ctx); err != nil {
     return err
 }
@@ -701,6 +703,7 @@ follows. Feed chunks of at most 16 KiB. The result owns its origin, receipt
 time and evidence, so it remains valid after `Close`.
 
 ```go
+// Name the log and the device that it comes from.
 logs, err := native.NewLogReader(native.LogOrigin{
     Source: native.LogAudit, Authority: "site", Member: "machineId:lab",
     Version: "21.1.0.4", Build: "0.0.3",
@@ -709,6 +712,7 @@ if err != nil {
     return err
 }
 defer logs.Close()
+// Give the next part of the log. The reader keeps a line that is not complete.
 batch, err := logs.Push(chunk, time.Now())
 ```
 
@@ -741,6 +745,7 @@ with their original row budgets and publishes one revision after they all
 succeed. A failed or cancelled refresh leaves the previous revision available.
 
 ```go
+// Read the pools of Common, and keep them in a set.
 set, err := driver.InventorySet(ctx, providers, native.InventoryRequest{
     Authority: "east-a", Kind: "ltm/pool", Partition: "Common",
     Fields: []string{"description"}, PageSize: 100, MaxRows: 1000,
@@ -750,10 +755,12 @@ if err != nil {
 }
 defer set.Close()
 
+// Read the same pools again.
 scope := native.InventoryScope{Kind: "ltm/pool", Partition: "Common"}
 if err := set.Refresh(ctx, scope); err != nil {
     return err
 }
+// A snapshot does not change, also when the set reads again.
 snapshot, err := set.Snapshot(ctx)
 if err != nil {
     return err

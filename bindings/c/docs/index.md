@@ -95,12 +95,15 @@ const bigip_driver *children[] = {rest, tmsh};
 bigip_driver *ordered = NULL;
 bigip_driver *cached = NULL;
 bigip_error *error = NULL;
+// Keep an object for one second, in one megabyte of memory.
 bigip_cache_options cache = {.max_age_ms = 1000, .max_bytes = 1024 * 1024};
 
+// Use REST first, and then tmsh. Put the cache in front of the two.
 bigip_result result = bigip_driver_list(children, 2, BIGIP_LIST_ORDERED, &ordered, &error);
 check(result, error);
 result = bigip_driver_cached(ordered, &cache, &cached, &error);
 check(result, error);
+// Each new driver keeps the one below it, so you can release your handle.
 bigip_driver_free(ordered);
 result = bigip_drivers_add(drivers, "east-a", cached, &error);
 check(result, error);
@@ -256,6 +259,7 @@ The original `bigip_device_onboarding_extension` returns the same report as JSON
 ```c
 bigip_onboarding_extension *extension = NULL;
 bigip_error *error = NULL;
+// Read the version of Declarative Onboarding on the device, and the schemas that it accepts.
 if (bigip_onboarding_extension_read(device, NULL, &extension, &error) == BIGIP_SUCCEEDED) {
     printf("DO %s uses schemas %s to %s\n", bigip_onboarding_extension_version(extension),
            bigip_onboarding_extension_schema_minimum(extension),
@@ -686,6 +690,7 @@ one fixed dataset, a window of Unix seconds, and a requested resolution. Rows
 cover the interval after the start through the end, inclusive of the end.
 
 ```c
+// Ask for the number of connections, with one value for each minute.
 const bigip_rrd_query query = {BIGIP_RRD_CONNECTIONS, start_unix, end_unix, 60};
 bigip_rrd_sample *sample = NULL;
 bigip_error *error = NULL;
@@ -694,6 +699,7 @@ if (bigip_driver_rrd_history(rest, NULL, &query, NULL, &sample, &error) == BIGIP
     if (bigip_rrd_sample_info(sample, &info)) {
         for (size_t i = 0; i < info.count; ++i) {
             bigip_rrd_row row;
+            // A minute without a value is not a zero, so leave it out.
             if (bigip_rrd_sample_row(sample, i, &row) && row.values[0].present) {
                 printf("%" PRIu64 ": %g\n", row.unix_seconds, row.values[0].value);
             }
@@ -1091,6 +1097,7 @@ verification. HTTP/1.x also accepts a separate Host override.
 
 ```c
 #define SPAN(text) {(const uint8_t *)(text), sizeof(text) - 1}
+// Send one request to this address, and make sure that the certificate has this name.
 bigip_http_probe_request request = {
     .vantage = SPAN("support-eu1"),
     .scope_revision = SPAN("checkout-v2"),
@@ -1105,6 +1112,7 @@ bigip_http_probe_request request = {
 bigip_http_probe_evidence *evidence = NULL;
 bigip_error *error = NULL;
 if (bigip_http_probe_observe(&request, &evidence, &error) == 0) {
+    // The summary points into the evidence. Use it before you release the evidence.
     bigip_http_probe_summary summary;
     if (bigip_http_probe_get_summary(evidence, &summary)) {
         printf("HTTP status %u\n", (unsigned)summary.status);
@@ -1134,6 +1142,7 @@ milliseconds. The optional leaf pin is a 32-byte SHA-256 digest.
 
 ```c
 bigip_tls_listener_sample *sample = NULL;
+// Do a TLS handshake, and find the same connection on the device while it is open.
 if (bigip_connection_observe_tls_listener(connection, providers, &member,
         &listener, &probe, call, &sample, &error) == BIGIP_SUCCEEDED) {
     bigip_tls_listener_summary summary;

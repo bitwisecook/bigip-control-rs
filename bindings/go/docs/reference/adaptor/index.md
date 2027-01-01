@@ -28,6 +28,7 @@ non-nil empty slice means no post-quantum group.
 Load the certificate file kind, then project its expiry inventory from the view.
 
 ```go
+// Load the certificate files. A file that the library cannot read stays in the list.
 view, err := device.Load(ctx, native.LoadOptions{
     Kinds: []string{"sys/file/ssl-cert"}, Whole: true, Partial: true,
 })
@@ -35,6 +36,7 @@ if err != nil {
     return err
 }
 defer view.Close()
+// Get the time at which each file expires, or the reason that there is no time.
 inventory, err := view.CertificateExpiryInventory()
 if err != nil {
     return err
@@ -120,6 +122,7 @@ the caller's network. The application authority supplies the TLS verification
 name. HTTP/1.x also permits a separate Host override.
 
 ```go
+// Send one request to this address, and make sure that the certificate has this name.
 result, err := native.ProbeHTTP(native.HTTPProbeRequest{
     Vantage: "support-eu1", ScopeRevision: "checkout-v2",
     Endpoint: netip.MustParseAddrPort("192.0.2.10:443"),
@@ -129,6 +132,7 @@ result, err := native.ProbeHTTP(native.HTTPProbeRequest{
 if err != nil {
     return err
 }
+// Show the status, the address that answered, and the time to the headers.
 fmt.Println(result.Status, result.Peer, result.HeadersElapsed)
 ```
 
@@ -146,10 +150,12 @@ route domain and `TLSHandshakeOptions`. Optional `LeafSHA256` pins the served
 leaf, and `Owner` on the listener selects floating ownership.
 
 ```go
+// Name the virtual server that must answer.
 listener := native.TCPListenerScope{
     VirtualServer: "/Common/checkout",
     VirtualAddress: "/Common/192.0.2.2",
 }
+// Do a TLS handshake, and find the same connection on the device while it is open.
 evidence, err := driver.ObserveTLSListener(ctx, providers, member, listener, probe)
 if err != nil {
     return err
@@ -168,6 +174,7 @@ Use `native.ProbeTLSHandshake` with a literal `netip.AddrPort` and an explicit
 DNS verification name, PEM roots and deadline.
 
 ```go
+// Do a TLS handshake without a server name. The device then gives its default certificate.
 evidence, err := native.ProbeTLSHandshake(endpoint, native.TLSHandshakeOptions{
     VerificationName: "checkout.example",
     SNI:              native.TLSSNIOmit,

@@ -122,18 +122,22 @@ admission settles. A run handle can be available through
 
 ```tcl
 try {
+    # Wait for a maximum of 300 milliseconds.
     set result [$tx commit -timeout 300]
 } trap {BIGIP CANCELLED bigip.wait.timeout} {message options} {
+    # The wait stopped, but the run continues. The error has the ID of the run.
     set fields [lindex [dict get $options -errorcode] 3]
     if {[dict exists $fields run]} {
         set active [$adaptor run [dict get $fields run]]
     } else {
         set active [$tx run]
     }
+    # If there is no run, the device has no change.
     if {$active eq {}} {
         return -options $options $message
     }
     puts [dict get [$active status] state]
+    # Wait again for the same run, with a new time limit.
     set result [$active outcome -timeout 10000]
 }
 puts [$result committed]

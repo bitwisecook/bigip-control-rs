@@ -206,10 +206,12 @@ Use typed criteria on an existing inventory snapshot. Every criterion must
 match, and no search or page makes a device request.
 
 ```tcl
+# Find the objects with almost this name, and with this address in route domain 42.
 set scan [$snapshot search [list \
     [::bigip::inventory_name chekout -max_edits 1] \
     [::bigip::inventory_address 192.0.2.1 -field destination -route_domain 42]]]
 try {
+    # Show the first 50. The search uses the snapshot.
     set page [$scan page 50]
     puts [dict get $page rows]
 } finally {
@@ -370,9 +372,12 @@ does not have the secret must throw `{BIGIP SECRET not_found}`. This one reads V
 package require http
 package require json
 
+# Reads one field of a secret from Vault. The library calls this procedure only when it needs the
+# secret.
 proc vault_secret {address token lookup} {
     lassign [split [dict get $lookup location] #] path field
     set version [expr {[dict get $lookup version] eq {} ? 0 : [dict get $lookup version]}]
+    # Ask for the version that the reference names, or for the newest one.
     set answer [::http::geturl $address/v1/[regsub / $path /data/]?version=$version \
         -headers [list X-Vault-Token $token] -timeout 5000]
     try {
@@ -381,6 +386,7 @@ proc vault_secret {address token lookup} {
     } finally {
         ::http::cleanup $answer
     }
+    # Vault gives 404 for a secret that is not there. Another status is a fault of Vault.
     if {$status ni {200 404}} {error "Vault cannot answer: $status"}
     set found [::json::json2dict $body]
     if {![dict exists $found data data $field]} {
@@ -389,6 +395,7 @@ proc vault_secret {address token lookup} {
     return [dict get $found data data $field]
 }
 
+# Give the procedure to the adaptor. The adaptor adds the lookup as the last argument.
 set secrets [list vault_secret https://vault.shop.example:8200 $token]
 set adaptor [::bigip::Adaptor open [dict create east $driver] \
     -providers [dict create secrets $secrets credentials password_of]]

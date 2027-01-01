@@ -102,11 +102,13 @@ import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.kotlin.adaptor.CertificateExpiry
 import io.github.bitwisecook.bigip.kotlin.adaptor.certificateExpiry
 
+// Load the certificate files. A file that the library cannot read stays in the list.
 val inventory = device.load(
     LoadOptions.kinds("sys/file/ssl-cert").whole(true).partial(true),
 ).certificateExpiry
 
 for (file in inventory.files) {
+    // Show the time at which each file expires, or the reason that there is no time.
     when (val expiry = file.expiry) {
         is CertificateExpiry.Expires -> println("${file.key.name()} ${expiry.at.seconds()}")
         is CertificateExpiry.Unavailable -> println("${file.key.name()} ${expiry.state}")
@@ -125,13 +127,16 @@ The suspending `TmshDriver.tcpConnection` accepts an enrolled
 literal IP address, port and explicit route domain.
 
 ```kotlin
+// Name the two ends of one connection. `%0` is the route domain.
 val query = TcpEvidence.Tuple(Endpoint.parse("192.0.2.1%0:51000"),
                               Endpoint.parse("192.0.2.2%0:443"))
+// Find it in the connection table, and only at this virtual server.
 val sample = tmsh.tcpConnection(
     query, enrolledMember, timeout = 5.seconds,
     scope = TcpEvidence.Scope.LocalListener("/Common/web", "/Common/192.0.2.2"),
     providers = providers,
 )
+// The result has three forms: absent, one connection, or more than one.
 when (val match = sample.match) {
     TcpEvidence.Match.Absent -> println("No matching connection")
     is TcpEvidence.Match.Unique -> println(match.origin)
@@ -159,8 +164,10 @@ import java.net.InetAddress
 import java.net.InetSocketAddress
 import kotlin.time.Duration.Companion.seconds
 
+// Use the bytes of the address, so that the program does not ask DNS.
 val endpoint = InetSocketAddress(
     InetAddress.getByAddress(byteArrayOf(192.toByte(), 0, 2, 10)), 443)
+// Send one request to this address, and make sure that the certificate has this name.
 val evidence = HttpProbe.observe(HttpProbe.Request(
     endpoint = endpoint, authority = "checkout.example", resource = "/health",
     vantage = "support-eu1", scopeRevision = "checkout-v2",

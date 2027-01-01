@@ -39,6 +39,7 @@ profiler log file.
 package require bigip::binding 2.0
 if {$argc != 4} {error "usage: tclsh replay.tcl virtual rule event records.txt"}
 lassign $argv virtual rule event path
+# Read the recorded lines from a file.
 set file [open $path r]
 try {
     set records [read $file]
@@ -47,8 +48,10 @@ try {
 }
 set profiler [::bigip::Profiler new]
 try {
+    # Name the virtual server, the iRule and the event of the record.
     set capture [::bigip::Capture new [dict create virtual_path $virtual rule $rule event $event records $records]]
     try {
+        # Make the profile, and show each call with its first and last line.
         set replay [$profiler replay $capture]
         foreach frame [$replay frames] {
             puts [list [$frame frame] [$frame subject] [$frame first_line] [$frame last_line]]

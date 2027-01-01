@@ -361,8 +361,11 @@ result of the synchronous rehearsal is a
 import type { DeploymentOutcome, EstateFixture } from "bigip-control";
 
 function checkedRehearsal(estate: EstateFixture): DeploymentOutcome {
+  // Make sure that nothing blocks the deployment.
   const report = estate.check();
   if (!report.ready) throw new Error(report.blockers.map(item => item.reason).join("\n"));
+  // Do the deployment on devices in memory. This estate has a fault, so the library puts each
+  // object back.
   const outcome = estate.rehearse();
   if (outcome.mode !== "rolled_back" || outcome.pending.length) {
     throw new Error("expected a completed rollback");
@@ -636,6 +639,7 @@ reader. It decodes chunks from the host transport in process.
 ```ts
 import { openLogReader } from "bigip-control";
 
+// Name the log and the device that it comes from. The reader only reads the text that you give.
 const logs = openLogReader({
   source: "audit",
   authority: "site",
@@ -644,6 +648,8 @@ const logs = openLogReader({
   build: "0.0.3",
 });
 try {
+  // A line of the audit log can name a pool that somebody changed. Use it as a hint, and read the
+  // pool again.
   const hints = logs.push(chunk, Date.now());
   for (const hint of hints.evidence) {
     if (hint.pool !== null) schedulePoolRefresh(hints.origin, hint.pool);
@@ -715,8 +721,10 @@ own their data and neither projection makes a device request.
 ```typescript
 import { certificateFindings, sslProfileFindings } from "bigip-control";
 
+// Load the certificates. A certificate that the library cannot read is in `unread`, with a reason.
 const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
 const { certificates, unread } = certificateFindings(view);
+// Load two SSL profiles, and the cipher group and the rule that they use.
 const profiles = await device.load({ keys: [
   device.key("ltm/profile/client-ssl", "/Common/front"),
   device.key("ltm/profile/client-ssl", "/Common/clientssl"),
@@ -848,6 +856,7 @@ name. HTTP/1.x also accepts a separate Host override.
 ```ts
 import { observeHTTP } from "bigip-control/transport";
 
+// Send one request to this address, and make sure that the certificate has this name.
 const evidence = await observeHTTP({
   endpoint: "192.0.2.10:443",
   authority: "checkout.example",
@@ -857,6 +866,7 @@ const evidence = await observeHTTP({
   protocol: "HTTP/3",
   timeoutMs: 2000,
 });
+// Show the status, the address that answered, and the time to the headers in nanoseconds.
 console.log(evidence.status, evidence.peer, evidence.headersElapsedNs);
 ```
 
@@ -906,14 +916,17 @@ The Wasm package evaluates supplied rollout evidence in the browser.
 import { Endpoint } from "bigip-control/model";
 import { inspectTLSHandshake, type TLSSocketAddress } from "bigip-control/transport";
 
+// The connection table needs the route domain of each address.
 function exactEndpoint({ ip, port }: TLSSocketAddress): Endpoint {
   const withDomain = `${ip}%${routeDomain}`;
   return Endpoint.parse(ip.includes(":") ? `[${withDomain}]:${port}` : `${withDomain}:${port}`);
 }
 
+// Do a TLS handshake. The library calls the function while the connection is open.
 const { handshake, result: sample } = await inspectTLSHandshake(
   endpoint, { verificationName: "checkout.example", sni: "send", caPem, timeoutMs: 5000 },
   async connection => {
+    // Find the same connection on the device, in the time that is left.
     const query = { client: exactEndpoint(connection.local), listener: exactEndpoint(connection.peer) };
     const evidence = await driver.exactTCPConnection(expectedMember, query, {
       credentials, signal: AbortSignal.timeout(await connection.remainingMs()),

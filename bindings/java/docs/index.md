@@ -457,10 +457,12 @@ change. A successful wait publishes one revision. A failed or cancelled
 native wait leaves the previous revision available.
 
 ```java
+// Read the pools of Common, and keep them in a set.
 var pool = new InventoryRequest("east-a", "ltm/pool", "Common",
     List.of("description"), 100, 1000);
 try (var set = driver.inventorySet(List.of(pool)).join()) {
     var scope = new InventorySet.Scope("ltm/pool", "Common");
+    // Read the same pools again, and show the time of the read.
     set.refresh(List.of(scope)).join();
     try (var snapshot = set.snapshot().join()) {
         System.out.println(snapshot.readAt());

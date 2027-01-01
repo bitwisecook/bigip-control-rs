@@ -52,8 +52,10 @@ import { readFileSync } from "node:fs";
 import type { Release } from "bigip-control";
 import { invoke } from "bigip-control/protocol";
 
+// Read a release from a file, and make its plan. Nothing connects to a device.
 const release = JSON.parse(readFileSync("fixtures/estate/checkout-two-site-release.json", "utf8")) as Release;
 const plan = invoke("application_plan", release);
+// Show how much traffic each site sends to each version after the stage. 10000 is all the traffic.
 for (const stage of plan.stages) {
   for (const [site, allocation] of Object.entries(stage.allocations)) {
     console.log(stage.stage, stage.promotion, site, allocation.after.map(item => item.basis_points).join(","));

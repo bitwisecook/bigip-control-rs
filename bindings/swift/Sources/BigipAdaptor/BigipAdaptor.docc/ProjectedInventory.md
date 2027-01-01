@@ -25,16 +25,19 @@ each collection. Include `default-pool` in the listener projection, then
 follow it against the captured pool observations.
 
 ```swift
+// Read the virtual servers and the pools one time.
 let snapshot = try await driver.inventorySnapshot([
     InventoryRequest(authority: "site", kind: "ltm/virtual", partition: "Common",
                      fields: ["default-pool"]),
     InventoryRequest(authority: "site", kind: "ltm/pool", partition: "Common",
                      fields: ["description"]),
 ])
+// Follow the link from the virtual server to its pool. The link uses the snapshot.
 let listener = Key(kind: "ltm/virtual", name: "/Common/front")
 switch try snapshot.link(from: listener, field: "default-pool") {
 case .resolved(let pool):
     print(pool.key.name)
+// The snapshot does not have enough data to find the pool.
 case .notLoaded:
     print("The capture did not establish the target")
 case .notConfigured, .notFound:
@@ -55,12 +58,14 @@ Index a local query with an ``InventoryQuery``. Omit the field selection to
 keep all observed fields or pass an empty array to keep identity and provenance.
 
 ```swift
+// Go through the virtual servers of the snapshot, 100 at a time.
 let scan = try await snapshot.scan(InventoryQuery(
     kind: "ltm/virtual", partition: "Common", fields: ["default-pool"]))
 let first = try await scan.page(limit: 100)
 for row in first.rows {
     print(row.key.name)
 }
+// The cursor is there only if there are more objects.
 if let cursor = first.next {
     let second = try await scan.page(limit: 100, after: cursor)
     print(second.rows.count)
@@ -82,12 +87,15 @@ publishes one revision. A failed or cancelled call keeps the prior revision
 available.
 
 ```swift
+// Read the pools of Common, and keep them in a set.
 let set = try await driver.inventorySet([
     InventoryRequest(authority: "site", kind: "ltm/pool", partition: "Common",
                      fields: ["description"]),
 ])
+// Read the same pools again.
 let scope = InventoryScope(kind: "ltm/pool", partition: "Common")
 try await set.refresh([scope])
+// A snapshot does not change, also when the set reads again.
 let snapshot = try await set.snapshot()
 let poolCapture = try set.projection(scope)
 print(poolCapture.readAt)

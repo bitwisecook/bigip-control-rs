@@ -217,9 +217,11 @@ partition has no carrier: the device gets the content from a source URL.
 ```rust,ignore
 use bigip_control::files::{Area, Bytes, Digest, FileName, FileTransfer, Transfer};
 
+// Give the two ways to the device. The library uses the one that the area permits.
 let transfer = Transfer::new(&access)
     .with_rest(exchange.clone(), &access)
     .with_shell(shell.clone(), &access);
+// Write the file to the device, and compare its digest with that of the content.
 let staged = transfer.upload(
     &call,
     &Area::new("shared-tmp"),
@@ -227,6 +229,7 @@ let staged = transfer.upload(
     &mut Bytes::new(&content),
     &Digest::of(&content),
 )?;
+// Remove the file again.
 transfer.remove(&call, &staged.file)?;
 ```
 
@@ -413,8 +416,10 @@ struct VaultSecretResolver {
 }
 
 impl SecretResolver for VaultSecretResolver {
+    // The library calls this only when it needs the secret.
     fn resolve(&self, lookup: &SecretLookup) -> Result<Option<SecretValue>, ResolverError> {
         let (path, field) = lookup.location.split_once('#').ok_or("no field")?;
+        // Read the version that the reference names. A field that is not there gives `None`.
         let found = self.vault.read(path, lookup.version.as_deref())?;
         Ok(found.get(field).cloned().map(SecretValue::from))
     }
