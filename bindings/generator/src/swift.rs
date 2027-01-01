@@ -161,8 +161,7 @@ pub(crate) fn words<'a>(
 ) {
     let _ = writeln!(
         out,
-        "\n/// The words of `{}`.\npublic enum {name}: BigipModel.Word {{",
-        label
+        "\n/// The words of `{label}`.\npublic enum {name}: BigipModel.Word {{"
     );
     let cases: Vec<(String, &str)> = known
         .into_iter()

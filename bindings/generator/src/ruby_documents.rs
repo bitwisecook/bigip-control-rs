@@ -74,7 +74,7 @@ struct Signature<'i> {
 impl Signature<'_> {
     fn classes(&self, ids: &[String]) -> Vec<String> {
         let found = ids.iter().filter_map(|id| self.document.class(id));
-        let names: Vec<_> = found.map(|class| class.name.to_string()).collect();
+        let names: Vec<_> = found.map(|class| class.name.clone()).collect();
         if names.is_empty() || names.len() != ids.len() || names.len() > MOST {
             return vec!["::BigIP::Document::Block".into()];
         }

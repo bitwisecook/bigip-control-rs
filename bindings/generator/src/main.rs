@@ -85,7 +85,7 @@ fn documents(language: Language, interface: &Interface) -> Result<Files, String>
         Language::Ruby => ruby_documents::files(interface),
         Language::Swift => swift_documents::files(interface),
         Language::Tcl => tcl_documents::files(),
-        _ => return Err(format!("no documents for {}", language.as_str())),
+        Language::Rust => return Err(format!("no documents for {}", language.as_str())),
     })
 }
 

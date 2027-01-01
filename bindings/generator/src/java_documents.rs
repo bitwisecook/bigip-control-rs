@@ -263,7 +263,7 @@ impl Source<'_> {
         let mut doc = if member.doc.is_empty() {
             format!("Returns ``{}``.", member.id)
         } else {
-            member.doc.to_string()
+            member.doc.clone()
         };
         if let Some(values) = member.sort.described() {
             let _ = write!(doc, " {values}");
