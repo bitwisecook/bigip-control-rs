@@ -65,6 +65,7 @@ impl Pack for ReadOnlyPack {
             )]
             .into(),
             references: BTreeSet::new(),
+            tenants: BTreeSet::new(),
             conflicts: [authority.authority.clone()].into(),
             required_facets: [(Facet::Active, "policy".into())].into(),
         })
@@ -386,3 +387,6 @@ fn assert_shop_footprint(
             && fields["actions"].to_string().contains("asm enable policy /Common/shop-waf")
     )));
 }
+
+#[path = "estate_pilot/native_session.rs"]
+mod native_session;

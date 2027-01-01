@@ -379,3 +379,120 @@ whole matrix, alternate floating and remote-private evidence, and live
 qualification remain open. Read-only lab discovery reached BIG-IP 21.1.0.4
 build 0.0.3 on the first guest. Its `control-ha` group currently has one
 member. The second guest was stopped. This inventory check is not a lab gate.
+
+## T18 and T19 ingress joins and external routing
+
+All fourteen group vectors produced the specified ingress offers. They keep
+whole-group deployment success separate from local same-port material. A
+split group changes the deployment set. Missing West membership blocks both
+sites in the common-group case even when historical successes exist. Removing
+the scope check made G06 offer East. The tests reject wrong-site and wrong-port
+values, duplicate sockets and changed attachment generations. A newly supplied
+address requires a successor candidate.
+
+The routing fixture uses both pairs at each of the two sites. It checks primary
+and fallback priority, exact peer evidence, saved state and the native forward
+and return tuple. A mismatched return, wrong T3 source, T2 automap, unavailable
+alternatives or direct fallback prevents qualification. Removing the source
+translation check lets the fixture accept T2 automap. The resulting dependency
+is read-only and carries no native T3 object to mutate.
+
+## T20 bounded endpoint provider reads
+
+The endpoint registry fixture exercises all eleven source profiles with
+independently authored page callbacks. Reordering and equivalent aliases leave
+the same capacity. Denial, partial or filtered coverage, a repeated continuation,
+a generation gap and conflicting duplicates cannot qualify removal. An EC2
+address change retains the source identity, needs independent corroboration
+and does not change the West set.
+
+## T21 conditional DNS, orders and release tracking
+
+The publication fixture compares the complete authoritative record version,
+zone, view, binding and attribution. A TXT change affects only the named
+challenge handle and verifies preservation of a concurrent order's value.
+A lost certificate order commit reopens the original attempt and cannot create
+another permit. The fixture checks custody and CSR correspondence, revocation
+freshness and post-terminal cleanup. A tracked release proposes a successor
+under the allowed fields, while the fixed release remains available.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph` | 19 passed. |
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_driver -p bigip-estate --test estate_endpoints` | 21 passed. |
+
+Provider callbacks, authoritative DNS reads and certificate validation records
+are fixture inputs here. The stock vendor reader and writer integrations and
+live path, application, DNS and issuance qualification are still open.
+
+## T22 through T26 host decisions, recovery, routing and engine scope
+
+The host harness applies independent service checks to the SDK offers from all
+fourteen group vectors. It repeats missing, stale, wrong-site and repaired
+observations. The checks can narrow dispatch without changing the configured
+SDK offer. No host test is recorded as a device deployment receipt.
+
+The recovery fixture loses the original DNS inverse reply, inspects it before
+continuing, waits for cached clients and requires a drained ingress before the
+backend can change. Revoked rollback material and a failed DNS inverse retain
+the entire protected reverse set and preserve the original failure separately.
+
+The broker fixture replaces its worker after expiry and reopens the same
+logical operation. It rejects target substitution, the old route and an
+attempt to consume a routed permit without the current route. Redelivery
+replays the same durable attempt. The reverse index processes one affected
+node per page with 1,024 unrelated units in the graph and returns the same
+scope at a larger page size.
+
+The capacity harness races different native footprints against one service
+floor and allows a distinct site to progress. A possible effect stays charged
+after the worker's lease expires. The evacuation fixture checks all active
+traffic groups, cumulative recipient capacity, no reacquisition and zero
+remaining connections. The routed witness exercises verified fallback
+capacity while an old path is impaired.
+
+The engine fixtures detect overlap across an entire AS3 tenant and generated
+objects. They reject changed lock keys and undeclared membership effects.
+Mixed, missing and unsaved tenant results cannot produce success. The SDK
+adapter connects the original AS3 task identity to separately verified tenant
+readback.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_driver --test estate_graph` | 19 driver and 29 graph cases, including recovery, routing, impact, host policy, capacity and engine fixtures. |
+| `cargo +1.101.0 test --locked --offline -p bigip-control --test estate_pilot --features document-types` | 2 passed. |
+
+The cases show bounded behaviour under fixtures. They do not certify the full
+multi-site live gate, real broker scalability or engine execution on an
+appliance. Both BIG-IP guests now boot the same release and build. Each has a
+single-member `control-ha` configuration, so the pair gate remains open.
+
+The Rust lab reader queried `/Common/control-ha` on both guests through
+host-key-verified SSH on 2027-01-01. It reported `revisionCompared: true`,
+`expectedMembersPresent: false` and `converged: false`. Lab1 observed only
+`/Common/lab1.lab` and lab2 observed only `/Common/lab2.lab`. The harness
+permits read operations and emitted no mutation.
+
+The two live guests contain different existing test workloads. Lab1 has
+other qualification partitions and lab2 has application test partitions and
+an Offsite listener. The historical `labq-lab27` snapshots record a pair.
+Current live state was left in place.
+
+## Bounded SDK native stage, local allocation and DNS encoding
+
+A direct SDK session compiled an isolated pool through a native device
+transaction. Deferring the candidate left the pool absent and recorded zero
+commits. Accepting that same candidate committed one pool and reached the
+settlement action. The fixture supplied peer readback. The Unix local range
+reopened its original hold from an encrypted journal when the last address
+had already been reserved. The RFC 2136 fixture checked complete value
+prerequisites, exact TXT removal and rejection of aliased TXT values.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_driver --test estate_graph -p bigip-control --test estate_pilot --test estate_allocation --features bigip-control/document-types,bigip-control/ssh` | 56 passed across four test targets. |
+
+A native stage currently requires an atomic or single-effect preview and
+a supplied independent evidence reader. Multi-stage native workflows,
+a live whole-group delta reader and live authenticated DNS transport are
+still open.

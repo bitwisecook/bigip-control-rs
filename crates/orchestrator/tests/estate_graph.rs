@@ -260,6 +260,7 @@ impl Pack for FixturePack {
             representation: "native-fixture@1".into(),
             changes: BTreeSet::new(),
             references: BTreeSet::new(),
+            tenants: BTreeSet::new(),
             conflicts: BTreeSet::new(),
             required_facets: [(Facet::Running, "configuration".into())].into(),
         };
@@ -618,3 +619,18 @@ mod onboarding;
 
 #[path = "estate_graph/topology.rs"]
 mod topology;
+
+#[path = "estate_graph/egress.rs"]
+mod egress;
+
+#[path = "estate_graph/recovery.rs"]
+mod recovery;
+
+#[path = "estate_graph/impact.rs"]
+mod impact;
+
+#[path = "estate_graph/continuity.rs"]
+mod continuity;
+
+#[path = "estate_graph/engine.rs"]
+mod engine;

@@ -3,10 +3,13 @@
 
 //! One conditionally committed history per conflict domain.
 
+pub mod certificates;
 pub mod identity;
 #[cfg(unix)]
 mod local;
 pub mod reservation;
+pub mod rotation;
+pub mod routes;
 mod settlement;
 pub mod shared;
 pub use settlement::{Settlement, SettlementRequest};
@@ -242,6 +245,12 @@ struct Image {
     late_outputs: BTreeMap<Digest, BindOutput>,
     claims: BTreeMap<String, Digest>,
     retained: BTreeMap<String, ClaimedRight>,
+    #[serde(default)]
+    orders: certificates::Orders,
+    #[serde(default)]
+    channels: rotation::Channels,
+    #[serde(default)]
+    routes: routes::Routes,
     identities: identity::IdentityRecords,
     reservations: reservation::Reservations,
     shared: shared::Catalogue,
@@ -262,6 +271,9 @@ impl Image {
             late_outputs: BTreeMap::new(),
             claims: BTreeMap::new(),
             retained: BTreeMap::new(),
+            orders: certificates::Orders::default(),
+            channels: rotation::Channels::default(),
+            routes: routes::Routes::default(),
             identities: identity::IdentityRecords::default(),
             reservations: reservation::Reservations::default(),
             shared: shared::Catalogue::default(),
@@ -324,6 +336,7 @@ pub struct RunView {
     pub shared_attached: bool,
     pub approved_until: Option<u64>,
     pub work: BTreeMap<Digest, WorkRecord>,
+    pub routes: BTreeMap<Digest, routes::Route>,
 }
 
 /// State transitions across one durable conflict-domain history.
@@ -423,6 +436,18 @@ impl<S: ConditionalStore> History<S> {
                 .shared
                 .protected(identity, &run.shared_projections, now, true),
             approved_until: run.approved_until,
+            routes: run
+                .operations
+                .iter()
+                .filter_map(|operation| {
+                    image
+                        .routes
+                        .0
+                        .get(operation)
+                        .cloned()
+                        .map(|route| (*operation, route))
+                })
+                .collect(),
             work,
         })
     }

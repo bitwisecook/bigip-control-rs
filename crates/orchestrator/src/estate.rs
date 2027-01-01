@@ -15,14 +15,20 @@ mod coordinator;
 pub mod decision;
 #[cfg(unix)]
 mod durable;
+pub mod egress;
+pub mod engine;
 mod fence;
 pub mod fixture;
+pub mod frontend;
 pub mod graph;
 pub mod history;
+pub mod impact;
 pub mod onboarding;
 mod placed;
 mod plan;
 mod preview;
+pub mod publication;
+pub mod recovery;
 mod retirement;
 mod router;
 pub mod session;
@@ -39,7 +45,7 @@ pub use bigip_estate::{
     Unit, Use, Violation, Zone,
 };
 pub use bigip_estate::{
-    composition, contracts, definitions, inventory, placement::qualification, vendor,
+    composition, contracts, definitions, endpoints, inventory, placement::qualification, vendor,
 };
 
 pub use allocation::{Allocation, WeightedTarget};

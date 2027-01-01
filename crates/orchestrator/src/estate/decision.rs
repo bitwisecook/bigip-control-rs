@@ -72,6 +72,7 @@ pub enum State {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Decision {
     pub version: u64,
+    pub candidate: Option<Digest>,
     pub eligible: Vec<Digest>,
     pub action: Option<Action>,
     pub state: State,
@@ -96,6 +97,7 @@ pub struct Limits {
 pub fn decide(run: &RunView, limits: &Limits) -> Decision {
     let choice = |state, action, eligible| Decision {
         version: run.version,
+        candidate: run.candidate,
         state,
         action,
         eligible,
@@ -167,6 +169,7 @@ pub fn decide(run: &RunView, limits: &Limits) -> Decision {
 fn select_ready(run: &RunView, limits: &Limits, ordered: Vec<(&Digest, &WorkRecord)>) -> Decision {
     let choice = |state, action, eligible| Decision {
         version: run.version,
+        candidate: run.candidate,
         state,
         action,
         eligible,

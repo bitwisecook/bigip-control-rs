@@ -2073,6 +2073,57 @@ impl<'a> Executor<'a> {
         self.drive_with(call, run, false)
     }
 
+    /// Inspect one recorded attempt without sending a fresh unit or retrying
+    /// a possible effect. If a run has never submitted, this returns its
+    /// durable state without entering the forward executor.
+    ///
+    /// # Errors
+    /// The problem of the journal, or missing access to the original route.
+    pub fn inspect_attempt(&self, call: &Call, run: &RunRef) -> Result<RunRecord, Problem> {
+        let record = self.status(run)?;
+        if !record.is_open() || record.attempts.is_empty() {
+            return Ok(record);
+        }
+        let _guard = self.execution_guard(call, &record)?;
+        let record = self.status(run)?;
+        let Some(last) = record
+            .attempts
+            .last()
+            .filter(|attempt| attempt.index == record.done && !attempt.revoked && record.is_open())
+        else {
+            return Ok(record);
+        };
+        let transactions = self.appliance.writes().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "the original inspection route is unavailable",
+            )
+        })?;
+        let transactions = transactions.transactions.as_ref();
+        let unit = Unit::from_json(&last.unit)?;
+        if !transactions.owns(&unit) {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "inspect through the original delivery route",
+            ));
+        }
+        let receipt = last.receipt.as_ref().and_then(Receipt::from_json);
+        let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
+        let switch = record.switch == Some(record.done);
+        let shared = Mutex::new(record);
+        self.settle_created_claims(&shared, &outcome)?;
+        if switch && matches!(outcome, Outcome::Committed { .. }) {
+            self.switched(&shared)?;
+        }
+        if self.advance(&shared, &outcome)? {
+            return shared.into_inner().map_err(store_problem);
+        }
+        self.note_places(call, &shared, &outcome);
+        self.end(call, &shared, transactions, &outcome)
+    }
+
     fn drive_with(&self, call: &Call, run: &RunRef, proceed: bool) -> Result<RunRecord, Problem> {
         let record = self.status(run)?;
         if !proceed && !record.is_open() {

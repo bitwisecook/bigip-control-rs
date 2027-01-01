@@ -388,3 +388,9 @@ fn another_assignment_cannot_reuse_the_same_qualified_selection() {
         Err(ProjectionError::Pin)
     ));
 }
+
+#[path = "frontend.rs"]
+mod frontend;
+
+#[path = "host_services.rs"]
+mod host_services;

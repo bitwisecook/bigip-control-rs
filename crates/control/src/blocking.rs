@@ -3904,6 +3904,16 @@ impl Run {
         outcome_of(&self.adaptor, &self.authority, &record)
     }
 
+    /// Inspect the original attempt without issuing a new device submission.
+    ///
+    /// # Errors
+    /// The problem of the journal or original inspection route.
+    pub fn inspect_attempt(&self, call: &Call) -> Result<RunStatus, Error> {
+        self.adaptor.with_executor(&self.authority, |executor| {
+            Ok(executor.inspect_attempt(call, &self.id)?.into())
+        })
+    }
+
     /// The temporary files that an AS3 deployment made, and which of them stay on
     /// the device. Empty while the run has no result, because AS3 can still need
     /// them. It reads only the journal.

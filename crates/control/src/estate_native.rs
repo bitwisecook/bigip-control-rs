@@ -174,6 +174,7 @@ fn native_footprint(
         material,
         changes,
         references,
+        tenants: BTreeSet::new(),
         conflicts,
         required_facets: [
             (Facet::Running, "configuration".into()),
@@ -409,4 +410,304 @@ fn direct_https_components(
 
 fn unsupported(message: &str) -> Problem {
     Problem::new(Class::Unsupported, "bigip.qualify.capability", message)
+}
+
+/// The exact native preview reviewed for a selected authority. The opaque
+/// admission material contains no credentials or device endpoints.
+#[derive(Debug)]
+pub struct ReviewedNativeStage {
+    stage: NativeStage,
+    stored: Value,
+    footprint: Footprint,
+}
+
+impl ReviewedNativeStage {
+    /// Check the native effect, including its qualified before-image, before
+    /// putting it in the candidate. A bounded stage admits at most one native
+    /// unit. A multi-unit workload needs separately approved effect boundaries.
+    ///
+    /// # Errors
+    /// Different authority, unqualified operation or an unbounded effect.
+    pub fn preview(
+        stage: NativeStage,
+        device: &crate::blocking::Device,
+        call: &crate::Call,
+    ) -> Result<Self, crate::Error> {
+        let mut transaction = device.workload(&stage.workload, Some("estate-native-review"))?;
+        let preview = transaction.qualify(call)?;
+        check_bounded(&preview)?;
+        let mut stored = transaction.stored();
+        stored["preview"] = preview.to_json();
+        stored["digest"] = preview.digest().into();
+        let mut footprint = stage.footprint.clone();
+        footprint.material = Digest::of(
+            "estate.reviewed-native-stage",
+            &(footprint.material, &stored),
+        )
+        .map_err(|_| invalid("the native preview has no canonical representation"))?;
+        Ok(Self {
+            stage,
+            stored,
+            footprint,
+        })
+    }
+
+    /// The reviewed material and required per-member readback for the graph.
+    ///
+    /// # Errors
+    /// The declaration no longer selects this authority, owner or material.
+    pub fn footprint(
+        &self,
+        declaration: &Declaration,
+        authority: Option<&AuthorityStamp>,
+    ) -> Result<Footprint, Unsupported> {
+        self.stage.footprint(declaration, authority)?;
+        Ok(self.footprint.clone())
+    }
+}
+
+/// Scoped observations for the native executor. The worker must identify the
+/// same writer and selection, and independently compare realised state on
+/// every required member before producing a verified receipt.
+pub trait NativeEvidence {
+    /// Read the current exact selected authority and before-image evidence.
+    ///
+    /// # Errors
+    /// Authority or permissions cannot be established.
+    fn current(
+        &mut self,
+        call: &crate::Call,
+        requested: &AuthorityStamp,
+    ) -> Result<(AuthorityStamp, Digest, BTreeSet<Digest>), crate::Error>;
+
+    /// Compare realised running, applied and saved state, including all
+    /// references and peer obligations of this stage.
+    ///
+    /// # Errors
+    /// The current evidence is unavailable or cannot be attributed.
+    fn verify(
+        &mut self,
+        call: &crate::Call,
+        authority: &AuthorityStamp,
+        workload: &Workload,
+        status: &crate::blocking::RunStatus,
+    ) -> Result<NativeReceipt, crate::Error>;
+}
+
+/// Successful native readback, scoped by exact physical member incarnation.
+#[derive(Debug)]
+pub struct NativeReceipt {
+    pub members: BTreeMap<String, Digest>,
+    pub outputs: BTreeMap<String, Digest>,
+}
+
+/// A blocking SDK executor for reviewed native stages. The SDK's native
+/// journal provides inspection of the original attempt across process restart.
+#[derive(Debug)]
+pub struct NativeExecutor<E> {
+    adaptor: crate::blocking::Adaptor,
+    evidence: E,
+    approved: BTreeMap<Digest, ReviewedNativeStage>,
+}
+
+impl<E> NativeExecutor<E> {
+    /// Create an executor holding the configured device and observation routes.
+    #[must_use]
+    pub const fn open(adaptor: crate::blocking::Adaptor, evidence: E) -> Self {
+        Self {
+            adaptor,
+            evidence,
+            approved: BTreeMap::new(),
+        }
+    }
+
+    /// Attach the native representation and before-image matching one graph unit.
+    ///
+    /// # Errors
+    /// Unknown or duplicate unit, changed material or different authority.
+    pub fn register(
+        &mut self,
+        graph: &bigip_orchestrator::estate::graph::Graph,
+        unit: &str,
+        reviewed: ReviewedNativeStage,
+    ) -> Result<(), Problem> {
+        let selected = graph
+            .units()
+            .get(unit)
+            .filter(|selected| {
+                selected.footprint == reviewed.footprint
+                    && selected.authority.as_ref() == Some(&reviewed.stage.authority)
+            })
+            .ok_or_else(|| invalid("the native review does not match the admitted graph unit"))?;
+        let effect = Digest::of(
+            "estate.operation-effect",
+            &(graph.digest(), unit, &selected.footprint),
+        )
+        .map_err(|_| invalid("the native operation has no canonical encoding"))?;
+        if self.approved.contains_key(&effect) {
+            return Err(invalid("the native operation already has a reviewed stage"));
+        }
+        self.approved.insert(effect, reviewed);
+        Ok(())
+    }
+}
+
+impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for NativeExecutor<E> {
+    fn qualify(
+        &mut self,
+        call: &crate::Call,
+        work: &bigip_orchestrator::estate::history::Work,
+    ) -> Result<bigip_orchestrator::estate::session::Qualification, crate::Error> {
+        let review = selected_review(&self.approved, work)?;
+        let (current, evidence, facts) = self.evidence.current(call, &review.stage.authority)?;
+        if current != review.stage.authority {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the native authority changed before submission",
+            )
+            .into());
+        }
+        let device = self.adaptor.device(&work.authority)?;
+        let qualified = device.restore(&review.stored)?.qualify(call)?;
+        check_bounded(&qualified)?;
+        Ok(bigip_orchestrator::estate::session::Qualification {
+            exact_effect: work.exact_effect,
+            target_generation: current.target_generation,
+            writer_epoch: current.writer_epoch,
+            evidence,
+            facts,
+        })
+    }
+
+    fn submit(
+        &mut self,
+        call: &crate::Call,
+        work: &bigip_orchestrator::estate::history::Work,
+        attempt: &bigip_orchestrator::estate::history::Attempt,
+    ) -> Result<bigip_orchestrator::estate::history::Event, crate::Error> {
+        let review = selected_review(&self.approved, work)?;
+        let mut stored = review.stored.clone();
+        stored["request_id"] = attempt.id.to_string().into();
+        let device = self.adaptor.device(&work.authority)?;
+        let mut transaction = device.restore(&stored)?;
+        let run = transaction.submit(call)?;
+        let outcome = run.outcome(call);
+        let status = run.status()?;
+        if let Err(error) = outcome
+            && !matches!(status.state.as_str(), "refused" | "not-committed")
+        {
+            return Err(error);
+        }
+        native_result(&mut self.evidence, review, work, attempt, &status, call)
+    }
+
+    fn inspect(
+        &mut self,
+        call: &crate::Call,
+        work: &bigip_orchestrator::estate::history::Work,
+        attempt: &bigip_orchestrator::estate::history::Attempt,
+        _: Option<Digest>,
+    ) -> Result<bigip_orchestrator::estate::history::Event, crate::Error> {
+        let review = selected_review(&self.approved, work)?;
+        let run = self.adaptor.run_for_request(&attempt.id.to_string())?;
+        let status = run.inspect_attempt(call)?;
+        native_result(&mut self.evidence, review, work, attempt, &status, call)
+    }
+}
+
+fn check_bounded(preview: &crate::Preview) -> Result<(), Problem> {
+    if let Some(problem) = preview.blockers.first() {
+        return Err(problem.clone());
+    }
+    if !preview.is_ready()
+        || !preview.irreversible.is_empty()
+        || preview.units_for_execution().len() > 1
+        || preview
+            .units_for_execution()
+            .iter()
+            .any(|unit| unit.guarantee == bigip_adaptor::port::Guarantee::PerStep)
+    {
+        return Err(unsupported(
+            "the approved native stage needs independently bounded effect operations",
+        ));
+    }
+    Ok(())
+}
+
+fn selected_review<'a>(
+    approved: &'a BTreeMap<Digest, ReviewedNativeStage>,
+    work: &bigip_orchestrator::estate::history::Work,
+) -> Result<&'a ReviewedNativeStage, Problem> {
+    approved
+        .get(&work.exact_effect)
+        .filter(|review| {
+            review.stage.authority.authority == work.authority
+                && review.stage.authority.target_generation == work.target_generation
+                && review.stage.authority.writer_epoch == work.writer_epoch
+        })
+        .ok_or_else(|| invalid("no exact native review is registered for this operation"))
+}
+
+fn native_result(
+    evidence: &mut impl NativeEvidence,
+    review: &ReviewedNativeStage,
+    work: &bigip_orchestrator::estate::history::Work,
+    attempt: &bigip_orchestrator::estate::history::Attempt,
+    status: &crate::blocking::RunStatus,
+    call: &crate::Call,
+) -> Result<bigip_orchestrator::estate::history::Event, crate::Error> {
+    use bigip_orchestrator::estate::history::{Event, Outcome};
+    let (outcome, evidence, outputs) = match status.state.as_str() {
+        "committed" | "satisfied" if status.cause.is_none() => {
+            let receipt = evidence.verify(
+                call,
+                &review.stage.authority,
+                &review.stage.workload,
+                status,
+            )?;
+            let members = review
+                .stage
+                .authority
+                .physical
+                .iter()
+                .map(|member| format!("{}#{}", member.physical_id, member.incarnation))
+                .collect::<BTreeSet<_>>();
+            if receipt.members.keys().ne(members.iter()) {
+                return Err(invalid("the native readback lacks exact current peers").into());
+            }
+            (
+                Outcome::Verified,
+                Digest::of("estate.native-proof", &receipt.members)
+                    .map_err(|_| invalid("the native readback cannot be encoded"))?,
+                receipt.outputs,
+            )
+        }
+        "refused" | "not-committed" => (
+            Outcome::Refused,
+            Digest::of("estate.native-refusal", &status.id)
+                .map_err(|_| invalid("the native run cannot be encoded"))?,
+            BTreeMap::new(),
+        ),
+        _ => (
+            Outcome::InDoubt,
+            Digest::of("estate.native-in-doubt", &status.id)
+                .map_err(|_| invalid("the native run cannot be encoded"))?,
+            BTreeMap::new(),
+        ),
+    };
+    let id = Digest::of(
+        "estate.native-event",
+        &(attempt.id, outcome, evidence, &outputs),
+    )
+    .map_err(|_| invalid("the native event cannot be encoded"))?;
+    Ok(Event {
+        id,
+        attempt: attempt.id,
+        scope: work.exact_effect,
+        outcome,
+        task: None,
+        evidence,
+        outputs,
+    })
 }

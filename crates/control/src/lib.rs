@@ -37,8 +37,12 @@ mod bash;
 pub mod blocking;
 mod connection;
 mod estate_allocation;
+#[cfg(feature = "document-types")]
+mod estate_as3;
 mod estate_native;
 mod estate_preview;
+#[cfg(unix)]
+mod local_range;
 pub mod model;
 mod pool;
 pub mod record;
@@ -88,6 +92,8 @@ pub use bigip_driver_rest::logout;
 /// Allocations from an allocator outside the journal, such as an IPAM.
 pub mod allocation {
     pub use crate::estate_allocation::{ensure_estate_slot, inspect_estate_slot};
+    #[cfg(unix)]
+    pub use crate::local_range::{LocalRange, LocalRangeConfig};
     #[doc(inline)]
     pub use bigip_execution::allocation::*;
 }
@@ -314,7 +320,8 @@ pub mod application {
     /// Native workload documents and their checked device placement.
     pub mod native {
         pub use crate::estate_native::{
-            DirectHttpsBindings, NativeStage, NativeStageInput, direct_https_document,
+            DirectHttpsBindings, NativeEvidence, NativeExecutor, NativeReceipt, NativeStage,
+            NativeStageInput, ReviewedNativeStage, direct_https_document,
         };
         pub use crate::workload_content::Artefacts;
         pub use crate::workload_placement::{
@@ -364,6 +371,7 @@ pub mod application {
     /// AS3 declarations, and what a deployment of one tenant changes.
     #[cfg(feature = "document-types")]
     pub mod as3 {
+        pub use crate::estate_as3::{As3Task, verify_estate_task};
         pub use bigip_application::as3::*;
         pub use bigip_planner::as3::files::{FileState, Reason, TemporaryFile};
         pub use bigip_planner::as3::{Effect, ObjectChange, Review};

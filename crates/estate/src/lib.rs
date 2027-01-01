@@ -36,6 +36,7 @@ mod change;
 pub mod composition;
 pub mod contracts;
 pub mod definitions;
+pub mod endpoints;
 mod error;
 mod field;
 pub mod inventory;

@@ -10,11 +10,13 @@ use bigip_estate::definitions::Digest;
 use thiserror::Error;
 
 use super::{
-    decision::{self, Action, Decision, Limits},
+    consistency::Contract,
+    decision::{self, Action, BoundValues, Candidate, Decision, Limits},
+    graph::Graph,
     history::{
         Accept, Admission, Attempt, Claim, Command, Committed, ConditionalStore, Event, History,
         HistoryError, Progress, QualifiedAttempt, Release, RunView, SettlementRequest, Work,
-        WorkRecord, shared::Need,
+        WorkRecord, routes::Route, shared::Need,
     },
 };
 
@@ -106,6 +108,25 @@ pub struct Cursor {
 pub struct Explanation {
     pub entries: Vec<(Digest, WorkRecord)>,
     pub next: Option<Digest>,
+}
+
+/// A frozen direct deployment and the material used by its exact candidate.
+#[derive(Debug)]
+pub struct DirectPlan<'a> {
+    pub request: &'a Accept,
+    pub graph: &'a Graph,
+    pub contract: &'a Contract,
+    pub shared_projections: BTreeSet<Digest>,
+    pub values: &'a BoundValues,
+}
+
+/// The host's explicit decision for a candidate. Deferral yields no device
+/// calls. The session authorizer validates the approval before admission.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Approval {
+    Deferred,
+    Granted { evidence: Digest, valid_until: u64 },
+    Denied,
 }
 
 /// The bounded result of driving an admitted direct run. The same cursor can
@@ -296,6 +317,31 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
         })
     }
 
+    /// Bind one logical operation to a versioned broker route.
+    ///
+    /// # Errors
+    /// Access denied, stale route or checkpoint, target substitution or a
+    /// competing worker that still holds its dispatch lease.
+    pub fn route(&mut self, cursor: Cursor, route: &Route) -> Result<Cursor, SessionError> {
+        self.authorize(Access::Dispatch {
+            run: cursor.run,
+            operation: route.operation,
+        })?;
+        if cursor.run != route.run {
+            return Err(SessionError::Action);
+        }
+        self.history.route(
+            cursor.version,
+            route.identity()?,
+            route,
+            self.authorizer.now(),
+        )?;
+        Ok(Cursor {
+            version: self.history.version()?,
+            ..cursor
+        })
+    }
+
     /// Requalify and submit the originally claimed operation at most once.
     ///
     /// # Errors
@@ -355,13 +401,21 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
             target_generation: qualification.target_generation,
             writer_epoch: qualification.writer_epoch,
         };
-        let begin = Command::Begin(QualifiedAttempt {
+        let qualification = QualifiedAttempt {
             attempt: attempt.clone(),
             effect: qualification.exact_effect,
             candidate,
             acceptance: run.accepted,
             facts: qualification.facts,
-        });
+        };
+        let begin = if let Some(route) = run.routes.get(&operation) {
+            Command::BeginRouted {
+                qualification,
+                route: route.identity()?,
+            }
+        } else {
+            Command::Begin(qualification)
+        };
         let now = self.authorizer.now();
         let transition = transition(cursor, &begin, now)?;
         let Committed::Applied { version, .. } =
@@ -441,6 +495,61 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
             version: self.history.version()?,
             ..cursor
         })
+    }
+
+    /// Open a direct job, bind the exact candidate and drive it within budget.
+    /// A completed repeat returns its historical report through the same
+    /// bounded decision. A new request needs a new exact approval.
+    ///
+    /// # Errors
+    /// Invalid or conflicting material, denied approval or a problem of the
+    /// direct executor or durable history.
+    pub fn plan_and_deploy(
+        &mut self,
+        plan: &DirectPlan<'_>,
+        limits: Limits,
+        external_calls: usize,
+        call: &Call,
+        executor: &mut impl Executor,
+        approve: impl FnOnce(Digest) -> Approval,
+    ) -> Result<DirectResult, SessionError> {
+        let mut cursor = self.accept(plan.request, DriverMode::Direct)?;
+        self.authorize(Access::Advance(cursor.run))?;
+        let view = self.read(cursor)?;
+        let candidate = Candidate::from_contract(
+            cursor.run,
+            plan.graph,
+            plan.contract,
+            plan.shared_projections.clone(),
+            plan.values,
+        )?;
+        let exact = candidate.digest();
+        if view.candidate.is_none() {
+            match approve(exact) {
+                Approval::Deferred => {
+                    return Ok(DirectResult {
+                        cursor,
+                        decision: Decision {
+                            version: cursor.version,
+                            candidate: Some(exact),
+                            eligible: Vec::new(),
+                            action: None,
+                            state: decision::State::NeedsApproval,
+                        },
+                    });
+                }
+                Approval::Denied => return Err(SessionError::Denied),
+                Approval::Granted {
+                    evidence,
+                    valid_until,
+                } => {
+                    cursor = self.admit(cursor, candidate.admit(exact, evidence, valid_until)?)?;
+                }
+            }
+        } else if view.candidate != Some(exact) {
+            return Err(HistoryError::Conflict.into());
+        }
+        self.continue_deployment(cursor, limits, external_calls, call, executor)
     }
 
     /// Drive an admitted direct run until one bounded stop condition. This

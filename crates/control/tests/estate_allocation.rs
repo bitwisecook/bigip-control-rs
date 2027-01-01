@@ -290,3 +290,86 @@ fn compensation_requires_proof_and_rejects_protected_consumers() {
         vec![format!("reserve {}", record.operation)]
     );
 }
+
+#[cfg(unix)]
+#[test]
+fn local_range_reopens_a_durable_hold_when_no_candidate_is_left() {
+    use bigip_control::allocation::{
+        AllocationProvider, Family, LocalRange, LocalRangeConfig, Proposal, Query, Status,
+    };
+
+    let directory = std::env::temp_dir().join(format!("estate-local-range-{}", std::process::id()));
+    struct Cleanup(std::path::PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+    use std::os::unix::fs::DirBuilderExt as _;
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&directory)
+        .unwrap();
+    let cleanup = Cleanup(directory);
+    let usable = "203.0.113.40".parse().unwrap();
+    let excluded = "203.0.113.41".parse().unwrap();
+    let config = || LocalRangeConfig {
+        name: "lab-local".into(),
+        scope: "east".into(),
+        pool: "outside".into(),
+        purposes: ["public-web".into()].into(),
+        addresses: [usable, excluded].into(),
+        excluded: [excluded].into(),
+        release_evidence_seconds: 45,
+    };
+    let open = || LocalRange::open(&cleanup.0, &[7; 32], config()).unwrap();
+    let query = Query {
+        scope: "east".into(),
+        purpose: "public-web".into(),
+        family: Family::V4,
+        labels: std::collections::BTreeMap::new(),
+        limit: 4,
+    };
+    let proposal = Proposal {
+        id: "shop/public".into(),
+        scope: "east".into(),
+        pool: "outside".into(),
+        purpose: "public-web".into(),
+        family: Family::V4,
+        address: Some(usable),
+        units: 1,
+        until: None,
+    };
+    let call = Call::new();
+    let range = open();
+    let before = range.candidates(&call, &query).unwrap();
+    assert!(before.complete);
+    assert_eq!(before.candidates.len(), 1);
+    assert_eq!(before.candidates[0].address, Some(usable));
+    let reserved = range
+        .reserve(&call, &proposal, &before.revision, "original-reservation")
+        .unwrap();
+    assert_eq!(reserved.status, Status::Committed);
+    drop(range);
+    let range = open();
+    let now = range.candidates(&call, &query).unwrap();
+    assert_eq!(
+        now.candidates,
+        [] as [bigip_control::allocation::Candidate; 0]
+    );
+    assert_eq!(
+        range.inspect(&call, "original-reservation").unwrap(),
+        reserved
+    );
+    assert_eq!(
+        range
+            .reserve(&call, &proposal, &before.revision, "original-reservation")
+            .unwrap(),
+        reserved
+    );
+    assert!(
+        range
+            .reserve(&call, &proposal, &now.revision, "different-reservation")
+            .is_err()
+    );
+}

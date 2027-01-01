@@ -74,6 +74,10 @@ pub enum Command {
     Release(Release),
     Claim(Claim),
     Begin(QualifiedAttempt),
+    BeginRouted {
+        qualification: QualifiedAttempt,
+        route: Digest,
+    },
     Observe(Event),
     BindOutput(BindOutput),
     Retain(ClaimedRight),
@@ -115,7 +119,11 @@ impl<S: ConditionalStore> History<S> {
                     Command::Admit(admission) => admit(image, admission, now)?,
                     Command::Release(proposal) => release(image, proposal, now)?,
                     Command::Claim(claim) => claim_work(image, claim, now)?,
-                    Command::Begin(qualified) => begin(image, qualified, now)?,
+                    Command::Begin(qualified) => begin(image, qualified, None, now)?,
+                    Command::BeginRouted {
+                        qualification,
+                        route,
+                    } => begin(image, qualification, Some(*route), now)?,
                     Command::Observe(event) => observe(image, event, now)?,
                     Command::BindOutput(value) => bind_output(image, value, now)?,
                     Command::Retain(right) => retain(image, right)?,
@@ -242,8 +250,10 @@ fn claim_work(image: &mut Image, claim: &Claim, now: u64) -> Result<Digest, Hist
 fn begin(
     image: &mut Image,
     qualified: &QualifiedAttempt,
+    route: Option<Digest>,
     now: u64,
 ) -> Result<Digest, HistoryError> {
+    super::routes::check(image, qualified, route, now)?;
     let attempt = &qualified.attempt;
     let record = eligible(image, &attempt.operation, now)?;
     let run = image.current(&record.run)?;

@@ -1379,3 +1379,9 @@ fn no_consumer_can_release_until_the_entire_approved_shared_set_is_protected() {
         Err(HistoryError::Ineligible)
     ));
 }
+
+#[path = "estate_driver/publication.rs"]
+mod publication;
+
+#[path = "estate_driver/routes.rs"]
+mod routes;

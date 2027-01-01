@@ -164,6 +164,25 @@ pub(super) struct Catalogue {
 }
 
 impl Catalogue {
+    pub(super) fn projection(&self, identity: Digest) -> Result<&Projection, HistoryError> {
+        self.projections
+            .get(&identity)
+            .ok_or(HistoryError::Ineligible)
+    }
+
+    pub(super) fn active_projection(
+        &self,
+        identity: Digest,
+        now: u64,
+    ) -> Result<&Projection, HistoryError> {
+        if matches!(self.releases.get(&identity), Some(Release::Active { proof, .. }) if proof.valid_until > now)
+        {
+            self.projection(identity)
+        } else {
+            Err(HistoryError::Ineligible)
+        }
+    }
+
     pub(super) fn protected(
         &self,
         consumer: Digest,

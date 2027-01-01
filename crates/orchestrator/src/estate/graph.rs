@@ -157,6 +157,9 @@ pub struct Footprint {
     pub material: Digest,
     pub changes: BTreeSet<ObjectId>,
     pub references: BTreeSet<ObjectId>,
+    /// A declaration engine owns each whole tenant, including generated
+    /// resources missing from any earlier entity list.
+    pub tenants: BTreeSet<String>,
     pub conflicts: BTreeSet<String>,
     pub required_facets: BTreeSet<(Facet, String)>,
 }
@@ -292,6 +295,7 @@ impl Graph {
                 "no deployment units were declared",
             ));
         }
+        super::engine::check_overlaps(&units)?;
         add_declared_dependencies(program, placement, &mut units)?;
         add_footprint_dependencies(program, &mut units)?;
         validate_dependencies(program, &units)?;

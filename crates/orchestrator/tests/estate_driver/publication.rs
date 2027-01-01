@@ -1,0 +1,433 @@
+// Copyright (C) 2027 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+use bigip_estate::inventory::Time;
+use bigip_orchestrator::estate::{
+    history::{
+        certificates::{
+            Approval, Challenge, Event, EventKind, Request, Revocation, Status, StatusProof,
+            Version,
+        },
+        rotation::{Channel, ConsumerPin, Decision, Promotion},
+    },
+    publication::{
+        Delta, Grant, Key, Kind, Proposal, PublicationError, Readback, Record, qualify, rfc2136,
+    },
+};
+
+use super::{
+    BTreeMap, Committed, FakeStore, Fault, History, HistoryError, accept_owner, digest, proof_for,
+    release_projection,
+};
+
+fn challenge_key() -> Key {
+    Key {
+        zone: "example.com.".into(),
+        view: "public".into(),
+        name: "_acme-challenge.shop.example.com.".into(),
+        kind: Kind::Txt,
+    }
+}
+
+fn publication_read(key: Key) -> Readback {
+    Readback {
+        key,
+        route: digest("primary-dns"),
+        scope_epoch: 17,
+        delegation: digest("zone-delegation"),
+        revision: "7".into(),
+        complete: true,
+        authoritative: true,
+        valid_until: Time(20),
+        ttl: None,
+        values: BTreeMap::new(),
+    }
+}
+
+fn grant(key: Key) -> Grant {
+    Grant {
+        principal: "commerce".into(),
+        route: digest("primary-dns"),
+        owner: digest("shop-owner"),
+        keys: [key].into(),
+        allow_rrset: true,
+        allow_challenge: true,
+        until: Time(20),
+    }
+}
+
+#[test]
+fn authoritative_dns_change_keeps_its_view_and_preserves_simultaneous_challenges() {
+    let key = challenge_key();
+    let scope = grant(key.clone());
+    let mut previous = publication_read(key.clone());
+    let foreign = Record::Txt(digest("concurrent-order-handle"));
+    let foreign_owner = digest("other-cert-owner");
+    previous.values.insert(foreign.clone(), foreign_owner);
+    previous.ttl = Some(60);
+    let value = digest("our-challenge-handle");
+    let Proposal::Change(add) = qualify(
+        "commerce",
+        &scope,
+        &previous,
+        Delta::AddChallenge { value, ttl: 60 },
+        Time(12),
+    )
+    .unwrap() else {
+        panic!("expected a scoped conditional update");
+    };
+    add.precondition(&previous, Time(12)).unwrap();
+    let mut changed = Readback {
+        revision: "8".into(),
+        ..previous.clone()
+    };
+    changed.values.insert(Record::Txt(value), scope.owner);
+    assert!(matches!(
+        add.precondition(&changed, Time(12)),
+        Err(PublicationError::Conflict)
+    ));
+    add.verify(&changed, Time(12)).unwrap();
+    let lost_concurrent = Readback {
+        values: [(Record::Txt(value), scope.owner)].into(),
+        ..changed.clone()
+    };
+    assert!(matches!(
+        add.verify(&lost_concurrent, Time(12)),
+        Err(PublicationError::Unproved)
+    ));
+    let Proposal::Change(remove) = qualify(
+        "commerce",
+        &scope,
+        &changed,
+        Delta::RemoveChallenge { value },
+        Time(12),
+    )
+    .unwrap() else {
+        panic!("expected owned cleanup");
+    };
+    let after = Readback {
+        revision: "9".into(),
+        ..previous
+    };
+    remove.verify(&after, Time(12)).unwrap();
+    assert_eq!(after.values.get(&foreign), Some(&foreign_owner));
+    let wrong_view = Readback {
+        key: Key {
+            view: "private-east".into(),
+            ..key.clone()
+        },
+        ..after.clone()
+    };
+    assert!(matches!(
+        remove.verify(&wrong_view, Time(12)),
+        Err(PublicationError::Unproved)
+    ));
+    let incomplete = Readback {
+        complete: false,
+        ..after
+    };
+    assert!(matches!(
+        qualify(
+            "commerce",
+            &scope,
+            &incomplete,
+            Delta::RemoveChallenge { value },
+            Time(12)
+        ),
+        Err(PublicationError::Unknown)
+    ));
+}
+
+#[test]
+fn rfc2136_prerequisite_covers_all_challenges_and_deletes_one_value() {
+    let key = challenge_key();
+    let scope = grant(key.clone());
+    let ours = digest("our-challenge-handle");
+    let other = digest("concurrent-order-handle");
+    let mut read = publication_read(key);
+    read.ttl = Some(60);
+    read.values = [
+        (Record::Txt(ours), scope.owner),
+        (Record::Txt(other), digest("other-cert-owner")),
+    ]
+    .into();
+    let Proposal::Change(remove) = qualify(
+        "commerce",
+        &scope,
+        &read,
+        Delta::RemoveChallenge { value: ours },
+        Time(12),
+    )
+    .unwrap() else {
+        panic!("expected owned cleanup");
+    };
+    let mut resolved = Vec::new();
+    let message = rfc2136::update(17, &remove, &read, Time(12), |handle| {
+        resolved.push(handle);
+        Ok(vec![
+            if handle == ours { b"ours" } else { b"peer" }.to_vec(),
+        ])
+    })
+    .unwrap();
+    assert_eq!(resolved.len(), 2);
+    assert_eq!(&message[..12], &[0, 17, 40, 0, 0, 1, 0, 2, 0, 1, 0, 0]);
+    assert!(
+        message
+            .windows(15)
+            .any(|record| { record == b"\0\x10\0\x01\0\0\0\0\0\x05\x04peer" })
+    );
+    assert!(message.ends_with(b"\0\x10\0\xfe\0\0\0\0\0\x05\x04ours"));
+    assert!(matches!(
+        rfc2136::update(17, &remove, &read, Time(12), |_| Ok(vec![
+            b"alias".to_vec()
+        ])),
+        Err(PublicationError::Conflict)
+    ));
+}
+
+fn certificate_request(owner: bigip_estate::definitions::Digest) -> Request {
+    Request {
+        owner,
+        assignment: digest("shop@7"),
+        issuer: digest("approved-ca"),
+        directory: digest("staging-directory"),
+        account: digest("account"),
+        custody: digest("custody"),
+        names: ["shop.example.com.".into()].into(),
+        generation: 1,
+        key_version: digest("key-v1"),
+        public_key: digest("public-key"),
+        csr: digest("csr"),
+    }
+}
+
+fn version_for(request: &Request) -> Version {
+    Version {
+        issuer: request.issuer,
+        names: request.names.clone(),
+        order: digest("original-order"),
+        csr: request.csr,
+        public_key: request.public_key,
+        key_version: request.key_version,
+        chain: digest("leaf-and-chain"),
+        serial: "00a9".into(),
+        valid_from: Time(10),
+        valid_until: Time(70),
+        proof: digest("issuer-validation"),
+    }
+}
+
+#[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "the test checks one order history from an interrupted commit through revocation"
+)]
+fn interrupted_certificate_order_reopens_exactly_and_checks_custody_and_revocation() {
+    let store = FakeStore::default();
+    let mut history = History::open("fixture".into(), store.clone()).unwrap();
+    let (owner, run) = accept_owner(&mut history, "certificate-owner");
+    let request = certificate_request(owner);
+    let approval = Approval {
+        run,
+        request: request.material().unwrap(),
+        grant: digest("owner-grant"),
+        valid_until: Time(20),
+    };
+    assert!(history.certificate_order(&request).unwrap().is_none());
+    store.fail(Fault::AfterWrite);
+    assert!(
+        history
+            .begin_certificate_order(1, digest("order-send"), &request, &approval, Time(12))
+            .is_err()
+    );
+    drop(history);
+    let mut reopened = History::open("fixture".into(), store).unwrap();
+    let original = reopened.certificate_order(&request).unwrap().unwrap();
+    assert_eq!(original.status, Status::Outstanding);
+    assert!(matches!(
+        reopened.begin_certificate_order(2, digest("new-order"), &request, &approval, Time(12)),
+        Err(HistoryError::Conflict)
+    ));
+    assert!(matches!(
+        reopened.begin_certificate_order(2, digest("order-send"), &request, &approval, Time(12)),
+        Ok(Committed::Replay { .. })
+    ));
+    let observed = |outcome| Event {
+        slot: original.slot,
+        attempt: original.attempt,
+        issuer: request.issuer,
+        directory: request.directory,
+        account: request.account,
+        provider_order: digest("original-order"),
+        outcome,
+        proof: digest("observed-original"),
+    };
+    let challenge = Challenge {
+        name: "shop.example.com.".into(),
+        key: challenge_key(),
+        route: digest("primary-dns"),
+        token: digest("opaque-txt"),
+        delegation: digest("zone-delegation"),
+    };
+    reopened
+        .observe_certificate_order(
+            2,
+            &observed(EventKind::Challenge(challenge.clone())),
+            Time(12),
+        )
+        .unwrap();
+    let pending = reopened.certificate_order(&request).unwrap().unwrap();
+    assert!(matches!(
+        pending.challenge_delta(&challenge.name, 60, false),
+        Ok((_, Delta::AddChallenge { .. }))
+    ));
+    assert!(pending.challenge_delta(&challenge.name, 0, true).is_err());
+    let issued = version_for(&request);
+    let wrong = Version {
+        public_key: digest("different-public-key"),
+        ..issued.clone()
+    };
+    assert!(matches!(
+        reopened.observe_certificate_order(
+            3,
+            &observed(EventKind::Issued(Box::new(wrong))),
+            Time(13)
+        ),
+        Err(HistoryError::Ineligible)
+    ));
+    reopened
+        .observe_certificate_order(
+            3,
+            &observed(EventKind::Issued(Box::new(issued.clone()))),
+            Time(13),
+        )
+        .unwrap();
+    let status = |status, observed| StatusProof {
+        issuer: request.issuer,
+        serial: issued.serial.clone(),
+        status,
+        observed: Time(observed),
+        valid_until: Time(30),
+        evidence: digest("issuer-status"),
+    };
+    assert!(
+        reopened
+            .certificate_order(&request)
+            .unwrap()
+            .unwrap()
+            .usable(Time(13))
+            .is_none()
+    );
+    reopened
+        .record_certificate_status(4, original.slot, &status(Revocation::Good, 13), Time(13))
+        .unwrap();
+    let valid = reopened.certificate_order(&request).unwrap().unwrap();
+    assert_eq!(valid.usable(Time(13)), Some(&issued));
+    assert!(valid.usable(Time(30)).is_none());
+    assert!(matches!(
+        valid.challenge_delta(&challenge.name, 0, true),
+        Ok((_, Delta::RemoveChallenge { .. }))
+    ));
+    reopened
+        .record_certificate_status(5, original.slot, &status(Revocation::Revoked, 14), Time(14))
+        .unwrap();
+    assert!(
+        reopened
+            .certificate_order(&request)
+            .unwrap()
+            .unwrap()
+            .usable(Time(14))
+            .is_none()
+    );
+    assert!(matches!(
+        reopened.record_certificate_status(
+            6,
+            original.slot,
+            &status(Revocation::Good, 15),
+            Time(15)
+        ),
+        Err(HistoryError::Conflict)
+    ));
+}
+
+#[test]
+fn tracked_rotation_proposes_a_successor_and_fixed_consumers_keep_the_old_projection() {
+    let mut runner = History::open("fixture".into(), FakeStore::default()).unwrap();
+    let (owner, owner_run) = accept_owner(&mut runner, "http-owner");
+    let first = release_projection(owner, "profile", "http-1");
+    let mut second = first.clone();
+    second.native =
+        bigip_object::ObjectId::new("east-edge", "asm/policy", "/Common/profile-second");
+    second.material = digest("http-2");
+    let channel = Channel {
+        name: "default".into(),
+        owner,
+        definition: first.definition,
+        export: first.export.clone(),
+        authority: "east-edge".into(),
+    };
+    let projections = [first, second];
+    let mut current = None;
+    for (index, projection) in projections.iter().enumerate() {
+        let version = runner.version().unwrap();
+        runner
+            .reuse_shared(
+                version,
+                super::transition(40 + index),
+                projection,
+                &proof_for(projection),
+                100,
+            )
+            .unwrap();
+        let version = runner.version().unwrap();
+        let result = runner
+            .promote_channel(
+                version,
+                super::transition(42 + index),
+                &Promotion {
+                    channel: channel.clone(),
+                    owner_run,
+                    expected_version: current,
+                    projection: projection.identity().unwrap(),
+                    changed_fields: ["header-policy".into()].into(),
+                    approval: digest("reviewed-owner-release"),
+                },
+                Time(100),
+            )
+            .unwrap();
+        let Committed::Applied { version, .. } = result else {
+            panic!("fresh promotion");
+        };
+        current = Some(version);
+    }
+    let installed = projections[0].identity().unwrap();
+    let proposed = projections[1].identity().unwrap();
+    assert_eq!(
+        runner
+            .plan_rotation(&ConsumerPin::Fixed(installed), Time(100))
+            .unwrap(),
+        Decision::Fixed(installed)
+    );
+    let tracked = |fields: &[&str]| ConsumerPin::Tracked {
+        channel: channel.clone(),
+        installed,
+        installed_channel_version: 3,
+        allowed_fields: fields.iter().map(|field| (*field).into()).collect(),
+        valid_until: Time(130),
+    };
+    assert_eq!(
+        runner
+            .plan_rotation(&tracked(&["header-policy"]), Time(100))
+            .unwrap(),
+        Decision::Successor {
+            installed,
+            proposed,
+            channel_version: 5
+        }
+    );
+    assert_eq!(
+        runner.plan_rotation(&tracked(&[]), Time(100)).unwrap(),
+        Decision::NeedsApproval(proposed)
+    );
+    assert!(runner.shared_release(installed).unwrap().is_some());
+}
