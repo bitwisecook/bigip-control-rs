@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use serde::Serialize;
 use serde_json::Value;
 use thiserror::Error;
 
@@ -76,14 +77,14 @@ pub struct OperationKey {
 }
 
 /// A named field in a strictly typed record.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Field {
     pub kind: ValueType,
     pub required: bool,
 }
 
 /// Types shared by construction inputs and provider descriptors.
-#[derive(Clone, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub enum ValueType {
     Boolean,
     Text,

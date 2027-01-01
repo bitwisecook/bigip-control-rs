@@ -98,6 +98,17 @@ impl fmt::Debug for Document {
 #[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Digest([u8; 32]);
 
+impl Digest {
+    /// Fingerprint a typed record using the shared estate trial encoding.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error when the record has no valid JSON wire representation.
+    pub fn of<T: Serialize>(domain_tag: &str, value: &T) -> Result<Self, serde_json::Error> {
+        digest_payload(domain_tag, value)
+    }
+}
+
 impl fmt::Display for Digest {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         for byte in self.0 {

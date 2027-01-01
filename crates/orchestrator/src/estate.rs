@@ -15,6 +15,7 @@ mod coordinator;
 mod durable;
 mod fence;
 pub mod fixture;
+pub mod graph;
 mod placed;
 mod plan;
 mod preview;

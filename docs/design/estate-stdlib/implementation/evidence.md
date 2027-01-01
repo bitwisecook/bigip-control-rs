@@ -152,3 +152,27 @@ missing WAF capability, missing coverage and an assignment pin mismatch.
 The result accounts for tentative capacity. These fixtures offer no placement
 leases, dispatch permits or device mutations. Validating actual live paths and
 writer generations needs the separate pack and lab gates. T06 is eligible.
+
+## T06 sealed deployment graph
+
+T02 at `b161efa09` and T05 at `ce5286766` supply typed values and
+qualified placement. The synthetic graph checks I03, I04, I06 and I09 for
+the graph portions of A46, A57 and A60. The first run with the shared-closure
+check disabled admitted a graph despite unresolved shared prerequisites.
+The restored check returns the explicit blocker.
+
+The graph test asserts the exact shared, material, native-reference and
+traffic-path edges for the four-unit fixture. Renaming roles and reversing
+input declarations preserves the order and material digest. Missing packs,
+incompatible output types, missing native producer facts, empty unresolved
+joins and dependency cycles fail with their source paths.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph` | 5 passed. |
+| `cargo +1.101.0 clippy --locked --offline -p bigip-orchestrator --all-targets -- -D warnings` | Passed. |
+
+This graph uses a registered fixture pack. It makes no external calls. A
+real compiler must supply resolved imports and joins, while runtime still
+has to prove each prerequisite and reserve the reported conflict domains.
+T07 is eligible.
