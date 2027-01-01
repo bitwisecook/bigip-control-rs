@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Device boundary](device-boundary.md) · [Planning passes](planning.md) · [Worked Shop plans](shop.md)
 
+Follow the [source-level task sequence](implementation/tasks.md#repository-map). In particular, isolate the existing coordinator's whole-plan rollback from the owner stages and preserve the [CARS evidence](cars.md#evidence-contract) when replacing native completion checks.
+
 This chapter maps the proposed interfaces onto the public sources at the base of this change. A linked function identifies an existing entry point. Sections labelled **Proposed** describe design work. An existing type, parser, fixture or preview does not qualify a live effect. Check the [agent acceptance criteria](../agent-sdk-acceptance.md) separately.
 
 ## What a host should be able to reuse
@@ -51,7 +53,7 @@ The existing `Document::expand` expands registered packs. `names` takes a schema
 
 **Proposed front end.** After resolving [definitions](definitions.md), expand owned components and borrowed requirements separately. Record the owner and stable service slot on each instance. Resolve prior bindings before proposing names. Expose a declared read-only subset of the device, estate and root to [customer naming](identity.md). A member-local object can use the member's stable identity. A synchronised virtual uses its configuration authority and cannot change name on failover. If the policy cannot produce one name valid on the whole group, reject the placement.
 
-The current [input resolver](../../../crates/application/src/native/inputs.rs) accepts deferred scalar text, numbers and booleans. A T2 handoff is a set of typed records. Do not flatten the set to an interpolated string. Make typed collections first-class inputs. Resolve and seal the collection with its per-element provenance before rendering the concrete table. Represent readiness as a separate gate.
+The current [input resolver](../../../crates/application/src/native/inputs.rs) accepts deferred scalar text, numbers and booleans. A T2 handoff is a set of typed records. Do not flatten the set to an interpolated string. Make typed collections first-class inputs. Resolve and seal the collection with its per-element provenance before rendering the concrete table. Represent deployment dependencies separately from output binding. Keep service readiness in the controller.
 
 ```text
 Deferred<T> = (port, schema, producers, scope, key?, cardinality,
@@ -60,7 +62,7 @@ Resolved<T> = (port, producerGeneration, acceptedValue, elementEvidence,
                rejectedElements, coverage, validUntil, dependencies)
 ```
 
-Join by declared site and service, validate one identity per element, then construct the native member keys using the mapped address space, address and port. Reject unequal values with one key. Preserve multiple contributing edges for a permitted identical value. A missing producer, an unready producer and a complete empty set have distinct outcomes. Replace only the declared entries in a partially owned table. Generation, exact accepted rows and exclusions become part of the proof. A change to a material member requires a new downstream preview.
+Join by declared site and service, validate one identity per element, then construct the native member keys using the mapped address space, address and port. Reject unequal values with one key. Preserve multiple contributing edges for a permitted identical value. A missing producer, an incomplete deployment and a complete empty set have distinct outcomes. Replace only the declared entries in a partially owned table. Generation, exact accepted rows and exclusions become part of the proof. A change to a material member requires a new downstream preview.
 
 ### A concrete expansion
 
@@ -75,7 +77,7 @@ Take [Shop revision 1](examples/workloads.yaml) in the single-site GTM estate. T
 | East edge, Shop | `ltm/pool` at `/Commerce/east-edge-be-011-website` | Use the website backend ID `be-011`. Bind the monitor and two member entries `192.0.2.21:8080` and `192.0.2.22:8080`. Resolve node names and ownership independently |
 | East edge, qualified custody and Shop | Certificate, chain and key references, then `ltm/profile/client-ssl` at `/Commerce/east-edge-svc-901-client` | Attach the approved identity for `shop.example.com` with the effective settings. Verify role, key match, chain and selection. Preserve custody boundaries |
 | East edge, Shop | LTM policy rule and virtual attachment for the WAF bridge | Resolve the exact WAF policy and required web security profile. Manage only authorised entries. Borrowed bridges require proof of both entries |
-| East edge, Shop | `ltm/virtual` at `/Commerce/east-edge-svc-901-web` | Address `203.0.113.40:443`, TCP, restricted ingress, HTTP and client TLS, WAF bridge, pool and return policy. Verify peer convergence and effective service |
+| East edge, Shop | `ltm/virtual` at `/Commerce/east-edge-svc-901-web` | Address `203.0.113.40:443`, TCP, restricted ingress, HTTP and client TLS, WAF bridge, pool and return policy. Verify peer convergence and effective configuration. The host can probe the service |
 | DNS group, authorised server owner | `gtm/server/virtual-servers` entry for the East service | Bind parent server and entry to the verified listener and approved destination. A borrowed server requires an explicit right to manage an entry or a verified existing entry |
 | DNS group, publication owner | `gtm/pool/a` and its member | Bind the server entry, monitor eligibility and availability policy. Preserve other owners' server entries |
 | DNS group, publication owner | `gtm/wideip/a` for `shop.example.com` | Publish only with proven delegation, answer pool and observed eligibility. Read back the served answer independently |
@@ -129,6 +131,6 @@ The SDK reports the operation result and any material outputs. It does not conve
 
 An engine that owns a tenant or application can own generated objects transitively. Block overlapping native edits even when their immediate object keys differ. Track declared input, realised configuration and served behaviour separately. Retain effect-specific inspection after cancellation, including when a device may have accepted work without returning a reply. See [external backends](../external-backends.md) and [execution timelines](../execution-timelines.md).
 
-## Suggested order for a future implementation review
+## Implementation order
 
-Use the [five implementation gates](review.md#implementation-gates) for the SDK and reference host together. Begin with scoped reads on a pair, then prove native effects and durable allocation, the four-tier transition, controlled concurrency at scale and native coexistence with a tenant engine. Run the [binding pilot](bindings.md#first-qualification-milestone) through this sequence. Broaden stock integrations only after the stable contracts have survived actual recovery tests. Publish the evidence per operation and language.
+Use the [task list](implementation/tasks.md) and [five implementation gates](review.md#implementation-gates) for the SDK and reference host together. Begin with scoped reads on a pair, then prove native effects and durable allocation, the four-tier transition, controlled concurrency at scale and native coexistence with a tenant engine. Run the [binding pilot](bindings.md#first-qualification-milestone) through this sequence. Broaden stock integrations only after the stable contracts have survived actual recovery tests. Publish the evidence per operation and language.

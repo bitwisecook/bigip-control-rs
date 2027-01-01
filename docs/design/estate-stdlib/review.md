@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Provider API](provider-api.md) · [Shop examples](shop.md)
 
+Apply [CARS](cars.md) to the SDK and the controller. Use the [ordered task list](implementation/tasks.md) to assign A01–A65. Run the [additional consistency and driver cases](implementation/conformance.md) alongside them. A local deployment uses the same checks with embedded delivery and needs no external controller.
+
 This is a proposed integration boundary for review with Control Offsite. It builds on the public [host API](../reconciliation.md), [execution protocol](../execution-contracts.md) and the existing shared-group handoff. It makes no claim that a particular private service already exports these methods.
 
 ## Ownership during one change
@@ -14,14 +16,14 @@ This is a proposed integration boundary for review with Control Offsite. It buil
 | Provider selection | Contracts, stock implementations, validation and explicit question batches | Configure instances, route workers, delegate scope or supply equivalent snapshots |
 | Dynamic changes | Compare supplied answers, identify affected dependencies, plan a bounded update | Watch or poll, debounce, recover feed gaps, select refresh intervals and initiate a request |
 | IDs and IPAM | Typed requests, proposals, evidence requirements and transition rules | Choose issuers, operate the durable service or embedded store and retain cross-source bindings |
-| Shared resources | Derive the target representation and verify the exact pin | Independent release owner, scheduling, consumer coordination and retirement |
+| Shared resources | Resolve, install or reuse the owner projection, verify the exact pin and block workload writes on a missing prerequisite | Supply owner rights and optional cross-job policy, scheduling and retirement decisions |
 | Onboarding | Resolve the portable baseline against an estate and qualify the resulting units | Admit physical targets, supply bootstrap evidence, schedule maintenance and invoke recovery |
 | Device operations | Check native scope, record the terminal deployment result and expose eligible successors with bound outputs | Decide whether and when to submit each successor |
 | Service rollout | Supply the exact configuration graph, target generations and deployment receipts | Decide probe requirements, traffic readiness, cross-controller capacity, sign-off and rollback |
 | Approval | Enforce authority and the exact operation scope | Choose human or automated policy and own its decisions and audit trail |
 | Continuing operations | Return expiry, pending inspections, affected scope and safe next actions | Schedule certificate renewal, lease renewal, membership refresh, drift checks and resumption |
 
-The customer can embed the existing reducer and journal, supply equivalent services, or consume a plan with an external executor. Choose one durable owner of each conflict domain. Never run two writers against overlapping claims with independent histories.
+The proposed SDK can provide the local reducer and journal. The customer can use that path, supply equivalent services, or consume a plan with an external executor. Choose one durable owner of each conflict domain. Never run two writers against overlapping claims with independent histories.
 
 ### What the daemon needs from a bounded invocation
 
@@ -42,7 +44,7 @@ Dependency = (authority, bindingRevision, selectedScope, selectorType,
               expiry?, requiredConsistency)
 ```
 
-A maintenance request can begin at a hand-managed binding without creating a workload. Resume names the committed checkpoint, including the original request and authority. Each invocation has exactly one subject. A maintenance request can begin at a hand-managed binding without creating a workload. Resume names the committed checkpoint, including the original request and authority. Each invocation has exactly one subject. An accepted result can be paged and persisted. Disclosing a dependency is subject to the same scope as the source. Keep a safe rescan scope when a predicate is opaque. A name selector for AWS must match an instance that did not exist in the previous answer. An index of old instance IDs alone is insufficient.
+A maintenance request can begin at a hand-managed binding without creating a workload. Resume names the committed checkpoint, including the original request and authority. Each invocation has exactly one subject. An accepted result can be paged and persisted. Disclosing a dependency is subject to the same scope as the source. Keep a safe rescan scope when a predicate is opaque. A name selector for AWS must match an instance that did not exist in the previous answer. An index of old instance IDs alone is insufficient.
 
 The [agent handover](maintenance.md) defines `advance`, wake conditions, agent-initiated repairs and the minimum evidence an agent receives even after settlement. An external host can use this contract with no standing SDK process.
 
@@ -109,7 +111,7 @@ Use these IDs as stable case names within the trial corpus. Each defines input c
 |---|---|---|
 | A01 | Bind three unchanged Shop revisions to all four estates | Match the [first nine combinations](shop.md#the-nine-expected-combinations) and [three routed cases](examples/four-tier.md#what-changes-by-workload), identities, scope and visibility |
 | A02 | Bind onboarding 7 to an HA pair and a standalone L7 target | Distinct attachments and group operations. Missing physical identity blocks even a matching IP |
-| A03 | Drop the WAF release on one T2 | No consumer writes the policy. Only verified targets count |
+| A03 | Drop the WAF release on one T2 | No workload configuration writes before every required shared projection is usable. Only an authorised owner can install the missing policy |
 | A04 | Compose a complete profile and a profile from fragments | Preserve borrowed data. Reject a disallowed cipher or unauthorised override with source paths |
 | A05 | Give two processes the last IP and lose the winner's reply | One exclusion, one winning allocation, inspection before further effects |
 | A06 | Restart and replan with zero capacity remaining | Lookup the committed allocation. Zero reserve calls |

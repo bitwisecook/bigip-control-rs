@@ -1,5 +1,7 @@
 # BIG-IP rearchitecture plan
 
+The [estate standard library implementation plan](design/estate-stdlib/implementation.md) tracks the proposed next design separately. Start with [CARS](design/estate-stdlib/cars.md) and the [ordered tasks and acceptance cases](design/estate-stdlib/implementation/tasks.md). No completion status below implies that this proposal has shipped.
+
 State on 2026-12-21. The [design](design/layers.md) is the specification, and [the order of the work](design/layers.md#order-of-the-work) gives the steps. Update this page when a step changes state. Use the [whiteboard](../WHITEBOARD.md) for active work and [launch prompts](../PROMPTS.md) for chunk assignments.
 
 **Checkpoint, 2026-12-21.** All assigned chunks were paused at their recorded revisions. On 2026-12-22 James released the wave 1 scopes listed on the whiteboard. Every other scope remains paused. Open acceptance items remain pending. Resume only after the owner directs it and the steward records the release on the [shared whiteboard](../WHITEBOARD.md).

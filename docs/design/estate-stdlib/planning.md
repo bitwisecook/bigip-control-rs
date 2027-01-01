@@ -4,6 +4,8 @@
 
 ## The caller's view
 
+The [one-call driver](implementation/driver.md) and incremental caller share this interface. The direct driver supplies the planning, execution and recovery loop in the SDK. No separate controller is required. [CARS](cars.md) determines the order of decisions and the evidence for final job success.
+
 **A successful deployment satisfies its outgoing deployment dependencies.** BIG-IP Control makes the next step eligible as soon as its required deployments have succeeded and the values it consumes are available. The caller decides when to run that step. A controller such as Control Offsite can wait for live traffic tests or other release conditions. A direct caller can proceed immediately.
 
 ```text
@@ -45,6 +47,8 @@ DeploymentReceipt = (planDigest, stepId, operationId, attemptId, authority,
 DeploymentOutcome = Succeeded(Changed | AlreadySatisfied)
                   | Pending | InDoubt | Failed
 DeploymentProgress = (checkpoint, completed, eligible, waitingFor, outstanding)
+JobSuccess = (runRef, desiredVersion, planDigest, acceptedBindingRefs,
+              consistencyReportRef, confirmedAt)
 ```
 
 | Result for a required producer | Effect on its consumer |
@@ -56,6 +60,8 @@ DeploymentProgress = (checkpoint, completed, eligible, waitingFor, outstanding)
 | Successful deployment but a required address or reference is missing | Preserve success. Request the missing material input. Never deploy a consumer with an invented value |
 
 **What counts as success.** Use the engine's terminal result for the whole declared unit. If a policy apply, save, ConfigSync or native readback is part of that unit, finish it. If it is a separate required step, keep its own dependency. An HTTP acknowledgement for a queued task is insufficient. A successful configuration deployment says nothing about the health of the resulting customer service. See the [adapter mapping](integration.md#deployment-outcomes).
+
+**Job success.** A unit receipt has a narrower scope than a job result. After the final deployment, conditionally verify the [complete consistency report](cars.md#evidence-contract) and current desired head. Missing standby evidence, an unproved negative assertion or incorrect T1 membership prevents overall success even if every submitted command returned success. A reconciliation state of `Settled` can also describe cancellation or a verified recovery. Only `Succeeded` certifies the requested configuration.
 
 **Eligibility.** For a consumer `C`, require a matching successful deployment for every required predecessor in the resolved set. Validate the output references needed to render `C`. An empty set is legitimate for a resolved root. An unresolved selector is never an empty set. Existing authorisation, ownership, generation and write-conflict checks apply when a step is submitted. The SDK requires no positive service-health token, external monitoring system or approval callback to mark a dependency satisfied.
 
@@ -177,7 +183,7 @@ Where a pair hosts both internal and public services, preserve their dependency 
 
 ### Enforce order at the first write
 
-Apply the deployment dependency to generated children, sync deltas and tenant replacement as well as direct writes. Split a batch that would install both sides of an unsatisfied deployment edge. Recheck the approved input versions and attempt authority at execution. If all deployment dependencies have succeeded the SDK exposes the step to its caller. The application cannot widen its grants by supplying a success string.
+[Build the shared prerequisite](implementation/compiler.md#construct-the-graph) over every required installed export of the selected workload. Until that join succeeds, allow no workload configuration, including private listeners. Owner preparation remains separately authorised. Apply the deployment dependency to generated children, sync deltas and tenant replacement as well as direct writes. Split a batch that would install both sides of an unsatisfied deployment edge. Recheck the approved input versions and attempt authority at execution. If all deployment dependencies have succeeded the SDK exposes the step to its caller. The application cannot widen its grants by supplying a success string.
 
 Control Offsite may impose a stricter release policy at this boundary. In that case the host rechecks its evidence and continuity claims before dispatch. If a host needs to control a traffic switch separately it requests a staged configuration and a distinct activation operation where the engine supports that split. If the configuration write itself exposes traffic, place the host hold **before that write**. Withholding DNS cannot protect a directly reachable or cached VIP.
 

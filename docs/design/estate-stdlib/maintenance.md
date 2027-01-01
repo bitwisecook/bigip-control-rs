@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Bounded planner](planning.md) · [Service continuity](continuity.md) · [Host tests](review.md)
 
+Use the [driver return contract](implementation/driver.md#return-contract) for the public job outcome. The reducer's `Settled` means the run ended. Recovering a previous revision is different from [satisfying the current desired configuration](cars.md#what-success-certifies).
+
 **A host can pause between successful deployments.** Persist the [SDK checkpoint and eligible work](planning.md#deployment-success-and-handover) before making a separate service decision. If the controller holds T1, the SDK still reports the completed T2 deployments. When the hold clears, the controller requests T1 against the saved checkpoint. A host restart must recover its holds before dispatching eligible work.
 
 An agent needs to know what must stay true after settlement, how to observe it, and which change it may request when a condition fails. A device can react between host invocations only through behaviours already configured and qualified. The SDK runs no monitoring, scheduling or repair loop.

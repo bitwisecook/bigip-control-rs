@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Planning](planning.md) · [Continuity](continuity.md) · [Execution protocol](../execution-contracts.md#public-ports)
 
+Apply [CARS](cars.md) to a local caller, scheduler and replacement worker identically. Seal the required configuration scope before admission. A higher placement score, recent timestamp or faster executor cannot relax a consistency obligation. Recheck the accepted head and generations before submission and at [job settlement](implementation/execution.md#reducer-and-executor-boundary).
+
 **Admission covers the exact configuration operation.** [Successful deployment](planning.md#deployment-success-and-handover) resolves the corresponding SDK dependency. A host may apply its own release checks before submitting an eligible operation. The host owns the rollout decision and its evidence. Service observations are only material SDK inputs when they actually select or change the configuration, target or operation.
 
 A customer can plug in a scoring function, an existing scheduler or a queue on which eligible workers pull offers. All three produce proposals. The SDK checks the selected resources and the consequences of using them. The host supplies the authoritative facts, grants and durable conditional transitions. A direct, single-process deployment takes the same path.

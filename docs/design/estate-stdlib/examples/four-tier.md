@@ -107,7 +107,7 @@ Keep distinct receipts for gateway reachability, per-pool membership and health,
 | Website and assets 2 | 4 | 8 | 0 | 2 | Both HTTP pools over T3. Redirect terminates on T2 |
 | AWS Shop 3 | 4 | 8 | 8 | 4 | TLS origin connections and all four private services over T3 |
 
-Count one configuration per synchronised group. In all cases there are 24 physical views, two unallocated T2 spares, eight static T3 members and two DNS writers. The 80 redirect has its own T2 handoff proof. A failed West path blocks a new global publication under the all-selected rule. Existing direct routes and cached clients still require independent protection.
+Count one configuration per synchronised group. In all cases there are 24 physical views, two unallocated T2 spares, eight static T3 members and two DNS writers. The 80 redirect has its own T2 handoff proof. A failed required West deployment blocks global publication. A failing West service probe can independently hold the controller’s dispatch. Existing direct routes and cached clients still require independent protection.
 
 ## Rehearse the transition
 

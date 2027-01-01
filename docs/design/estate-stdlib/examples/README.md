@@ -2,6 +2,8 @@
 
 [Design index](../README.md) · [Walkthrough and expected renders](../shop.md) · [Device views](device-views.md) · [Provider recipes](provider-recipes.md)
 
+Use the [shape oracle](../implementation/conformance.md#shape-oracle) for all twelve selections and the [pair trace](../implementation/driver.md#one-pair-from-an-empty-start) for a complete in-process deployment. Match the effective behaviour of every required member and relationship under [CARS](../cars.md).
+
 These are synthetic, reviewable inputs for `estate.design/draft-3`. Each `---` boundary starts another document. The same records could come from programs or independent stores. They are design fixtures. They carry no live authorisation.
 
 Start with [Store and Help](authoring.md) for a small pair. For Shop pick a row in the table below and a workload revision. All twelve combinations use this same authoring model. The only other files needed to understand the physical results are the [device views](device-views.md) and [four-tier details](four-tier.md).

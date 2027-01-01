@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Admission](admission.md) · [Shared projections](shared-releases.md) · [Four-tier rehearsal](examples/four-tier.md)
 
+[CARS](cars.md) also governs the controller. An SDK consistency report is one input to rollout. When a host requires a service floor it must preserve that floor across concurrent operations. A fast partial rollout cannot count as success. Record actual served revisions and the outstanding differences during a transition.
+
 **This chapter describes a controller such as Control Offsite.** Its service graph, health checks, shared capacity ledger, approval workflow and claim protocol are host responsibilities. BIG-IP Control supplies the deployment graph, configuration footprint, operation results and next eligible steps. A direct SDK caller needs no continuity service. A controller enforcing a continuity policy must control dispatch, including retries, at every affected boundary.
 
 A maintenance drain, deployment, pool reconciliation and certificate rotation can all reduce the same service's capacity. They may use different controllers, plans, device credentials and native object keys. Every controller must account for its possible impact against the **same current serving commitments** before the first step that could remove capacity.

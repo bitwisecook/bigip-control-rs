@@ -1,6 +1,10 @@
 # Estate standard library and portable definitions
 
-**Design for review · draft 3 · no implementation or release commitment**
+**Implementation specification · draft 3 inputs · design only**
+
+**[CARS](cars.md) governs BIG-IP Control and Control Offsite.** Consistency comes first. A successful job must demonstrate functionally equivalent configuration everywhere it is required, with explicit differences for role, site and member. Within that constraint and what the systems can actually support, honour the latest accepted intent. Recover through failures before optimising speed.
+
+[Start the implementation plan](implementation.md) · [Pick a bounded task](implementation/tasks.md) · [Test the results](implementation/conformance.md)
 
 A workload describes one running application. A native onboarding definition describes what a device or group must be able to do. A shared definition describes something other owners can use. **Each is portable. The estate gives each one its meaning on particular equipment.** The same planning interfaces apply to all three.
 
@@ -10,7 +14,7 @@ An operator should be able to answer five questions before allowing a change. Wh
 
 ## Design baseline
 
-**BIG-IP Control orders configuration deployments. The host decides when to release traffic.** A successful deployment satisfies its [dependency in the SDK](planning.md#deployment-success-and-handover). The SDK reports the eligible successors and their inputs. A simple caller can proceed. Control Offsite can wait for an application probe, a maintenance window, a capacity check or a human decision before asking for the same next step. A controller hold leaves the successful deployment intact.
+**BIG-IP Control can complete a deployment by itself.** On a pair, [one SDK call](implementation/driver.md#one-pair-from-an-empty-start) resolves the assignment, installs or reuses the required shared resources under their owners, deploys the workload and updates DNS. If any mandatory installation fails, no workload configuration is submitted. The same SDK lets a host control each dispatch. A successful deployment satisfies its [dependency in the SDK](planning.md#deployment-success-and-handover). The SDK reports the eligible successors and their inputs. A simple caller can proceed. Control Offsite can wait for an application probe, a maintenance window, a capacity check or a human decision before asking for the same next step. A controller hold leaves the successful deployment intact.
 
 Read the examples in two layers. Configuration, ownership, output binding and deployment results describe the SDK. Live service tests, approval workflows, coordinated traffic changes and ongoing recovery describe the [reference host](review.md#ownership-during-one-change).
 
@@ -22,7 +26,7 @@ Draft revisions describe a complete set of trial inputs. Rerun a changed trial f
 
 ## Decisions to test
 
-The proposed first milestone is a read-only, hand-managed pair. Agree on the planning, evidence and execution contracts before expanding the provider matrix. The [five implementation gates](review.md#implementation-gates) describe what would count as evidence. None is claimed complete here.
+The proposed first milestone is a read-only, hand-managed pair. Agree on the planning, evidence and execution contracts before expanding the provider matrix. The [ordered task list](implementation/tasks.md) assigns each acceptance scenario to an implementation and test boundary. The [five implementation gates](review.md#implementation-gates) describe what would count as evidence. None is claimed complete here.
 
 | Design decision | Worked test |
 |---|---|
@@ -40,7 +44,7 @@ For the reasoning behind these changes, compare the [original critique](critique
 
 ## Start here
 
-**Read [the provider API](provider-api.md) first.** A customer can replace one function or [write an entire provider from scratch in any binding](bindings.md). A stock implementation handles a common source. A recipe shows how to combine sources and policies. Neither a vendor SDK nor a particular enterprise's architecture defines the interface.
+**For implementation, begin with [CARS](cars.md) and the [implementation plan](implementation.md). For integration authoring, begin with [the provider API](provider-api.md).** A customer can replace one function or [write an entire provider from scratch in any binding](bindings.md). A stock implementation handles a common source. A recipe shows how to combine sources and policies. Neither a vendor SDK nor a particular enterprise's architecture defines the interface.
 
 | Review question | Detail |
 |---|---|
@@ -86,7 +90,7 @@ Every arrow across an authority boundary carries a typed request, a scoped answe
 
 **The caller owns time between invocations.** BIG-IP Control can answer a question, calculate a plan, run a bounded part of an admitted operation, verify it or tell the caller what it still needs. It installs no daemon, watcher, renewal schedule or refresh loop. An AWS instance change on Tuesday has no effect until the customer's daemon, Control Offsite or a person supplies new evidence and requests work. A timer or event subscription in a host remains that host's responsibility.
 
-**The first write follows deployment success.** Estate lookups resolve the actual producers. In the [Shop trace](shop.md#stage-trace), shared releases and private services feed T2. Successful T2 deployments make T1 eligible. Successful virtual server deployments make service DNS eligible. The [host may wait longer](shop.md#one-missing-proof). Withdrawal follows references in reverse.
+**The first write follows deployment success.** Estate lookups resolve the actual producers. In the [Shop trace](shop.md#stage-trace), shared releases and private services feed T2. Successful T2 deployments make T1 eligible. Successful virtual server deployments make service DNS eligible. The [host may wait longer](shop.md#one-missing-proof). Final job success requires the [configuration evidence](cars.md#evidence-contract) for every member and relationship, including verified reuse. Withdrawal follows references in reverse.
 
 ### The two-session test
 
@@ -111,7 +115,7 @@ Every arrow across an authority boundary carries a typed request, a scoped answe
 
 ## Fit with this repository
 
-This draft draws on the [intent API](../api/intent.md), [estate definition](../estate-definition.md), [application schema](../application-schema.md), [planning rules](../planning.md) and [execution contracts](../execution-contracts.md). It uses the existing meanings of [identity](../naming.md), [secrets](../secrets.md), [host operations](../reconciliation.md) and [common records](../api/README.md). Where this proposal changes a contract, the new design takes precedence for the trial. The [implementation checklist](../../plan.md) remains separate.
+This draft draws on the [intent API](../api/intent.md), [estate definition](../estate-definition.md), [application schema](../application-schema.md), [planning rules](../planning.md) and [execution contracts](../execution-contracts.md). It uses the existing meanings of [identity](../naming.md), [secrets](../secrets.md), [host operations](../reconciliation.md) and [common records](../api/README.md). Where this proposal changes a contract, the new design takes precedence for the trial. The [repository checklist](../../plan.md) tracks other SDK work. This proposal has its own [implementation sequence](implementation/tasks.md).
 
 | Current seam in this checkout | Proposed addition |
 |---|---|

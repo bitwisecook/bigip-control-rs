@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Input documents](examples/README.md) · [Managed configuration by device](examples/device-views.md) · [Control Offsite review](review.md)
 
+For the local SDK call, follow the [exact pair trace](implementation/driver.md#one-pair-from-an-empty-start). Compare a successful WAF installation with [P05](implementation/conformance.md#fault-definitions), where the WAF is refused. In both cases the HTTP owner retains its own successful work.
+
 **Read the examples in two layers.** [Successful deployments](planning.md#deployment-success-and-handover) release the SDK's configuration dependencies. A controller such as Control Offsite can apply the additional service tests described here before calling the SDK again. The same workload, estate and material outputs support either caller.
 
 The [three workload revisions](examples/workloads.yaml) describe the application at different levels of complexity. Each can be paired unchanged with the [pair, GTM and global estates](examples/estates.yaml) or the [routed four-tier estate](examples/four-tier.yaml). The following results are expected design outcomes with [synthetic observations](examples/observations.yaml). They are deliberately at the level of managed configuration and proof, independent of which qualified BIG-IP codec emits the change.
@@ -45,7 +47,7 @@ Count one listener per logical native destination on each configuration authorit
 1. Resolve `shop-pair@7` to `commerce/shop@1` and `pair@19`. Join `baseline-pair` to the [member snapshot](examples/placements.yaml). Verify platform baseline 7 on `east-edge-a` and `east-edge-b`. Select one LTM configuration authority. The active role, eligible writer and sync direction require separate evidence.
 2. Resolve the workload, web and website backend identities. Join `release-shop-waf-pair` and `release-http-pair`. On an empty pair the [deployment policy](examples/README.md#deployment-policy-for-the-shop-examples) adds two owner stages. Security applies the WAF. Network platform qualifies the vendor parent and creates the HTTP profile. Verify both releases on both peers. On a populated pair reuse each verified pin independently. Resolve the public slot. On initial creation the selected local allocator supplies `203.0.113.40`. Verify the pinned certificate and key handle and TLS settings.
 3. Build the concrete projection below. Include local native reference keys, desired owned fields, dependencies and observed before-images. Every existing object needs ownership or a declared borrowed relationship.
-4. Qualify, review and admit the change. Verify durable address rights before possible exposure. Prepare the monitor, pool and client TLS assets. Prove the website minimum. Register the pending shared attachments and stage the listener for restricted testing. Verify sync, saved state and the actual serving role.
+4. Qualify, review and admit the change. Verify durable address rights before possible exposure. Prepare the monitor, pool and client TLS assets. Verify the configured website minimum and register pending attachments before use. Verify required sync, persistence and peer configuration. A controller can request restricted staging and test the actual serving role.
 5. A successful virtual server deployment makes the external A record eligible. In the managed example, Control Offsite first probes the VIP with the correct SNI and Host, expected certificate, WAF enforcement and response. The controller can withhold the DNS change, then verify the answer and request by name after publication.
 
 | Concrete managed projection | Effective value |
@@ -58,7 +60,7 @@ Count one listener per logical native destination on each configuration authorit
 | Virtual `/Commerce/east-edge-svc-901-web` | `203.0.113.40:443` on public VLAN, HTTPS for `shop.example.com`, required profiles and WAF, default pool website |
 | Exposure | Only public A `shop.example.com → 203.0.113.40`. No GTM work |
 
-The writer's view shows one set of managed objects. The peer's view shows the same intended state, expected sync receipt and its own readback. A failover alone preserves the name and IP. A one-member sync failure blocks publication.
+The writer's view shows one set of managed objects. The peer's view shows the same intended state, expected sync receipt and its own readback. A failover alone preserves the name and IP. A one-member sync failure blocks publication and prevents a [successful pair result](cars.md#the-comparison-is-functional).
 
 ## 2. Add assets and move publication to GTM
 

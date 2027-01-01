@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Examples](examples/README.md) · [Operations](interfaces.md)
 
+Use [the compiler passes](implementation/compiler.md) for parsing, typed equality, composition, graph expansion and diagnostics. Each selected site or role difference must be attributable to an input rule. A pack cannot invent an exception to [CARS](cars.md).
+
 ## Four definitions and one assignment
 
 A definition answers what is required. An assignment says where and under which mandate to consider it. The estate resolves that mandate to inventory, policy, providers and configuration authorities. The same definition can have many independent assignments. A maintenance request can also start from an accepted binding without inventing a definition.

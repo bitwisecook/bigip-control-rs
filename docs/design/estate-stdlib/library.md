@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Customer interfaces](provider-api.md) · [Operation inventory](interfaces.md) · [Binding requirements](bindings.md)
 
+The [delivery batches](implementation/extensions.md#delivery-batches) give an implementation and failure test for each family. Begin with the [standalone pair](implementation/driver.md#one-pair-from-an-empty-start). A stock provider has exactly the same consistency and recovery obligations as customer code.
+
 **All entries are proposed.** “Stock” means an optional, installable Rust implementation usable through the supported bindings. Each language also lets a customer implement a provider from scratch, using the [public authoring contract](bindings.md) and editable native examples. A recipe combines those implementations. An extension example demonstrates a customer-specific mapping where there is no universal provider. Capability qualification is per operation, version, deployment mode and language.
 
 ## What to ship

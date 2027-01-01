@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Interfaces](interfaces.md) · [Onboarding](onboarding.md)
 
+Every device pack must supply a [functional comparison contract](cars.md#evidence-contract) alongside its projection, including the allowed target-specific differences and evidence for required native states. The SDK cannot certify a pack that can write a setting but cannot establish its required effect.
+
 **BIG-IP is the only initial device target.** External IPAM, inventory, DNS, registry and certificate operations are provider integrations. A firewall, router, switch, cloud route or fabric controller can already matter as a dependency. Its configuration is external evidence in the initial scope. No driver, write support or qualification for another device family is assumed.
 
 ## Where the boundary lies

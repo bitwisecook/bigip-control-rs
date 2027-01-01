@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Customer interfaces](provider-api.md) · [Provider catalogue](library.md)
 
+Each binding exposes the [direct and controlled drivers](implementation/driver.md), scoped reports and the [CARS consistency result](cars.md#evidence-contract). Qualify provider authoring with the [independent language tests](implementation/extensions.md#binding-delivery).
+
 ## An integration from scratch in any binding
 
 **A customer must be able to write a complete integration in any [binding language](../../../bindings/README.md).** They can start with an empty package, the installed binding and their choice of client. Their code can own authentication, selection, pagination, mapping, coverage, submission, inspection, renewal and retirement. This applies to every provider family, including IPAM, ID issuance, DNS, CA orders, key custody and secrets. A non-Rust author needs no custom Rust code, SDK fork, private wire knowledge, vendor-specific SDK feature or mandatory forwarding service.

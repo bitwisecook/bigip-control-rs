@@ -201,3 +201,7 @@ Use the existing `Problem` classes with stable namespaced codes. Include the ope
 | `estate.output.stale` | The producer or freshness predicate no longer qualifies | Requalify or preview a successor |
 | `estate.dependency.unverified` | A required installed projection lacks proof | Ask the owner for a verified projection |
 | `estate.contract.unsupported` | Missing method, schema or guarantee | Replace or qualify the provider, or narrow the request |
+| `estate.consistency.mismatch` | Observed behaviour differs from a required effective setting or relation | Identify target, expected and actual facet. Reconcile under current authority |
+| `estate.consistency.unproved` | Required coverage, member, freshness or comparison proof is missing | Refresh the exact scope or report the unsupported obligation |
+| `estate.intent.superseded` | A newer accepted desired head displaced this run | Inspect unsettled effects and replan against actual state |
+| `estate.dependency.failed` | An exact producer deployment definitively failed | Explain the producer, affected consumers and retained state. Never dispatch the consumer |

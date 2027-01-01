@@ -2,6 +2,8 @@
 
 [Design index](README.md) · [Portable onboarding definition](examples/onboarding.yaml) · [Estate roles](examples/estates.yaml) · [Baseline assignments](examples/assignment.yaml)
 
+Use the same [CARS evidence model](cars.md#the-comparison-is-functional) as application deployment. Compare common policy, per-member values and peer relationships independently. A completed verify-only assignment requires proof and sends no mutation. Follow [T16](implementation/tasks.md#pilot-3-all-workloads-and-four-estates) for the executable acceptance scope.
+
 **The unit of planning is an onboarding assignment plus an estate.** A template describes a required end state and its checks. Alone it cannot tell the planner which serial number to trust, what to put on a port, which address to acquire, who may save, or who else could be affected. A workload is similarly incomplete until placed.
 
 The platform team owns this independent root. An application can require a baseline or verified capability. It cannot change a licence, install a package or join a device group by adding a listener. The host can present both plans together with separate grants, order and approvals.
