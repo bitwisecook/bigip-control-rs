@@ -1,11 +1,21 @@
 api: estate.design/draft-3
 kind: estate
 id: four-tier
-revision: "1"
+revision: "2"
 owner: network-platform
 imports:
   common: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "2"}, export: delivery, as: value}
 spec:
+  dependencies:
+    policy: {import: delivery}
+    resolve: std/path-dependencies@1
+    checks: std/service-checks@1
+    lookups:
+      domains: {via: device-inventory, read: inventory.edges, relation: release-group, from: selected-sites, cardinality: exactly-one-per-site}
+      adjacencies: {via: device-inventory, read: inventory.edges, relation: ingress-adjacency, from: selected-sites, cardinality: all-ingress-members}
+      gateways: {via: device-inventory, read: inventory.edges, relation: gateway-order, from: selected-transit-users, cardinality: ordered-pair}
+    join: {edge: handoff, scope: by-relation, groupBy: domains}
   policy:
     selectSections: {from: {import: common}, keys: [scope, providers, purposes, access, platforms, naming, tls, dns, limits, evidence, release]}
     traffic:

@@ -73,6 +73,8 @@ F5 documents [routes through a gateway pool](https://docs.f5.com/cli/tmsh-refere
 
 ## Deployment order
 
+The [estate rules](four-tier.yaml) select the lookup functions and the [site observations](four-tier-snapshot.yaml) supply gateway order, ingress adjacency and release group membership. The two sites share `public-ring` in this example. See [the same estate with different observations](README.md#same-estate-different-lookup) for two independent groups and an incomplete answer.
+
 Read the path diagram from client to origin for traffic. Work from origin to client for deployment. Prove the existing T3 gateways and return behaviour from qualified test paths. Prepare missing shared releases and the required private services. Verify each T2 handoff from the ingress attachment before writing anything for Shop on T1. Prove the actual routed round trip through each new T1 VIP before touching Shop on T0. Verify public answers last. The [eight-proof example](../shop.md#one-missing-proof) shows how a missing or expired result stops the release. Neither the observation of a T3 pair nor a successful config sync substitutes for serving evidence.
 
 ## Prove both directions

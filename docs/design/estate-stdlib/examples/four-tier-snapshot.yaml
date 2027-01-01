@@ -1,4 +1,4 @@
-snapshot: routed-inventory@23
+snapshot: routed-inventory@24
 scope: {tenant: commerce, environment: production, domain: example}
 sourceFacts:
   base: shop-inventory@17
@@ -58,6 +58,7 @@ sites:
       east-amber: {owner: external-platform-owner, epoch: 4, currentOwner: east-amber-a, webGateway: 10.42.20.51, privateGateway: 10.42.22.51, snat: 10.42.7.81}
       east-blue: {owner: external-platform-owner, epoch: 7, currentOwner: east-blue-b, webGateway: 10.42.20.52, privateGateway: 10.42.22.52, snat: 10.42.7.82}
     gatewayOrder: {east-l7-1: [east-amber, east-blue], east-l7-2: [east-blue, east-amber], east-l7-3: [east-amber, east-blue], east-services: [east-blue, east-amber]}
+    releaseGroup: public-ring
     ingressAdjacencies: [east-edge-a, east-edge-b]
   west:
     publicVip: 198.51.100.40
@@ -98,15 +99,16 @@ sites:
       west-amber: {owner: external-platform-owner, epoch: 4, currentOwner: west-amber-a, webGateway: 10.43.20.51, privateGateway: 10.43.22.51, snat: 10.43.7.81}
       west-blue: {owner: external-platform-owner, epoch: 7, currentOwner: west-blue-b, webGateway: 10.43.20.52, privateGateway: 10.43.22.52, snat: 10.43.7.82}
     gatewayOrder: {west-l7-1: [west-amber, west-blue], west-l7-2: [west-blue, west-amber], west-l7-3: [west-amber, west-blue], west-services: [west-blue, west-amber]}
+    releaseGroup: public-ring
     ingressAdjacencies: [west-edge-a, west-edge-b]
 ---
-claimSet: routed-shop-claims@6
+claimSet: routed-shop-claims@7
 assignment: shop-four-tier
-assignmentRevision: "3"
+assignmentRevision: "6"
 scope: {tenant: commerce, environment: production, domain: example}
-inventory: routed-inventory@23
+inventory: routed-inventory@24
 policy: prior-then-spread@1
-selectionEpoch: 6
+selectionEpoch: 7
 exampleOnly: true
 placements:
   east: {web: [east-l7-1, east-l7-2], sealed: true, spare: east-l7-3, ingress: east-edge, private: east-services, dns: east-dns}

@@ -158,6 +158,11 @@ Use these IDs as stable case names within the trial corpus. Each defines input c
 | A54 | Sync a pair, return the wrong site on a VIP probe and repeat with a failed asset route or redirect | Zero external A or GTM writes for this service. Test the correct hostname at the VIP. Publish and verify the exact set only after every required path passes |
 | A55 | Prepare an ACME TXT challenge. Fail the private Redis VIP check while the other private listeners work | No cache record or dependent public deployment. The validation grant permits only its scoped challenge. Passing private services cannot appear in public DNS |
 | A56 | Withdraw a published VIP with cached clients, an uncertain DNS writer and a retained shared dependency | Inspect the writer, protect cached and direct callers, drain outside in. No premature inner removal or shared retirement |
+| A57 | Rename tier labels, reorder inventory pages and resolve the same relationships through a customer reader | Equivalent dependencies, membership and proof obligations, with source attribution. No order inferred from names, enumeration or numeric tiers |
+| A58 | Supply the [shared, independent and incomplete group answers](examples/README.md#same-estate-different-lookup) to unchanged estate and workload pins | Only the complete independent grouping allows the East ingress stage at four of four. West and public DNS remain held. Pool membership stays local |
+| A59 | Change a lookup after approval, keeping the same endpoint IP but changing its ingress adjacency, group or issuer | Invalidate affected permits and require a successor decision. Retain the prior graph for recovery and explain the changed source |
+| A60 | Have a custom rule omit a required edge, create a readiness cycle or request an unauthorised lookup | Reject the proposal with field paths and reasons. A hidden dependency cannot be removed by a rule or fulfilled by a direct fallback |
+| A61 | Resolve [direct and layered paths](library.md#selecting-the-path-and-its-checks-by-lookup) for one service. Then omit the probe profile or change its version | Only the layered path requests handoff evidence before ingress. Both require the correct VIP probe before DNS. Missing profiles hold. Material profile changes require a new decision |
 
 ## Implementation gates
 

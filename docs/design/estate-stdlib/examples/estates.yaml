@@ -1,11 +1,16 @@
 api: estate.design/draft-3
 kind: estate
 id: pair
-revision: "17"
+revision: "18"
 owner: network-platform
 imports:
   defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "2"}, export: delivery, as: value}
 spec:
+  dependencies:
+    policy: {import: delivery}
+    resolve: std/path-dependencies@1
+    checks: std/service-checks@1
   policy: {import: defaults}
   inventory:
     source: siteDefaults
@@ -37,11 +42,16 @@ spec:
 api: estate.design/draft-3
 kind: estate
 id: gtm
-revision: "17"
+revision: "18"
 owner: network-platform
 imports:
   defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "2"}, export: delivery, as: value}
 spec:
+  dependencies:
+    policy: {import: delivery}
+    resolve: std/path-dependencies@1
+    checks: std/service-checks@1
   policy: {import: defaults}
   inventory:
     source: inventory
@@ -83,11 +93,17 @@ spec:
 api: estate.design/draft-3
 kind: estate
 id: global
-revision: "17"
+revision: "18"
 owner: network-platform
 imports:
   defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "2"}, export: delivery, as: value}
 spec:
+  dependencies:
+    policy: {import: delivery}
+    resolve: std/path-dependencies@1
+    checks: std/service-checks@1
+    join: {edge: handoff, scope: all-selected}
   policy: {import: defaults}
   inventory:
     source: inventory

@@ -65,6 +65,48 @@ A full render includes effective managed fields and references for every generat
 
 For a synchronised HA group, show one writer, the common desired projection on both members, any local baseline changes, explicit sync if required, and separate peer, persistence and serving evidence. For independent peers show separate before-images, changes and recovery. Confirm actual delivery per scope. GTM configuration sharing is its own authority decision. Failover state does not establish configuration convergence.
 
+## Resolve dependencies from the estate
+
+**The invariant is that a consumer must wait for its producers. The estate and the resolved facts tell us which producers those are.** The planner has no built-in sequence for web, T2, T1 or DNS. It can explain every wait by following the consumer back to an application requirement, estate rule, observed relationship or device constraint.
+
+### From a request to an executable graph
+
+1. **Find the permitted paths.** Resolve the root, active services, imported exports and [estate dependency rules](definitions.md#estate-dependency-rules). Map each listener to its exposure and the selected publication view. Expand actual caller relationships, redirect targets and generated requirements. A path lists traffic direction. A consumer depends on the next service it uses. DNS answers, address advertisements, policy attachments and reverse traffic require their own semantics. Reversing an array of devices would miss these edges.
+2. **Ask for the facts.** Request typed reads by purpose. Examples include the site of a device, selected HA members, the source of a handoff, the owner of the DNS view, the route to an origin and the exact installed WAF projection. Use the same interfaces for literals, a pinned snapshot and a live response supplied by the host. Distinguish relationship evidence from evidence that the related service is working.
+3. **Resolve and place together.** Start with symbolic role requirements. Evaluate the rule over eligible candidates. A proposed placement supplies the keys for more specific reads. Expand newly discovered prerequisites, charge their capacity and validate the resulting paths before sealing. Bound questions, expansions and attempts. Return a continuation for missing facts. If no eligible route can meet the requirements, explain the failed edge.
+4. **Build concrete edges.** Identify a producer by assignment, component, service, authority, incarnation and relevant dimensions. One member can implement several separate services. A sync pair shares a write while retaining two member checks. An external hop can contribute a required observation with no writer at all. Coalesce only identical operations. Preserve every consumer and its proof conditions.
+5. **Resolve the checks and joins.** Add mandatory workload, owner, pack and continuity requirements to the proposed predicates. Seal the expected members from the authorised selection before checking results. A lookup can define an additional release group. That group determines who waits together. Pool membership still comes from the independently scoped endpoint join. A shared barrier across two sites never creates a cross-site member.
+6. **Validate and order.** Independently account for every reference, exposure, route, shared object and effect, including hidden effects such as sync. Reject a missing edge or an unresolvable cycle. Return a cycle trace with the input paths. Split installation, restricted probe, attachment and public verification into separate operations where that breaks the cycle legitimately. Run independent ready branches concurrently within the claims and execution limits.
+7. **Pin and explain.** Persist the rule pins, question and result references, lookup population and coverage, selected membership, predicates, graph digest and decision reasons. Replaying the same inputs produces the same graph regardless of response order. An operator can ask why a write is held and which source would unblock it.
+
+The [site-directory example](library.md#selecting-the-path-and-its-checks-by-lookup) shows how a lookup can choose the path itself and a second lookup can choose its test profile. The [group comparison](examples/README.md#same-estate-different-lookup) keeps the paths unchanged and varies only which authorities must wait for one another.
+
+### How the planner learns more
+
+The graph may contain a declared but unresolved set of producers. Keep that branch closed until its lookup is complete. A pure rule returns typed questions to the host and resumes with the recorded answers. When a producer supplies a late address or identifier, a later lookup may use that typed output as its key. An already known consumer can be displayed conditionally during discovery.
+
+For example, the selected web units disclose their front-end attachment IDs. Resolve those attachments against the inventory and the site's permitted ingress relationship. If they confirm the exact addresses, attachment generations and paths already in the candidate, current serving evidence can satisfy the gate. If they reveal a different authority, extra hop, group, attachment or member, stop affected work. Retain the completed stages, recompute the affected dependency closure and require an exact successor decision. A new graph cannot be patched into an approved run.
+
+Detect changes to the selector's population as well as changes to returned rows. A new relationship can invalidate an earlier claim of uniqueness. Incomplete pages, stale facts, ambiguous owners and conflicting sources leave the affected edge unresolved. A verified empty result may omit a branch only when an explicit rule permits it and no mandatory obligation remains. Never fall back to direct service after a gateway lookup fails.
+
+Derive withdrawal from the accepted bindings, actual reverse consumers and current evidence. A route or member that vanished from today's lookup may still be carrying traffic from yesterday's deployment. Protect it until the responsible owner proves withdrawal and drain.
+
+### Explain a held write
+
+For the [routed example](examples/README.md#same-estate-different-lookup), the following is a shortened explanation for the first East ingress write. The full record retains every pin and proof reference.
+
+```text
+consumer    east-edge / HTTPS pool / first write
+path        public → ingress → web → egress → origins
+selection   routed-shop-claims@7 / east / web → east-l7-1, east-l7-2
+pool join   east, HTTPS, 443 → 10.42.8.21, 10.42.8.22
+barrier     handoff / by-relation / domains → public-ring
+source      routed-inventory@24 / east and west / releaseGroup
+expected    2 sites × 2 selected web units × 2 ports = 8
+missing     west-l7-2 / 443 / served certificate
+decision    Blocked by the wrong leaf. No East ingress permit.
+```
+
 ## Inside-out deployment
 
 **Prove the service behind each layer before the first write to the layer that consumes it.** A planner can render every known target for review. A worker cannot install even a disabled T1 pool, monitor or virtual server for this release while a required T2 is unproved. Service DNS waits for a verified virtual server and a successful request through it. This rule applies equally to an initial deployment, a new destination on a live service and a replacement path.
@@ -176,7 +218,7 @@ port:
   from: verify-t2
   type: VerifiedEndpointSet
   subject: svc-901
-  membership: {selection: shop-web-42, epoch: 6, site: east, sealed: true}
+  membership: {selection: shop-web-42, epoch: 7, site: east, sealed: true}
   require: [current-attachment, exact-listener, served-identity, enforcement, path-from-ingress]
 outputs:
   - {slot: 1, target: east-l7-1, site: east, space: east-default, address: 10.42.8.21, port: 443, transport: tcp, evidence: proof-a}

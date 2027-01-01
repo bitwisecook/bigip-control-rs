@@ -43,6 +43,33 @@ Typical selector payloads follow. Account, view or cluster fields can be fixed i
 
 A reader returns observations. A policy function turns the observations into admissible candidates. A verifier establishes readiness for a particular path. These responsibilities remain separate even when one client can supply all three.
 
+## Dependency resolution
+
+These are proposed record shapes shared by all bindings. Use the existing [reading and rule envelopes](provider-api.md#four-shapes-for-an-author). A relationship may originate in a literal estate document, an inventory edge or a custom service.
+
+```text
+DependencyLookup = (via, operation, relation, from, cardinality,
+                    scope, projection, snapshot?, cursor?)
+RelationshipSet = (subjects, relations: [Relation], nextCursor?)
+DependencyInput = (root, estateSlice, demands, allowedPaths, placements,
+                   readings, priorBindings, acceptedOutputs, budget)
+Subject = (assignment, component, service, authority, incarnation,
+           site?, attachment?, view?, transport?, port?)
+DependencyEdge = (producer: Subject, output, consumer: Subject,
+                  beforeEffect, kind, joinKeys, origins)
+GateGroup = (edgeKind, scope, groupKey, expectedSubjects, selectionPin,
+             relationshipRefs, coverage)
+DependencyProposal = (selectedPaths, requiredSubjects, edges, groups, reasons)
+CheckInput = (edge, deliveryPolicy, targetFacts, path, requiredFacets,
+              constraints, permittedEvidenceSources)
+CheckProposal = (outputs: [OutputSpec], vantage, membership, predicates,
+                 requiredSourceCapabilities, reasons)
+```
+
+In the authoring form, the name of the lookup is its key and `read` names the operation. Derive scope, projection and snapshot from the current planning question. Resolve each `from` selector to exact subject identities. Check expected cardinality **per subject**, including the subjects absent from the returned rows. Preserve explicit order for ranked alternatives. Canonicalise sets by typed identity. Carry coverage, source revision and expiry in `Reading<RelationshipSet>`.
+
+The rule may request more declared inputs through the decision envelope. Only fully bound subjects enter an executable stage. Validate the output schema against the consumer field or predicate. A group can require several producers without providing a field value. Compile the accepted result into [readiness gates and output references](planning.md#enforce-order-at-the-first-write). Include origins for each derived edge, including the field path, rule, lookup answer and applicable device constraint.
+
 ## Identity and resource allocation
 
 ```text

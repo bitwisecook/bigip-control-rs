@@ -22,6 +22,7 @@ The proposed first milestone is a read-only, hand-managed pair. Agree on the pla
 
 | Design decision | Worked test |
 |---|---|
+| [Resolve the dependency graph from estate inputs](planning.md#resolve-dependencies-from-the-estate) | Change [one inventory relationship](examples/README.md#same-estate-different-lookup) without changing the workload or estate. Explain why East can now install ingress while DNS still waits |
 | [Deploy from the inside out](planning.md#inside-out-deployment) | Install a missing [shared dependency](shared-releases.md#on-demand-installation) with Shop. Withhold one T2 proof and observe zero T1 writes. Withhold the VIP probe and observe zero service DNS writes |
 | [Replace placement and delivery independently](admission.md) | A new broker can deliver the same work to another permitted agent. A different target requires a new placement decision |
 | [Share continuity accounting across controllers](continuity.md) | Maintenance and pool replacement affect different native keys but cannot both remove the last spare path |
@@ -81,7 +82,7 @@ Every arrow across an authority boundary carries a typed request, a scoped answe
 
 **The caller owns time between invocations.** BIG-IP Control can answer a question, calculate a plan, run a bounded part of an admitted operation, verify it or tell the caller what it still needs. It installs no daemon, watcher, renewal schedule or refresh loop. An AWS instance change on Tuesday has no effect until the customer's daemon, Control Offsite or a person supplies new evidence and requests work. A timer or event subscription in a host remains that host's responsibility.
 
-**The first write follows proof.** Render the complete proposal where possible. Execute from providers towards their consumers. In the [Shop trace](shop.md#stage-trace), shared releases and internal application paths support T2. Verified T2 service unlocks T1. A working public virtual server unlocks DNS. Withdrawal runs from the outside in.
+**The first write follows proof.** The estate chooses [dependency rules and lookups](definitions.md#estate-dependency-rules). Resolve the actual paths, consumers, required proofs and release groups. Render the complete proposal where possible. Execute from providers towards their consumers. In the [Shop trace](shop.md#stage-trace), shared releases and internal application paths support T2. Verified T2 service unlocks T1. A working public virtual server unlocks DNS. Withdrawal runs from the outside in.
 
 ### The two-session test
 

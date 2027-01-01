@@ -75,3 +75,31 @@ spec:
     release: {unknown: hold, empty: hold, rollbackSeconds: 3600, approval: exact, eligibleSites: all-selected}
 exports:
   policy: {type: EstatePolicy, from: content, scope: assignment, consumers: [network-platform]}
+---
+api: estate.design/draft-3
+kind: shared
+id: platform/service-delivery
+revision: "2"
+owner: network-platform
+spec:
+  form: value
+  content:
+    sharedResources:
+      defaults: {deployment: preinstalled, retention: retain}
+      rules:
+        - match: {form: installed, ownerMandate: platform/release@1}
+          deployment: on-demand
+          retention: retain
+    readiness:
+      beforeFirstWrite: all-required-predecessors
+      serviceDns: verified-destinations-in-view
+      onIncomplete: hold
+      checks:
+        installed: [effective-content, owner-epoch, release-obligations]
+        externalHop: [permitted-forward-path, return-path, required-scenarios]
+        endpoint: [selected-identity, required-health, reachable-from-consumer]
+        handoff: [serving-frontend, intended-source, service-behaviour, return-path]
+        virtual: [delivery, effective-policy, service-behaviour, return-path]
+        publication: [authority, destination-set, resolver-view, request-by-name]
+exports:
+  delivery: {type: DeliveryPolicy, from: content, scope: assignment, consumers: [network-platform]}

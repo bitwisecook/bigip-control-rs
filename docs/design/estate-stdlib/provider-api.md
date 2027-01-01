@@ -75,6 +75,8 @@ The right column lists the smallest useful operation set for the stated use. Opt
 |---|---|---|
 | An already known value | `Supplied<T>` | A typed record with evidence, no callback |
 | Site or device facts | `InventorySource<Item>` | `query(scope, selector, projection, cursor) → Page<Item>` against an identified snapshot. Supply `snapshot` when the caller has none |
+| Site groups, ingress relationships or routing dependencies | `Read<DependencyLookup, RelationshipSet>` | Read a scoped [relationship set](records.md#dependency-resolution) from the customer's authority when existing inventory edges are insufficient |
+| Deployment order and required checks | `Rule<DependencyInput, DependencyProposal>` and `Rule<CheckInput, CheckProposal>` | Replace either [estate rule](definitions.md#estate-dependency-rules) independently. Return edges, expected subjects or proof requirements. Only the planner can release an operation |
 | A captured inventory | [`InventorySource<Item>`](inventory.md) | Same query contract with origin, time and coverage. Add `get` for direct lookup. Expose publication only to an authorised producer |
 | Vendor-provided objects | [`VendorSource`](vendor-catalogue.md) | `coverage(scope, kinds, facets)` and `get(key, bundle)` for exact lookup. Add `list` and `describe` for discovery. Pure functions compare observed objects and explain inherited fields |
 | A workload, shared or estate document | `DefinitionSource<K>` | `fetch(key, revision) → Definition<K>` with immutable content identity |

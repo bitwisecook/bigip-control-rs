@@ -15,11 +15,11 @@ authorities:
     syncGroup: /Common/east-edge-sync
     trafficGroup: /Common/traffic-group-1
 ---
-claimSet: shop-pair-claims@6
+claimSet: shop-pair-claims@7
 assignment: shop-pair
-assignmentRevision: "3"
+assignmentRevision: "6"
 inventory: pair-inventory@17
-selectionEpoch: 6
+selectionEpoch: 7
 exampleOnly: true
 placements:
   east: {sealed: true, private: east-edge, web: [east-edge]}
@@ -52,11 +52,11 @@ authorities:
     trafficGroup: /Common/traffic-group-1
   dns-east: {members: [dns-east], writer: dns-east, epoch: 7, trafficOwner: dns-east}
 ---
-claimSet: shop-gtm-claims@6
+claimSet: shop-gtm-claims@7
 assignment: shop-gtm
-assignmentRevision: "3"
+assignmentRevision: "6"
 inventory: gtm-inventory@17
-selectionEpoch: 6
+selectionEpoch: 7
 exampleOnly: true
 placements:
   east: {sealed: true, private: east-services, dns: dns-east, web: [east-edge]}
@@ -120,11 +120,11 @@ verifiedPools:
   east: {owner: network-platform, sources: [10.42.8.61, 10.42.8.62], attachment: handoff, trafficGroup: /Common/traffic-group-1}
   west: {owner: network-platform, sources: [10.43.8.61, 10.43.8.62], attachment: handoff, trafficGroup: /Common/traffic-group-1}
 ---
-claimSet: shop-global-claims@6
+claimSet: shop-global-claims@7
 assignment: shop-global
-assignmentRevision: "3"
+assignmentRevision: "6"
 inventory: global-inventory@17
-selectionEpoch: 6
+selectionEpoch: 7
 exampleOnly: true
 placements:
   east: {sealed: true, private: east-services, dns: dns-east, web: [east-l7-1, east-l7-2], ingress: east-ingress}

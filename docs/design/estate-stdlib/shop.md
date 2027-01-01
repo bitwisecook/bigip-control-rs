@@ -40,7 +40,7 @@ Count one listener per logical native destination on each configuration authorit
 
 ## 1. Website on one HA pair
 
-1. Resolve `shop-pair@1` to `commerce/shop@1` and `pair@17`. Join `baseline-pair` to the [member snapshot](examples/placements.yaml). Verify platform baseline 7 on `east-edge-a` and `east-edge-b`. Select one LTM configuration authority. The active role, eligible writer and sync direction require separate evidence.
+1. Resolve `shop-pair@4` to `commerce/shop@1` and `pair@18`. Join `baseline-pair` to the [member snapshot](examples/placements.yaml). Verify platform baseline 7 on `east-edge-a` and `east-edge-b`. Select one LTM configuration authority. The active role, eligible writer and sync direction require separate evidence.
 2. Resolve the workload, web and website backend identities. Join `release-shop-waf-pair` and `release-http-pair`. On an empty pair the [deployment policy](examples/README.md#deployment-policy-for-the-shop-examples) adds two owner stages. Security applies the WAF. Network platform qualifies the vendor parent and creates the HTTP profile. Verify both releases on both peers. On a populated pair reuse each verified pin independently. Resolve the public slot. On initial creation the selected local allocator supplies `203.0.113.40`. Verify the pinned certificate and key handle and TLS settings.
 3. Build the concrete projection below. Include local native reference keys, desired owned fields, dependencies and observed before-images. Every existing object needs ownership or a declared borrowed relationship.
 4. Qualify, review and admit the change. Verify durable address rights before possible exposure. Prepare the monitor, pool and client TLS assets. Prove the website minimum. Register the pending shared attachments and stage the listener for restricted testing. Verify sync, saved state and the actual serving role.
@@ -94,7 +94,7 @@ The private tier here hosts internal application services. A different [four-lay
 
 ### Resolved pool and certificate inputs
 
-The `origins` requirement names `application-origins`. `shop-global@3` selects `ec2`. The services mandate maps `commerce` and `shop-web` to `Application=shop` and `Component=web`. At East, EC2 membership uses the configured account, VPC, region, running state and application/component tags. Website yields `10.42.1.21:8443` and `.22:8443`, with both required ready. Assets yields `10.42.2.31:8443` and `.32:8443`, with at least one ready. T2 uses authenticated upstream TLS for the named backend and the verified trust bundle. West substitutes its `10.43` networks. A complete membership read is still subject to health and reachability tests.
+The `origins` requirement names `application-origins`. `shop-global@6` selects `ec2`. The services mandate maps `commerce` and `shop-web` to `Application=shop` and `Component=web`. At East, EC2 membership uses the configured account, VPC, region, running state and application/component tags. Website yields `10.42.1.21:8443` and `.22:8443`, with both required ready. Assets yields `10.42.2.31:8443` and `.32:8443`, with at least one ready. T2 uses authenticated upstream TLS for the named backend and the verified trust bundle. West substitutes its `10.43` networks. A complete membership read is still subject to health and reachability tests.
 
 The workload asks for a public server identity. The services mandate selects the issuer, custody scope and exact permitted TXT change. The certificate workflow obtains a pinned Let's Encrypt certificate for `shop.example.com` through the separate validation-zone grant. Assume an approved shared key custody domain for these T2 members and one issued version for this example. Each placement proves installation and the correct served leaf. An estate prohibiting key sharing must resolve separate key and issuance slots before preview. The previous working leaf remains protected during transition.
 
@@ -109,7 +109,7 @@ Each private name resolves to the same site-local private VIP in its own DNS vie
 
 ### Stage trace
 
-Use the [inside-out rule](planning.md#inside-out-deployment) for both global variants. This is the order of effects. The rendered device views can all be reviewed in advance.
+Use the [inside-out rule](planning.md#inside-out-deployment) for both global variants. This is one valid execution order for the [supplied facts](examples/README.md#same-estate-different-lookup). Each row waits only for its actual predecessors and declared barriers. Independent branches can run together. The rendered device views can all be reviewed in advance.
 
 | Stage | Required before starting | Proof that releases the next work |
 |---|---|---|
@@ -126,7 +126,7 @@ For Shop 3, initial deployment requires proof of all four declared internal serv
 
 ### One missing proof
 
-In the four-tier estate the selected T2s are East 1 and 2, West 1 and 2. Shop 3 requires **eight distinct endpoint proofs**. Both public addresses and all pool members are already known.
+In the four-tier estate the selected T2s are East 1 and 2, West 1 and 2. Both sites resolve to the same release group in `routed-inventory@24`. Shop 3 requires **eight distinct endpoint proofs**. Both public addresses and all pool members are already known. A [different grouping](examples/README.md#same-estate-different-lookup) changes who waits together.
 
 | Observation | First permitted action | Still withheld |
 |---|---|---|

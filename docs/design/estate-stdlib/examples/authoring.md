@@ -42,9 +42,9 @@ Report every implied operation in the preview, including its scope, owner and fa
 
 ## Shop binding decisions
 
-For a concrete example find `shop-global` at revision 3 in [the assignment set](assignment.yaml). Resolve `global@17`, `commerce/shop@3` and the two [Shop mandates](mandates.yaml). Use `baseline-global` for member readiness. Resolve `release-shop-waf-global`, `release-http-global`, `release-request-id-global` and `release-origin-trust-global` once per selected web authority. The installed definitions specify capabilities, never the number or identity of placements.
+For a concrete example find `shop-global` at revision 6 in [the assignment set](assignment.yaml). Resolve `global@18`, `commerce/shop@3` and the two [Shop mandates](mandates.yaml). Use `baseline-global` for member readiness. Resolve `release-shop-waf-global`, `release-http-global`, `release-request-id-global` and `release-origin-trust-global` once per selected web authority. The installed definitions specify capabilities, never the number or identity of placements.
 
-Read `global-inventory@17` and the separately identified `shop-global-claims@6` in [placements](placements.yaml). Join each selected authority to its members and check the estate role's writer rule against current evidence. A failed joining condition names both records and the stale or missing key. If a replacement member changes only the population, all of the above definitions and assignments retain their revisions. If a provider binding changes, check its authority and any existing effects before making another request.
+Read `global-inventory@17` and the separately identified `shop-global-claims@7` in [placements](placements.yaml). Join each selected authority to its members and check the estate role's writer rule against current evidence. A failed joining condition names both records and the stale or missing key. If a replacement member changes only the population, all of the above definitions and assignments retain their revisions. If a provider binding changes, check its authority and any existing effects before making another request.
 
 | Design choice | Effective contract |
 |---|---|

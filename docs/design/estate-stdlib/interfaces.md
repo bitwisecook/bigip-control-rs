@@ -96,6 +96,9 @@ These are contract families. A user implements the subset they advertise. The co
 |---|---|---|
 | R | `source.fetch / list` | Intent key and revision, or scoped cursor → record, tombstone or page with provenance |
 | R | `inventory.snapshot / query / edges` | Scope and freshness, then predicate and projection or bounded traversal → snapshot, typed items and relationships |
+| R | `dependencies.lookup` | [DependencyLookup](records.md#dependency-resolution) → scoped relationship page. Optional customer reader for a relationship that an existing inventory operation cannot supply |
+| P | `dependencies.resolve` | Effective demands, permitted paths, placement and recorded answers → dependency proposal, further typed questions or refusal |
+| P | `dependencies.checks` | Edge, scoped facts and required guarantees → verification proposal, further typed questions or refusal. The planner enforces the minimum obligations |
 | R | `inventory.affected / changes_since` | Previous snapshot and changed identities or predicate domains → affected assignments, deltas or gap |
 | R | `inventory.get / coverage` | Exact qualified object key or bounded domain, snapshot and facets → row, evidence of absence or explicit gap. See [inventory contracts](inventory.md) |
 | R | `views.start / page / resolve_link / resume` | [Authorised view](inventory.md#scoped-views-and-links), purpose, pin and cursor → scoped rows, evidence and replay position or invalidation. The host owns live subscriptions |

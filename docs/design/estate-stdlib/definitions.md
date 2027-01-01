@@ -209,6 +209,7 @@ The following sections describe information used when binding an estate. Publish
 | Network | Spaces, route domains, VLANs, ports, interfaces, prefixes, routes, translations, advertisements, DNS delegations and views. Map each provider's address scope explicitly. |
 | Authorities | Configuration sharing by domain and folder, writer rule, sync method, serving mode, group constraints and access profile. Observe actual members, writer, traffic owner and epochs separately. |
 | Placement | Selectors, role expansion, locality, replica counts, spread, exclusion, quotas, affinity, eligible paths, capacity accounting and tie-break rules. |
+| Dependencies | Typed lookup requests, permitted path selection, dependency and check rules, owner delivery policy and any extra grouping across paths. The [resolved graph](planning.md#resolve-dependencies-from-the-estate) supplies execution order. |
 | Providers | Versioned operation bindings by purpose and scope, grants, capabilities, worker routes, trust and connection references. Bootstrap inputs must resolve before dependent targets exist. |
 | Policy | Naming, ownership, assignment rights, release, approval, validation, retention, recovery, freshness, budgets and operation-specific fallbacks. |
 | Assignment selection rules | Allowed owners, eligible roles, delegated overrides and accepted definition types. Store the assignments outside the estate to avoid circular pins. |
@@ -216,3 +217,19 @@ The following sections describe information used when binding an estate. Publish
 The estate maps the role of a business service to a traffic topology. A role can collapse onto an existing authority or expand across hundreds of units. Tiers have no built-in ordinal meaning. A group can synchronise one folder and have per-device configuration elsewhere. Treat a network route, an actual packet path, configuration sharing and failover as separate relationships.
 
 The fourth body, [native onboarding](onboarding.md), uses this same estate. Its outputs are facts on which a later placement can depend. A device's inclusion in inventory alone never makes it eligible.
+
+### Estate dependency rules
+
+The estate describes what can serve a given exposure, who can assert each relationship and what constitutes a working service. A small installation may supply literal paths, group membership and a single observation source. A global estate can resolve the same types from an inventory, service registry, allocation ledger and release catalogue.
+
+| Field under `spec.dependencies` | Resolution |
+|---|---|
+| `policy` | Typed delivery policy, inline or an immutable value import. Combine with the estate release settings and authenticated owner constraints. An assignment can strengthen required coverage within its grant |
+| `lookups` | Optional named reads. Resolve `via` through the estate purpose map, check the operation and query only the declared population. Each answer has a source, scope, coverage, revision and expiry. `from` ranges over selected records, never arbitrary user text |
+| `resolve` | Pin of a pure rule over the effective workload or other root, allowed paths, placement, resolved relationships and prior bindings. It selects the applicable routes and proposes typed dependency edges |
+| `checks` | Pin of a pure rule mapping each edge to the required observations, proof source requirements, vantage, cardinality and lifetime. Bind actual observation providers independently |
+| `join` | Optional extra barrier on the specified edge kind. `all-selected` spans the selected population. `by-relation` uses the named lookup to group it. The default is the actual dependency set of each consumer. Multiple matching barriers are cumulative |
+
+Use the [stock path and proof rules](library.md#dependency-recipes) when omitted. A single-role estate such as [the branch pair](examples/portable-roots.yaml) derives a direct path from its exposure mapping. Require explicit selection if several paths could match. A path can also be chosen by a typed lookup or a customer rule, within the estate's allowed roles, paths and trust boundaries. An unknown relationship never selects a shorter path by default.
+
+Only the selected estate and authenticated owner policies can authorise grouping or on-demand installation. A returned label provides the group identity. It cannot grant an exception, name an arbitrary writer or remove a mandatory edge. A stricter continuity or release policy wins. See the [complete four-tier estate](examples/four-tier.yaml) and [resolved evidence example](examples/README.md#same-estate-different-lookup).
