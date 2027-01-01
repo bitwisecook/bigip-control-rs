@@ -31,7 +31,7 @@ for service in declaration.all(As3.ServiceHttps.self) {
     // Follow the link to the pool. It can lead to a pool in the declaration, or to a pool that is
     // already on the device. For the second, the block is nil.
     if let pool = try service.pool?.block {
-        print("  pool \(pool.node), \(try pool.loadBalancingMode)")
+        print("  pool \(pool.node), \(try pool.loadBalancingMode.text)")
     }
 
     // The service can use a client SSL profile that is already on the device. The declaration then

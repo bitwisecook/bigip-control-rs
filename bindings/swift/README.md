@@ -333,7 +333,7 @@ for finding in declaration.findings { print(finding) }
 // Find each HTTPS service, in all tenants and applications, and follow its link to a pool.
 for service in declaration.all(As3.ServiceHttps.self) {
     switch try service.pool {
-    case .block(let pool): print("\(pool.node): \(try pool.loadBalancingMode)")
+    case .block(let pool): print("\(pool.node): \(try pool.loadBalancingMode.text)")
     case .device(let link): print("on the device: \(link)")
     default: print("no pool")
     }
