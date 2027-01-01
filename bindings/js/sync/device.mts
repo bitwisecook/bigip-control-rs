@@ -12,8 +12,8 @@ import { cachesOf, clearCaches } from "../adaptor/cache.mjs";
 import type { CacheStatus } from "../adaptor/cache.mjs";
 import { claimsOf, heldOf } from "../adaptor/claim.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
-import { calls, keyOn, names, namesOf, newTransaction, restored } from "../adaptor/device.mjs";
-import type { KeptLoadOptions, KeptOptions, LoadOptions } from "../adaptor/device.mjs";
+import { calls, copyOf, keyOn, names, namesOf, newTransaction, restored } from "../adaptor/device.mjs";
+import type { KeptLoadOptions, KeptOptions, LoadOptions, PresentCopy } from "../adaptor/device.mjs";
 import { draftsOn } from "../adaptor/draft.mjs";
 import type { DeviceHandle } from "../adaptor/host.mjs";
 import type { Key } from "../adaptor/key.mjs";
@@ -231,6 +231,15 @@ export class Device {
    */
   adopt(keys: Iterable<Key>, options: AdoptOptions & SyncOptions): readonly Claim[] {
     return block(options, calls.adopt(this.#handle, keys, options), claimsOf, names.adopt);
+  }
+
+  /**
+   * Finds the copy that traffic uses in the place of a WAF policy or an access profile, after a change through a copy.
+   * The result is null when traffic uses the object itself, or neither.
+   * @throws `InvalidError` (`bigip.copy.superseded`) if the records of the library do not name the one copy.
+   */
+  presentCopy(original: Key, options?: SyncOptions): PresentCopy | null {
+    return block(options, calls.presentCopy(this.#handle, original), copyOf);
   }
 
   /** The claim of each key, or null. It reads the journal only. */

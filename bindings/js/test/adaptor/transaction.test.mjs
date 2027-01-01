@@ -201,3 +201,34 @@ test("an owner that traffic uses changes by copy or in place", { skip }, async (
   await other.close();
   await adaptor.close();
 });
+
+test("a transaction can follow the copy of an original", { skip }, async () => {
+  const lab = fixture();
+  lab.addPortal("/P/portal");
+  lab.serve("/P/vs", "/P/portal");
+  const adaptor = await open(lab);
+  const device = adaptor.device("east-a");
+  const item = device.key("apm/policy/policy-item", "/P/portal_ent");
+  const profile = device.key("apm/profile/access", "/P/portal");
+  const change = async (caption, follow) => {
+    const tx = device.transaction();
+    if (follow) tx.followCopies();
+    else tx.activation(profile, "copy");
+    tx.set(item, ["caption"], caption);
+    await tx.load();
+    return tx;
+  };
+  assert.equal(await device.presentCopy(profile), null);
+  assert.equal((await (await change("Begin", false)).commit()).committed, true);
+  const copy = await device.presentCopy(profile);
+  assert.equal(copy.key.kind, "apm/profile/access");
+  assert.match(copy.key.name, /^\/P\/portal_g/);
+  assert.ok(copy.version && Object.isFrozen(copy));
+
+  const refused = (await change("Next", false)).preview();
+  assert.deepEqual(refused.blockers.map(({ code }) => code), ["bigip.copy.superseded"]);
+  const followed = (await change("Next", true)).preview();
+  assert.equal(followed.ready, true);
+  assert.ok(followed.warnings.some(({ code }) => code === "bigip.copy.followed"));
+  await adaptor.close();
+});

@@ -99,6 +99,15 @@ static napi_value device_claims(napi_env env, napi_callback_info info) {
     return self == NULL ? value : run_job(env, self, sync);
 }
 
+/* devicePresentCopy(sync, call, device, keys) gives [key, version] for the one key, or null. */
+static napi_value device_present_copy(napi_env env, napi_callback_info info) {
+    ARGS(4)
+    bool sync;
+    napi_value value;
+    job *self = claim_job(env, OP_PRESENT_COPY, args, &sync, &value);
+    return self == NULL ? value : run_job(env, self, sync);
+}
+
 /* deviceRelinquish(sync, call, device, keys, owner, actor, approval) gives the claim that ended for each key. */
 static napi_value device_relinquish(napi_env env, napi_callback_info info) {
     ARGS(7)

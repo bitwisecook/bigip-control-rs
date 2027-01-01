@@ -158,6 +158,16 @@ static napi_value tx_activation(napi_env env, napi_callback_info info) {
     return edit_end(env, &self, bigip_transaction_activation(self.tx->ptr, self.key, mode, &self.error), true);
 }
 
+/* txFollowCopies(tx) */
+static napi_value tx_follow_copies(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *tx = handle_of(env, args[0], H_TX);
+    if (tx == NULL) return NULL;
+    bigip_error *error = NULL;
+    return bigip_transaction_follow_copies(tx->ptr, &error) == BIGIP_SUCCEEDED ? pair(env, NULL, NULL)
+                                                                              : failed(env, error);
+}
+
 /* txConverge(tx, device, key, fields, managed|null) */
 static napi_value tx_converge(napi_env env, napi_callback_info info) {
     ARGS(5)

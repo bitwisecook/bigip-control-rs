@@ -5,7 +5,7 @@
 
 import {
   Adaptor, BigipError, Connection, FixtureDevice, InDoubtError, InvalidError, Pending, RefusedError,
-  RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type PreviewWarning,
+  RestDriver, SecretToken, TmctlDriver, TmshDriver, isRetryable, type AttemptRecord, type Claim, type DeviceRef, type OperationRef, type Field, type InPlaceOwner, type PresentCopy, type IrreversibleStep, type ObservedObject, type Outcome, type Prepared, type Preview, type PreviewWarning,
   type Statistics,
   type OrderedGroup, type Run, type RunStatus, type SourceDifference, type SourceValue, type Value, type View,
 } from "bigip-control";
@@ -103,6 +103,9 @@ function composedDrivers(
   check(warnings.length === 0, "a ratio has no warning");
   // @ts-expect-error A mode is copy or in-place.
   void (() => tx.activation(pool, "maybe"));
+  tx.followCopies();
+  const copy: PresentCopy | null = await device.presentCopy(pool);
+  check(copy?.version === undefined, "a pool has no copy");
   tx.acceptIrreversible();
   const outcome: Outcome = await tx.commit();
   outcome.forbidIrreversible();
@@ -179,6 +182,8 @@ function composedDrivers(
   outcome.acceptIrreversible();
   const step: sync.IrreversibleStep | undefined = tx.preview().irreversible[0];
   check(step === undefined, "a ratio has an inverse");
+  const copy: sync.PresentCopy | null = device.presentCopy(device.key("ltm/pool", POOL));
+  check(copy === null, "a pool has no copy");
   const owner: sync.InPlaceOwner | undefined = tx.preview().inPlace[0];
   check(owner === undefined, "a pool has no activation");
   const warning: sync.PreviewWarning | undefined = tx.preview().warnings[0];

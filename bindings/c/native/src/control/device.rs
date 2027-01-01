@@ -4,6 +4,7 @@
 //! The device of an authority, and its loads.
 
 use std::ffi::{CString, c_char};
+use std::ptr;
 use std::time::Duration;
 
 use bigip_control::baseline::onboarding::{Extension, Task, TaskId, TaskState};
@@ -14,8 +15,8 @@ use bigip_control_protocol::onboarding;
 use crate::ffi::{Out, array};
 
 use super::call::{CallHandle, wait};
-use super::error::{ErrorOut, Outcome, borrowed, invalid, json_out, status, text};
-use super::key::KeyHandle;
+use super::error::{ErrorOut, Outcome, borrowed, done, invalid, json_out, status, text};
+use super::key::{KeyHandle, key_of};
 use super::value::{text_in, texts_in};
 use super::view::ViewHandle;
 /// A device of the adaptor.
@@ -409,6 +410,50 @@ pub unsafe extern "C" fn bigip_device_onboarding_changes(
         )?;
         Ok(onboarding::changes(&changes))
     })
+}
+
+/// The copy that traffic uses in the place of a WAF policy or an access
+/// profile, and the digest of its state. Both are NULL when there is no copy.
+/// The caller frees the key and the text.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_device_present_copy(
+    device: Option<&DeviceHandle>,
+    original: Option<&KeyHandle>,
+    call: Option<&CallHandle>,
+    copy: Out<'_, Option<Box<KeyHandle>>>,
+    version: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        let device = device
+            .ok_or_else(|| invalid("missing device"))?
+            .device
+            .clone();
+        let original = key_of(original)?.clone();
+        found = wait(
+            call,
+            || None,
+            move |call| device.present_copy(call, &original),
+        )?;
+        Ok(())
+    });
+    let (key, digest) = found.map_or((None, ptr::null_mut()), |found| {
+        let digest = text(&found.version).into_raw();
+        (Some(KeyHandle::new(found.key)), digest)
+    });
+    if let Some(out) = copy {
+        out.write(key.map(Box::new));
+    }
+    match version {
+        Some(out) => {
+            out.write(digest);
+        }
+        // SAFETY: `into_raw` gave the pointer above, and no one else has it.
+        None if !digest.is_null() => drop(unsafe { CString::from_raw(digest) }),
+        None => {}
+    }
+    result
 }
 
 fn read_onboarding_task(
