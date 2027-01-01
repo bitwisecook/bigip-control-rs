@@ -45,6 +45,29 @@ impl PyDeviceIdentity {
     }
 }
 
+/// The copy that traffic uses in the place of an original.
+#[pyclass(frozen, eq, module = "bigip_control._native", name = "PresentCopy")]
+#[derive(PartialEq)]
+pub(crate) struct PyPresentCopy(pub(crate) blocking::PresentCopy);
+
+#[pymethods]
+impl PyPresentCopy {
+    #[getter]
+    fn key(&self) -> PyKey {
+        PyKey(self.0.key.clone())
+    }
+
+    /// The digest of its state, which changes with each change of the copy.
+    #[getter]
+    fn version(&self) -> &str {
+        &self.0.version
+    }
+
+    fn __repr__(&self) -> String {
+        format!("PresentCopy({}, {:?})", self.0.key, self.0.version)
+    }
+}
+
 /// What the account of a device can see.
 #[pyclass(frozen, module = "bigip_control._native", name = "Access")]
 pub(crate) struct PyAccess(pub(crate) bigip_control::access::Access);
@@ -359,6 +382,23 @@ impl PyDevice {
         let work = move |call: &Call| device.names_kept(call, &kind.0, max_age);
         let keys = wait(py, timeout, caller, || None, work)?;
         Ok(keys.into_iter().map(PyKey).collect())
+    }
+
+    /// The copy that traffic uses in the place of a WAF policy or an access
+    /// profile, after a change through a copy: its key and its version.
+    /// `None` when traffic uses the object itself, or neither.
+    #[pyo3(signature = (original, *, timeout = None))]
+    fn present_copy(
+        &self,
+        py: Python<'_>,
+        original: PyKey,
+        timeout: Option<f64>,
+    ) -> PyResult<Option<PyPresentCopy>> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let work = move |call: &Call| device.present_copy(call, &original.0);
+        let copy = wait(py, timeout, caller, || None, work)?;
+        Ok(copy.map(PyPresentCopy))
     }
 
     /// What each cache of the device holds, with an inner cache before the

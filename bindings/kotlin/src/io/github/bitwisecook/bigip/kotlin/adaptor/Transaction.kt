@@ -102,6 +102,13 @@ class Transaction internal constructor(private val tx: AsyncTransaction) : AutoC
      */
     fun activation(key: Key, mode: String) = tx.activation(key, mode)
 
+    /**
+     * Lets an edit of an original change the copy that a switch put in its place. Without it, such a
+     * change is the blocker `bigip.copy.superseded`. [load] gives the edits the names of the copy, and
+     * the preview has the warning `bigip.copy.followed`. No I/O.
+     */
+    fun followCopies() = tx.followCopies()
+
     /** Makes each managed field have its desired value. Null [managed] manages exactly the fields of [desired]. */
     fun converge(key: Key, desired: Map<String, Desired>, managed: Collection<String>? = null) =
         tx.converge(key, desired, managed)

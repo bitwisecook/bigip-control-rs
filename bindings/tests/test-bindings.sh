@@ -147,6 +147,7 @@ for language in "$@"; do
                 bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java bindings/java/test/errors/ErrorsTest.java \
                 bindings/java/examples/BigipLayers.java bindings/java/examples/BigipConnect.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/adaptor/BigipCertificatePath.java bindings/java/examples/adaptor/BigipAs3Tenant.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
             javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/AdaptorTest.java bindings/java/test/adaptor/CacheTest.java bindings/java/test/adaptor/As3Test.java bindings/java/test/adaptor/EncryptedUcsTest.java \
+                bindings/java/test/document/DocumentsTest.java bindings/java/examples/document/BigipAs3Service.java \
                 bindings/java/test/model/KindsTest.java bindings/java/test/model/LinksTest.java bindings/java/test/model/ListsTest.java bindings/java/test/model/BlocksTest.java bindings/java/test/model/VariablesTest.java bindings/java/test/driver/ErrorMatrix.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 AdaptorTest >&2
@@ -166,6 +167,10 @@ for language in "$@"; do
                 BlocksTest fixtures/blocks.scf >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 VariablesTest fixtures/variables/backup.ucs >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                DocumentsTest fixtures >&2
+            java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                BigipAs3Service fixtures/documents/as3.json | grep -Fxq '  certificate /shop/web/certificate, with its key'
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 BigipCertificatePath fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
             python3 bindings/tests/test_abi_version.py bindings/java/src io/github/bitwisecook/bigip/NativeLibrary.java -- \
@@ -291,6 +296,9 @@ for language in "$@"; do
             for test in kinds certificate_path lists blocks variables; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/model/${test}_test.rb" >&2
             done
+            ruby -w -Ibindings/ruby/lib bindings/ruby/test/document/documents_test.rb >&2
+            ruby -w -Ibindings/ruby/lib bindings/ruby/examples/document/as3_service.rb fixtures/documents/as3.json |
+                grep -Fxq '  certificate /shop/web/certificate, with its key'
             ruby -w -Ibindings/ruby/lib bindings/ruby/examples/adaptor/certificate_path.rb \
                 fixtures/tls-path/backup.ucs /Shop/checkout >&2
             python3 bindings/tests/test_abi_version.py bindings/ruby lib/bigip/adaptor/native.rb -- \
@@ -303,6 +311,8 @@ for language in "$@"; do
             library_dir="${CARGO_TARGET_DIR:-$root/target}/debug"
             (cd bindings/swift && BIGIP_CONTROL_LIB_DIR="$library_dir" swift test >&2)
             (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run Consumer >&2)
+            (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run -q As3Service \
+                "$root/fixtures/documents/as3.json") | grep -Fxq '  certificate /shop/web/certificate, with its key'
             (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run -q CertificatePath \
                 "$root/fixtures/tls-path/backup.ucs" /Shop/checkout) | grep -Fxq 'the pair matches'
             BIGIP_CONTROL_LIB_DIR="$library_dir" python3 bindings/tests/test_error_matrix.py swift -- \
@@ -367,6 +377,15 @@ for language in "$@"; do
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-variables:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
                 VariablesTestKt fixtures/variables/backup.ucs >&2
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-documents" \
+                bindings/kotlin/test/document/DocumentsTest.kt bindings/kotlin/examples/document/BigipAs3Service.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-documents:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
+                DocumentsTestKt fixtures >&2
+            java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-documents:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
+                BigipAs3ServiceKt fixtures/documents/as3.json |
+                grep -Fxq '  certificate /shop/web/certificate, with its key'
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-examples" \
                 bindings/kotlin/examples/adaptor/BigipCertificatePath.kt >&2
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" \

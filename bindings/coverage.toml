@@ -5526,6 +5526,70 @@ manual = "bindings/js/typescript.html#types-of-a-document"
 example = "bindings/js/examples/document/as3.mts"
 test = "bindings/js/test/document/document.types.mts"
 
+[[proof]]
+language = "ruby"
+items = ["operation:document_read"]
+symbol = "As3.parse"
+manual = "bindings/ruby/docs/index.html#read-an-as3-fast-or-do-document"
+example = "bindings/ruby/examples/document/as3_service.rb"
+test = "bindings/ruby/test/document/documents_test.rb"
+
+[[proof]]
+language = "tcl"
+items = ["operation:document_read"]
+symbol = "::bigip::document::parse"
+manual = "bindings/tcl/docs/index.html#read-an-as3-fast-or-do-document"
+example = "bindings/tcl/examples/document/as3_service.tcl"
+test = "bindings/tcl/tests/document/test-documents.tcl"
+
+[[proof]]
+language = "java"
+items = ["operation:document_read"]
+symbol = "As3Documents.parse"
+manual = "bindings/java/docs/index.html#read-an-as3-fast-or-do-document"
+example = "bindings/java/examples/document/BigipAs3Service.java"
+test = "bindings/java/test/document/DocumentsTest.java"
+
+[[proof]]
+language = "kotlin"
+items = ["operation:document_read"]
+symbol = "parseAs3"
+manual = "bindings/kotlin/README.html#read-an-as3-fast-or-do-document"
+example = "bindings/kotlin/examples/document/BigipAs3Service.kt"
+test = "bindings/kotlin/test/document/DocumentsTest.kt"
+
+[[proof]]
+language = "swift"
+items = ["operation:document_read"]
+symbol = "As3.parse"
+manual = "bindings/swift/README.html#read-an-as3-fast-or-do-document"
+example = "bindings/swift/Examples/Consumer/Sources/As3Service/main.swift"
+test = "bindings/swift/Tests/BigipDocumentTests/DocumentsTests.swift"
+
+[[proof]]
+language = "go"
+items = ["operation:document_read"]
+symbol = "as3.Parse"
+manual = "bindings/go/docs/index.html#read-an-as3-fast-or-do-document"
+example = "bindings/go/examples/document/as3-service/main.go"
+test = "bindings/go/document/document_test.go"
+
+[[proof]]
+language = "cpp"
+items = ["operation:document_read"]
+symbol = "as3::parse"
+manual = "bindings/cpp/docs/index.html#read-an-as3-fast-or-do-document"
+example = "bindings/cpp/examples/document/as3_service.cpp"
+test = "bindings/cpp/tests/model/documents_test.cpp"
+
+[[proof]]
+language = "c"
+items = ["operation:document_read"]
+symbol = "bigip_as3_parse"
+manual = "bindings/c/docs/index.html#read-an-as3-fast-or-do-document"
+example = "bindings/c/examples/document/as3_service.c"
+test = "bindings/c/tests/model/documents_test.c"
+
 # Phase 0 review of existing API source. A test or manual path is a source
 # pointer. Installed, connected and publication results need exact evidence.
 [parity_baseline]

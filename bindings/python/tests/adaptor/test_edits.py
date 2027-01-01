@@ -7,7 +7,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from bigip_control import Adaptor, BigipError, InDoubtError, Pending, Connection, RestDriver, Providers, StaleError, TmshDriver, pool
+from bigip_control import Adaptor, BigipError, InDoubtError, Pending, Connection, PresentCopy, RestDriver, Providers, StaleError, TmshDriver, pool
 from bigip_control.secret import SecretLookup, SecretToken, SecretValue
 from bigip_control.transport import Exchange, Request, Response
 from bigip_control.transport.fixture import FixtureDevice
@@ -115,6 +115,28 @@ components:
         # In place: no copy, and the item holds the change.
         self.assertEqual(lab.virtual_profiles("/P/vs"), ["/Common/http", "/P/portal"])
         self.assertEqual(lab.caption("/P/portal_ent"), "Begin")
+        self.assertIsNone(device.present_copy(profile))
+
+    def test_an_edit_of_an_original_can_follow_its_copy(self) -> None:
+        lab = fixture()
+        lab.add_portal("/P/portal")
+        lab.serve("/P/vs", "/P/portal")
+        device = Adaptor.open({"east-a": RestDriver(Connection.exchange(lab))}).device("east-a")
+        item = device.key("apm/policy/policy-item", "/P/portal_ent")
+        profile = device.key("apm/profile/access", "/P/portal")
+        first = device.transaction()
+        first.activation(profile, "copy")
+        first.set(item, ["caption"], "First")
+        self.assertTrue(first.commit(timeout=10).committed)
+        copy = device.present_copy(profile, timeout=10)
+        self.assertIsInstance(copy, PresentCopy)
+        self.assertTrue(copy.key.name.startswith("/P/portal_g"))
+        self.assertTrue(copy.version)
+        second = device.transaction()
+        second.follow_copies()
+        second.set(item, ["caption"], "Second")
+        second.load(timeout=10)
+        self.assertTrue(second.preview().is_ready())
 
     def test_an_activation_for_a_kind_without_a_choice_is_a_blocker(self) -> None:
         device = Adaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}).device("east-a")

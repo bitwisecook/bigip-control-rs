@@ -67,6 +67,7 @@ final class Native {
                                           boolean whole, boolean partial, long maxAgeMillis, long call);
     /** Each key of the kind, as {@link FromNative#key} reads it. With an age of 0, the device answers. */
     static native Object[] deviceNames(long device, byte[] kind, long maxAgeMillis, long call);
+    static native Object[] devicePresentCopy(long device, byte[][] key, long call);
     /** The five numbers of each cache, one cache after the other. */
     static native long[] deviceCaches(long device);
     static native void deviceClearCaches(long device);
@@ -108,6 +109,9 @@ final class Native {
                                             byte[] actor, byte[] approval);
 
     static native void viewFree(long view);
+    static native Object[] documentView(byte[] engine, byte[] document);
+    static native Object[] viewDocumentObject(long view, byte[] pointer, long index);
+    static native Object[] viewNamed(long view, byte[][] kinds, byte[] path);
     static native Object[] viewLinks(long view, byte[][] key, byte[] field, byte[] through, byte[] kind);
     static native Object[] viewUsers(long view, byte[][] key);
     static native void viewCheckField(long view, byte[][] key, byte[] field);
@@ -136,6 +140,7 @@ final class Native {
                                       Object[] values, byte[][] pending);
     static native void transactionDelete(long tx, long device, byte[][] key);
     static native void transactionActivation(long tx, long device, byte[][] key, byte[] mode);
+    static native void transactionFollowCopies(long tx);
     static native void transactionConverge(long tx, long device, byte[][] key, byte[][] names,
                                            Object[] values, byte[][] pending, byte[][] managed);
     static native void transactionSecret(long tx, long device, byte[][] key, byte[][] path,

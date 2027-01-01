@@ -868,6 +868,24 @@ public class AdaptorTest {
                 assert lab.virtualProfiles("/P/vs") == 2 : lab.virtualProfiles("/P/vs");
             }
 
+            assert device.presentCopy(profile).isEmpty();
+
+            // An edit of an original can follow its copy.
+            try (var tx = device.transaction()) {
+                tx.activation(profile, "copy");
+                tx.set(item, List.of("caption"), "First");
+                tx.load();
+                assert tx.commit().committed();
+            }
+            var copy = device.presentCopy(profile).orElseThrow();
+            assert copy.key().name().startsWith("/P/portal_g") && !copy.version().isEmpty() : copy;
+            try (var tx = device.transaction()) {
+                tx.followCopies();
+                tx.set(item, List.of("caption"), "Second");
+                tx.load();
+                assert tx.preview().ready() : tx.preview().blockerCodes();
+            }
+
             // A kind without a choice of activation is a blocker.
             try (var tx = device.transaction()) {
                 tx.activation(device.key("ltm/pool", POOL), "copy");

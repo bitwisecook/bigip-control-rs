@@ -9,7 +9,8 @@ proc ::adaptor_test::the_reads_of_onboarding {root} {
     set adaptor [::bigip::Adaptor open [dict create east-a [replies_driver [file join $folder replies.tsv]]]]
     try {
         set device [$adaptor device east-a]
-        same [$device onboarding_extension] {version 1.49.0 schema_current 1.49.0 schema_minimum 1.0.0} extension
+        same [lsort -stride 2 [$device onboarding_extension]] \
+            {schema_current 1.49.0 schema_minimum 1.0.0 version 1.49.0} extension
 
         set preview [$device onboarding_preview $document -timeout 10000]
         same [lindex [dict get $preview requested] 0] {class VLAN name internal properties {mtu tag}} requested
@@ -35,7 +36,7 @@ proc ::adaptor_test::the_reads_of_onboarding {root} {
         set task [$device onboarding_task $id]
         same [lsort -stride 2 $task] [list id $id result_code 200 rolled_back 0 state succeeded] task
 
-        set token [::bigip::SecretToken new document {} v1]
+        set token [::bigip::SecretToken new document {version v1}]
         same [[$device onboarding $document $token -request-id reviewed] request_id] reviewed "request ID"
         $token destroy
         refused {BIGIP INVALID bigip.tcl.argument} {$device onboarding $document document}

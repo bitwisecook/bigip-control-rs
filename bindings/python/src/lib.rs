@@ -96,6 +96,7 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<adaptor::PyAdaptor>()?;
     module.add_class::<device::PyBaselineReadiness>()?;
     module.add_class::<device::PyDeviceIdentity>()?;
+    module.add_class::<device::PyPresentCopy>()?;
     module.add_class::<ucs_download::Request>()?;
     module.add_class::<ucs_download::Receipt>()?;
     module.add_class::<device::PyAccess>()?;

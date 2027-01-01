@@ -191,6 +191,16 @@ macro_rules! draft_methods {
                 Ok(())
             }
 
+            /// Lets an edit of an original change the copy that a switch put in
+            /// its place. Without it, such a change is the blocker
+            /// `bigip.copy.superseded`. `load` gives the edits the names of
+            /// the copy, and the preview has the warning
+            /// `bigip.copy.followed`. No I/O.
+            fn follow_copies(&self) -> PyResult<()> {
+                $crate::transaction::locked(&self.0)?.follow_copies();
+                Ok(())
+            }
+
             /// Makes each field in `managed` have its value in `desired`: a
             /// value, `None` for a null, or a `Pending`. A managed field with
             /// no value is cleared, and a field that is not managed does not

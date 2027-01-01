@@ -121,6 +121,12 @@ module BigIP
       native_activation(Model::Kinds.key_of(key), mode)
     end
 
+    ##
+    # :method: follow_copies
+    # Lets an edit of an original change the copy that a switch put in its place. Without it, such a
+    # change is the blocker "bigip.copy.superseded". #load gives the edits the names of the copy, and
+    # the preview has the warning "bigip.copy.followed". It does no I/O and returns the transaction.
+
     # Makes each managed field have its desired value: a value, a Pending, or nil for a null. A
     # managed field with no desired value is cleared. Without +managed+, the transaction manages
     # exactly the fields given.

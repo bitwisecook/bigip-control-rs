@@ -751,6 +751,12 @@ pub fn go(name: &str) -> String {
     names::go(&words_of(name))
 }
 
+/// A name in `PascalCase`.
+#[must_use]
+pub fn pascal(name: &str) -> String {
+    names::pascal(&words_of(name))
+}
+
 fn name(id: &str) -> String {
     // AS3 has `F5_String` too. Only this one can also be a path of the device.
     let id = id.replace("F5string", "F5_String_Or_Path");

@@ -38,6 +38,8 @@ let package = Package(
         .library(name: "BigipEstate", targets: ["BigipEstate"]),
         // The generated structs of each kind of the catalogue, by module.
         .library(name: "BigipModel", targets: ["BigipModel"]),
+        // The generated classes of the documents of the engines: AS3, DO, FAST, iApps and others.
+        .library(name: "BigipDocument", targets: ["BigipDocument"]),
     ],
     targets: [
         .systemLibrary(name: "CBigip"),
@@ -78,6 +80,14 @@ let package = Package(
             ]
         ),
         .target(name: "BigipModel", dependencies: ["CBigip", "BigipErrors", "BigipSecret", "BigipAdaptor", "BigipTransport"]),
+        .target(
+            name: "BigipDocument",
+            dependencies: ["CBigip", "BigipErrors", "BigipTransport", "BigipAdaptor", "BigipModel"]
+        ),
+        .testTarget(
+            name: "BigipDocumentTests",
+            dependencies: ["BigipErrors", "BigipTransport", "BigipDriver", "BigipAdaptor", "BigipModel", "BigipDocument"]
+        ),
         .testTarget(name: "BigipErrorsTests", dependencies: ["BigipErrors"]),
         .testTarget(
             name: "BigipAdaptorTests",

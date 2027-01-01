@@ -169,6 +169,18 @@ public abstract sealed class Draft implements AutoCloseable permits Transaction,
     }
 
     /**
+     * Lets an edit of an original change the copy that a switch put in its place. Without it, such a
+     * change is the blocker {@code bigip.copy.superseded}. The load gives the edits the names of the
+     * copy, and the preview has the warning {@code bigip.copy.followed}. No I/O.
+     */
+    public void followCopies() {
+        handle.use(pointer -> {
+            Native.transactionFollowCopies(pointer);
+            return null;
+        });
+    }
+
+    /**
      * Makes exactly the given fields have their desired values. A field that is not given does not
      * change. {@link Desired#none()} clears a field.
      *

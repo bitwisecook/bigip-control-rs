@@ -8,6 +8,7 @@ package native_test
 import (
 	"bytes"
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -200,6 +201,46 @@ func TestAnOwnerThatTrafficUsesChangesByCopyOrInPlace(t *testing.T) {
 	// In place: the virtual server keeps the profile, with no copy.
 	if !outcome.Committed() || lab.VirtualProfiles("/P/vs") != 2 {
 		t.Fatalf("committed %v, profiles %d", outcome.Committed(), lab.VirtualProfiles("/P/vs"))
+	}
+	if copied, err := device.PresentCopy(ctx, profile); err != nil || copied != nil {
+		t.Fatalf("the copy of a profile with no copy: %v, %v", copied, err)
+	}
+
+	// An edit of an original can follow its copy.
+	first := transaction(t, device, "")
+	if err := errors.Join(
+		first.Activation(profile, "copy"),
+		first.Set(item, []string{"caption"}, native.Text("First")),
+		first.Load(ctx),
+	); err != nil {
+		t.Fatal(err)
+	}
+	changed, err := first.Commit(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer changed.Close()
+	copied, err := device.PresentCopy(ctx, profile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if copied == nil || !strings.HasPrefix(copied.Key.Name, "/P/portal_g") || copied.Version == "" {
+		t.Fatalf("the copy: %+v", copied)
+	}
+	second := transaction(t, device, "")
+	if err := errors.Join(
+		second.FollowCopies(),
+		second.Set(item, []string{"caption"}, native.Text("Second")),
+		second.Load(ctx),
+	); err != nil {
+		t.Fatal(err)
+	}
+	followed, err := second.Preview()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !followed.Ready() {
+		t.Fatalf("the followed change: %v", followed.Blockers())
 	}
 
 	// A kind without a choice of activation is a blocker.

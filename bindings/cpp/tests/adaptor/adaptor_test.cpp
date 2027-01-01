@@ -542,6 +542,21 @@ static void an_owner_that_traffic_uses_changes_by_copy_or_in_place() {
     assert(tx.commit().committed());
     // In place: the virtual server keeps the profile, with no copy.
     assert(lab.virtual_profiles("/P/vs") == 2);
+    assert(!device.present_copy(profile));
+
+    // An edit of an original can follow its copy.
+    auto first = device.transaction();
+    first.activation(profile, "copy");
+    first.set(item, {"caption"}, std::string("First"));
+    first.load();
+    assert(first.commit().committed());
+    const auto copy = device.present_copy(profile);
+    assert(copy && copy->key.name().substr(0, 11) == "/P/portal_g" && !copy->version.empty());
+    auto second = device.transaction();
+    second.follow_copies();
+    second.set(item, {"caption"}, std::string("Second"));
+    second.load();
+    assert(second.preview().ready());
 
     // A kind without a choice of activation is a blocker.
     auto other = device.transaction();

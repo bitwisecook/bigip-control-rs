@@ -55,6 +55,30 @@ const thrown = work => {
 }
 
 {
+  // An edit of an original can follow its copy.
+  const PORTAL = "/Common/portal";
+  const { fixture, device } = site();
+  fixture.addPortal(PORTAL);
+  fixture.serve("/P/vs", PORTAL);
+  const profile = device.key("apm/profile/access", PORTAL);
+  const draft = (caption) => {
+    const transaction = device.transaction();
+    transaction.set(device.key("apm/policy/policy-item", `${PORTAL}_ent`), '["caption"]', caption);
+    transaction.acceptIrreversible();
+    return transaction;
+  };
+  assert.equal(device.presentCopy(profile), undefined);
+  const first = draft('"First"');
+  first.activation(profile, "copy");
+  assert.ok(first.commit().committed);
+  const copy = device.presentCopy(profile);
+  assert.ok(copy.key.name.startsWith(`${PORTAL}_g`) && copy.version);
+  const second = draft('"Second"');
+  second.followCopies();
+  assert.ok(second.commit().committed);
+}
+
+{
   // A host with threads waits here and tries again. A browser gives the problem
   // after one try, and the caller can try later.
   const { fixture, transaction } = site();

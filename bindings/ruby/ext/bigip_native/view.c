@@ -529,9 +529,68 @@ view_ssl_profile_findings(VALUE self)
     return rb_ensure(ssl_profile_findings_body, (VALUE) report, ssl_profile_findings_free, (VALUE) report);
 }
 
+/* The arguments of View.new: the authority, the observations, the differences and the handle, which
+ * owns the view. */
+VALUE
+view_parts(bigip_view *view)
+{
+    VALUE owner = wrap(cViewHandle, &view_type, view, Qnil, Qnil);
+    VALUE observations = rb_ary_new();
+    for (size_t i = 0; i < bigip_view_count(view); ++i) {
+        rb_ary_push(observations, observation_value(bigip_view_at(view, i), view, owner));
+    }
+    return rb_ary_new_from_args(4, str(bigip_view_authority(view)), rb_obj_freeze(observations),
+                                view_differences(view, owner), owner);
+}
+
+/* The arguments of View.new for the native objects that a document sets. */
+static VALUE
+document_view(VALUE self, VALUE engine, VALUE document)
+{
+    (void) self;
+    bigip_view *view = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_document_view(StringValueCStr(engine), NULL, StringValueCStr(document), NULL, &view, &error));
+    RB_GC_GUARD(engine);
+    RB_GC_GUARD(document);
+    return view_parts(view);
+}
+
+/* The Key of one object that a block sets, or nil after the last one. */
+static VALUE
+view_document_object(VALUE self, VALUE pointer, VALUE index)
+{
+    const bigip_key *key = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_document_object(VIEW(self), StringValueCStr(pointer), NUM2SIZET(index), &key, &error));
+    RB_GC_GUARD(pointer);
+    return key == NULL ? Qnil : key_value(key, false, self);
+}
+
+/* The Key of the object with a path and one of some kinds. */
+static VALUE
+view_named(VALUE self, VALUE kinds, VALUE path)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char **list = arena_alloc(memory, sizeof(char *) * (size_t) RARRAY_LEN(kinds));
+    for (long i = 0; i < RARRAY_LEN(kinds); ++i) {
+        list[i] = arena_text(memory, rb_ary_entry(kinds, i), "a kind");
+    }
+    const bigip_key *key = NULL;
+    bigip_error *error = NULL;
+    CHECK(bigip_view_named(VIEW(self), list, (size_t) RARRAY_LEN(kinds), arena_text(memory, path, "the path"),
+                           &key, &error));
+    RB_GC_GUARD(holder);
+    return key_value(key, false, self);
+}
+
 void
 define_view_methods(void)
 {
+    rb_define_singleton_method(mAdaptorNative, "document_view", document_view, 2);
+    rb_define_method(cViewHandle, "document_object", view_document_object, 2);
+    rb_define_method(cViewHandle, "named", view_named, 2);
     rb_define_method(cViewHandle, "links", view_links, 4);
     rb_define_method(cViewHandle, "users", view_users, 1);
     rb_define_method(cViewHandle, "check_field", view_check_field, 2);

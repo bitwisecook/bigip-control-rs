@@ -477,6 +477,33 @@ deploys it with the other applications of the tenant. The
 lost reply and an undo. A deployment needs a lab record for the exact versions of
 AS3 and of BIG-IP.
 
+## Read an AS3, FAST or DO document
+
+The headers below `bigip/document/` have a namespace for each engine: `as3`, `onboarding` (DO), `fast`, `iapps`,
+`iapps_lx` and `declarative_api`. Each block of a document has its class, and each property is a method with its type.
+No call here uses a device.
+
+```cpp
+namespace as3 = bigip::document::as3;
+
+// Read the declaration, and show what does not follow the types of AS3.
+const auto declaration = as3::parse(json);
+for (const auto &finding : declaration.findings()) std::cout << finding.text << '\n';
+
+// Find each HTTPS service, in all tenants and applications, and follow its link to a pool.
+for (const auto &service : declaration.all<as3::ServiceHttps>()) {
+    // The link is false if the service has no pool.
+    if (const auto pool = service.pool()) std::cout << *pool << ": " << pool->load_balancing_mode() << '\n';
+}
+```
+
+- A name is in snake case: `serverTLS` is `server_tls`.
+- A property that is not there gives its default, or an empty `std::optional`.
+- A read of a value of a wrong type, and a read of a link to nothing, throw a class of `bigip::Error`.
+- A property with values of more than one form is a `Value`. `value->object<as3::TlsServer>()` gives the form that you need.
+
+[Example](../examples/document/as3_service.cpp)
+
 ## Use secrets
 
 Give the adaptor a secret resolver through `bigip::Providers::secrets`. Pass a

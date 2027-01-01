@@ -276,6 +276,18 @@ cmd_activation(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return edit_end(interp, state, &edit, status, result, error);
 }
 
+/* follow_copies tx: an edit of an original changes the copy that traffic uses. */
+int
+cmd_follow_copies(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
+    if (tx == NULL) {
+        return TCL_ERROR;
+    }
+    bigip_error *error = NULL;
+    return bigip_transaction_follow_copies(tx->pointer, &error) == BIGIP_SUCCEEDED ? TCL_OK : fail(interp, state, error);
+}
+
 /* converge tx key desired managed hasManaged */
 int
 cmd_converge(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])

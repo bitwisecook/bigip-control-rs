@@ -160,6 +160,15 @@ virtual server whose transaction names the original Access profile. Thus the sam
 transaction can be applied again and changes nothing. To give the original its traffic again, revert
 the run that made the switch.
 
+After the switch, traffic does not use the original. An edit that names the original then
+has the blocker `bigip.copy.superseded`. To change the copy under the name of the original,
+call `follow_copies` on the transaction before its load. The preview has the warning
+`bigip.copy.followed` with both names. `device.present_copy` reads the key of the copy and
+its version, which changes with each change of the copy. It gives no value if traffic uses
+the original. The two calls have the same names in each language, in the style of the
+language: `followCopies` and `presentCopy` in Java, Kotlin, Swift and Node.js, and
+`FollowCopies` and `PresentCopy` in Go.
+
 A WAF policy cannot change through a copy while a device group of the device has
 `asm-sync` enabled. The preview then has the blocker `bigip.copy.synchronised`, and
 nothing is sent. The WAF synchronisation of BIG-IP can replace the copy on the other

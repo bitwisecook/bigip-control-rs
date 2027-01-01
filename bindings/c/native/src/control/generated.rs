@@ -115,6 +115,84 @@ fn interface_json(
     })
 }
 
+/// The JSON of the classes of the documents of one engine, each after the class
+/// that it extends.
+fn document_json(
+    language: bigip_control_generator::Language,
+    document: &bigip_control_generator::documents::Document,
+) -> Json {
+    use bigip_control_generator::{
+        constant_name,
+        documents::{Class, Member, Native, Sort, plain},
+    };
+    let member = |member: &Member| {
+        let words = member.sort.words().unwrap_or_default();
+        serde_json::json!({
+            "name": member.name(language),
+            "id": &*member.id,
+            "doc": &*member.doc,
+            "words_class": member.words.as_deref(),
+            "words": words,
+            "word_names": words.iter().map(|word| constant_name(&plain(word))).collect::<Vec<_>>(),
+        })
+    };
+    let class = |class: &Class| {
+        serde_json::json!({
+            "id": &*class.id,
+            "class": &*class.name,
+            "above": document.above(class).map(|above| &*above.id),
+            "doc": class.doc(),
+            "others": document.others(class).map(|sort| match sort {
+                Sort::Object(_) => "objects",
+                _ => "entries",
+            }),
+            "native": match document.native(class) {
+                Native::None => &[][..],
+                Native::Object(_) => &["object"],
+                Native::Objects(Some(_)) => &["object", "native_objects"],
+                Native::Objects(None) => &["native_objects"],
+                Native::View => &["view"],
+            },
+            "members": document.members(class).iter().map(member).collect::<Vec<_>>(),
+        })
+    };
+    serde_json::json!({
+        "engine": document.schema.document,
+        "version": document.schema.version,
+        "classes": document.classes.iter().map(class).collect::<Vec<_>>(),
+    })
+}
+
+/// The classes of the documents of one engine, as JSON with the names of a
+/// language. No I/O.
+///
+/// # Safety
+/// The language and the engine are readable C strings.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_document_module(
+    language: *const c_char,
+    engine: *const c_char,
+    out: Out<'_, *mut c_char>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    let mut found = None;
+    let result = done(error, || {
+        // SAFETY: the caller promises readable strings.
+        let (language, engine) =
+            unsafe { (text_in(language, "language")?, text_in(engine, "engine")?) };
+        let language = bigip_control_generator::Language::of(language)
+            .ok_or_else(|| invalid(format!("no language {language}")))?;
+        let document = bigip_control_generator::documents::Document::of(engine)
+            .ok_or_else(|| invalid(format!("no types for the documents of {engine}")))?;
+        found = Some(text(&document_json(language, &document).to_string()));
+        Ok(())
+    });
+    if let Some(out) = out {
+        out.write(found.map_or(ptr::null_mut(), CString::into_raw));
+    }
+    result
+}
+
 /// The interface of the generated classes of one module of the catalogue, as
 /// JSON with the names of a language. No I/O.
 ///

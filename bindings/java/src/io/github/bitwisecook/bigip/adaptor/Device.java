@@ -166,6 +166,15 @@ public final class Device {
         return NativeCall.await(device.namesKept(kind, maxAge));
     }
 
+    /**
+     * Reads the copy that traffic uses in the place of a WAF policy or an access profile, after a change
+     * through a copy.
+     *
+     * @param original the WAF policy or the access profile
+     * @return the copy, or empty if traffic uses the object itself, or neither
+     */
+    public Optional<PresentCopy> presentCopy(Key original) { return NativeCall.await(device.presentCopy(original)); }
+
     /** {@return the status of each cache in the driver, an inner cache before the outer one. No I/O} */
     public List<CacheStatus> caches() { return device.caches(); }
 

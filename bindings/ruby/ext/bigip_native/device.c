@@ -63,13 +63,7 @@ device_load(VALUE self, VALUE kinds, VALUE keys, VALUE follow, VALUE whole, VALU
     bigip_view *view = wait_for(&call, device->adaptor);
     RB_GC_GUARD(keys);
     RB_GC_GUARD(holder);
-    VALUE owner = wrap(cViewHandle, &view_type, view, Qnil, Qnil);
-    VALUE observations = rb_ary_new();
-    for (size_t i = 0; i < bigip_view_count(view); ++i) {
-        rb_ary_push(observations, observation_value(bigip_view_at(view, i), view, owner));
-    }
-    return rb_ary_new_from_args(4, str(bigip_view_authority(view)), rb_obj_freeze(observations),
-                                view_differences(view, owner), owner);
+    return view_parts(view);
 }
 
 static VALUE
@@ -325,6 +319,35 @@ device_names(VALUE self, VALUE kind, VALUE timeout, VALUE age)
 }
 
 static VALUE
+convert_present_copy(VALUE data)
+{
+    present_copy *copy = (present_copy *) data;
+    if (copy->key == NULL) {
+        return Qnil;
+    }
+    VALUE version = rb_obj_freeze(rb_utf8_str_new_cstr(copy->version));
+    return rb_ary_new_from_args(2, key_value(bigip_key_copy(copy->key), true, Qnil), version);
+}
+
+static VALUE
+free_present_copy(VALUE data)
+{
+    present_copy_free((present_copy *) data);
+    return Qnil;
+}
+
+static VALUE
+device_present_copy(VALUE self, VALUE original, VALUE timeout)
+{
+    handle *device = DEVICE(self);
+    wait_call call = {.op = OP_PRESENT_COPY, .a = device->pointer, .b = key_of(original), .limit = limit_ms(timeout)};
+    present_copy *copy = wait_for(&call, device->adaptor);
+    RB_GC_GUARD(self);
+    RB_GC_GUARD(original);
+    return rb_ensure(convert_present_copy, (VALUE) copy, free_present_copy, (VALUE) copy);
+}
+
+static VALUE
 convert_caches(VALUE data)
 {
     const bigip_caches *caches = (const bigip_caches *) data;
@@ -374,6 +397,7 @@ define_device_methods(void)
     rb_define_private_method(cDevice, "native_key", device_key, 2);
     rb_define_private_method(cDevice, "native_load", device_load, 7);
     rb_define_private_method(cDevice, "native_names", device_names, 3);
+    rb_define_private_method(cDevice, "native_present_copy", device_present_copy, 2);
     rb_define_private_method(cDevice, "native_caches", device_caches, 0);
     rb_define_private_method(cDevice, "native_clear_caches", device_clear_caches, 0);
     rb_define_private_method(cDevice, "native_identity", device_identity, 1);

@@ -36,7 +36,7 @@ typedef int Tcl_Size;
 #define STATE_KEY "bigip::adaptor"
 
 typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER, LOG_READER, INVENTORY_SNAPSHOT, INVENTORY_SCAN, INVENTORY_CURSOR, INVENTORY_SET, ESTATE,
-               FAST_APPLICATION } Type;
+               FAST_APPLICATION, DOCUMENT } Type;
 
 typedef struct Handle {
     Type type;
@@ -101,9 +101,17 @@ typedef enum {
     OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE, OP_HTTP_PROBE, OP_DOWNLOAD_ENCRYPTED_UCS,
-    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES,
+    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES, OP_PRESENT_COPY,
     OP_ONBOARDING_EXTENSION, OP_ONBOARDING_PREVIEW, OP_ONBOARDING_CHANGES, OP_ONBOARDING_TASK
 } Operation;
+
+/* The output of OP_PRESENT_COPY. The key is NULL if there is no copy. */
+typedef struct {
+    bigip_key *key;
+    char *version;
+} PresentCopy;
+
+void present_copy_free(PresentCopy *copy);
 
 typedef struct {
     bigip_load_options options;
@@ -239,6 +247,10 @@ bool send_request(void *context, const bigip_rest_message *request, bigip_rest_a
 bool resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer);
 bool provide_credentials(void *context, const char *authority, const char *account, bigip_secret_answer *answer);
 
+/* Documents of the engines, in document.c. */
+Subcommand cmd_document_parse, cmd_document_facts, cmd_document_root, cmd_document_block, cmd_document_value,
+           cmd_document_others, cmd_document_json, cmd_document_view, cmd_view_document_object, cmd_view_named;
+
 /* Views as dictionaries, in view.c. */
 Tcl_Obj *observation_out(State *state, const bigip_observation *observation, const bigip_view *view);
 int cmd_view_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -303,6 +315,7 @@ int cmd_load_kept(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 /* cache.c */
 int cmd_driver_name(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_names(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_present_copy(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_clear_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_read_at(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -343,6 +356,7 @@ int cmd_clear(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_pending(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_add(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_delete(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_follow_copies(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_activation(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_converge(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_secret(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);

@@ -80,9 +80,17 @@ enum {
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
     OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_RRD_ARCHIVE,
     OP_WORKLOAD_ASSOCIATIONS, OP_DOWNLOAD_ENCRYPTED_UCS,
-    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES,
+    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES, OP_PRESENT_COPY,
     OP_ONBOARDING_EXTENSION, OP_ONBOARDING_PREVIEW, OP_ONBOARDING_CHANGES, OP_ONBOARDING_TASK
 };
+
+/* The output of OP_PRESENT_COPY. The key is NULL if there is no copy. */
+typedef struct {
+    bigip_key *key;
+    char *version;
+} present_copy;
+
+void present_copy_free(present_copy *copy);
 
 typedef struct {
     const bigip_view *view;
@@ -237,6 +245,7 @@ void define_key_methods(void);
 void define_inventory_methods(void);
 VALUE inventory_snapshot_value(bigip_inventory_snapshot *pointer);
 VALUE inventory_set_value(bigip_inventory_set *pointer, VALUE waits_holder, group *waits);
+VALUE view_parts(bigip_view *view);
 VALUE observation_value(const bigip_observation *observation, const bigip_view *view, VALUE owner);
 VALUE view_differences(const bigip_view *view, VALUE owner);
 void define_view_methods(void);

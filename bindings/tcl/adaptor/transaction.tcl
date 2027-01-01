@@ -43,6 +43,11 @@ oo::class create ::bigip::adaptor::Transaction {
     # and the in_place of the preview lists the owner. No I/O.
     method activation {key mode} {my Native activation [::bigip::model::_ref $key] $mode}
 
+    # Lets an edit of an original change the copy that a switch put in its place. Without it, such a
+    # change is the blocker bigip.copy.superseded. The load gives the edits the names of the copy, and
+    # the preview has the warning bigip.copy.followed. No I/O.
+    method follow_copies {} {my Native follow_copies}
+
     # Makes each managed field have its desired value. A managed field without a desired value is
     # cleared, and a field that is not managed does not change. Without -managed, the fields of
     # `desired` are the managed fields. A value can be [::bigip::value null] or

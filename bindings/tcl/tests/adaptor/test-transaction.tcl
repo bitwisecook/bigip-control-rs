@@ -290,6 +290,23 @@ proc ::adaptor_test::an_owner_that_traffic_uses_changes_by_copy_or_in_place {} {
         # In place: the virtual server keeps the profile, with no copy.
         same [$lab virtual_profiles /P/vs] 2 "profiles of the virtual server"
 
+        same [$device present_copy $profile] {} "copy of a profile with no copy"
+
+        # An edit of an original can follow its copy.
+        set first [$device transaction]
+        $first activation $profile copy
+        $first set $item caption First
+        $first load
+        same [[$first commit -timeout 10000] committed] 1 "commit by copy"
+        set copy [$device present_copy $profile -timeout 10000]
+        same [string match /P/portal_g* [lindex [dict get $copy key] 1]] 1 "name of the copy"
+        same [string length [dict get $copy version]] 64 "length of the version"
+        set second [$device transaction]
+        $second follow_copies
+        $second set $item caption Second
+        $second load
+        same [dict get [$second preview] ready] 1 "ready of the followed change"
+
         # A kind without a choice of activation is a blocker.
         set other [$device transaction]
         $other activation [$device ref ltm/pool $pool] copy

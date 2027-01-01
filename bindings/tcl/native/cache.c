@@ -21,6 +21,42 @@ cmd_driver_name(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return result == BIGIP_SUCCEEDED ? TCL_OK : fail(interp, state, error);
 }
 
+void
+present_copy_free(PresentCopy *copy)
+{
+    bigip_key_free(copy->key);
+    bigip_text_free(copy->version);
+    ckfree((char *) copy);
+}
+
+/* present_copy device key timeout: a dictionary of the key and the version, which is empty for no copy. */
+int
+cmd_present_copy(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *device = get_handle(interp, state, objv[0], DEVICE);
+    uint32_t limit;
+    bigip_key *original = NULL;
+    if (device == NULL || busy(interp, state) || limit_in(interp, objv[2], &limit) != TCL_OK ||
+        key_in(interp, state, device->pointer, objv[1], &original) != TCL_OK) {
+        return TCL_ERROR;
+    }
+    Wait wait = {.op = OP_PRESENT_COPY, .subject = device->pointer, .argument = original};
+    int status = wait_for(interp, state, &wait, limit);
+    bigip_key_free(original);
+    if (status != TCL_OK) {
+        return status;
+    }
+    PresentCopy *copy = wait.out;
+    Tcl_Obj *fields = Tcl_NewDictObj();
+    if (copy->key != NULL) {
+        Tcl_DictObjPut(NULL, fields, Tcl_NewStringObj("key", -1), key_out(state, copy->key));
+        Tcl_DictObjPut(NULL, fields, Tcl_NewStringObj("version", -1), new_text(state, copy->version));
+    }
+    present_copy_free(copy);
+    Tcl_SetObjResult(interp, fields);
+    return TCL_OK;
+}
+
 /* names device kind timeout max_age_ms: the list of the refs. */
 int
 cmd_names(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])

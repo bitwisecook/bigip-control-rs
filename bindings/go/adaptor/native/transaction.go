@@ -182,6 +182,23 @@ func (tx *Transaction) Activation(key Key, mode string) error {
 	})
 }
 
+// FollowCopies lets an edit of an original change the copy that a switch put in
+// its place. Without it, such a change is the blocker bigip.copy.superseded.
+// [Transaction.Load] gives the edits the names of the copy, and the preview has
+// the warning bigip.copy.followed. It does no I/O.
+func (tx *Transaction) FollowCopies() error {
+	ptr, err := tx.open()
+	if err != nil {
+		return err
+	}
+	defer tx.h.done()
+	var problem *C.bigip_error
+	if C.bigip_transaction_follow_copies((*C.bigip_transaction)(ptr), &problem) != C.BIGIP_SUCCEEDED {
+		return failure(problem)
+	}
+	return nil
+}
+
 // Converge makes each managed field have its desired value. A null clears a
 // field to a null, and a [Pending] value comes later. A managed field with no
 // desired value is cleared, and a field that is not managed does not change. A

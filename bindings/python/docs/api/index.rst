@@ -178,6 +178,7 @@ Adaptor and drivers
    bigip_control.Adaptor
    bigip_control.Device
    bigip_control.DeviceIdentity
+   bigip_control.PresentCopy
    bigip_control.Claim
    bigip_control.Access
    bigip_control.LicenseStatus

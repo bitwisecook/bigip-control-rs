@@ -1,0 +1,86 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+# The base of the generated classes of the documents. Each file of sig/bigip/document, such as
+# as3.rbs, has the classes of one engine.
+module BigIP
+  module Document
+    # A class of a block. Only Document.parse makes the blocks.
+    interface _Type[T]
+      def new: (Node node) -> T
+    end
+
+    class Finding
+      attr_reader path: String
+      attr_reader level: :error | :warning
+      attr_reader rule: String
+      attr_reader expected: Array[String]
+      attr_reader property: String?
+      def to_s: () -> String
+    end
+
+    class User
+      attr_reader object: Block
+      attr_reader path: String
+    end
+
+    class Node
+      def path: () -> String
+      def name: () -> String
+      def type: () -> String?
+      def parent: () -> Block?
+      def used_by: () -> Array[User]
+      def given?: (String property) -> bool
+      def unknown_properties: () -> Array[String]
+      def to_h: () -> untyped
+      def to_s: () -> String
+    end
+
+    class Block
+      WORDS: Hash[Symbol, Hash[Symbol, String]]
+      def self.words: (String | Symbol property) -> Hash[Symbol, String]
+      def initialize: (Node node) -> void
+      attr_reader node: Node
+    end
+
+    class UnknownBlock < Block
+    end
+
+    class DeviceLink[out T]
+      attr_reader path: String
+      attr_reader kinds: Array[String]
+      attr_reader address: String?
+      def initialize: (String path, ?Array[String] kinds, ?String? address) -> void
+      def find: (View view) -> T
+      def ==: (untyped other) -> bool
+      def eql?: (untyped other) -> bool
+      def hash: () -> Integer
+      def to_s: () -> String
+    end
+
+    class Objects[out T]
+      include Enumerable[[String, T]]
+
+      def of: [U] (_Type[U] type) -> Objects[U]
+      def each: () { ([String, T]) -> void } -> self
+              | () -> Enumerator[[String, T], self]
+      def []: (String name) -> T?
+      def fetch: (String name) -> T
+               | [U] (String name) { (String) -> U } -> (T | U)
+      def names: () -> Array[String]
+      def values: () -> Array[T]
+      def size: () -> Integer
+      def empty?: () -> bool
+    end
+
+    class Declaration[out T]
+      def engine: () -> String
+      def version: () -> String
+      def findings: () -> Array[Finding]
+      def root: () -> T
+      def all: [U] (_Type[U] type) -> Array[U]
+      def at: (String pointer) -> Block?
+      def to_json: (*untyped) -> String
+    end
+  end
+end

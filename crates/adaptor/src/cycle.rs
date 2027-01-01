@@ -691,6 +691,20 @@ impl Copies<'_> {
             )
             .target(owner.to_string()));
         }
+        let partition = crate::lock::partition(owner);
+        if !owner
+            .name
+            .as_deref()
+            .is_some_and(|name| in_partition(name, &partition))
+        {
+            return Err(blocker(
+                "bigip.activation.kind",
+                format!(
+                    "{owner} is in a folder of the partition {partition}, and a copy works only for an access profile directly in a partition; choose the activation in place"
+                ),
+                owner,
+            ));
+        }
         let at = if let Some(at) = self.list.iter().position(|c| c.source == *owner) {
             at
         } else {

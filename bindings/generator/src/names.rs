@@ -697,6 +697,7 @@ pub(crate) fn document_member(language: Language, id: &str) -> String {
     };
     // Each class has the place of its block as `node`.
     let taken = name.eq_ignore_ascii_case("node")
+        || (language == Language::Ruby && name == "methods")
         || language_members(language).contains(&&*name)
         || reserved(language).contains(&&*name);
     if taken { format!("{name}_") } else { name }

@@ -308,6 +308,39 @@ application. AS3 deploys it with the other applications of the tenant. The
 lost reply and an undo. A deployment needs a lab record for the exact versions of
 AS3 and of BIG-IP.
 
+## Read an AS3, FAST or DO document
+
+`BigIP::Document` has a module for each engine: `As3`, `Onboarding` (DO), `Fast`, `Iapps`, `IappsLx` and
+`DeclarativeApi`. Each block of a document is an object of its class, and each property has its type. No
+call here uses a device.
+
+```ruby
+As3 = BigIP::Document::As3
+
+# Read the declaration, and show what does not follow the types of AS3.
+declaration = As3.parse(File.read("declaration.json"))
+declaration.findings.each { |finding| puts finding }
+
+# Find each HTTPS service, in all tenants and applications, and follow its link to a pool.
+declaration.all(As3::ServiceHttps).each do |service|
+  case service.pool
+  in As3::Pool => pool then puts "#{pool.node}: #{pool.load_balancing_mode}"
+  in BigIP::Document::DeviceLink => link then puts "on the device: #{link}"
+  in nil then puts "no pool"
+  end
+end
+```
+
+- A name is in snake case: `serverTLS` is `server_tls`. A known word is a Symbol.
+- A property that is not there gives its default, or `nil`. `block.node.given?("label")` tells if the document gives it.
+- A read of a value of a wrong type raises `BigIP::InvalidError`, and a read of a link to nothing raises `BigIP::NotFoundError`.
+- `node` has the place of a block: `path`, `name`, `parent`, `json` and `used_by`. `tenant.objects` has the objects with free names.
+- `link.find(view)` gives the object of a `DeviceLink` in a view that you loaded.
+- `block.object` of a DO document, and `resource.object` of a Declarative API document, is the native object that the block sets.
+- `As3.parse(json, As3::Pool)` reads one block that is not in a whole document.
+
+[Example](../examples/document/as3_service.rb)
+
 ## Use secrets
 
 Give the durable journal a resolver with `Providers.journal`. Stage a

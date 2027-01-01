@@ -291,6 +291,40 @@ application. AS3 deploys it with the other applications of the tenant. The
 lost reply and an undo. A deployment needs a lab record for the exact versions of
 AS3 and of BIG-IP.
 
+## Read an AS3, FAST or DO document
+
+The package `document` has a package for each engine: `as3`, `onboarding` (DO), `fast`, `iapps`, `iappslx` and
+`declarativeapi`. Each block of a document has its type, and each property is a method. No call here uses a
+device.
+
+```go
+// Read the declaration, and show what does not follow the types of AS3.
+declaration, err := as3.Parse(text)
+if err != nil {
+	return err
+}
+for _, finding := range declaration.Findings() {
+	fmt.Println(finding)
+}
+
+// Find each HTTPS service, in all tenants and applications, and follow its link to a pool.
+for path, service := range document.All[as3.ServiceHTTPS](declaration) {
+	pool, err := service.Pool().Object()
+	if errors.Is(err, objects.ErrNotSet) {
+		continue
+	} else if err != nil {
+		return err
+	}
+	fmt.Println(path, "uses", pool)
+}
+```
+
+- A property that is not there gives its default, or `objects.ErrNotSet`. `block.Node().Has("label")` tells if the document gives it.
+- A read of a value of a wrong type, and a read of a link to nothing, give an error of the package `bigip`.
+- `document.Get[as3.Pool](declaration, "/shop/web/pool")` gives the block at a JSON pointer.
+
+[Example](../examples/document/as3-service/main.go)
+
 ## Use secrets
 
 Register a resolver in `native.Providers.Secrets` and stage the field with

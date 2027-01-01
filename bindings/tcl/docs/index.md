@@ -318,6 +318,37 @@ application. AS3 deploys it with the other applications of the tenant. The
 lost reply and an undo. A deployment needs a lab record for the exact versions of
 AS3 and of BIG-IP.
 
+## Read an AS3, FAST or DO document
+
+`::bigip::document::parse` reads a document of an engine: `as3`, `onboarding` (DO), `fast`, `iapps`, `iapps_lx`
+or `declarative_api`. Each block of the document is an object of its class, and each property is a method. No
+call here uses a device.
+
+```tcl
+# Read the declaration, and show what does not follow the types of AS3.
+set declaration [::bigip::document::parse as3 $json]
+foreach finding [$declaration findings] {puts [dict get $finding text]}
+
+# Find each HTTPS service, in all tenants and applications, and show the place of its pool.
+foreach service [$declaration all as3::ServiceHttps] {
+    set pool [$service pool]
+    if {$pool ne {}} {puts "[[$service node] path] uses [$pool path]"}
+}
+
+# The declaration owns its blocks. Destroy it to free them all.
+$declaration destroy
+```
+
+- A name is in snake case: `serverTLS` is `server_tls`.
+- A property that is not there gives its default, or an empty string. `[$block node] given label` tells if the document gives it.
+- A read of a value of a wrong type is an error with the code `BIGIP INVALID`, and a read of a link to nothing is an error with the code `BIGIP NOT-FOUND`.
+- `[$block node]` has the place of a block: `path`, `name`, `parent`, `json` and `used_by`. `$tenant objects` is a dictionary of the objects with free names.
+- A link can lead to a block, or to a `::bigip::document::DeviceLink`. `$link find $view` gives the object of the second in a view that you loaded.
+- `$block object` of a DO document, and `$resource object` of a Declarative API document, is the native object that the block sets.
+- `::bigip::document::parse as3 $json as3::Pool` reads one block that is not in a whole document.
+
+[Example](../examples/document/as3_service.tcl)
+
 ## Use secrets
 
 Open the adaptor with a secret resolver in its providers and set the field with

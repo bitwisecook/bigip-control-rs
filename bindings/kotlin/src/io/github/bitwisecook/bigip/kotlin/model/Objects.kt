@@ -108,6 +108,8 @@ val MonitorRule.minimum: Int? get() = minimum().let { if (it.isPresent) it.asInt
 
 internal fun OptionalLong.orNull(): Long? = if (isPresent) asLong else null
 
+internal fun java.util.OptionalDouble.orNull(): Double? = if (isPresent) asDouble else null
+
 internal fun Optional<java.time.Instant>.orNull(): Instant? = map { it.toKotlinInstant() }.orElse(null)
 
 internal const val WRITE_ONLY = "An edit holds only changes. Read the field from the object of the view."

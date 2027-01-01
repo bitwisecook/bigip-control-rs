@@ -154,7 +154,7 @@ The browser binding exposes the offline RRD decoder through `decodeRrdHistory`.
 | `declared_check` | `RestDriver check_declared` | `native.RestDriver.CheckDeclared` | `declared.check` |
 | `declared_compare` | `Application compare_declared` | `declared.CompareDeclared` | `declared.compare` |
 | `declared_rehearse` | `Application rehearse_declared` | `declared.RehearseDeclared` | `declared.rehearse` |
-| `document_read` | Not available | Not available | Not available |
+| `document_read` | `as3::parse` and the other engines | `as3.Parse` and the other engines | `document.as3.parse` and the other engines |
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
 | `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `tmsh.read` |

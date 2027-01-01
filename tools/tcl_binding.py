@@ -137,7 +137,7 @@ def build(root, out, env, *, release=False, change=lambda library: library):
     for name in ("pkgIndex.tcl", "bigip.tcl", "bigip.man"):
         shutil.copy2(source / name, out)
     # bigip.tcl sources one folder for each layer.
-    for layer in ("transport", "driver", "model", "adaptor", "application", "estate", "secret", "profile"):
+    for layer in ("transport", "driver", "model", "adaptor", "document", "application", "estate", "secret", "profile"):
         (out / layer).mkdir(exist_ok=True)
         for path in sorted((source / layer).glob("*.tcl")):
             shutil.copy2(path, out / layer)
@@ -174,6 +174,16 @@ def test(root, package, env, abi):
             [shell, root / "bindings/tcl/tests/adaptor/test-logs.tcl"], cwd=root,
             env=dict(test_env, TCLLIBPATH=library), check=True,
         )
+        subprocess.run(
+            [shell, root / "bindings/tcl/tests/document/test-documents.tcl"], cwd=root,
+            env=dict(test_env, TCLLIBPATH=library), check=True,
+        )
+        shown = subprocess.run(
+            [shell, root / "bindings/tcl/examples/document/as3_service.tcl", root / "fixtures/documents/as3.json"],
+            cwd=root, env=dict(test_env, TCLLIBPATH=library), check=True, capture_output=True, text=True,
+        ).stdout
+        if "  certificate /shop/web/certificate, with its key" not in shown.splitlines():
+            raise RuntimeError(f"the AS3 example gave other lines:\n{shown}")
         for test in ("test-rrd-archive.tcl", "test-workload-associations.tcl"):
             subprocess.run(
                 [shell, root / "bindings/tcl/tests/adaptor" / test], cwd=root,

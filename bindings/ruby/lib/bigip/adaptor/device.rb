@@ -8,6 +8,10 @@ require_relative "../profile/timing"
 require_relative "rrd_archive"
 require_relative "encrypted_ucs"
 
+  # The copy that traffic uses in the place of an original. The version is the digest of its state,
+  # which changes with each change of the copy.
+  PresentCopy = Struct.new(:key, :version)
+
 module BigIP
   # What a cache of a device holds now. Device#caches gives it.
   #
@@ -151,6 +155,13 @@ module BigIP
       native_names(kind.is_a?(Class) ? kind::KIND : kind, AdaptorNative.milliseconds(timeout), max_age)
     end
     private :read_names
+
+    # The PresentCopy that traffic uses in the place of a WAF policy or an access profile, after a
+    # change through a copy. It is nil if traffic uses the object itself, or neither.
+    def present_copy(original, timeout: nil)
+      copy = native_present_copy(Model::Kinds.key_of(original), AdaptorNative.milliseconds(timeout))
+      copy && PresentCopy.new(*copy).freeze
+    end
 
     # The CacheStatus of each cache in the driver, an inner cache before the outer one. No I/O.
     def caches
