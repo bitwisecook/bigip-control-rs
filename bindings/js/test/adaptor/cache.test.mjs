@@ -31,7 +31,7 @@ for (const [label, entry] of [["async", main], ["sync", sync]]) {
     const pool = device.key("ltm/pool", POOL);
     const load = () => device.load({ keys: [pool] });
     const loadKept = (maxAgeMilliseconds = HOUR) => device.loadKept({ keys: [pool], maxAgeMilliseconds });
-    const ratioIn = view => view.get(pool).parts.get(WEB1).field("ratio").value.value;
+    const ratioIn = view => view.observation(pool).parts.get(WEB1).field("ratio").value.value;
     return {
       adaptor, device, pool, load, loadKept, ratioIn,
       ratio: async () => ratioIn(await load()),
@@ -180,7 +180,7 @@ for (const [label, entry] of [["async", main], ["sync", sync]]) {
     const lab = fixture();
     const driver = cached(rest(lab, { name: "main" }));
     const { load, pool } = await open(t, driver);
-    assert.equal((await load()).get(pool).source, "main");
+    assert.equal((await load()).observation(pool).source, "main");
     assert.equal(driver.driver.name, "main");
     assert.equal(rest(lab).name, "rest");
     const file = Connection.file("/saved.ucs");
