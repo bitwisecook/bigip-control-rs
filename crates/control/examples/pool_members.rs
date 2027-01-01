@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MIT
 
+//! Shows the members of a pool with their addresses, and the monitors of the pool if the user
+//! asks for them.
+
 use std::{env, error::Error, process::ExitCode};
 
 use bigip_adaptor::projection::MonitorPolicy;
@@ -30,9 +33,11 @@ fn run() -> Result<(), Box<dyn Error>> {
     let key = ObjectRef::new("ltm/pool", &path);
     let view = https::load(&key)?;
     let pool = view.observation(&key).ok_or("the pool was not read")?;
+    // A list that the device did not give is an error. It is not an empty list.
     if !matches!(pool.field("members"), FieldState::Known { .. }) {
         return Err(format!("the member list of {path} is not known").into());
     }
+    // Show the name, the address, the route domain and the port of each member.
     for member in pool.parts.values() {
         let name = member.key.name.as_deref().unwrap_or_default();
         let Some(address) = address(member) else {
@@ -44,6 +49,7 @@ fn run() -> Result<(), Box<dyn Error>> {
         let port = name.rsplit([':', '.']).next().unwrap_or_default();
         println!("{name} {} {domain} {port}", address.ip);
     }
+    // The monitor rule tells which monitors must pass, and how many of them.
     if with_monitor {
         let expression = pool.field("monitor").value().map(ToString::to_string);
         let policy: MonitorPolicy = expression.as_deref().unwrap_or("default").parse()?;

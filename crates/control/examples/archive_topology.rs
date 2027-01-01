@@ -50,16 +50,20 @@ fn main() -> Result<(), Box<dyn Error>> {
     let format = parse_format(&args.next().ok_or(usage)?)?;
     let path = args.next().ok_or(usage)?;
     let folder = args.next().unwrap_or_else(|| "/Tenant/App".to_owned());
+    // The archive takes the place of a device. The user gives its format.
     let driver = ArchiveDriver::new(Connection::file(path));
     let driver = Driver::archive(&driver, Some(format), None);
     let adaptor = Adaptor::open([("archive", driver)], Providers::in_memory())?;
     let device = adaptor.device("archive")?;
     let call = Call::new();
 
+    // One load reads the virtual servers, and follows their links to the pools, the monitors and
+    // the iRules.
     let read = Read::kind("ltm/virtual")
         .follow("default-pool.monitor")
         .follow("rules");
     let view = device.load(&call, read)?;
+    // Show the virtual server, its pool and the code of its iRules.
     let server = find(&view, "ltm/virtual", &format!("{folder}/checkout"))?;
     println!("{}", text(server, "destination")?);
     let pool = find(&view, "ltm/pool", &text(server, "default-pool")?)?;
@@ -71,6 +75,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             println!("{}", text(rule, "code")?);
         }
     }
+    // Show each member with its node, and then the monitor rule of the pool.
     for member in pool.parts.values() {
         println!("{} {}", name(member), text(member, "node")?);
     }
@@ -98,6 +103,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     }
 
+    // DNS objects need a load of their own. Show the wide IP and the DNS pools.
     let wide_ip = format!("{folder}/checkout.example.test");
     let key = ObjectRef::new("gtm/wideip/a", &wide_ip);
     let dns = device.load(&call, Read::key(key))?;

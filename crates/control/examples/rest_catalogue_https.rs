@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MIT
 
+//! Sends each read request of a list to a test server on this computer, and examines the reply.
+//! The list comes on the standard input.
+
 use std::{env, error::Error, io};
 
 use bigip_control::{
@@ -12,6 +15,8 @@ use bigip_control::{
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
+    // Connect to the test server. Its certificate is not from a public authority, so this test
+    // does not verify it.
     let catalogue = RouteCatalogue::v21();
     let port: u16 = env::var("BIGIP_REST_FIXTURE_PORT")?.parse()?;
     let https = Https::new(
@@ -41,6 +46,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let mut fields = row.iter();
         let probe = fields.next().ok_or("missing fixture probe")?;
         let verb = fields.next().ok_or("missing method")?;
+        // Find the route, and fill in its parameters. The library encodes the query.
         let method: InspectMethod = verb.parse()?;
         let template = fields.next().ok_or("missing route template")?;
         let endpoint = catalogue
@@ -52,6 +58,8 @@ fn main() -> Result<(), Box<dyn Error>> {
             ("name", "a & b"),
             ("probe", probe),
         ]);
+        // The reply keeps its exact bytes, also when they are not text. It also keeps a header
+        // that is there two times.
         let response = driver.inspect_endpoint(&call, &bound, method)?;
         let head = matches!(method, InspectMethod::Head);
         let body: &[u8] = if head { b"" } else { b" \x00\xff\n" };

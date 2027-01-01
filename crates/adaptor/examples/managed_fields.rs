@@ -16,6 +16,7 @@ use bigip_object::catalogue::Part;
 use bigip_object::{Form, Kind, KindSchema};
 use serde_json::{Map, Value, json};
 
+// The name of each form, and the kinds that a link can have.
 fn form(form: &Form) -> (&'static str, Vec<String>) {
     let paths = |kinds: &[Kind]| kinds.iter().map(Kind::path).collect();
     match form {
@@ -69,13 +70,14 @@ fn writes(path: &str) -> &'static str {
     }
 }
 
+// One row for each field: its form, its names in tmsh and REST, and what a change can do with it.
 fn fields(kind: &KindSchema, writes: &'static str) -> Map<String, Value> {
     let mut out = Map::new();
     for field in &kind.fields {
         let (form, to) = form(&field.form);
-        // How a caller writes it: `change` at any time, `create` only in a
-        // new object, `none` when only the device sets it, or when no lab
-        // result shows yet that the device keeps a change.
+        // How a caller writes it: `change` is at any time, and `create` is only in a new object.
+        // `none` is for a field that only the device sets. It is also for a field without a lab
+        // result that shows that the device keeps the change.
         let read_only = field.device || field.unproven_write || field.form.block().is_some();
         let write = match (read_only, field.fixed) {
             (true, _) => "none",

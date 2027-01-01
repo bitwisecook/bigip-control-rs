@@ -1,6 +1,9 @@
 // Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
+//! Reads a virtual server with its pool, members, monitors and iRules through tmsh, and prints
+//! them as JSON.
+
 use std::env;
 
 use bigip_adaptor::{codec::tmsh::managed_read, projection::Projected};
@@ -104,6 +107,7 @@ fn pool_topology(
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
+    // The environment names the device and the way to it: SSH or iControl REST.
     let host = env::var("BIGIP_HOST")?;
     let username = env::var("BIGIP_USERNAME")?;
     let password = env::var("BIGIP_PASSWORD")?;
@@ -114,6 +118,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 host: host.clone(),
                 username,
                 password,
+                // The key of the device must be in this file.
                 known_hosts: env::var_os("BIGIP_KNOWN_HOSTS")
                     .ok_or("set BIGIP_KNOWN_HOSTS")?
                     .into(),
@@ -148,6 +153,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
             let carrier = ShellOverRest::new(RestDriver::new(wire));
             let call = Call::new();
+            // Make sure that the same device answers at the start and at the end.
             let identity = carrier.driver().appliance_identity(&call)?;
             let result = topology(&carrier, &host)?;
             carrier.driver().verify_appliance(&call, &identity, &host)?;
@@ -163,6 +169,7 @@ fn topology(
     session: &impl TmshReadCarrier,
     host: &str,
 ) -> Result<Value, Box<dyn std::error::Error>> {
+    // Read the virtual server, and only the properties that we need.
     let path = env::args()
         .nth(1)
         .unwrap_or_else(|| "/Common/checkout".into());
@@ -179,10 +186,12 @@ fn topology(
         .as_str()
         .ok_or("expected a destination")?;
     let destination = Destination::parse(destination)?;
+    // A name without a partition belongs to the folder of the virtual server.
     let pool = match configuration["pool"].as_str() {
         Some(pool) => Some(virtual_server.qualify_reference(pool)?),
         None => None,
     };
+    // Read the code of each iRule, and then the pool.
     let mut rules = Vec::new();
     for rule in linked(&virtual_server, &configuration["rule_paths"])? {
         let source = read(session, host, "ltm/rule", &rule, &["source"])?;

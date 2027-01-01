@@ -16,6 +16,7 @@ use bigip_control::{
 
 mod support;
 
+// Reads the description of the pool, and shows it.
 fn describe(
     call: &Call,
     carrier: &impl TmshReadCarrier,
@@ -39,6 +40,8 @@ fn change() -> Result<(), Box<dyn Error>> {
     let [pool, description] = arguments.as_slice() else {
         return Err("usage: tmsh_change POOL DESCRIPTION".into());
     };
+    // The name must have its partition. A new line in the text would start another command, so
+    // refuse it.
     let _ = ObjectPath::parse_qualified(pool)?;
     if pool
         .chars()
@@ -47,20 +50,24 @@ fn change() -> Result<(), Box<dyn Error>> {
     {
         return Err("the pool name and description must each fit on one line".into());
     }
+    // Use tmsh through iControl REST, and keep the identity of the device.
     let call = Call::new();
     let rest = RestDriver::new(support::rest_from_env()?);
     let identity = rest.appliance_identity(&call)?;
     let carrier = ShellOverRest::new(rest);
+    // Show the description before the change. Then make sure that the same device answers.
     let query = Query::list("ltm pool".parse()?).named(pool);
     describe(&call, &carrier, &query, pool)?;
     carrier.driver().verify_appliance(&call, &identity, pool)?;
 
+    // The library puts quotation marks around the name and the text.
     let command = format!(
         "modify ltm pool {} description {}",
         quote(pool),
         quote(description)
     );
     let driver = TmshDriver::new(carrier);
+    // First let the device examine the command. This changes nothing.
     let validate =
         format!("create cli transaction\n{command}\nsubmit cli transaction validate-only\n");
     driver.input(&call, validate, false, bigip_call::RetryClass::Once)?;
@@ -68,6 +75,7 @@ fn change() -> Result<(), Box<dyn Error>> {
         .carrier()
         .driver()
         .verify_appliance(&call, &identity, pool)?;
+    // Now send the command one time. Do not send it again if the reply is lost.
     driver.run(
         &call,
         &TmshRequest {
@@ -81,6 +89,7 @@ fn change() -> Result<(), Box<dyn Error>> {
         .carrier()
         .driver()
         .verify_appliance(&call, &identity, pool)?;
+    // Show the description after the change.
     describe(&call, driver.carrier(), &query, pool)?;
     driver
         .carrier()
@@ -93,6 +102,7 @@ fn main() -> ExitCode {
     match change() {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
+            // The error tells if the command reached the device.
             if let Some(problem) = error.downcast_ref::<Problem>() {
                 eprintln!(
                     "{}: {}",

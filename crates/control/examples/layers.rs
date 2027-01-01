@@ -28,6 +28,7 @@ use bigip_control::{
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+// These files take the place of devices.
 const ESTATE: &str = include_str!("../../../fixtures/estate/checkout-estate.json");
 const RELEASE: &str = include_str!("../../../fixtures/estate/checkout-two-site-release.json");
 const TRACE: &str = include_str!("../../../fixtures/profiler/branch-trace.txt");
@@ -37,6 +38,7 @@ const CONNECTION_STATS: &str = "/mgmt/tm/sys/connection";
 const RULE_STATS: &str = "/mgmt/tm/ltm/rule/~Common~checkout_rule/stats";
 const VIRTUAL: &str = "/Common/checkout";
 
+// Gives the recorded reply for each path of iControl REST.
 struct RecordedRest;
 
 impl RecordedRest {
@@ -77,6 +79,7 @@ impl HttpExchange for RecordedRest {
     }
 }
 
+// Finds one recorded table of statistics.
 fn recorded_stats(kind: &str) -> Value {
     STATS_CAPTURE
         .lines()
@@ -85,6 +88,7 @@ fn recorded_stats(kind: &str) -> Value {
         .unwrap_or_else(|| panic!("no captured {kind}"))
 }
 
+// Gives the recorded reply for one tmsh command.
 struct RecordedTmsh;
 
 impl TmshReadCarrier for RecordedTmsh {
@@ -98,11 +102,14 @@ impl TmshReadCarrier for RecordedTmsh {
     }
 }
 
+// Reads the same virtual server in three ways, and compares the results.
 fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
     let call = Call::new();
+    // The lowest layer gives the JSON of iControl REST.
     let response =
         RestDriver::new(RecordedRest).get(&call, "/mgmt/tm/ltm/virtual/~Common~checkout")?;
     assert_eq!(response["fullPath"], VIRTUAL);
+    // Statistics have their own reader. It gives the connections, and the time that an iRule uses.
     let samples = RestSamples::connect(&call, RecordedRest)?;
     let connections = samples.connections(
         &call,
@@ -121,12 +128,16 @@ fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
         println!("{} timing executions: {:?}", event.event, event.executions);
     }
 
+    // Ask for the iRules of the virtual server, and for nothing more.
     let object = ObjectId::new("east", "ltm/virtual", VIRTUAL);
     let projection = json!({"rule_paths": null});
+    // First read them through iControl REST.
     let rest = ManagedReads::connect(&call, RecordedRest)?;
     let live = rest.observe(&call, Some("machineId:east-a"), &object, &projection)?;
     assert!(matches!(live, Projected::Present { ref revision, .. } if revision.ends_with(":7")));
+    // Then read them through tmsh.
     let read = managed_read(&call, &RecordedTmsh, &object, &projection)?;
+    // Then read them from a saved configuration.
     let source = bigip_control::transport::file::File::new(
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fixtures/checkout.scf"),
     );
@@ -140,11 +151,14 @@ fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
     )?;
     let archive = ManagedArchive::from_set(&call, archive.set)?;
     let historical = archive.observe(&object, &projection)?;
+    // The three results are the same.
     for observation in [live, read, historical] {
         assert!(matches!(observation, Projected::Present { value, .. }
             if value["rule_paths"] == json!(["/Common/example"])));
     }
 
+    // A checked change has the state that the program expects to find. Another state stops the
+    // change.
     let desired = json!({"rule_paths": ["/Common/another"]});
     let baseline = Observation::Present {
         revision: "fixture-revision-7".into(),
@@ -159,15 +173,18 @@ fn read_appliance_layers() -> Result<(), Box<dyn Error>> {
         change: Change::Ensure(&desired),
     };
     assert!(change.operations().is_some());
+    // Two programs that change the same object use the same fence, so only one of them can write.
     println!(
         "checked fence: {}",
         bigip_control::estate::CooperativeFence::for_change(change)?.name()
     );
+    // The library also reads the monitor rule of a pool.
     let monitor = "min 1 of { /Common/tcp /Common/https }".parse::<MonitorPolicy>()?;
     assert_eq!(monitor.projection()["minimum"], 1);
     Ok(())
 }
 
+// The file has the estate that we want, and the objects that are there now.
 #[derive(Deserialize)]
 struct EstateRequest {
     manifest: Manifest,
@@ -180,6 +197,7 @@ struct Observed {
     observation: Observation,
 }
 
+// Shows what a deployment of an estate would do to each object. It changes nothing.
 fn preview_estate() -> Result<(), Box<dyn Error>> {
     let input: EstateRequest = serde_json::from_str(ESTATE)?;
     let observations = input
@@ -194,6 +212,8 @@ fn preview_estate() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+// Takes the place of a worker that writes to a device. It refuses one object, to show the
+// recovery.
 struct FixtureWorker {
     objects: BTreeMap<ObjectId, Observation>,
     reject: ObjectId,
@@ -208,6 +228,7 @@ impl Backend for FixtureWorker {
             .ok_or_else(|| format!("missing {}", id.name()).into())
     }
 
+    // Before the first write, make sure that each change can be undone.
     fn qualify(&mut self, _: &Authority, change: CheckedChange<'_>) -> Result<(), BackendError> {
         change
             .operations()
@@ -215,6 +236,7 @@ impl Backend for FixtureWorker {
             .map(|_| ())
     }
 
+    // Write only if the object is still as the plan expects.
     fn write(&mut self, _: &Authority, change: CheckedChange<'_>) -> WriteResult {
         if self.objects.get(change.object) != Some(change.expected) {
             return WriteResult::Refused("fixture baseline changed".into());
@@ -237,6 +259,7 @@ impl Backend for FixtureWorker {
         WriteResult::Applied
     }
 
+    // After a write, read the object again and compare it with the plan.
     fn verify(&mut self, _: &Authority, step: &PlanStep) -> Result<(), BackendError> {
         match self.objects.get(&step.object.id) {
             Some(Observation::Present { value, .. }) if *value == step.object.desired => Ok(()),
@@ -262,6 +285,7 @@ impl Backend for FixtureWorker {
     }
 }
 
+// Keeps the journal in memory. A real program keeps it on a disk.
 #[derive(Default)]
 struct FixtureJournal(Option<Value>);
 
@@ -272,11 +296,15 @@ impl JournalStore for FixtureJournal {
     }
 }
 
+// Moves the traffic of two sites to a new version. The second site refuses, so the first one goes
+// back.
 fn rehearse_release() -> Result<(), Box<dyn Error>> {
+    // Read the release, and make its stages.
     let release: Release = serde_json::from_str(RELEASE)?;
     let east = release.ingress["east"].listener.clone();
     let west = release.ingress["west"].listener.clone();
     let mut rollout = Rollout::new(release)?;
+    // Start from the state before the release.
     let mut objects = BTreeMap::new();
     for stage in rollout.stages().iter().rev() {
         for step in stage.estate.steps() {
@@ -302,8 +330,10 @@ fn rehearse_release() -> Result<(), Box<dyn Error>> {
         revision: 0,
     };
     let mut store = FixtureJournal::default();
+    // The first stage sends a small part of the traffic to the new version.
     rollout.advance(&mut worker, &mut store, GateDecision::Approve)?;
     let canary = worker.objects[&east].clone();
+    // The second stage fails in the west. The library puts the east back to the first stage.
     let failure = rollout.advance(&mut worker, &mut store, GateDecision::Approve);
     assert!(
         matches!(failure, Err(bigip_control::estate::DeployError::ApplyFailed { pending, .. }) if pending.is_empty())
@@ -314,6 +344,7 @@ fn rehearse_release() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+// Reads a recorded profile of an iRule, and the bytecode of a rule.
 fn replay_profile() -> Result<(), Box<dyn Error>> {
     let scope = ReplayScope {
         virtual_path: "/Common/checkout_vs",

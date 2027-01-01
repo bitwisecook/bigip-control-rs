@@ -21,6 +21,7 @@ const USAGE: &str =
     "compare_snapshot [--ignore-intermediate-keys] TABLE TMCTL.csv SEGMENT [SEGMENT ...]";
 
 fn main() -> Result<(), Box<dyn Error>> {
+    // The user gives the table, the output of tmctl and the segments.
     let mut args = std::env::args_os().skip(1).peekable();
     let ignore_intermediate_keys = args
         .next_if(|arg| arg == "--ignore-intermediate-keys")
@@ -30,6 +31,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut paths = BTreeSet::new();
     let call = Call::new();
     let mut segments = Vec::new();
+    // Read each segment one time. A segment that is there two times would count two times.
     for path in args {
         let path = fs::canonicalize(PathBuf::from(path))?;
         if !paths.insert(path.clone()) {
@@ -40,6 +42,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     if segments.is_empty() {
         return Err(USAGE.into());
     }
+    // Compare the two outputs. A difference is an error.
     let count = compare(
         &segments,
         &table,
@@ -53,6 +56,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+// Merges the segments as tmctl does, and compares each row with the output of tmctl.
 fn compare(
     segments: &[Segment],
     table: &str,
@@ -70,6 +74,7 @@ fn compare(
         .enumerate()
         .map(|(index, column)| (column.name.as_str(), index))
         .collect();
+    // The two outputs must have the same columns. Their order can be different.
     let mut csv = csv::Reader::from_reader(capture);
     let header = csv.headers()?.clone();
     let positions: BTreeMap<_, _> = header
@@ -93,6 +98,7 @@ fn compare(
             (index, positions[name], kind)
         })
         .collect();
+    // Put the columns in one order, and write each number in one form.
     let mut merged_rows = merged
         .rows
         .iter()
@@ -134,6 +140,7 @@ fn compare(
     Ok(count)
 }
 
+// Gives each number the same form, for example without a zero in front.
 fn normalize(value: &str, kind: ColumnType) -> Result<String, Box<dyn Error>> {
     let value = match kind {
         ColumnType::Signed => value.parse::<i64>()?.to_string(),

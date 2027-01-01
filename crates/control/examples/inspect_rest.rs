@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MIT
 
+//! Sends one request that only reads to a route of iControl REST, and shows the reply as it
+//! arrives.
+
 use std::{
     env,
     error::Error,
@@ -18,6 +21,7 @@ use bigip_control::{
 };
 
 fn main() -> Result<(), Box<dyn Error>> {
+    // The user gives a method, a route, the keys of the route and the query.
     let args: Vec<_> = env::args().skip(1).collect();
     let [verb, template, options @ ..] = args.as_slice() else {
         return Err(
@@ -25,10 +29,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         );
     };
     let method: InspectMethod = verb.parse()?;
+    // The catalogue has each route of the device. A route that is not in it is an error.
     let catalogue = RouteCatalogue::v21();
     let route = catalogue
         .endpoint(template)
         .ok_or("unknown route template")?;
+    // The query comes after `--`, as pairs of a name and a value.
     let split = options.iter().position(|part| part == "--");
     let keys: Vec<_> = options[..split.unwrap_or(options.len())]
         .iter()
@@ -42,8 +48,11 @@ fn main() -> Result<(), Box<dyn Error>> {
                 .ok_or("query arguments must be NAME=VALUE")
         })
         .collect::<Result<Vec<_>, _>>()?;
+    // The library puts the keys in the route, and it encodes them.
     let bound = route.bind(&keys)?.with_query(&query);
 
+    // Connect with HTTPS. Make sure that the certificate of the device is good, except in a local
+    // test.
     let host = env::var("BIGIP_HOST")?;
     let port = env::var("BIGIP_REST_PORT").map_or(Ok(443), |value| value.parse::<u16>())?;
     let verify_tls =
@@ -70,6 +79,7 @@ fn main() -> Result<(), Box<dyn Error>> {
             password: env::var("BIGIP_PASSWORD")?,
         },
     ));
+    // Send the request. Then show the status, the headers and the body, and keep each byte.
     let response = driver.inspect_endpoint(&Call::new(), &bound, method)?;
     let mut output = io::stdout().lock();
     writeln!(output, "HTTP {}", StatusCode::from_u16(response.status)?)?;

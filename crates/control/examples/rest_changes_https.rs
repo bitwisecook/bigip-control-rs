@@ -16,6 +16,8 @@ use bigip_control::{
 use serde_json::json;
 
 fn main() -> Result<(), Box<dyn Error>> {
+    // Connect to the test server. Its certificate is not from a public authority, so this test
+    // does not verify it.
     let port: u16 = env::var("BIGIP_REST_FIXTURE_PORT")?.parse()?;
     let transport = Https::new(
         &format!("127.0.0.1:{port}"),
@@ -43,11 +45,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         let row = row?;
         let mut fields = row.iter();
         let template = fields.next().ok_or("missing route template")?;
+        // Find the route, and fill in its parameters.
         let endpoint = RouteCatalogue::v21()
             .endpoint(template)
             .ok_or("unknown route template")?
             .bind(&fields.collect::<Vec<_>>())?;
         let payload = json!({"description": template}).to_string();
+        // Send each method one time. The server gives back the body that it received.
         for method in ["POST", "PATCH", "PUT", "DELETE"] {
             let request = HttpRequest::new(method, endpoint.as_str());
             let request = if method == "DELETE" {
