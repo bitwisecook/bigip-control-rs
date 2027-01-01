@@ -627,6 +627,22 @@ revision and both devices reported convergence. The cache report contains
 revision headers only. Full change attribution remains an independent
 qualification requirement.
 
+The stock reviewed-push route qualified one pool-description change in an
+isolated sync-only group with ASM synchronization disabled. It compared two
+cached native representations of the same pool from the same writer and
+matched all effective fields other than the approved description. The
+receiver reported the exact new description and both peers reported
+convergence. Adding an unrelated pool to the pending group caused the stock
+route to refuse the push. The receiver kept the prior description and never
+received the extra pool. A separately authorised cleanup restored
+convergence. A separate live run dropped the successful native reply and
+blocked subsequent reads in the submitting process. Lab3 independently
+reported the intended description. A fresh process resumed the original
+journal request with a carrier that blocks all sends. The result was
+satisfied, with convergence proved and acknowledgement still false. Other
+native changes and Shop's complete push footprint need their own coverage
+evidence.
+
 The floating handoff fixture keeps its two public port projections on the
 same authority across a writer change, updates the receiver views, and
 invalidates the selection material. The remote-private fixture uses one

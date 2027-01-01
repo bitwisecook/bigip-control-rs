@@ -10,13 +10,16 @@ mod support;
 use std::{
     collections::{BTreeMap, BTreeSet},
     io::Read as _,
-    sync::Arc,
+    sync::{
+        Arc,
+        atomic::{AtomicBool, Ordering},
+    },
 };
 
 use bigip_control::baseline::{
     device_groups::{EnsureGroup, GroupKind, GroupStep},
     failover::FailoverStep,
-    ha::{GroupAudit, GroupSync, TrafficStatus},
+    ha::{Delta, GroupAudit, GroupSync, TrafficStatus},
     trust::{AddPeer, Authority},
 };
 use bigip_control::blocking::{Adaptor, Device, Driver, Estate, Providers};
@@ -25,13 +28,20 @@ use bigip_control::driver::tmsh::TmshDriver;
 use bigip_control::estate::definitions::Digest;
 use bigip_control::secret::{SecretValue, SuppliedSecrets};
 use bigip_control::transport::{Connection, TmshCarrier, TmshReply, TmshRequest};
-use bigip_control::{Call, Class, Problem, Read, Value};
+use bigip_control::{Call, Class, Delivery, Problem, Read, Value};
 use bigip_object::ObjectRef;
 use bigip_secrets::zeroize::Zeroizing;
 use serde_json::json;
 use support::{Shell, ShellTmsh};
 
 struct ProtectedRead(ShellTmsh);
+
+const HA_READ_COMMAND: &str = "0b0b09dfccdd6c8b0c3c9293b49159a7b0ab264fd463e570d160537f98163dcb";
+
+fn is_ha_read(command: &str) -> bool {
+    Digest::of("estate.lab-read-command", &command)
+        .is_ok_and(|digest| digest.to_string() == HA_READ_COMMAND)
+}
 
 impl TmshCarrier for ProtectedRead {
     fn protects_replies(&self) -> bool {
@@ -41,12 +51,10 @@ impl TmshCarrier for ProtectedRead {
     }
 
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        let allowed = request.command.as_ref().is_some_and(|command| {
-            command == "show sys version"
-                // The exact wrapped ha.py read command from the Tmsh codec.
-                || Digest::of("estate.lab-read-command", command)
-                    .is_ok_and(|digest| digest.to_string() == "0b0b09dfccdd6c8b0c3c9293b49159a7b0ab264fd463e570d160537f98163dcb")
-        });
+        let allowed = request
+            .command
+            .as_ref()
+            .is_some_and(|command| command == "show sys version" || is_ha_read(command));
         if request.input.is_some() || !allowed {
             return Err(Problem::new(
                 Class::Denied,
@@ -61,12 +69,67 @@ impl TmshCarrier for ProtectedRead {
 struct ProtectedAdmin {
     shell: Shell,
     nonsecret: ShellTmsh,
+    fault: SyncFault,
+    lost: AtomicBool,
+}
+
+#[derive(Clone, Copy, Eq, PartialEq)]
+enum SyncFault {
+    None,
+    LoseReply,
+    InspectOnly,
 }
 
 impl ProtectedAdmin {
-    fn new(shell: Shell) -> Self {
+    fn new(shell: Shell, fault: SyncFault) -> Self {
         let nonsecret = ShellTmsh::new(shell.clone());
-        Self { shell, nonsecret }
+        Self {
+            shell,
+            nonsecret,
+            fault,
+            lost: AtomicBool::new(false),
+        }
+    }
+
+    fn nonsecret(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+        let sync = request.command.as_deref()
+            == Some(
+                format!(
+                    "run /cm config-sync to-group {}",
+                    bigip_conf_tree::objects::quote(PROOF_GROUP)
+                )
+                .as_str(),
+            );
+        let lost = self.lost.load(Ordering::SeqCst);
+        if sync && (lost || self.fault == SyncFault::InspectOnly) {
+            return Err(Problem::new(
+                Class::Denied,
+                "bigip.qualify.read-only",
+                "the lab recovery carrier allows inspection only",
+            ));
+        }
+        if lost && request.command.as_deref().is_some_and(is_ha_read) {
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.lost-reply",
+                "the lab carrier lost contact after the push",
+            ));
+        }
+        let reply = self.nonsecret.run(call, request)?;
+        if sync
+            && self.fault == SyncFault::LoseReply
+            && reply.exit == Some(0)
+            && reply.stdout.trim().is_empty()
+        {
+            self.lost.store(true, Ordering::SeqCst);
+            return Err(Problem::new(
+                Class::Unavailable,
+                "bigip.transport.lost-reply",
+                "the lab carrier discarded the acknowledged push reply",
+            )
+            .delivered(Delivery::MaybeDelivered));
+        }
+        Ok(reply)
     }
 }
 
@@ -80,7 +143,7 @@ impl TmshCarrier for ProtectedAdmin {
 
     fn run(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
         if !request.secret {
-            return self.nonsecret.run(call, request);
+            return self.nonsecret(call, request);
         }
         let input = request
             .input
@@ -115,6 +178,7 @@ impl TmshCarrier for ProtectedAdmin {
 
 const ROUTES: [(&str, &str); 2] = [("a", "BIGIP_SHELL_A"), ("b", "BIGIP_SHELL_B")];
 const GROUP: &str = "/Common/control-ha";
+const PROOF_GROUP: &str = "/Common/estate-stdlib-delta-proof";
 const TRAFFIC_GROUP: &str = "/Common/traffic-group-1";
 
 fn enroll(
@@ -192,7 +256,7 @@ fn sync_lab(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let intent: GroupSync = serde_json::from_reader(std::io::stdin().lock())?;
     assert_eq!(intent.writer, "a");
-    assert_eq!(intent.target.group, GROUP);
+    assert!(matches!(intent.target.group.as_str(), GROUP | PROOF_GROUP));
     assert_eq!(&intent.target.peers, peers);
     let estate = Estate::new(adaptor, vec![]);
     if let Some(request) = request {
@@ -203,6 +267,31 @@ fn sync_lab(
         let cache = estate.preview_config_sync_cache(call, &intent)?;
         println!("{}", serde_json::to_string(&cache)?);
     }
+    Ok(())
+}
+
+fn reviewed_sync_lab(
+    call: &Call,
+    adaptor: Adaptor,
+    peers: &BTreeMap<String, String>,
+    request: &str,
+) -> Result<(), Box<dyn std::error::Error>> {
+    #[derive(serde::Deserialize)]
+    struct Reviewed {
+        intent: GroupSync,
+        delta: Delta,
+    }
+    let reviewed: Reviewed = serde_json::from_reader(std::io::stdin().lock())?;
+    assert_eq!(reviewed.intent.writer, "a");
+    assert_eq!(reviewed.intent.target.group, PROOF_GROUP);
+    assert_eq!(&reviewed.intent.target.peers, peers);
+    let outcome = Estate::new(adaptor, vec![]).apply_reviewed_config_sync(
+        call,
+        request,
+        &reviewed.intent,
+        &reviewed.delta,
+    )?;
+    println!("{}", serde_json::to_string(&outcome)?);
     Ok(())
 }
 
@@ -263,13 +352,20 @@ fn failover_lab(
 fn provision(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     let directory = std::env::var("BIGIP_LAB_JOURNAL")?;
     let vault = Arc::new(SuppliedSecrets::new());
+    let fault = match args.first().map(String::as_str) {
+        Some("reviewed-sync-drop-reply") => SyncFault::LoseReply,
+        Some("reviewed-sync-inspect") => SyncFault::InspectOnly,
+        _ => SyncFault::None,
+    };
     let adaptor = Adaptor::open(
         ROUTES.map(|(name, route)| {
+            let fault = if name == "a" { fault } else { SyncFault::None };
             (
                 name,
-                TmshDriver::new(Connection::tmsh(ProtectedAdmin::new(Shell::from_var(
-                    route,
-                )))),
+                TmshDriver::new(Connection::tmsh(ProtectedAdmin::new(
+                    Shell::from_var(route),
+                    fault,
+                ))),
             )
         }),
         Providers::journal(directory)?.secrets(vault.clone()),
@@ -329,6 +425,12 @@ fn provision(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
                 request,
             )
         }
+        [mode, request] if matches!(mode.as_str(), "reviewed-sync" | "reviewed-sync-drop-reply" | "reviewed-sync-inspect") => reviewed_sync_lab(
+            &call,
+            adaptor,
+            &BTreeMap::from([("a".into(), a_before.local), ("b".into(), b_before.local)]),
+            request,
+        ),
         [mode, target, request] if mode == "failover" => failover_lab(
             &call,
             [(&a, &a_before.local), (&b, &b_before.local)],
@@ -336,7 +438,7 @@ fn provision(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             request,
         ),
         _ => Err(
-            "expected trust PEER ADDRESS SHA1 USER, group, cache, sync REQUEST or failover TARGET REQUEST"
+            "expected trust PEER ADDRESS SHA1 USER, group, cache, sync REQUEST, reviewed-sync REQUEST or failover TARGET REQUEST"
                 .into(),
         ),
     }
@@ -404,7 +506,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         _ => {}
     }
-    if !args.is_empty() {
+    let proof_audit = matches!(args.as_slice(), [mode] if mode == "audit-proof");
+    if !args.is_empty() && !proof_audit {
         return provision(&args);
     }
     let drivers = ROUTES.map(|(name, route)| {
@@ -417,7 +520,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     let adaptor = Adaptor::open(drivers, Providers::in_memory())?;
     let call = Call::new();
-    let group = GROUP;
+    let group = if proof_audit { PROOF_GROUP } else { GROUP };
     let observed = ROUTES
         .into_iter()
         .map(|(name, _)| Ok((name, adaptor.device(name)?.config_sync_group(&call, group)?)))

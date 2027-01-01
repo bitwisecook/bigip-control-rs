@@ -909,6 +909,92 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         }
         ha::decode_cache(group, &reply.stdout).map(Some)
     }
+
+    fn pending_delta(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+    ) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
+        use crate::baseline::ha;
+        use crate::codec::zonerunner::Shell as _;
+        use base64::Engine as _;
+
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct PoolDescription {
+            object: String,
+            before: [u8; 32],
+            after: [u8; 32],
+        }
+
+        let group = &intent.target.group;
+        ha::validate_group(group)?;
+        let before = self.config_sync_group(call, group)?;
+        let Some(status) = &before else {
+            return Ok(None);
+        };
+        let expected = &intent.target.expected;
+        if status.kind != Some(ha::GroupKind::SyncOnly)
+            || status.auto_sync != Some(false)
+            || status.full_load_on_sync != Some(false)
+            || status.local != expected.originator
+            || intent.previous.originator != expected.originator
+            || intent.previous.device_data_id != expected.device_data_id
+            || status.members.get(&status.local).and_then(Option::as_ref) != Some(expected)
+        {
+            return Ok(None);
+        }
+        let identity = self.identity(call)?;
+        if identity.version != "21.1.0.4" || identity.build != "0.0.3" {
+            return Ok(None);
+        }
+        let encode = |query: &str| base64::engine::general_purpose::STANDARD.encode(query);
+        let cache = encode(&format!(
+            "show /cm device-group {} incremental-config-sync-cache",
+            quote(group)
+        ));
+        let policy = encode(&format!("list /cm device-group {} asm-sync", quote(group)));
+        let reviewed = serde_json::to_string(intent).map_err(|_| ha::incomplete())?;
+        let command = format!(
+            "/usr/bin/python3 -Es - {cache} {} {policy}",
+            encode(&reviewed)
+        );
+        let reply = ViaTmsh(&self.driver).sh(
+            call,
+            &command,
+            Some(include_str!("tmsh/ha-cache.py")),
+            crate::steps::TMSH_READ.class,
+        )?;
+        if reply.exit != Some(0) || !reply.stderr.is_empty() {
+            return Err(ha::incomplete());
+        }
+        let evidence: Option<PoolDescription> =
+            serde_json::from_slice(&reply.stdout).map_err(|_| ha::incomplete())?;
+        let Some(evidence) = evidence else {
+            return Ok(None);
+        };
+        if !ha::full_name(&evidence.object)
+            || evidence.before == evidence.after
+            || self.config_sync_group(call, group)? != before
+        {
+            return Err(ha::incomplete());
+        }
+        Ok(Some(ha::Delta {
+            group: group.clone(),
+            writer: intent.writer.clone(),
+            previous: intent.previous.clone(),
+            pending: expected.clone(),
+            complete: true,
+            entries: [ha::DeltaEntry {
+                kind: "ltm/pool".into(),
+                object: evidence.object,
+                path: vec!["description".into()],
+                before: Some(evidence.before),
+                after: Some(evidence.after),
+            }]
+            .into(),
+        }))
+    }
 }
 
 /// Whether a stanza is the folder. tmsh gives its name relative to `/`.

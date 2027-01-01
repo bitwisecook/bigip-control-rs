@@ -72,6 +72,23 @@ pub struct DeltaEntry {
     pub after: Option<[u8; 32]>,
 }
 
+impl DeltaEntry {
+    /// The reviewed change between two explicitly set pool descriptions.
+    /// Each value is the SHA-256 digest of its UTF-8 bytes.
+    #[must_use]
+    pub fn pool_description(object: impl Into<String>, before: &str, after: &str) -> Self {
+        use sha2::{Digest, Sha256};
+
+        Self {
+            kind: "ltm/pool".into(),
+            object: object.into(),
+            path: vec!["description".into()],
+            before: Some(Sha256::digest(before.as_bytes()).into()),
+            after: Some(Sha256::digest(after.as_bytes()).into()),
+        }
+    }
+}
+
 /// The delta read under the selected writer's protection, associated with
 /// the same predecessor and pending commit as the reviewed push.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
