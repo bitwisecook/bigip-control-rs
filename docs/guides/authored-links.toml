@@ -629,3 +629,15 @@ rest = "docs/guides/rest-protocol.md#use-native-rest-at-the-driver-boundary"
 tmsh = "docs/guides/managed-appliance.md#use-any-tmsh-component"
 tmctl = "docs/design/layers.md#statistics"
 device = "docs/design/device-onboarding.md#establish-first-contact"
+
+[diagram.estate-topology]
+source = "docs/guides/estate-topology.dot"
+
+[diagram.estate-topology.nodes]
+client = "docs/design/estate-definition.md#traffic-to-an-application"
+wide = "docs/design/estate-definition.md#dns-answers-and-drain"
+dnspool = "docs/design/estate-definition.md#dns-answers-and-drain"
+member = "docs/design/estate-definition.md#map-dns-publication-to-the-ha-listener"
+listener = "docs/design/checkout-workload.md#object-mapping"
+pool = "docs/design/checkout-workload.md#object-mapping"
+origin = "docs/design/checkout-workload.md#application-input"

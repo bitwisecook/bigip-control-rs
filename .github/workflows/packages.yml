@@ -297,8 +297,9 @@ jobs:
           sudo apt-get install -y pandoc tcllib doxygen graphviz clang
           python -m venv "$RUNNER_TEMP/manuals-venv"
           source "$RUNNER_TEMP/manuals-venv/bin/activate"
-          python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2'
+          python -m pip install 'sphinx>=8,<9' 'maturin>=1.16,<2' 'pytest>=9,<10'
           python tools/tests/test_binding_manual_packs.py
+          python -m pytest -q tools/tests/test_authored_links.py
       - name: Install the published Tcl highlighter
         env:
           GH_TOKEN: ${{ github.token }}
