@@ -114,6 +114,43 @@ The estate binds `appliance-defaults` to a versioned reference source. `selected
 
 For a field example, suppose a clean reference declares behaviour A, the actual parent shows B and a child explicitly selects C. Report C at the child with B as its shadowed parent and A as the reference comparison. Another child with no override inherits B only if that kind's semantics and the evidence establish inheritance. One rule that blocks B can prevent the second attachment while permitting the first.
 
+## Acquiring defaults during onboarding and upgrades
+
+The host can ask for one bounded, read-only capture at initial discovery, during onboarding or on encountering a new build, hotfix, module combination or installed extension. It can reuse a previously approved bundle if the evidence covers the exact need. Recheck individual targets even when their reference bundle is shared. The host chooses how to deduplicate requests, schedule retries and publish reviewed facts. The SDK describes and checks the evidence.
+
+```text
+CaptureRequest = (targetIdentity, expectedProductScope, catalogueRevision,
+                  requestedKinds, requestedFacets, acceptedSourceKinds,
+                  maximumBytes, maximumItems, deadline)
+CaptureResult = (identityBefore, identityAfter, scopeBefore, scopeAfter,
+                 observationWindow, catalogueRevision, sourceManifest,
+                 safeFacts, collectionCoverage, conflicts, gaps)
+DefaultEvidence = (kind, objectKey?, field, factClass, applicability,
+                   valueOrState, evidenceRef, explicitness, confidence)
+```
+
+Implement this as a restricted profile of `device.observe`. No need for a device connection in an offline `VendorSource`. A customer with an approved archive can submit evidence using the same record shape. Its origin and confidence remain those of the archive.
+
+1. Pin the device identity, incarnation, exact software and module context, source catalogue and allowed collections. Refuse an unavailable source explicitly. A restricted read cannot silently expand to fetching a full configuration.
+2. Read each qualified source under its own bounds and grant. Record whether it describes shipped content, a product-reported default, a schema fallback, an inherited field or a configured value. Only a source qualified for the relevant class can establish it. Never derive factory values by voting across working devices.
+3. Reread the identifying facts and continuity evidence. A replacement, restart with uncertain continuity, restore or upgrade during collection invalidates the combined result. If the source cannot prove a stable observation window, limit the promised consistency and block uses requiring more.
+4. Project only approved typed facts. Retain redacted origin references, collection statuses, decoder and schema versions, applicable context, observation interval and digests of permitted projections. Exclude raw files, credentials, private keys, protected text, customer-specific values and secret-derived fingerprints from a reusable bundle. Keep device-specific comparisons under their original grant.
+5. Separate confirmed reference facts from candidate facts needing review. If two qualified sources disagree on a field under the same applicability, return both origins and an unresolved conflict. A more specific context may explain the difference. Publish a qualified revision only for resolved facts and explicitly covered scopes. Preserve prior reviewed revisions.
+
+### Equal values with different behaviour
+
+Assume the fixture's approved build B supplies a profile with value 60 at a timeout field. Device A has a child that inherits 60. Device B explicitly sets 60 on its own child. Device C reports an effective 60 but its reader cannot tell whether it is explicit.
+
+| Evidence | Display now | Preview when the parent becomes 90 |
+|---|---|---|
+| A, inheritance proved through the parent | 60, inherited, with the parent key | 90 if the same inheritance path remains valid |
+| B, explicit assignment observed | 60, explicitly configured, equal to reference | 60 unless a reviewed edit removes the override |
+| C, effective field only | 60, origin unknown | Unknown. Obtain a projection that preserves explicitness |
+| D, inaccessible module | Unavailable with the module gap | Unknown. No absent-object or default claim |
+| Two qualified reference sources give 60 and 75 for the same scope | Conflict with both source revisions | Hold affected calculations until applicability or precedence is established |
+
+These are synthetic values. They demonstrate why an editor must expose “pin the current value”, “resume inheritance” and “use a documented reset” separately. A device may display the same number after each operation but behave differently on upgrade. Test two customised devices of one build against a common reference. Neither device's local differences should leak into the other comparison or the reusable bundle.
+
 ## Building and maintaining the reference
 
 Follow the [shared catalogue](../shared-catalogue.md#sources) model for captured, reviewed and compiled facts. Reuse its kind IDs, version predicates, field types, links and origins. Add a versioned instance and inheritance index alongside it. Keep a single source for the meaning of a field. Each binding can independently implement the catalogue reader over the same immutable facts. A host can supply a [scoped inventory](inventory.md) for target comparison.

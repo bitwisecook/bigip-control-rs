@@ -104,6 +104,8 @@ These are intended tests of the design. They have not been run against live prov
 | A22 | Present a complete capture containing a VIP, a different saved value and no current read | Explain the difference, require current evidence for a write. A complete capture cannot authorise live adoption |
 | A23 | Ask for a second device using an otherwise valid page cursor or archive grant | Deny before exposing counts, keys, content or presence. Ordinary browsing requires no raw archive transfer |
 | A24 | Two grants see different subsets of the same upstream page | No cache sharing across visibility boundaries. Partial coverage cannot remove objects missing from the filtered result |
+| A25 | Capture factory evidence on two customised members of the same build, then repeat across an upgrade during collection | Separate explicit and inherited values even when equal. Reject mixed-build evidence and exclude local settings from reusable facts |
+| A26 | Compare two disagreeing default sources and a denied module read | Keep conflicts and gaps scoped to the affected entries. Unrelated qualified fields remain available |
 
 ## Suggested review order
 
