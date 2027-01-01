@@ -655,10 +655,7 @@ impl AsyncDevice {
     }
 
     /// Reads the extension and its schema range.
-    fn onboarding_extension<'py>(
-        &self,
-        py: Python<'py>,
-    ) -> PyResult<Bound<'py, PyAny>> {
+    fn onboarding_extension<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let device = self.0.clone();
         if device.place() == blocking::Place::Caller {
             let report = core(py, device.onboarding_extension(&Call::new()))?;
@@ -710,11 +707,7 @@ impl AsyncDevice {
     }
 
     /// Reads one task. It starts no task.
-    fn onboarding_task<'py>(
-        &self,
-        py: Python<'py>,
-        id: &str,
-    ) -> PyResult<Bound<'py, PyAny>> {
+    fn onboarding_task<'py>(&self, py: Python<'py>, id: &str) -> PyResult<Bound<'py, PyAny>> {
         let id = crate::onboarding::task_id(py, id)?;
         let device = self.0.clone();
         if device.place() == blocking::Place::Caller {

@@ -605,11 +605,7 @@ impl PyDevice {
 
     /// Reads the extension and its schema range.
     #[pyo3(signature = (*, timeout = None))]
-    fn onboarding_extension(
-        &self,
-        py: Python<'_>,
-        timeout: Option<f64>,
-    ) -> PyResult<Py<PyAny>> {
+    fn onboarding_extension(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Py<PyAny>> {
         let device = self.0.clone();
         let caller = device.place() == CorePlace::Caller;
         let report = wait(

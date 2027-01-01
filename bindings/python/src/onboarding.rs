@@ -41,7 +41,9 @@ pub(crate) fn task(py: Python<'_>, task: Task) -> PyResult<Py<PyAny>> {
 
 pub(crate) fn preview(py: Python<'_>, preview: Preview) -> PyResult<Py<PyAny>> {
     let report = py_json(py, &reports::preview(&preview))?;
-    class(py, "_onboarding_preview")?.call1((report,)).map(Bound::unbind)
+    class(py, "_onboarding_preview")?
+        .call1((report,))
+        .map(Bound::unbind)
 }
 
 pub(crate) fn changes(py: Python<'_>, changes: DocumentChanges) -> PyResult<Py<PyAny>> {
