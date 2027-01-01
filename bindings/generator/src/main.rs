@@ -32,16 +32,21 @@ mod cpp_documents;
 mod go;
 mod go_documents;
 mod java;
+mod java_documents;
 mod js;
 mod js_components;
 mod js_documents;
 mod kotlin;
+mod kotlin_documents;
 mod python;
 mod python_documents;
 mod ruby;
+mod ruby_documents;
 mod rust;
 mod swift;
+mod swift_documents;
 mod tcl;
+mod tcl_documents;
 
 // The host generators, which write into the repository of each host.
 mod ansible;
@@ -75,6 +80,11 @@ fn documents(language: Language, interface: &Interface) -> Result<Files, String>
         Language::C => c_documents::files(),
         Language::Cpp => cpp_documents::files(interface),
         Language::Go => go_documents::files(interface),
+        Language::Java => java_documents::files(interface),
+        Language::Kotlin => kotlin_documents::files(interface),
+        Language::Ruby => ruby_documents::files(interface),
+        Language::Swift => swift_documents::files(interface),
+        Language::Tcl => tcl_documents::files(),
         _ => return Err(format!("no documents for {}", language.as_str())),
     })
 }

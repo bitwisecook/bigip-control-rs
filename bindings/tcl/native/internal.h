@@ -36,7 +36,7 @@ typedef int Tcl_Size;
 #define STATE_KEY "bigip::adaptor"
 
 typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER, LOG_READER, INVENTORY_SNAPSHOT, INVENTORY_SCAN, INVENTORY_CURSOR, INVENTORY_SET, ESTATE,
-               FAST_APPLICATION } Type;
+               FAST_APPLICATION, DOCUMENT } Type;
 
 typedef struct Handle {
     Type type;
@@ -238,6 +238,10 @@ bool job_here(Job *job);
 bool send_request(void *context, const bigip_rest_message *request, bigip_rest_answer *answer);
 bool resolve_secret(void *context, const bigip_secret_lookup *lookup, bigip_secret_answer *answer);
 bool provide_credentials(void *context, const char *authority, const char *account, bigip_secret_answer *answer);
+
+/* Documents of the engines, in document.c. */
+Subcommand cmd_document_parse, cmd_document_facts, cmd_document_root, cmd_document_block, cmd_document_value,
+           cmd_document_others, cmd_document_json, cmd_document_view, cmd_view_document_object, cmd_view_named;
 
 /* Views as dictionaries, in view.c. */
 Tcl_Obj *observation_out(State *state, const bigip_observation *observation, const bigip_view *view);

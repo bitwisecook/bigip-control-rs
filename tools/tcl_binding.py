@@ -137,7 +137,7 @@ def build(root, out, env, *, release=False, change=lambda library: library):
     for name in ("pkgIndex.tcl", "bigip.tcl", "bigip.man"):
         shutil.copy2(source / name, out)
     # bigip.tcl sources one folder for each layer.
-    for layer in ("transport", "driver", "model", "adaptor", "application", "estate", "secret", "profile"):
+    for layer in ("transport", "driver", "model", "adaptor", "document", "application", "estate", "secret", "profile"):
         (out / layer).mkdir(exist_ok=True)
         for path in sorted((source / layer).glob("*.tcl")):
             shutil.copy2(path, out / layer)

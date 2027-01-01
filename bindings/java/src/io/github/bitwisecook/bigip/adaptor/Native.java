@@ -108,6 +108,9 @@ final class Native {
                                             byte[] actor, byte[] approval);
 
     static native void viewFree(long view);
+    static native Object[] documentView(byte[] engine, byte[] document);
+    static native Object[] viewDocumentObject(long view, byte[] pointer, long index);
+    static native Object[] viewNamed(long view, byte[][] kinds, byte[] path);
     static native Object[] viewLinks(long view, byte[][] key, byte[] field, byte[] through, byte[] kind);
     static native Object[] viewUsers(long view, byte[][] key);
     static native void viewCheckField(long view, byte[][] key, byte[] field);

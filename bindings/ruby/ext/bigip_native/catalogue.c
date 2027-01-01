@@ -25,9 +25,26 @@ catalogue_module(VALUE self, VALUE module)
     return text;
 }
 
+/* The JSON text of the classes of the documents of an engine. lib/bigip/document/documents.rb
+ * builds the classes from it. */
+static VALUE
+document_module(VALUE self, VALUE engine)
+{
+    (void) self;
+    char *json = NULL;
+    bigip_error *error = NULL;
+    if (bigip_document_module("ruby", StringValueCStr(engine), &json, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, Qnil, Qnil);
+    }
+    VALUE text = rb_utf8_str_new_cstr(json);
+    bigip_text_free(json);
+    RB_GC_GUARD(engine);
+    return text;
+}
 
 void
 define_catalogue_methods(void)
 {
     rb_define_singleton_method(mAdaptorNative, "catalogue_module", catalogue_module, 1);
+    rb_define_singleton_method(mAdaptorNative, "document_module", document_module, 1);
 }

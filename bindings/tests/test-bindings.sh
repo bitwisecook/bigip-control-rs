@@ -291,6 +291,9 @@ for language in "$@"; do
             for test in kinds certificate_path lists blocks variables; do
                 ruby -w -Ibindings/ruby/lib "bindings/ruby/test/model/${test}_test.rb" >&2
             done
+            ruby -w -Ibindings/ruby/lib bindings/ruby/test/document/documents_test.rb >&2
+            ruby -w -Ibindings/ruby/lib bindings/ruby/examples/document/as3_service.rb fixtures/documents/as3.json |
+                grep -Fxq '  certificate /shop/web/certificate, with its key'
             ruby -w -Ibindings/ruby/lib bindings/ruby/examples/adaptor/certificate_path.rb \
                 fixtures/tls-path/backup.ucs /Shop/checkout >&2
             python3 bindings/tests/test_abi_version.py bindings/ruby lib/bigip/adaptor/native.rb -- \

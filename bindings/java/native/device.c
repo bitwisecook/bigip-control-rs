@@ -128,6 +128,37 @@ static jobject view_tree(const jni_context *c, const bigip_view *view) {
     return keep(c, tree);
 }
 
+/* The tree of a view that the Java view then owns. */
+static jobject give_view(JNIEnv *env, bigip_result result, bigip_view *view, bigip_error *error) {
+    jobject tree = NULL;
+    jni_context c;
+    if (result != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    } else if (context_init(env, &c)) {
+        tree = view_tree(&c, view);
+        if (tree != NULL) put(&c, tree, 3, box(&c, (int64_t)(intptr_t)view));
+        if (failed(&c)) tree = NULL;
+    }
+    if (tree == NULL) bigip_view_free(view);
+    return tree;
+}
+
+JNIEXPORT jobjectArray NATIVE(documentView)(JNIEnv *env, jclass type, jbyteArray engine, jbyteArray document) {
+    (void)type;
+    arena a = {0};
+    jobject tree = NULL;
+    const char *engine_text = arena_text(env, &a, engine);
+    const char *document_text = arena_text(env, &a, document);
+    if (!(*env)->ExceptionCheck(env)) {
+        bigip_view *view = NULL;
+        bigip_error *error = NULL;
+        const bigip_result result = bigip_document_view(engine_text, NULL, document_text, NULL, &view, &error);
+        tree = give_view(env, result, view, error);
+    }
+    arena_free(&a);
+    return tree;
+}
+
 // The device.
 
 JNIEXPORT void NATIVE(deviceFree)(JNIEnv *env, jclass type, jlong device) {
@@ -178,19 +209,10 @@ static jobjectArray read_view(JNIEnv *env, jlong device, jobjectArray kinds,
     };
     bigip_view *view = NULL;
     bigip_error *error = NULL;
-    jni_context c;
     const bigip_result result = max_age_ms == 0
         ? bigip_device_load(POINTER(bigip_device, device), &options, &view, &error)
         : bigip_device_load_kept(POINTER(bigip_device, device), &options, max_age_ms, &view, &error);
-    if (result != BIGIP_SUCCEEDED) {
-        throw_error(env, error);
-    } else if (context_init(env, &c)) {
-        tree = view_tree(&c, view);
-        /* The Java view owns the native view for later operations against it. */
-        if (tree != NULL) put(&c, tree, 3, box(&c, (int64_t)(intptr_t)view));
-        if (failed(&c)) tree = NULL;
-    }
-    if (tree == NULL) bigip_view_free(view);
+    tree = give_view(env, result, view, error);
 done:
     for (jsize i = 0; keys != NULL && i < key_count; ++i) bigip_key_free(keys[i]);
     arena_free(&a);

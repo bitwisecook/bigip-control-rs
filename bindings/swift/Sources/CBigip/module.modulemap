@@ -1,6 +1,7 @@
 module CBigip [system] {
     header "../../../c/bigip.h"
     header "../../../c/bigip/association.h"
+    header "../../../c/bigip/document.h"
     link "bigip_control_c"
     export *
 }

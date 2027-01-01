@@ -130,6 +130,50 @@ JNIEXPORT void NATIVE(viewCheckObject)(JNIEnv *env, jclass type, jlong view, jby
     arena_free(&a);
 }
 
+/* The tree of a key that the view lends, or null. */
+static jobjectArray lent_key(JNIEnv *env, bigip_result result, const bigip_key *key, bigip_error *error) {
+    jni_context c;
+    if (result != BIGIP_SUCCEEDED) throw_error(env, error);
+    else if (key != NULL && context_init(env, &c)) return key_tree(&c, key);
+    return NULL;
+}
+
+JNIEXPORT jobjectArray NATIVE(viewDocumentObject)(JNIEnv *env, jclass type, jlong view, jbyteArray pointer,
+                                                  jlong index) {
+    (void)type;
+    arena a = {0};
+    jobjectArray tree = NULL;
+    const char *text = arena_text(env, &a, pointer);
+    if (!(*env)->ExceptionCheck(env)) {
+        const bigip_key *key = NULL;
+        bigip_error *error = NULL;
+        const bigip_result result =
+            bigip_view_document_object(POINTER(const bigip_view, view), text, (size_t)index, &key, &error);
+        tree = lent_key(env, result, key, error);
+    }
+    arena_free(&a);
+    return tree;
+}
+
+JNIEXPORT jobjectArray NATIVE(viewNamed)(JNIEnv *env, jclass type, jlong view, jobjectArray kinds,
+                                         jbyteArray path) {
+    (void)type;
+    arena a = {0};
+    jobjectArray tree = NULL;
+    size_t count = 0;
+    const char **texts = arena_texts(env, &a, kinds, &count);
+    const char *name = arena_text(env, &a, path);
+    if (!(*env)->ExceptionCheck(env)) {
+        const bigip_key *key = NULL;
+        bigip_error *error = NULL;
+        const bigip_result result =
+            bigip_view_named(POINTER(const bigip_view, view), texts, count, name, &key, &error);
+        tree = lent_key(env, result, key, error);
+    }
+    arena_free(&a);
+    return tree;
+}
+
 JNIEXPORT jboolean NATIVE(viewIsPair)(JNIEnv *env, jclass type, jlong view, jobjectArray certificate,
                                       jlong key_view, jobjectArray key) {
     (void)type;

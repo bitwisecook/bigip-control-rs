@@ -65,6 +65,27 @@ extension View {
         return (entries, bigip_links_complete(links))
     }
 
+    /// A native object of a block in the view of a document, or nil after the last one.
+    package func documentObject(at pointer: String, _ index: Int) throws(BigipError) -> Key? {
+        try withView { view throws(BigipError) in
+            var key: OpaquePointer?
+            try attempt { bigip_view_document_object(view, pointer, index, &key, $0) }
+            return key.map { Key(borrowing: $0) }
+        }
+    }
+
+    /// The object with a path and one of some kinds.
+    package func named(_ path: String, kinds: [String]) throws(BigipError) -> Key {
+        let arena = Arena()
+        defer { withExtendedLifetime(arena) {} }
+        return try withView { view throws(BigipError) in
+            var key: OpaquePointer?
+            try attempt { bigip_view_named(view, arena.strings(kinds), kinds.count, path, &key, $0) }
+            guard let key else { throw BigipError.argument("the view gave no key") }
+            return Key(borrowing: key)
+        }
+    }
+
     package func links(of key: Key, field: String, through: String? = nil, kind: String? = nil)
         throws(BigipError) -> [LinkEntry]
     {

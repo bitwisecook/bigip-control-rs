@@ -63,13 +63,7 @@ device_load(VALUE self, VALUE kinds, VALUE keys, VALUE follow, VALUE whole, VALU
     bigip_view *view = wait_for(&call, device->adaptor);
     RB_GC_GUARD(keys);
     RB_GC_GUARD(holder);
-    VALUE owner = wrap(cViewHandle, &view_type, view, Qnil, Qnil);
-    VALUE observations = rb_ary_new();
-    for (size_t i = 0; i < bigip_view_count(view); ++i) {
-        rb_ary_push(observations, observation_value(bigip_view_at(view, i), view, owner));
-    }
-    return rb_ary_new_from_args(4, str(bigip_view_authority(view)), rb_obj_freeze(observations),
-                                view_differences(view, owner), owner);
+    return view_parts(view);
 }
 
 static VALUE

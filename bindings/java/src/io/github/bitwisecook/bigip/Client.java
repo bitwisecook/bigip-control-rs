@@ -86,6 +86,24 @@ public final class Client {
         }
     }
 
+    /**
+     * Runs one request that does no I/O, without a check for an interrupt. Only the packages of this
+     * binding use it.
+     *
+     * @param request JSON request for protocol version 1
+     * @return the JSON reply
+     */
+    public static String offline(String request) {
+        byte[] bytes = request.getBytes(StandardCharsets.UTF_8);
+        try {
+            return new String(Native.invoke(bytes), StandardCharsets.UTF_8);
+        } catch (IOException failure) {
+            throw new java.io.UncheckedIOException(failure);
+        } finally {
+            Arrays.fill(bytes, (byte) 0);
+        }
+    }
+
     private static void checkInterrupted() throws InterruptedException {
         if (Thread.interrupted()) {
             throw new InterruptedException("BIG-IP native client wait interrupted");

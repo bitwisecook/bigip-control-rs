@@ -2076,6 +2076,14 @@ void bigip_fixture_device_free(bigip_fixture_device *device);
  */
 bigip_result bigip_interface_module(const char *language, const char *module, char **json,
                                     bigip_error **error);
+/**
+ * The classes of the documents of an engine, such as `as3` or `do`, as JSON with the names of a
+ * language: the ID, the name and the documentation of each class, the class that it extends, and its
+ * properties with their words. A binding that builds its classes at run time reads it. Free the text
+ * with bigip_text_free(). No I/O.
+ */
+bigip_result bigip_document_module(const char *language, const char *engine, char **json,
+                                   bigip_error **error);
 
 #ifdef __cplusplus
 }
