@@ -57,6 +57,20 @@ fn run(view: &View, edits: &[Json]) -> Result<Json, Failure> {
     draft(json!({"view": ViewMessage::new(view), "edits": edits, "preview": preview}))
 }
 
+#[test]
+fn a_message_keeps_the_time_of_the_oldest_answer() {
+    let time = UNIX_EPOCH + Duration::from_millis(1_767_225_600_123);
+    let read = |message: Json| {
+        let message: ViewMessage = serde_json::from_value(message).unwrap();
+        message.view(&bigip_adaptor::schema()).unwrap().read_at()
+    };
+    let mut message = serde_json::to_value(ViewMessage::new(&view().with_read_at(time))).unwrap();
+    assert_eq!(read(message.clone()), Some(time));
+    // An earlier version of the library does not send the time.
+    message.as_object_mut().unwrap().remove("read_at_ms");
+    assert_eq!(read(message), None);
+}
+
 /// An object with nested blocks, one of them in another one.
 #[test]
 fn a_nested_block_survives_the_journey_and_its_link_is_a_link_of_the_object() {

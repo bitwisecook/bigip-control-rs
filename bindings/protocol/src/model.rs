@@ -14,6 +14,7 @@
 use std::{
     collections::{BTreeMap, BTreeSet},
     net::IpAddr,
+    time::{Duration, UNIX_EPOCH},
 };
 
 use bigip_control::{
@@ -324,6 +325,10 @@ pub struct ViewMessage {
     /// The digest of the catalogue whose rules made the view.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     catalogue: Option<Box<str>>,
+    /// The time of the oldest answer in the view, in milliseconds since 1970.
+    /// An earlier version of the library does not send it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    read_at_ms: Option<u64>,
     /// The kinds that were read in full. `None` means the full configuration.
     coverage: Option<Vec<Box<str>>>,
     /// The kinds for which a name that is not here does not exist.
@@ -353,6 +358,10 @@ impl ViewMessage {
         Self {
             authority: view.authority().to_owned(),
             catalogue: view.catalogue().map(Into::into),
+            read_at_ms: view
+                .read_at()
+                .and_then(|time| time.duration_since(UNIX_EPOCH).ok())
+                .and_then(|age| age.as_millis().try_into().ok()),
             coverage: match view.coverage() {
                 Coverage::Everything => None,
                 Coverage::Kinds(kinds) => Some(kinds.iter().map(|k| k.as_str().into()).collect()),
@@ -381,7 +390,14 @@ impl ViewMessage {
         let objects = self.objects.len();
         let records = self.objects.into_iter().chain(self.blocks);
         let nodes = records.map(|record| record.node(objects)).collect();
-        View::from_nodes(&self.authority, schema, coverage, nodes)
+        let view = View::from_nodes(&self.authority, schema, coverage, nodes)?;
+        let read_at = self
+            .read_at_ms
+            .and_then(|ms| UNIX_EPOCH.checked_add(Duration::from_millis(ms)));
+        Ok(match read_at {
+            Some(time) => view.with_read_at(time),
+            None => view,
+        })
     }
 }
 

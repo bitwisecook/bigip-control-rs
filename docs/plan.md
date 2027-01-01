@@ -250,7 +250,7 @@ Use the [acceptance evidence matrix](design/acceptance-evidence.md) to review mi
   - [ ] Each way to write empties the cache, including onboarding, ConfigSync, workloads, files and a reboot. A partition save and a change of a file empty it, with a [test](../crates/control/tests/device_files.rs). Onboarding and a reboot still need a test of their own.
   - [x] A small wrapper takes a driver and gives the interface of a driver. It reads the names of objects in bulk, keeps the properties of objects, and removes kept data through the driver.
   - [x] The program chooses the cache and the age of its data in its code. Without that choice nothing is kept. The Rust view says when its data was read.
-  - [ ] Preserve the optional observation time across the typed-view protocol and native bindings, including older messages which omit it.
+  - [x] The typed-view protocol and each native binding keep the optional observation time. A message of an earlier version has no time, and its view then has none.
   - [x] The reads that protect a write never come from the cache: the check before the write, the readback, the recovery, the leases and the fences. A test shows it for each one.
 - [ ] **17. Full support for the BigDB variables, `sys db`.** James asked for this on 2026-12-24. The design comes to the steward before the build.
   - [ ] Each command of tmsh for `sys db` has a call, and the REST driver gives the same.
