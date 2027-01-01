@@ -4,7 +4,7 @@
 
 ## Four definitions and one assignment
 
-A definition answers what is required. An assignment says where and under which mandate to consider it. The estate resolves that mandate to inventory, policy, providers and configuration authorities. The same definition can have many independent assignments.
+A definition answers what is required. An assignment says where and under which mandate to consider it. The estate resolves that mandate to inventory, policy, providers and configuration authorities. The same definition can have many independent assignments. A maintenance request can also start from an accepted binding without inventing a definition.
 
 | Definition | Owns | Needs from the estate | Result of binding |
 |---|---|---|---|
@@ -13,7 +13,7 @@ A definition answers what is required. An assignment says where and under which 
 | Native onboarding | Desired baseline capabilities, parameters, scoped settings and readiness conditions | Physical identities, selected devices, ports, networks, addresses, peers, platform policy and bootstrap access | Per-member and group plans, then observed eligibility |
 | Estate | Inventory selectors, topology, provider routing, authority and operating policy | Actual facts, applicable assignments and previous bindings | A scoped view combining the published design with independently versioned observations and placement claims |
 
-An estate may be a program producing items, a serialised definition, or a mixture. The proposed YAML is one authoring form. It does not replace the [estate text helper](../estate-definition.md#text). A program and a data file that produce the same validated values have the same meaning. A file cannot select executable code by path or import a module.
+An estate may be a program producing items, a serialised definition, or a mixture. The proposed YAML is one authoring form. The [current text helper](../estate-definition.md#text) is a source of examples. Use a single typed model for every front end. A program and a data file that produce the same validated values have the same meaning. A file cannot select executable code by path or import a module.
 
 ### Common record
 
@@ -26,12 +26,12 @@ Definition<K> {
 }
 Assignment {
   id, revision, deployment: DeploymentKey, incarnation, definition: Pin,
-  estate: Pin | CompatibleEstate, subjectScope, arguments, overrides,
+  estate: Pin, subjectScope, arguments, overrides,
   purposeMap?, policyRefs, priorBindingRef?
 }
 Pin = {kind, id, revision, domain?, partition?}
 Parameter = {type, required, default?, allowed?, overrideBy?}
-Requirement = {contract, purpose, disposition?, constraints?, when?, scopeFrom?}
+Requirement = {contract, purpose, disposition, constraints?, when?, scopeFrom?}
 Import = {pin, export, as: value | borrow | derive, representation?, selection?}
 Export = {type, from, scope, consumers?, evidence?}
 ```
@@ -40,10 +40,26 @@ Export = {type, from, scope, consumers?, evidence?}
 - The owner names the accountable team. Authenticate it through host grants. A string in content cannot grant access. The deployment key includes the tenant, host domain and immutable owner identity for the control scope. The assignment distinguishes applications of a definition and retains an incarnation through ordinary edits.
 - Optional maps and lists default to empty. Absence leaves a field unmanaged unless a pack declares an explicit default or whole-object coverage. Null, clearing a field, a failed lookup and omission are distinct. Reject duplicate keys, unknown executable fields, implicit type coercion, cyclic imports and ambiguous references.
 - Parameters have a type and may have a default. Evaluate defaults only when the caller supplied no value. A constraint narrows the allowed set. Empty intersections block compilation. Require explicit units for durations, byte counts and capacities.
-- A requirement is a local alias for an operation contract and purpose. A consumer can constrain the allowed issuer, selector, view, family, source instance or scope. The estate supplies a compatible binding or a diagnostic. Nothing automatically falls back to another source.
-- Author the need and disposition. Derive and check the complete operation set from the selected provider lifecycle and recipe. Earlier examples with `operations` show an expanded binding. The [second application test](examples/authoring.md) shows the author-facing form. Assignment purpose mappings select only routes and zones delegated by policy.
+- A requirement names a contract family, business purpose and disposition under a local alias. A consumer can constrain the allowed issuer, selector, view, family, source instance or scope. The estate supplies a compatible binding or a diagnostic. Nothing automatically falls back to another source.
+- Author the need and disposition. Derive and check the complete operation set from the selected provider lifecycle and recipe. Reject an author-supplied method list. The [two-application example](examples/authoring.md) and [Shop](examples/workloads.yaml) use this same form. Assignment purpose mappings select only routes and zones delegated by policy.
 - Resolve a field from a literal, parameter, pinned import, dimension, typed lookup result, resource reference, accepted predecessor output or named function of declared inputs. A reserved value cannot appear before an admitted producer. Carry source paths and revisions through every expansion. Strings are data unless the schema explicitly declares a template.
 - In the examples, `{param: x}`, `{import: x}`, `{value: x}`, `{read: alias.operation, input: …}` and `{output: step.field}` denote expressions. A field declared as a reference may use its local key directly. An expression cannot access the host environment.
+
+### Assignment resolution
+
+1. Resolve the definition and estate pins in the assignment domain. Verify content digests and the authenticated right to use both. A host may select the pins from a reviewed channel before publishing the assignment. Changing either pin creates a new assignment revision. Rebuilding a device changes the snapshot, leaving those pins alone.
+2. Select `subjectScope` by intersecting the requested sites, exposure classes or roles with the estate and the owner's grants. Reject any missing mandatory coverage. For example, `all-members` expands to physical members, `per-authority` deduplicates a synchronised pair, and workload classes expand along estate paths. An installation assignment evaluated for an already selected authority need not enumerate future consumers. Establish proposed placement before requesting the installation. Require verified installation before attaching it.
+3. Bind typed arguments. `{fromRole: attachments}` and `{fromRole: capabilities}` evaluate once per selected role. Check the union for the same physical member against platform and tenant constraints. A contradictory mode, network attachment or device-wide setting is a conflict across assignments.
+4. Compose the imported policy's `purposes`, estate `bindings` and delegated `purposeMap`. A map selects a registered provider or route for one logical purpose. Reject undelegated replacements and conflicting mappings. Intersect the provider scope with authenticated `policyRefs`, workload requirements and the selected site. Missing authorities, unresolved grants and ambiguous writers block the affected need. A mapping is never itself a grant.
+5. Freeze the assignment, selected authority and member evidence, actual binding generations, resolved mandates and effective arguments in the plan. Use the same assignment identity and incarnation through ordinary revisions. Retiring and later recreating that owner requires a new incarnation. Keep version changes distinct from identity changes.
+
+| Requirement disposition | Allowed expansion |
+|---|---|
+| `read` | Obtain a bounded observation or an isolated, scoped use of an existing secret. Creating a credential needs a separately declared effect |
+| `pinned` | Resolve an exact version of a certificate, vendor entry or artefact and verify permitted use. No acquisition of a replacement |
+| `ensure` | Inspect the prior binding first. Satisfy the specified postcondition with a verified current value, a hold or a conditional change as the recipe requires. No generic permission to modify a source |
+
+Resource-level sharing modes such as borrowing an installed profile or keeping a fixed interface address determine which needs are reachable. A condition such as `needs-managed-interface` is a registered predicate over the selected role and facts. Skip an inactive need. An unknown predicate leaves the plan incomplete. The compiler expands every implied operation with its scope, owner and required proof before asking for approval.
 
 ## Workload body
 
@@ -51,7 +67,7 @@ Export = {type, from, scope, consumers?, evidence?}
 |---|---|
 | `identity` | Registry requirement, stable source key, child ID policy and optional imported identities. The assignment supplies incarnation and tenancy. |
 | `addresses` | Map of logical slots to purpose, family, sharing scope, visibility and allocation disposition. Listeners name a slot. Two uses of one slot share an allocation only when their projected scopes agree. |
-| `certificates` | Existing certificate pin or request with names, issuer purpose, challenge policy, key custody and validity conditions. Export a versioned material handle. |
+| `certificates` | Existing certificate pin or request with names, trust, usage and validity conditions. The assignment and selected estate recipe resolve the issuer, challenge and custody subject to any explicit constraints. Export a versioned material handle. |
 | `services` | Optional named sets of listener and backend references with their own ID, inherited settings, caller dependencies and generation. Use stable keys. Cross-service uses refer to an export. |
 | `listeners` | Stable service key, audience, exposure class, destination slot, port, transport, optional FQDN and publication policy (view, TTL, balancing, persistence), source classes, client-address requirement, TLS mode, profiles, policies, iRules, routes and logging. |
 | `backends` | Scoped literals or endpoint requirement, selector, transport, port policy, balancing, session persistence, server TLS/trust, health and minimums, cardinality scope (site or deployment), remote-path eligibility, membership and drain policy. |
@@ -169,9 +185,9 @@ For Shop, check the selected identity for `shop.example.com` for each allowed cl
 
 For instance a base health monitor uses `/health`. The definition changes this to `/readyz`. An East assignment can select a five-second interval if delegated. It cannot clear a mandatory trust bundle. A patch based on an obsolete path or prior value conflicts. Existing approved objects retain their bindings through a change in defaults.
 
-### Adapting an existing ordered settings catalogue
+### Ordered overlay example
 
-Some customers already publish named definitions with ordered inheritance and whole-field replacement. Preserve that meaning through an explicitly versioned variant of `overlay`. Each declaration states its target kind and permitted fields. Resolve bases left to right, then the named definition's own fields. Published definitions may depend only on pinned published bases. Local definitions may extend either form. Resolve shared selections at workload scope, then service, then attachment and finally explicit component fields. Reject cycles and cross-kind bases. The output is still subject to the assignment and estate checks above.
+A customer can select ordered inheritance and whole-field replacement through a declared `overlay` policy. Each declaration states its target kind and permitted fields. Resolve bases left to right, then the named definition's own fields. Published definitions may depend only on pinned published bases. Local definitions may extend either form. Resolve shared selections at workload scope, then service, then attachment and finally explicit component fields. Reject cycles and cross-kind bases. The output is still subject to the assignment and estate checks above.
 
 | Step | Input | Effective result |
 |---|---|---|
@@ -189,9 +205,9 @@ The following sections describe information used when binding an estate. Publish
 
 | Section | Contents and checks |
 |---|---|
-| Inventory | Static items and scoped queries, stable site and physical IDs, labels, failure domains, declared capabilities, observed revision and gaps. A desired label cannot establish appliance state. |
+| Inventory | Site and population selectors, required identity fields, failure domains and capability constraints. Obtain the actual members, labels, revisions and gaps from the independent snapshot. A desired label cannot establish appliance state. |
 | Network | Spaces, route domains, VLANs, ports, interfaces, prefixes, routes, translations, advertisements, DNS delegations and views. Map each provider's address scope explicitly. |
-| Authorities | Member identities, configuration sharing by domain and folder, eligible writer rule, sync method, individual baselines, serving mode, traffic groups, access profile and principal references. |
+| Authorities | Configuration sharing by domain and folder, writer rule, sync method, serving mode, group constraints and access profile. Observe actual members, writer, traffic owner and epochs separately. |
 | Placement | Selectors, role expansion, locality, replica counts, spread, exclusion, quotas, affinity, eligible paths, capacity accounting and tie-break rules. |
 | Providers | Versioned operation bindings by purpose and scope, grants, capabilities, worker routes, trust and connection references. Bootstrap inputs must resolve before dependent targets exist. |
 | Policy | Naming, ownership, assignment rights, release, approval, validation, retention, recovery, freshness, budgets and operation-specific fallbacks. |

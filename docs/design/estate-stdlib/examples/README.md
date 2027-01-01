@@ -2,9 +2,16 @@
 
 [Design index](../README.md) · [Walkthrough and expected renders](../shop.md) · [Device views](device-views.md) · [Provider recipes](provider-recipes.md)
 
-Read these as data examples for design review. The proposed `estate.design/v1` documents are separate from today's concrete native document version 1. They are neither deployable input nor a new requirement to store YAML. A `---` boundary separates independent documents.
+These are synthetic, reviewable inputs for `estate.design/draft-3`. Each `---` boundary starts another document. The same records could come from programs or independent stores. They are design fixtures. They carry no live authorisation.
 
-Start with [the proposed authoring boundary](authoring.md). It separates the three kinds of assignment, uses requirements without operation lists and demonstrates two applications under the same policy. The original matrix remains useful as a worked expansion. Its inline roster and provider choices use the shorthand explained below.
+Start with [Store and Help](authoring.md) for a small pair. For Shop pick a row in the table below and a workload revision. All twelve combinations use this same authoring model. The only other files needed to understand the physical results are the [device views](device-views.md) and [four-tier details](four-tier.md).
+
+| Estate pin | Assignment ID, select revision 1, 2 or 3 | Baseline assignment | Population and claims | Physical members |
+|---|---|---|---|---|
+| `pair@17` | `shop-pair` | `baseline-pair` | `pair-inventory@17` | 2 |
+| `gtm@17` | `shop-gtm` | `baseline-gtm` | `gtm-inventory@17` | 5 |
+| `global@17` | `shop-global` | `baseline-global` | `global-inventory@17` | 14 |
+| `four-tier@1` | `shop-four-tier` | `baseline-four-tier` | `routed-inventory@23` | 24 |
 
 | File | Meaning |
 |---|---|
@@ -12,22 +19,34 @@ Start with [the proposed authoring boundary](authoring.md). It separates the thr
 | [portable-assignments.yaml](portable-assignments.yaml) | Onboarding, security release, Store and Help assignments, followed by separate inventory and claims |
 | [workloads.yaml](workloads.yaml) | Three complete revisions of one Shop application. Select one. No inheritance or hidden incremental patch |
 | [shared.yaml](shared.yaml) | WAF, HTTP profile, iRule, TLS settings, trust bundle and monitor template |
-| [onboarding.yaml](onboarding.yaml) | One portable baseline for all three estates |
+| [onboarding.yaml](onboarding.yaml) | One portable baseline for all four estates |
 | [policy.yaml](policy.yaml) | A shared typed value imported by the estates. Contains common purpose mappings, provider profiles and operating policy |
-| [estates.yaml](estates.yaml) | Pair, site with GTM and two-site global. Each supplies its devices, authority domains, placement and publication decisions |
-| [four-tier.yaml](four-tier.yaml) | Additional two-site estate design and assignment using the same Shop definition. T3 alone supplies backend SNAT |
+| [estates.yaml](estates.yaml) | Pair, site with GTM and two-site global. Each supplies selectors, roles, paths, placement and publication rules |
+| [four-tier.yaml](four-tier.yaml) | Additional two-site estate design using the same Shop definition. T3 alone supplies backend SNAT |
 | [four-tier-snapshot.yaml](four-tier-snapshot.yaml) | Independently versioned observation set and example claims for the [routed estate](four-tier.md). Includes a spare T2 per site and four static T3 pairs |
+| [placements.yaml](placements.yaml) | Independent member and authority snapshots plus placement responses for the first three estates |
+| [mandates.yaml](mandates.yaml) | Scoped example restrictions, application names, EC2 selectors, key custody, challenges and probe grants resolved by policy reference |
 | [observations.yaml](observations.yaml) | Compact synthetic inventory and provider results. Only the sites selected by the estate enter a run |
-| [assignment.yaml](assignment.yaml) | The AWS Shop revision assigned to the single GTM site. Change the two pins and scope to explore the matrix in a separate fixture deployment |
+| [assignment.yaml](assignment.yaml) | 32 assignments in four groups. Each group has one baseline, four independently owned installed releases and three alternative Shop revisions |
 
-## How to read the shorthand
+## Resolve one selection
 
-- Identity and namespace are scoped to one example installation. Each estate alternative is a separate hypothetical deployment. Do not assign several of them the same live subject and DNS authority. The three workload revisions can also be reviewed as a sequence within one estate.
-- `policy` supplies default sections. `bindings` completes the purpose map with exactly one provider per remaining purpose. `inventory.source` names the configured provider instance. `device-inventory` names its purpose for onboarding. `siteDefaults` supplies selected inventory records including the fixed self addresses. The conditional managed interface allocator is unused here. An estate managing new interface leases must bind that requirement to an actual capacity provider.
-- The roster is the selected result for snapshot 17. Inventory and the named site section supply the corresponding facts. Each `hostOctet` selects the fixed host part of each attached /24. Port 1.1 carries the tagged VLANs. Management uses its own path. Each site has a different default space. Both IPAM scope mappings are explicit subnets of that site's routed domain. All subnet and address examples are illustrative.
-- Each platform assignment expands over the authority's members with the selected attachment and capability parameters. A shared installed export has a separate owner assignment on every selected web authority. A shared value or template needs no device installation. The workload assignment only consumes the resulting proofs.
-- `ec2` rows abbreviate the provider answer. Apply the profile's common state and application tag and each row's component tag. The service directory supplies addresses and the workload supplies the destination ports. `heldExample` and `issuedExample` are hypothetical preparation results. Never read them as permissions or prior ownership.
-- `public-service` and `private-service` are publication purposes resolved by the service recipe. The validation zone uses its own authority. Public answer ownership or delegation and actual reachability must be proved outside these documents.
+1. Select one Shop assignment revision. The four estates are alternative deployments. Never deploy all of them against the same DNS name. Each Shop ID retains its owner and incarnation across revisions within its estate.
+2. Resolve the estate, workload, installed and value imports by exact pin. Select the matching `baseline-<estate>` and the required `release-<resource>-<estate>` assignments. Revisions 1 and 2 require the HTTP profile and WAF. Revision 3 also needs the iRule and trust bundle. Unused assignments grant no authority to deploy. The TLS value and health template create no separate installation.
+3. Resolve `policyRefs` under the authenticated owner. Combine the policy's `purposes`, estate `bindings` and the assignment's delegated `purposeMap`. `device-inventory` selects the estate's inventory source. `siteDefaults` supplies fixed interface addresses. The inactive `interface-address` purpose has no writer registration. A managed interface would activate the conditional requirement for a qualified allocator instead.
+4. Join the population to `shop-inventory@17` by site. Each `hostOctet` selects the fixed host part of every attached /24 on tagged port 1.1. Management uses its own path. `site-default` resolves to that site's `siteSpace` and route domain. Separate public and private IPAM scopes map into it. Verify the actual network edges before accepting reachability.
+5. The supplied claim sets illustrate assignment revision 3. For revisions 1 and 2 request new claims for the same eligible web and publication roles. The fixture assumes the same web choices. Leave private capacity unused unless its authority also serves web. A different assignment digest, placement epoch or set of eligible units needs its own proof. Never replay the revision 3 receipt against another selection.
+6. Apply the EC2 mapping in the services mandate to the site's account, region and VPC and match the common state, application tag and each row's component tag. The service directory supplies private addresses. The workload supplies destination ports. `heldExample` and `issuedExample` illustrate preparation results. They establish no prior ownership.
+7. Project only the selected site VIPs into public DNS. The private zones and the ACME challenge each require independent rights. Verify delegation, prior contents and reachability before activation.
+
+## Join physical address occupancy
+
+The [site snapshot](observations.yaml) defines the conflict key after translating each allocator space to the observed physical network. In these examples East and West have distinct `siteSpace` values. Within a site, every authority using the same routed space participates, including externally owned devices. A different tenant, inventory provider, prefix record or VIP purpose does not create an independent address.
+
+For `gtm` East, expand `east-edge-a/b` on VLAN 109 first. Their fixed self IPs `10.42.9.11` and `10.42.9.12` intersect the private VIP range `.10–.19` even though the services pair owns the VIP. Exclude both from allocation. The services pair uses `.31` and `.32` outside the range. With no other reservations, eight candidates remain before holding `.10`. In the routed placement no edge member uses VLAN 109, so those two exclusions cannot be copied across estates. Query and recheck all actual owners under the allocation guard, including the separately owned SNAT pool where applicable. Partial coverage cannot prove a free address.
+
+## External evidence
+
 - The log sender is a platform exporter in the permitted `shop-edge` subnet. The estate is responsible for a verified BIG-IP log delivery path to it. Its TLS connection to the collectors traverses the private logging VIP even if the public and private VIPs share one pair. This avoids assuming that an appliance can send to its own VIP. Exclude the logging listener from the access-log source to avoid recursion.
 - The examples specify desired application behaviour for cache failure and telemetry. Evidence for that behaviour comes from the application owner. They do not configure application processes or database replication.
 - The policy uses logical profile names for access, module levels, cipher policy, saves and artefacts. A host must provide concrete grants, supported build facts, approved content digests, device identities, revisions and observations before admission. No secrets, real account access, active policies, signed approvals or provider receipts are included.

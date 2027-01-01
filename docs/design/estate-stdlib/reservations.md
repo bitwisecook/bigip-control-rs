@@ -97,13 +97,13 @@ Any ownership or generation mismatch → Conflict → reviewed repair
 
 For Shop East, `public` is the explicit sharing slot of both public listeners. Its scoped key is abbreviated `K`. Records below are synthetic.
 
-Keep the stable need, reservation request, provider-side operation and later command IDs distinct. The reservation in this transcript is correlated by `op-701` for its lifetime. `op-702` commits the existing hold under the expected epoch. `op-703` releases the same record under the then-current epoch. Each has a separate command receipt. Where the provider only recognises the original operation, inspect that operation and the expected transition on its record. The [SDK mapping](integration.md#existing-identity-and-reservation-paths) describes how to reuse the existing journal.
+Keep the stable need, reservation request, provider-side operation and later command IDs distinct. The reservation in this transcript is correlated by `op-701` for its lifetime. `op-702` commits the existing hold under the expected epoch. `op-703` releases the same record under the then-current epoch. Each has a separate command receipt. Where the provider only recognises the original operation, inspect that operation and the expected transition on its record. The [SDK mapping](integration.md#existing-identity-and-reservation-paths) describes the single journal and its slot index.
 
 | Session | Call or transition | Result |
 |---|---|---|
 | A | `bindings.get(K)`, `capacity.lookup(K)` | Both prove absence. No older logical binding |
 | A | `availability(public-east/v4)` | One usable address at observation 17 |
-| A | Approve next in `203.0.113.40–49`, record `op-701` for K, send once | Reply interrupted |
+| A | Approve next in `203.0.113.40–49`, record `op-701` for K, send `capacity.ensure` once | Reply interrupted |
 | A after restart | `inspect(op-701)` and read `ip/735#g1` | Slot K, `203.0.113.40`, owner Shop, epoch 1, durable hold |
 | A | Persist held output and preview | One address, `:443` and `:80`, one HA authority |
 | A | Commit `op-702` before a directly exposed write, verify both peers and serving path | Binding version 3, record 735 active, two consumers |

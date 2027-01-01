@@ -23,9 +23,12 @@ The customer can embed the existing reducer and journal, supply equivalent servi
 ### What the daemon needs from a bounded invocation
 
 ```text
-HostRequest = (requestId, mode, principalRef, assignmentRef, desiredRevision,
+SubjectRequest = Bind(assignmentRef, desiredRevision)
+               | Maintain(acceptedBinding, expectedGeneration, maintenanceRequest)
+               | Resume(runRef, expectedCheckpoint, events)
+HostRequest = (requestId, mode, principalRef, subject: SubjectRequest,
                expectedDeploymentVersion, suppliedSnapshotRefs, priorBindingRefs,
-               acceptedOutputRefs, runRef?, approvals?, suppliedTime, budget)
+               acceptedOutputRefs, approvals?, suppliedTime, budget)
 HostResult = (status, observedDeploymentVersion, candidateRefs, nextQuestions,
               dependencyRequests, acceptedFacts, dependencyIndexDelta,
               verifiedBindingChanges, outstandingAttempts, protectedResources,
@@ -36,7 +39,7 @@ Dependency = (authority, bindingRevision, selectedScope, selectorType,
               expiry?, requiredConsistency)
 ```
 
-An accepted result can be paged and persisted. Disclosing a dependency is subject to the same scope as the source. Keep a safe rescan scope when a predicate is opaque. A name selector for AWS must match an instance that did not exist in the previous answer. An index of old instance IDs alone is insufficient.
+A maintenance request can begin at a hand-managed binding without creating a workload. Resume names the committed checkpoint, including the original request and authority. Each invocation has exactly one subject. A maintenance request can begin at a hand-managed binding without creating a workload. Resume names the committed checkpoint, including the original request and authority. Each invocation has exactly one subject. An accepted result can be paged and persisted. Disclosing a dependency is subject to the same scope as the source. Keep a safe rescan scope when a predicate is opaque. A name selector for AWS must match an instance that did not exist in the previous answer. An index of old instance IDs alone is insufficient.
 
 The [agent handover](maintenance.md) defines `advance`, wake conditions, agent-initiated repairs and the minimum evidence an agent receives even after settlement. An external host can use this contract with no standing SDK process.
 
@@ -77,13 +80,29 @@ For example, 300 applications consuming one public certificate require one autho
 | Which device changes are initially possible? | BIG-IP only, qualified per operation and build | A required proof or inverse is unavailable. The associated capability remains blocked |
 | Which provider functions merit stock support? | Common independently useful interfaces first. Keep bespoke orchestration in recipes | A common customer requirement cannot be expressed without changing the planner or bypassing a guarantee |
 
+## Response to the first review
+
+The [critique](critique.md) evaluates the first draft. This table distinguishes current design decisions from evidence still needed. The SDK and reference host can change their interfaces together before production.
+
+| Review finding | Design decision | Decisive trial |
+|---|---|---|
+| Application details leak into platform configuration | Use [one assignment](definitions.md#assignment-resolution) for each baseline, installed export or application. Policies refer to exposure classes. Assignments bring scoped mandates | A43. Add a different owner, hostname, backend source and listener key without changing a platform or shared definition |
+| A rebuild repins the estate | Resolve roles and writer rules against [separate inventory and claims](examples/placements.yaml). Use an exact estate pin in the published assignment. A host may select the pin by channel before publication. No compatibility range is needed | A44. Rebuild the proposed writer. Require a new physical identity and proofs, preserve every assignment |
+| Application authors must learn the allocator and issuer protocols | Declare a purpose, family and disposition. Derive and display reachable operations. Use [four provider shapes](provider-api.md#four-shapes-for-an-author), a small reading and registry-owned evidence | A12, A14 and A45. Substitute a reader with partial visibility and an allocator with immediate durable commitment |
+| The host and SDK could grow separate allocation protocols | Use one owner-scoped `Hold` for IDs and scarce values, one journal, admission receipts and inspection. The host can replace its current protocol directly | A05, A06, A39 and A42. Inspect the same possibly successful operation after restart before trying to change it |
+| T2 self IPs are fixed after placement | Seal selection and render T1 and T2 in one candidate. A matching response satisfies a [readiness gate](planning.md#a-fixed-address-evidence-gate). A new address or different target changes material input | A09, A27 and A47. Separate a failed service, late proof and changed socket |
+| An agent needs a permitted repair and a wake condition | Return [conditions, requests, bounds and a single-step decision](maintenance.md). Queue and verify by delivery unit. Account for other controllers before allowing a reduction | A30, A37, A47 and A50. A floor of one permits a bounded response to failure. A floor of two can require a replacement first |
+| A real site needs path, identity and lifecycle choices | Record balancing, persistence, TTL, client-address need, health grants, self-IP policy, explicit SNAT sources, shared address lifetime and [database scope](examples/authoring.md#one-replicated-postgresql-database) | A10, A16, A35, A48 and A49. Test wrong listeners, filtered callers, host ownership, reversed paths and writers |
+| First integrations and cost of language coverage | Test DNS, EndpointSlices, ELBv2 target groups and Consul first. Use existing reader behaviour as a qualification corpus where available. Repeat one reader independently in Python. See [the language decision](bindings.md) | A12, A14 and A42. Disable the stock client and prove full customer implementation, restart and inspection in each binding |
+| Schema freeze before the first real plan | Exercise a literal site on an HA pair and a routed deployment, including recovery. Treat draft fingerprints as trial-local | A01, A02 and A46. Validate the portable graph even when the BIG-IP pack is unavailable |
+
 ## Acceptance scenarios
 
-These are intended tests of the design. They have not been run against live providers or devices.
+Use these IDs as stable case names within the trial corpus. Each defines input changes and an expected result. The first implementation milestone should turn them into test functions, with separate variants for each named fault, binding and applicable backend. Begin with a strict trial schema for the four definition bodies, assignments, snapshots, claims, operation values and proof references. Reject unknown or duplicate keys, invalid references, type mismatches and invalid ownership before any provider effect. A valid file is only the first gate. The scenarios below remain design requirements. They have not been run against live providers or devices.
 
 | ID | Exercise | Required result |
 |---|---|---|
-| A01 | Bind the three unchanged Shop revisions to the three estates | Match the [nine combinations](shop.md#the-nine-expected-combinations), identities, scope and visibility |
+| A01 | Bind three unchanged Shop revisions to all four estates | Match the [first nine combinations](shop.md#the-nine-expected-combinations) and [three routed cases](examples/four-tier.md#what-changes-by-workload), identities, scope and visibility |
 | A02 | Bind onboarding 7 to an HA pair and a standalone L7 target | Distinct attachments and group operations. Missing physical identity blocks even a matching IP |
 | A03 | Drop the WAF release on one T2 | No consumer writes the policy. Only verified targets count |
 | A04 | Compose a complete profile and a profile from fragments | Preserve borrowed data. Reject a disallowed cipher or unauthorised override with source paths |
@@ -121,19 +140,27 @@ These are intended tests of the design. They have not been run against live prov
 | A36 | Drain a T2 and lose its preferred T3 pair | Verify overlap, new-connection priority, remaining headroom, recorded old flows and the fallback source. Stop further impairment during unresolved failure |
 | A37 | Evacuate an active/active member serving several traffic groups | Count all groups and recipient capacity. Block when one group remains, reacquires ownership or is invisible to the safety authority |
 | A38 | Change visibility mid-subscription and open a previously valid cross-view link | Revoke snapshot and replay position. Obtain a fresh grant before returning any row, edge or aggregate |
-| A39 | Switch provider versions while a reservation is unresolved | Inspect through the original or proven-compatible authority. Block the migration when that route is lost |
+| A39 | Switch provider versions while a reservation is unresolved | Settle the operation against its original authority before removing the inspection route. Keep exclusion if unresolved |
 | A40 | Replace an AS3 tenant and request concurrent native writes inside and outside its scope | Reject generated-object overlap. Permit the disjoint case only when full footprints, shared claims and continuity are independent |
 | A41 | Drop the process at every [admission boundary](admission.md#admission-and-crash-boundaries) under direct dispatch and queued delivery | Same material plan and final accounting. No additional device request after possible acceptance without proof |
-| A42 | Reopen a preparation transcript in a second language and substitute one endpoint reader | Preserve operation identity and evidence. Exactly one admitted external allocation, independent provider logic and the same effective endpoints |
+| A42 | Disable stock integrations. In each binding write a reader, allocator, conditional writer and rule from scratch. Reopen the preparation transcript from another language | Zero stock calls. Preserve operation identity and evidence. Exactly one admitted external allocation, independent provider logic and the same effective endpoints |
+| A43 | Add Help to the [Store pair](examples/authoring.md) | Same estate, shared security, onboarding and Store digests. One new Help assignment, separate address and projection edge |
+| A44 | Rebuild a member, then change only the eligible writer | No change to assignment or estate. Replace the affected physical proof, fence the prior writer and re-evaluate its delivery unit |
+| A45 | Bind unchanged Shop to a scoped allocator with permanent create and no commit method | One admitted ensure and independently proved durable ownership. No fabricated commit or duplicate reserve. Refuse an unqualified writer |
+| A46 | Remove the BIG-IP pack from the registry | Portable validation, resolution, claims analysis and placement proposals remain intelligible. Block platform qualification, rendering and device writes with the missing capability |
+| A47 | Seal both T2 endpoints, lose a readiness proof, then prove a failure after service is live | Initial T1 activation holds. A subsequent exclusion request needs positive evidence, distinct authority, surviving capacity and limits. Restoration needs two proofs |
+| A48 | Add a floating self IP, occupy a private candidate on another authority and let a management service answer the handoff probe | Retain only the explicit permitted SNAT sources. Exclude the occupied address. Reject the wrong service even with a successful TCP handshake |
+| A49 | Switch to a single fenced writer or require a source-dependent WAF on a translated path | Hold on missing cross-site routing or client identity. No promotion of a replica, wider OTLP source or public fallback |
+| A50 | Queue a pool update while an unrelated policy change awaits ConfigSync. Replay a bounded decision after losing the worker | Inspect the entire group delta, withhold an unsafe sync, preserve the pending claim and return at most one correlated next action |
 
 ## Implementation gates
 
-Set the invariants of [input and admission](admission.md), [continuity](continuity.md), [shared release](shared-releases.md), [inventory](inventory.md) and [host delivery](../execution-contracts.md) before the pilots. Exercise both the pair and routed paths before freezing their first wire schemas. Broaden the standard library only after those contracts are stable. Version subsequent incompatible changes. For each gate record both SDK and host revisions, input and pack versions, test scope, grants, injected faults, expected and actual effects, counters, observations, recovery result and unresolved gaps. All five gates still need implementation evidence.
+Set the invariants of [input and admission](admission.md), [continuity](continuity.md), [shared release](shared-releases.md), [inventory](inventory.md) and [host delivery](../execution-contracts.md) before the pilots. Exercise both the pair and routed paths before freezing their first wire schemas. Broaden the standard library only after those contracts are stable. Change trial schemas and all callers together. Require one exact trial fingerprint across bindings and reject stale trial data before admitting work. For each gate record both SDK and host revisions, input and pack versions, test scope, grants, injected faults, expected and actual effects, counters, observations, recovery result and unresolved gaps. All five gates still need implementation evidence.
 
 | Gate | Trial | Evidence to advance |
 |---|---|---|
 | 1 · Investigate a hand-managed pair | Use an external path or metadata reader. Rename a device, then rebuild it. Restrict visibility and reconnect the live view | Attributed and ambiguous matches remain legible without adoption. Every lookup, link, count and replay is scoped. No mutating calls, including allocation |
-| 2 · Deploy one native application | Use Shop 1, an independently released dependency and an existing HA pair. Race the final IP, lose the reply, restart the host and fail over the writer | One conditional reservation, exact child approval, proved attachment and observed peer state. Recovery survives a new process and the [cross-language pilot](bindings.md#first-qualification-milestone) |
+| 2 · Deploy one native application | Use Shop 1, a local range, an independently released dependency and an existing HA pair. Compare the rendered result and ownership with a hand-authored native example. Race the final IP, lose the reply, restart the host and fail over the writer | One conditional reservation, exact child approval, proved attachment and observed peer state. Recovery survives a new process and the [cross-language pilot](bindings.md#first-qualification-milestone) |
 | 3 · Reuse the workload across four tiers | Bind the identical Shop 1 pin to the routed estate. Repeat with Shop 3. Rotate a managed dependency, evacuate T2, fail a T3 pair and rehearse active/active maintenance | Reviewed topology differences, independent serving and return proofs, correct priority fallback, all traffic groups transferred, no unauthorised writes and retained viable recovery |
 | 4 · Run competing controllers at scale | Vary sites, devices, memberships and fan-out. Overlap maintenance, shared releases and membership. Replace the broker, worker and provider, expire grants and delay results | Bounded queries and work, exact version conflicts, scoped invalidation, no unsafe admission and recovery across every crash boundary. Independent domains progress |
 | 5 · Mix engines | Place a tenant declaration beside native work on one pair. Attempt overlapping, disjoint and apparently disjoint changes that share a save or availability constraint | The admitted footprint covers generated and indirect changes. Disjoint work can proceed within its claims. All views explain intended, realised and served state |
@@ -144,4 +171,4 @@ Use reproducible seeded inventories, including one small pair, a two-site exampl
 
 For each trial compare to a serial reference history of the same accepted changes. Check unique external allocations and submissions, exact projection edges, minimum observed capacity including unknown effects, no hidden-row disclosure and no use of expired authority. Inject lost acknowledgements on both sides of durable commit. Vary controller ordering and relative delays. A timed-out trial is incomplete. An automatic retry passing later cannot erase an invariant violation.
 
-The initial stock set, supported build matrix, host-specific approval limits, retention windows and measured performance budgets require qualification. The language delivery goal and host ownership of recurring work remain unchanged.
+The initial stock set, supported build matrix, host-specific approval limits, retention windows and measured performance budgets require qualification. Every binding must support writing complete integrations from scratch. The host owns recurring work.

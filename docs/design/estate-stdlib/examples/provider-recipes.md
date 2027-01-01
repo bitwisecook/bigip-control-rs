@@ -2,7 +2,7 @@
 
 [Interfaces to implement](../provider-api.md) · [Operation contracts](../interfaces.md) · [Stock integrations](../library.md)
 
-These are design examples of the inputs, mappings and results that should accompany the stock provider source in **each** binding language. They are illustrative fragments. They do not configure a live client. The host supplies the registered implementation, grants, authenticated client, deadlines and evidence envelope. Each recipe has one part a customer should be able to replace without changing the others.
+These are design examples of the inputs, mappings and results that accompany the stock providers and the public test kit for **every** binding. A customer can implement the entire integration from scratch using the same fixtures. These fragments assume a registered client. The host supplies the registered implementation, grants, authenticated client, deadlines and evidence envelope. Each recipe has one part a customer should be able to replace without changing the others.
 
 ## 1. Start with one private pool and no directory
 
@@ -11,7 +11,7 @@ The application asks for HTTPS targets for `commerce/shop-web`. Supply a literal
 ```yaml
 need:
   type: "std/endpoints.resolve@1"
-  purpose: shop-origins
+  purpose: application-origins
   selector: {schema: service-key@1, namespace: commerce, id: shop-web}
   scope: {site: east, space: east-default}
   family: ipv4

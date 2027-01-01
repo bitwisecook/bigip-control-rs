@@ -1,6 +1,6 @@
 # Estate standard library and portable definitions
 
-**Design for review · draft 2 · no implementation or release commitment**
+**Design for review · draft 3 · no implementation or release commitment**
 
 A workload describes one running application. A native onboarding definition describes what a device or group must be able to do. A shared definition describes something other owners can use. **Each is portable. The estate gives each one its meaning on particular equipment.** The same planning interfaces apply to all three.
 
@@ -8,7 +8,15 @@ A workload describes one running application. A native onboarding definition des
 
 An operator should be able to answer five questions before allowing a change. What requested this? Which system has authority to answer? Which values are already ours? What will be written, by whom and where? If the process disappears after a write, how will another process find out what happened?
 
-## What changed in draft 2
+## Design baseline
+
+This is a pre-production redesign. Adopt one input format and one set of SDK contracts. We can replace the current native document, public method signatures and stored trial formats together. There is no requirement to read earlier drafts, provide old method aliases, build a converter or run two planners. [The SDK mapping](integration.md) identifies behaviour worth reusing and entry points we can remove.
+
+**A single assignment binds each root.** The [four estates](examples/README.md) contain roles and rules. [Observed membership](examples/placements.yaml), actual writers, placement claims and [the assignments](examples/assignment.yaml) have separate lifetimes. A workload declares the outcome it needs. Only the selected recipe and authority determine whether the plan needs to reserve, order, issue a challenge, commit or inspect.
+
+Draft revisions describe a complete set of trial inputs. Rerun a changed trial from freshly validated inputs. Keep exact identities, approvals, ownership, leases and receipts within a run and across its later sessions. Once a test has sent an external request, settle it against the original authority before discarding its ledger. Replacing a schema never releases an address.
+
+## Decisions to test
 
 The proposed first milestone is a read-only, hand-managed pair. Agree on the planning, evidence and execution contracts before expanding the provider matrix. The [five implementation gates](review.md#implementation-gates) describe what would count as evidence. None is claimed complete here.
 
@@ -22,9 +30,11 @@ The proposed first milestone is a read-only, hand-managed pair. Agree on the pla
 | [Hand over to external agents](maintenance.md) | A dead replica can be isolated under a reviewed floor. A fixed T2 address needs a fresh proof before T1 activation |
 | [Check the authoring boundary](examples/authoring.md) | Add Help alongside Store without editing a shared policy, placement rule or estate. Replace the appliance without republishing either assignment |
 
+For the reasoning behind these changes, compare the [original critique](critique.md) with the [decisions and remaining tests](review.md#response-to-the-first-review). The critique describes the earlier revision linked from its evidence. The revised fixtures are the proposed starting point.
+
 ## Start here
 
-**Read [the provider API](provider-api.md) first.** A customer should be able to replace one function. A stock implementation handles a common source. A recipe shows how to combine sources and policies. Neither a vendor SDK nor a particular enterprise's architecture defines the interface.
+**Read [the provider API](provider-api.md) first.** A customer can replace one function or [write an entire provider from scratch in any binding](bindings.md). A stock implementation handles a common source. A recipe shows how to combine sources and policies. Neither a vendor SDK nor a particular enterprise's architecture defines the interface.
 
 | Review question | Detail |
 |---|---|
@@ -32,7 +42,7 @@ The proposed first milestone is a read-only, hand-managed pair. Agree on the pla
 | What can a user define, compose and override? | [Definitions and composition](definitions.md) |
 | What belongs in the common network model and what belongs to BIG-IP? | [Device boundary](device-boundary.md) |
 | What does an application or platform team actually write? | [Portable authoring](examples/authoring.md), [Shop examples and expected plans](shop.md) and [input documents](examples/README.md) |
-| What does each member receive, including the idle peers? | [Original nine selections](examples/device-views.md) and [three further selections with separate T3](examples/four-tier.md#physical-device-results) |
+| What does each member receive, including the idle peers? | [Nine pair, GTM and global selections](examples/device-views.md) and [three further selections with separate T3](examples/four-tier.md#physical-device-results) |
 | How would I adapt an integration for my environment? | [Provider recipe cards](examples/provider-recipes.md) |
 | What operations can any definition request? | [Interfaces, records and extensions](interfaces.md) |
 | Which fields must providers accept and return? | [Domain records and source selectors](records.md) |
@@ -44,9 +54,9 @@ The proposed first milestone is a read-only, hand-managed pair. Agree on the pla
 | How does verified information from one step become an input to another? | [Planning, rendering and feedback](planning.md) |
 | How does a new or existing device become eligible? | [Native onboarding in two estates](onboarding.md) |
 | What ships, how do integrations behave, and what can customers replace? | [Standard library catalogue](library.md) |
-| What does independent support in each language require? | [Language implementations and conformance](bindings.md) |
+| Can I write a whole integration from scratch in any binding? | [Language implementations and conformance](bindings.md) |
 | Where does Control Offsite plug in? What would invalidate this design? | [Host review and acceptance scenarios](review.md) |
-| What should change before this is built? | [Critique of draft 1](critique.md) |
+| Which earlier assumptions were challenged? | [Critique of draft 1](critique.md) |
 
 ## One planning model
 
@@ -88,16 +98,16 @@ Every arrow across an authority boundary carries a typed request, a scoped answe
 | Pure planning with explicit preparation stages | Read-only previews have no hidden reservations. Unknown values that change a write produce a subsequent exact plan. There is no mutable approved template. |
 | Immutable references and explicit ownership | A policy owner can release a policy independently. A dependent plan can wait for it and verify it. It cannot silently install, patch or delete it. |
 | Customer-defined IDs, bindings and rules | IDs can come from an existing service. Human aliases, native names, physical identity and control rights remain independently verifiable. |
-| Independent provider implementations in every binding language | Keep the delivery goal. First prove portable contracts, one replaceable implementation and cross-language recovery. Qualify additional implementations in stages against the same fixtures. |
+| Full provider authoring in every binding | Ship stock providers once in Rust. Let customers implement any integration from scratch, including writes, inspection and recovery, using only the public binding and their own clients. [Prove this with stock modules disabled](bindings.md). |
 | External scheduling | The SDK returns dependencies, evidence expiry, outstanding work and suggested wake conditions. The user decides when to run again. |
 
 ## Fit with this repository
 
-This draft refines the [intent API](../api/intent.md), [estate definition](../estate-definition.md), [application schema](../application-schema.md), [planning rules](../planning.md) and [execution contracts](../execution-contracts.md). It uses the existing meanings of [identity](../naming.md), [secrets](../secrets.md), [host operations](../reconciliation.md) and [common records](../api/README.md). It is a proposal for the missing connections. The [implementation checklist](../../plan.md) remains separate.
+This draft draws on the [intent API](../api/intent.md), [estate definition](../estate-definition.md), [application schema](../application-schema.md), [planning rules](../planning.md) and [execution contracts](../execution-contracts.md). It uses the existing meanings of [identity](../naming.md), [secrets](../secrets.md), [host operations](../reconciliation.md) and [common records](../api/README.md). Where this proposal changes a contract, the new design takes precedence for the trial. The [implementation checklist](../../plan.md) remains separate.
 
 | Current seam in this checkout | Proposed addition |
 |---|---|
-| [Native document](../../../crates/application/src/native.rs) and [compiler](../../../crates/application/src/native/compile.rs) support pack expansion, binding names, literal and derived dimensions, scalar deferred inputs and compilation for sites | Supply typed collections, proof-bearing outputs, durable bindings and explicit approval boundaries. Keep existing version 1 input valid. |
+| [Native document](../../../crates/application/src/native.rs) and [compiler](../../../crates/application/src/native/compile.rs) support pack expansion, binding names, literal and derived dimensions, scalar deferred inputs and compilation for sites | Supply typed collections, proof-bearing outputs, durable bindings and explicit approval boundaries. Replace the scalar-only input model and update its callers in the same change. |
 | [Native tables](../../../crates/application/src/native/tables.rs) and [bridges](../../../crates/application/src/native/bridges.rs) describe entries and particular cross-object relationships | Add separately released definitions and evidence of the exact native projection. Preserve per-kind semantics, ownership and unlisted entries. |
 | [Observed classification](../../../crates/adaptor/src/inventory/classification.rs) recognises an explicit marker on a supported kind | Add build-specific vendor lookup, field inheritance, applicability, observed deviations and coverage. Keep the existing unknown result when evidence is insufficient. |
 | [Application associations](../../../crates/application/src/association.rs) resolve in both directions with provenance and coverage | Relate service IDs to these observations. Keep issuance, linking and control rights separate from lookup. |

@@ -10,14 +10,14 @@ This is a review of proposed results. A loadable configuration additionally requ
 
 ## Member and group settings
 
-All rows use the platform definition at revision 7. Check physical ID, trusted management route, qualified build, required capability licensing, module provisioning, scoped access, time, network, delivery and persistence. Pair and GTM verify an existing baseline. Global proposes convergence. The explicit management addresses and physical IDs are in the [estate roster](estates.yaml). Use the management name rule, site-local resolver and time server, platform-admin policy and approved save scope. The service landing area is `/Commerce` in route domain 0. Shared installations resolve separately in their permitted folder.
+All rows use the platform definition at revision 7. Check physical ID, trusted management route, qualified build, required capability licensing, module provisioning, scoped access, time, network, delivery and persistence. Pair and GTM verify an existing baseline. Global proposes convergence. The explicit management addresses and physical IDs are in the [inventory snapshots](placements.yaml). Use the management name rule, site-local resolver and time server, platform-admin policy and approved save scope. The service landing area is `/Commerce` in route domain 0. Shared installations resolve separately in their permitted folder.
 
 | Site | Management network | Resolver | Time server | Public subnet | Internal site prefix |
 |---|---|---|---|---|---|
 | East | `10.42.250.0/24` | `10.42.250.53` | `10.42.250.123` | `203.0.113.0/24` | `10.42` |
 | West | `10.43.250.0/24` | `10.43.250.53` | `10.43.250.123` | `198.51.100.0/24` | `10.43` |
 
-Every listed self address is member-local with a /24 prefix. Interface 1.1 carries tagged VLAN 101 for public, 108 for handoff, 109 for private, 107 for origins and 111 for DNS. Verify the [declared gateways, origin networks and return paths](observations.yaml). These local addresses stay with the platform owner. The distinct floating VIPs below belong to the workload's managed slots. The T2 handoff explicitly borrows a qualified local attachment.
+Every listed self address is member-local with a /24 prefix. Interface 1.1 carries tagged VLAN 101 for public, 108 for handoff, 109 for private, 107 for origins and 111 for DNS. Verify the [declared gateways, origin networks and return paths](observations.yaml). These local addresses stay with the platform owner. Deny unlisted self-IP services and verify the actual lockdown policy on each member. The distinct floating VIPs below belong to the workload's managed slots. Project each floating VIP into one managed `ltm/virtual-address` in its traffic group. Retain the public address while either port uses it. The T2 handoff explicitly borrows a qualified local attachment.
 
 A pair's `a` member is the proposed writer. `b` verifies the same group configuration after manual sync. Both must still prove writer eligibility, group membership, current traffic ownership, expected sync direction, saved state and service readiness. The sync group is `/Common/<authority>-sync` and service traffic group `/Common/traffic-group-1`. The standalones are independent. Verify the corresponding target for each DNS change.
 
@@ -65,7 +65,7 @@ The numbers in a block name distinguish the effective contents. A block applies 
 
 ### Web
 
-**All variants.** The pair and GTM site listen on `203.0.113.40` on public VLAN 101. Global listeners instead use the first local address in the selected L7 row, on VLAN 108, restricted to the site's ingress SNAT addresses. Receive TCP 443, terminate HTTPS for `shop.example.com` with the effective `platform/client-tls@6` settings, and borrow `platform/http@4` plus blocking `commerce/shop-waf@12` through the verified policy bridge. Require the exact qualified host, profile, parent and attachment proofs. Use source translation by automap toward origins. Probe each selected path.
+**All variants.** The pair and GTM site listen on `203.0.113.40` on public VLAN 101. Global listeners instead use the first local address in the selected L7 row, on VLAN 108, restricted to the site's ingress SNAT addresses. Receive TCP 443, terminate HTTPS for `shop.example.com` with the effective `platform/client-tls@6` settings, and borrow `platform/http@4` plus blocking `commerce/shop-waf@12` through the verified policy bridge. Require the exact qualified host, profile, parent and attachment proofs. Use round-robin pools without persistence and source translation by automap toward origins. Name each pool and monitor from the backend identity. Probe each selected path.
 
 | Component | Web 1 | Web 2 | Web 3 |
 |---|---|---|---|
@@ -86,16 +86,18 @@ For Web 3 record request ID, route, status, duration and upstream. Verify delive
 
 ### Ingress
 
-**Ingress 1** has a public TCP 443 virtual. **Ingress 2** also has an independent TCP 80 virtual. Both are restricted to VLAN 101. Use unchanged application payloads and automap toward the handoff VLAN. No TLS termination, HTTP policy, WAF or redirect at T1. Require both service-specific T2 proofs for each port and current eligibility before admission.
+**Ingress 1** has a public TCP 443 virtual. **Ingress 2** also has an independent TCP 80 virtual. Both are restricted to VLAN 101. Keep application payloads unchanged. Borrow the verified platform SNAT pool for VLAN 108, `10.42.8.61` and `10.42.8.62` at East or `10.43.8.61` and `10.43.8.62` at West. The member-local self IPs remain separate. Use round-robin pools without persistence. T2 permits only those two translated sources in the same site. Hold if either the WAF or application needs the original client address. No TLS termination, HTTP policy, WAF or redirect at T1. Require both service-specific T2 proofs per port for initial or expanded exposure. The incident floor of one applies only to a separately admitted reduction after proven failure.
 
 | Site | Public destination | Pool for 443 | Additional pool for 80 |
 |---|---|---|---|
 | East | `203.0.113.40` | `10.42.8.21:443`, `10.42.8.22:443` | `10.42.8.21:80`, `10.42.8.22:80` |
 | West | `198.51.100.40` | `10.43.8.21:443`, `10.43.8.22:443` | `10.43.8.21:80`, `10.43.8.22:80` |
 
+**Local protection on both T1 estates.** Attach a qualified application-aware monitor to each handoff pool. On 443 verify SNI, Host, path `/readyz` and the expected 200 from the intended origin path. On 80 verify the fixed-host redirect, status and location independently. Confirm the effective action that removes a failed member from new selection, then test with all origins unavailable and with a management service responding. The two ports have separate evidence and deadlines. Reject a TCP-only check or an unqualified local reaction. Return [maintenance conditions](../maintenance.md) to the host for longer-lived decisions.
+
 ### Private
 
-Only AWS Shop selects this block. Use one site-local VIP on VLAN 109, four distinct TCP destinations, TLS pass-through, source restrictions and automap toward the origins. Deny other callers. East web and assets are `10.42.1.0/24` and `10.42.2.0/24`. West uses `10.43.1.0/24` and `10.43.2.0/24`. The permitted edge source is the corresponding `10.42.10.0/27` or `10.43.10.0/27`. Verify translation and effective ingress at the virtual.
+Only AWS Shop selects this block. Use one site-local VIP on VLAN 109, four distinct TCP destinations, TLS pass-through, source restrictions and automap toward the origins. Deny other callers. Apply the exact union of the two caller networks for OTLP. Use round-robin without persistence and require the site-specific authenticated probe grants for PostgreSQL and Redis. East web and assets are `10.42.1.0/24` and `10.42.2.0/24`. West uses `10.43.1.0/24` and `10.43.2.0/24`. The permitted edge source is the corresponding `10.42.10.0/27` or `10.43.10.0/27`. Verify translation and effective ingress at the virtual.
 
 | Listener and private A name | East VIP → members | West VIP → members | Callers and gate |
 |---|---|---|---|
@@ -104,12 +106,12 @@ Only AWS Shop selects this block. Use one site-local VIP on VLAN 109, four disti
 | `otel.shop.internal` | `10.42.9.10:4317 → 10.42.5.11:4317, 10.42.5.12:4317` | `10.43.9.10:4317 → 10.43.5.11:4317, 10.43.5.12:4317` | Web and assets, collector readiness |
 | `logs.shop.internal` | `10.42.9.10:6514 → 10.42.6.11:6514` | `10.43.9.10:6514 → 10.43.6.11:6514` | Edge sender, TLS and log delivery |
 
-The private DNS owner publishes the four A records in the site-specific view only. Check both permitted and denied paths. No private name, port or address enters a public pool, route, redirect or wide IP.
+The private DNS owner publishes the four A records in the site-specific view only, with a TTL of 60 seconds. Check both permitted and denied paths. No private name, port or address enters a public pool, route, redirect or wide IP.
 
 ### DNS
 
-**DNS East** has an eligible East server virtual representing `203.0.113.40:443`. **DNS Global** adds West at `198.51.100.40:443`. Each DNS authority needs its own qualified site and server references, server virtual entries, monitored A pool with the matching entries and A wide IP `shop.example.com`. The eligible set contains public addresses only. The 80 redirect has a separate readiness check on revisions 2 and 3. Prove delegation, desired answers, stale-answer handling and serving health before completing cutover.
+**DNS East** has an eligible East server virtual representing `203.0.113.40:443`. **DNS Global** adds West at `198.51.100.40:443`. Each DNS authority needs its own qualified site and server references, server virtual entries, monitored A pool with the matching entries and A wide IP `shop.example.com`. The eligible set contains public addresses only. Balance eligible public answers by round robin without persistence at a TTL of 120 seconds. Use the same TTL for the external A record on the standalone pair. The 80 redirect has a separate readiness check on revisions 2 and 3. Prove delegation, desired answers, stale-answer handling and serving health before completing cutover.
 
 ### Reading one row end to end
 
-For global `west-l7-2` with AWS Shop, the member's management address is `10.43.250.21`. The listener destinations are `10.43.8.22:443` and `10.43.8.22:80`. Accept the West ingress pair at `10.43.8.11` and `10.43.8.12`. Apply Web 3, including the West EC2 pools, trust and logging. Emit two West handoff records after verification. There is no public VIP, private service virtual or wide IP on this device. Its private self address `10.43.9.22` does not make it the owner of the private service VIP. If it never reports port 80, the West redirect pool lacks its second proof even if both HTTPS members are healthy.
+For global `west-l7-2` with AWS Shop, the member's management address is `10.43.250.21`. The listener destinations are `10.43.8.22:443` and `10.43.8.22:80`. Accept the West ingress SNAT pool at `10.43.8.61` and `10.43.8.62`. Apply Web 3, including the West EC2 pools, trust and logging. Emit two West handoff records after verification. There is no public VIP, private service virtual or wide IP on this device. Its private self address `10.43.9.22` does not make it the owner of the private service VIP. If it never reports port 80, the West redirect pool lacks its second proof even if both HTTPS members are healthy.

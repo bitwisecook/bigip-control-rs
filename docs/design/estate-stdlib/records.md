@@ -21,7 +21,8 @@ EndpointQuery<S> = (selector: S, scope, family, transport, portPolicy,
                     allowedSpaces, readinessPolicy, expectedCardinality)
 PortPolicy = Fixed(port) | Named(name) | SourceProvided(allowedRange)
 Cardinality = ExactlyOne | Range(min, max?) | Many
-EndpointSet = (members, exclusions, sourceRevisions, coverage, validUntil?)
+EndpointSet = (members, exclusions)
+EndpointResult = Reading<EndpointSet>
 ```
 
 An inventory provider can implement one item kind. Supply `query<Site>` for a customer site table. Supply related item kinds only where consumers require them. An attachment has a role such as `handoff` independent of its vendor-specific interface key. A topology edge is evidence with a scope. A site label does not prove a route.
@@ -50,19 +51,19 @@ IdentityQuery = BySubject(Subject) | ById(CanonicalId) | ByAlias(Alias)
 Identity = (subject, canonicalId, owner, state, generation, parentId?, sourceRef)
 EnsureId = (subject, issuer, namespace, requestedValue?, formatRule?, parentProof?)
 AliasChange = (alias, relation, canonicalId, previousLink?, ownershipProof)
-Requirement<U> = (slot, unit, quantity, eligiblePools, constraints, disposition)
+CapacityNeed<U> = (slot, unit, quantity, eligiblePools, constraints, disposition)
 Availability<U> = (pool, accountingDomain, unit, freeBound, exclusions,
                    outstandingClaims, sampleRef, candidates?)
 FreeBound = Exact(count) | AtLeast(count) | Unknown(reason)
 Allocation<U> = (slot, allocationRef, owner, value: U, units, epoch,
                  state, expiresAt?, renewalPolicy?, rights, evidenceRef)
-Reserve<U> = (proposal, owner, requestedDuration?, expectedSlotGeneration)
+HoldSpec<U> = (proposal, owner, requestedDuration?, expectedSlotGeneration)
 Renew = (allocationRef, expectedEpoch, requestedExpiry, continuingUseProof)
 Commit = (allocationRef, expectedEpoch, ownerBindingRef, consumerRefs)
 Release = (allocationRef, expectedEpoch, retirementProof, retentionCheck)
 ```
 
-`U` can represent an address in a particular space, a quantity of licensed capacity or another bounded resource. Address proposals include family, allowed prefixes, conflict domain and excluded values. A lower bound of zero conveys no proof of exhaustion. Identity issuance may consume a permanent identifier even on failure. Use a distinct issuer contract rather than assuming it supports release.
+`capacity.ensure` consumes the slot, admitted operation and `HoldSpec<U>`. A confirmed `Held<U>` references the resulting `Allocation<U>`. A reservation is an outcome of that call. Its optional commit and release advance the same record. `U` can represent an address in a particular space, a quantity of licensed capacity or another bounded resource. Address proposals include family, allowed prefixes, conflict domain and excluded values. A lower bound of zero conveys no proof of exhaustion. Identity issuance may consume a permanent identifier even on failure. Use a distinct issuer contract rather than assuming it supports release.
 
 For an exact typed ID key and the binding/index constraints see [identity](identity.md). For reservation state and correlation rules see [capacity](reservations.md).
 

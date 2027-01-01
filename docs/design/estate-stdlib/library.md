@@ -2,15 +2,15 @@
 
 [Design index](README.md) · [Customer interfaces](provider-api.md) · [Operation inventory](interfaces.md) · [Binding requirements](bindings.md)
 
-**All entries are proposed.** “Stock” means a customer should eventually be able to install, configure and use the implementation, then copy and adapt its source. A recipe combines those implementations. An extension example demonstrates a customer-specific mapping where there is no universal provider. Capability qualification is per operation, version, deployment mode and language.
+**All entries are proposed.** “Stock” means an optional, installable Rust implementation usable through the supported bindings. Each language also lets a customer implement a provider from scratch, using the [public authoring contract](bindings.md) and editable native examples. A recipe combines those implementations. An extension example demonstrates a customer-specific mapping where there is no universal provider. Capability qualification is per operation, version, deployment mode and language.
 
 ## What to ship
 
-The public interface is the stable part. The **stock** column supplies reusable functions or providers. The **examples** column shows how to compose them or extend a source. The large Shop deployment, shared registry, allocator gateway, maintenance service, multi-site placement and observability pipeline are examples. They do not become prerequisites for using an individual function.
+The public interface is the unit of qualification. The **stock** column supplies reusable functions or providers. The **examples** column shows how to compose them or extend a source. The large Shop deployment, shared registry, allocator gateway, maintenance service, multi-site placement and observability pipeline are examples. They do not become prerequisites for using an individual function.
 
 | Family | Stock functions and integrations | Configurable examples and later extensions |
 |---|---|---|
-| Definitions | Validation, composition, pin resolution, constraints, provenance, source maps and redaction | Customer component types, policy fragments and legacy document import |
+| Definitions | Validation, composition, pin resolution, constraints, provenance, source maps and redaction | Customer component types, policy fragments and typed constructors |
 | Source input | Explicit values, versioned local documents, host snapshots, immutable references, bounded pages and joins | Git commit reader, CMDB, service directory and custom inventory gateway |
 | Inventory | Static items, NetBox sites, devices, interfaces, prefixes, VRFs, VLANs and service mapping | Site-code crosswalk, VPC mapping, racks, tenancy and chassis limits |
 | [Observed inventory](inventory.md) | Supplied captured, saved and running views, scoped pagination, exact lookup and coverage checks | Archive metadata service, historical comparison, host-managed refresh and publication |
@@ -71,14 +71,15 @@ The [available-IPs interface](https://github.com/netbox-community/pynetbox/blob/
 
 ## Endpoint sources
 
-Exercise the reader contract first against DNS, EndpointSlices, AWS target groups and Consul. They require different TTL, identity, paging, health and visibility semantics. Then qualify richer EC2, NetBox and Cloud Map selections. These priorities describe a proposed pilot. They leave the complete catalogue and independent language delivery goal intact.
+Exercise the reader contract first against DNS, EndpointSlices, AWS target groups and Consul. They require different TTL, identity, paging, health and visibility semantics. Then qualify richer EC2, NetBox and Cloud Map selections. These priorities describe a proposed pilot. The same portable authoring requirement applies to every family.
 
 ```text
 EndpointQuery<S> = (selector: S, scope, family, transport, portPolicy,
                     allowedSpaces, readinessPolicy, expectedCardinality)
 Endpoint = (sourceEntity, incarnation?, attachment?, space, address, port,
             transport, site?, zone?, health, lifecycle, weight?, evidenceRef)
-EndpointSet = (members, exclusions, sourceRevisions, coverage, validUntil?)
+EndpointSet = (members, exclusions)
+EndpointResult = Reading<EndpointSet>
 ```
 
 Keep source entity identity separate from physical socket identity. A changed AWS address can keep an instance ID. A reused IP can belong to a different machine. Normalise address families and port ranges. Do not lose IPv6 scope or BIG-IP route-domain information. Reject broadcast, unspecified, loopback, link-local or otherwise disallowed destinations unless the scoped policy explicitly supports them. Validate translated reachability from the selected consumer.
@@ -142,6 +143,6 @@ Apply the [external backend rules](../external-backends.md#keep-a-pool-current) 
 
 ## Packaging and support levels
 
-Offer small imports per capability so a DNS user need not install the cloud clients. Supply a fixture profile, an editable provider source, dependency and credential instructions, sample estate bindings, success and refusal transcripts and a live qualification checklist. A vendor SDK may handle transport and authentication. The binding-language implementation owns query selection, paging, normalisation, coverage, receipt mapping and failure semantics.
+Offer small imports per capability so a DNS user need not install the cloud clients. Supply a fixture profile, an editable provider source, dependency and credential instructions, sample estate bindings, success and refusal transcripts and a live qualification checklist. A vendor SDK may handle transport and authentication. The selected implementation owns query selection, paging, normalisation, coverage, receipt mapping and failure semantics. A customer implementation may replace the whole stock path.
 
 Track each operation as **design**, **fixture**, **installed**, **connected read**, **qualified effect** and **qualified recovery** with exact scope. A provider can legitimately be read-only for a particular version. Reference integrations that require customer-specific APIs must say what needs replacing. Full language support is assessed [independently](bindings.md).

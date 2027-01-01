@@ -1,4 +1,4 @@
-api: estate.design/v1
+api: estate.design/draft-3
 kind: shared
 id: platform/estate-policy
 revision: "5"
@@ -6,9 +6,12 @@ owner: network-platform
 spec:
   form: value
   content:
-    scope: {tenant: commerce, environment: production, domain: example}
+    scope: {environment: production, domain: example}
     providers:
-      inventory: {authority: inventory-main, profile: netbox.inventory, route: inventory-reader}
+      inventory:
+        authority: inventory-main
+        profile: netbox.inventory
+        route: inventory-reader
       siteDefaults: {authority: platform-inventory, profile: inventory.snapshot, route: site-reader}
       localRegistry: {authority: corp, profile: identity.local-durable, route: single-owner}
       registry: {authority: corp, profile: identity.customer, route: identity-worker}
@@ -18,10 +21,10 @@ spec:
       acme: {authority: le-production, profile: acme.letsencrypt, route: cert-worker}
       keys: {authority: platform-keys, profile: keys.custodian, route: cert-worker}
       secrets: {authority: bao-main, profile: secrets.openbao-kv2, route: site-worker}
-      ec2: {authority: aws-shop, profile: endpoints.ec2, route: cloud-reader}
+      ec2: {authority: aws-workloads, profile: endpoints.ec2, route: cloud-reader}
       directory: {authority: service-directory, profile: endpoints.directory, route: site-reader}
       dnsPublic: {authority: example-public, profile: dns.rfc2136, route: public-dns-worker}
-      dnsPrivate: {authority: shop-private, profile: dns.rfc2136, route: private-dns-worker}
+      dnsPrivate: {authority: site-private-zones, profile: dns.rfc2136, route: private-dns-worker}
       dnsChallenges: {authority: acme-zone, profile: dns.rfc2136, route: acme-dns-worker}
       bigipDns: {authority: estate-dns-domains, profile: bigip.dns, route: dns-device-worker}
       content: {authority: approved-artefacts, profile: artefacts.immutable, route: content-reader}
@@ -30,28 +33,20 @@ spec:
       management-resolvers: siteDefaults
       management-time: siteDefaults
       platform-access: secrets
-      interface-address: siteDefaults
-      shared-certificates: shared-certificates
-      shop-tls: keys
-      letsencrypt: acme
-      public-acme-dns: dnsChallenges
-      private-service: dnsPrivate
-      commerce-production: ec2
-      internal-service-catalogue: directory
       security-content: content
       reviewed-rules: content
       appliance-defaults: vendorReference
     access:
       estate-bootstrap: {route: management, trust: pinned-member, credential: platform-access}
       platform-admin: {scope: device-baseline, principal: platform-worker}
-      workload: {folder: /Commerce, principal: commerce-worker}
+      workload: {folder: from-grant, principal: from-grant}
       shared: {folder: /Common, principal: shared-owner}
     platforms:
       approved-build: observed-qualified-build
       permitted-module-levels: {ltm: nominal, asm: nominal, gtm: nominal}
-      capabilityModules: {tcp: ltm, http: ltm, tls: ltm, waf.enforce: asm, dns: gtm}
+      capabilityModules: {tcp: ltm, http: ltm, tls: ltm, waf.enforce: asm, dns: gtm, irule: ltm}
       approved-save-scope: no-unowned-changes
-      estate-landing-area: {folder: /Commerce, defaultRouteDomain: 0}
+      estate-landing-area: {folder: from-grant, defaultRouteDomain: 0}
       estate-access-policy: [platform-admin, workload, shared]
       platform-policy: verified-group-members-only
     naming:
@@ -59,28 +54,23 @@ spec:
       workload: stable-authority-service-component
       shared: owner-component-revision
       preserveExisting: true
-      folder: /Commerce
+      folder: from-grant
     traffic:
-      allowedPublic: [web, redirect]
-      privateIngress: [shop-private]
+      allowedPublic: [public-web]
+      privateIngress: [internal]
       privateSources: declared-classes-only
       publicToPrivate: deny
       originReply: snat-automap
       privateReply: snat-automap
-      handoffReply: snat-automap
+      handoffReply: explicit-ingress-snat-pool
       handoffSources: ingress-snat-only
       serviceSpace: site-default
       transport: tcp
       family: ipv4
     tls: {approved-web: platform-cipher-rule-6, originTrust: platform/origin-trust}
-    dns:
-      publicName: shop.example.com
-      privateZone: shop.internal
-      privateView: by-site
-      validationName: _acme-challenge.shop.example.com
-      validationDelegation: verified-external-zone
-    placement: {prefer: prior-valid, spread: rack, minimumHandoff: 2, eligible: verified-baseline}
-    limits: {maxInputRounds: 12, maxAssignments: 10000, maxExpansionDepth: 16, maxDevicesPerWave: 10}
+    dns: {publicZone: from-grant, privateZone: from-grant, privateView: by-site, validationDelegation: verify-if-requested}
+    placement: {prefer: prior-valid, spread: rack, eligible: verified-baseline}
+    limits: {maxInputRounds: 12, maxAssignments: 10000, maxExpansionDepth: 16, maxDevicesPerWave: 10, maxAutomaticRemovalsPerChange: 0, maxAutomaticRemovalsPerHour: 0}
     evidence: {membershipMaxAgeSeconds: 60, readinessMaxAgeSeconds: 30, minimumClockMarginSeconds: 5}
     release: {unknown: hold, empty: hold, rollbackSeconds: 3600, approval: exact, eligibleSites: all-selected}
 exports:

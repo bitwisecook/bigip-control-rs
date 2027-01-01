@@ -58,6 +58,7 @@ The registry can issue IDs for workloads, internal services, shared definitions 
 | Web listener | `corp/services/svc-901` | Child of `svc-048`, stable slot `listener/web#1` |
 | Redirect | `corp/services/svc-902` | Distinct child using the same public address slot |
 | Database | `corp/services/svc-903` | Child `listener/database#1`, private service registry key |
+| Website backend | `corp/services/be-011` | Child `backend/website#1`. Its pool and monitor outlive any one requesting listener |
 | East public slot | `svc-048#1 / public / east / public-east / v4` | IPAM record `735`, referenced by `svc-901` and `svc-902` |
 | East web virtual | `east-edge / ltm/virtual / /Commerce/east-edge-svc-901-web` | Placement of `svc-901`, with both physical peers recorded as observers |
 
@@ -99,6 +100,7 @@ On a standalone T2, stable device code `e17` can yield `/Commerce/e17-svc-901-we
 |---|---|---|
 | Group virtual | Authority code `east-edge`, service `svc-901`, workload alias `web` | `/Commerce/east-edge-svc-901-web` |
 | Member-local T2 virtual | Device code `e17`, same service and alias | `/Commerce/e17-svc-901-web` |
+| Website pool | Authority code `east-edge`, backend `be-011`, alias `website` | `/Commerce/east-edge-be-011-website` |
 | T1 handoff pool | Authority code `east-ingress`, service `svc-901`, projection `to-web`, port `443` | `/Commerce/east-ingress-svc-901-to-web-443` |
 | Shared HTTP profile | Shared owner code `platform`, export `http`, side-by-side revision `4` | `/Common/platform-http-r4` |
 | DNS publication | Allowed public zone and declared FQDN | Preserve `shop.example.com` as the DNS owner name. The local BIG-IP path uses the permitted folder |

@@ -1,6 +1,6 @@
 # Native onboarding in two estates
 
-[Design index](README.md) · [Portable onboarding definition](examples/onboarding.yaml) · [Estate bindings](examples/estates.yaml)
+[Design index](README.md) · [Portable onboarding definition](examples/onboarding.yaml) · [Estate roles](examples/estates.yaml) · [Baseline assignments](examples/assignment.yaml)
 
 **The unit of planning is an onboarding assignment plus an estate.** A template describes a required end state and its checks. Alone it cannot tell the planner which serial number to trust, what to put on a port, which address to acquire, who may save, or who else could be affected. A workload is similarly incomplete until placed.
 
@@ -75,3 +75,8 @@ AuthorityReadiness = (authorityId, epoch, members, deliveryScope, writer,
 An estate may attest that a device can host L4 traffic while withholding L7 eligibility. A changed serial, capability, membership, authority epoch or expired proof requires a fresh check for affected consumers. The host chooses when to request it. Releasing an assignment relinquishes management under review. Factory reset, destruction, trust removal, deprovisioning or IP release are separate operations requiring their own proof.
 
 See the [existing baseline design](../layers.md#baseline) and [onboarding exclusion](../execution-contracts.md#exclusion-between-onboarding-and-workload-writers). A planned step is not a claim that the current SDK can execute it on any given build.
+
+
+## Self addresses and service exposure
+
+Bind the portable `allowService` list through the estate to the self IP's effective BIG-IP `allow-service` policy. In the example the data-plane default is an empty allowlist. Evaluate necessary HA, control and health traffic on its actual interfaces. A site needing such ports must grant them explicitly, limit sources and prove they cannot overlap a workload socket. Keep management access on its verified management path. Before enabling a handoff on a self IP, prove the path reaches the intended virtual server, including when its last backend fails. Block an unqualified overlap. Join every fixed, floating or held address into the [physical collision check](examples/README.md#join-physical-address-occupancy) used by VIP allocation.

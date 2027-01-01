@@ -6,13 +6,13 @@ Start with the smallest useful interface. A team with a service directory needs 
 
 ## Three things to publish
 
-| Artefact | Stability promise | Example |
+| Artefact | Qualification target | Example |
 |---|---|---|
-| Interface | Stable typed request, outcome, scope, guarantees, errors and conformance cases | `EndpointSource.resolve` |
+| Interface | Typed request, outcome, scope, guarantees, errors and conformance cases | `EndpointSource.resolve` |
 | Stock implementation | Installable provider that works against a supported source after configuration | EC2, DNS, NetBox, Consul or Kubernetes |
 | Worked example | Replaceable customer policy assembled from those interfaces | Use AWS members in one site, Consul in another, then admit only members reachable through a private routing domain |
 
-A product integration has no privileged planner path. Switching a stock implementation for customer code should leave the consuming definition, placement logic, approval and failure semantics unchanged. A new customer-specific operation is needed only if an existing contract cannot express the result or its guarantees.
+Every shape below must be implementable from scratch in [every binding](bindings.md), including inspection, protected worker operations and custom schemas. A product integration has no privileged planner path. Switching a stock implementation for customer code should leave the consuming definition, placement logic, approval and failure semantics unchanged. A new customer-specific operation is needed only if an existing contract cannot express the result or its guarantees.
 
 ## Four shapes for an author
 
@@ -32,24 +32,29 @@ Held<V> = (operationRef, recordRef?, value?, state, owner, epoch?, validUntil?, 
 ChangeResult = (operationRef, delivery, state, newRevision?, proofRef?)
 ```
 
-The registry checks the call and fills the question ID, generation, canonical input digest, binding pin, requested scope, authenticated producer, observation window and deadlines. The reader supplies the source's actual revision, visibility, omissions and validity. A binding can cap coverage and validity. It cannot certify facts omitted by the reader. Store each fact once. In flattened examples `EndpointSet.coverage` and `validUntil` are views of the accepted evidence. Disagreeing duplicates are invalid. An empty result with default coverage remains partial.
+The registry checks the call and fills the question ID, generation, canonical input digest, binding pin, requested scope, authenticated producer, observation window and deadlines. The reader supplies the source's actual revision, visibility, omissions and validity. A binding can cap coverage and validity. It cannot certify facts omitted by the reader. Store each fact once. A reader returns `Reading<EndpointSet>`. Members and exclusions belong to `EndpointSet`. Coverage, revision and expiry belong to the reading and become evidence after validation. Reject duplicates in the payload. An empty result with default coverage remains partial.
 
 Bind qualification evidence to the implementation and configuration digest, operation family, source version, access mode, tested guarantees, test-suite version and expiry. A provider's own claim is a request for a capability. Require matching conformance evidence for destructive uses, including ACL filtering and final-page failure. Every membership writer requires explicit per-change and cumulative removal limits. Default to zero automatic removals. Complete data cannot bypass those limits.
 
 ### One address lifecycle
 
-Use the existing [allocation provider](../../../crates/execution/src/allocation.rs) as the address specialisation of `Hold`. The host resolves a durable slot to `Proposal.id` and its prior journal record. A scoped lookup uses that index and inspection. Availability is a read of candidates with coverage. Proposal construction is pure. A new approved ensure reaches `Allocations::reserve` once per operation. The existing journal remains authoritative for tentative, committed, released, expired, refused and unknown states. Command IDs and permits wrap that protocol at admission. No second reservation state machine is required. A durable provider can establish immediate commitment where independently proved.
+Define `Hold<AddressSpec, IpAddress>` directly in the SDK. Generalise the [allocation state transitions](../../../crates/execution/src/allocation.rs) and their safety tests. Move the host and the stock allocators to that one interface. The slot is a stable business need. The operation is one authorised attempt to meet that need. Neither depends on a device name, language or process.
+
+```text
+Read<SlotQuery, Binding>.read        → Reading<Binding>
+Read<SpaceQuery, Capacity>.read      → Reading<Capacity>
+Rule<Candidates, Proposal>.evaluate  → Decision<Proposal>
+Hold<AddressSpec, IpAddress>.ensure  → Held<IpAddress> | Problem
+                            .inspect → Inspection<Held<IpAddress>>
+```
+
+On a fresh slot, prove absence, obtain capacity evidence, admit an exact proposal and call `capacity.ensure` once. It may return an expiring hold or an immediately durable right. On a later run, resolve the binding and inspect it. Do not send an ensure to find out what happened. Only the hold profile can add `renew`, `commit` or `release` for the same record and expected epoch. Each is an admitted transition with its own operation ID. The [single journal](reservations.md) records the value, rights, generation, inspection correlation and dependencies through retirement.
 
 ### Registry and execution envelopes
 
-These are language-neutral signatures. The [operation reference](interfaces.md) defines the envelopes. The [domain records](records.md) define the values they carry. A language can expose a function, protocol, interface or trait for each port. Use typed methods at the public boundary. The registry does the dispatch.
+Register a `Read`, `Hold`, `Change` or `Rule` directly. A domain name such as `EndpointSource.resolve` selects a typed operation in that registry. There is no additional provider interface to implement. The registry puts a reading in an answer, an admitted change or acquisition in an effect, and a delivery result in a receipt. It binds inspection to the original operation. See the [envelopes](interfaces.md) and [domain records](records.md).
 
 ```text
-Function<I,O>     evaluate(input: I)                         → Result<O, Problem>
-Reader<Q,T>       read(call, question: Question<Q>)          → Answer<T>
-Command<C,R>      submit(call, effect: Effect<C>)            → Receipt<R>
-Inspector<R>      inspect(call, original: OperationRef)      → Inspection<R>
-
 Registry.describe(contractType)                             → Contract
 Registry.register(descriptor, implementation, handlers)     → Registration | Problem
 Registry.bind(purpose, scope, registration, policy)           → ProviderBinding | Problem
@@ -75,7 +80,7 @@ The right column lists the smallest useful operation set for the stated use. Opt
 | A workload, shared or estate document | `DefinitionSource<K>` | `fetch(key, revision) → Definition<K>` with immutable content identity |
 | A content object | `ArtefactSource` | `describe(pin) → Descriptor` and `open(pin, grant) → VerifiedStream` if bytes are required |
 | Existing addresses or units | `AllocationLookup<U>` | `lookup(slot or recordRef) → Allocation<U>` |
-| A new address or other scarce unit | `Allocator<U>` | Lookup, `availability(requirement)`, `reserve(proposal)` and `inspect(operation)`. Register commit, release and renewal as supported by its lifecycle |
+| A new address or other scarce unit | `Hold<Spec,U>` with scoped readers | Lookup and availability reads, `ensure` and `inspect`. Register commit, release and renewal as supported by its lifecycle |
 | Existing external IDs | `IdentitySource` | `lookup(subject or canonicalId) → Identity` |
 | New IDs | `IdentityIssuer` | Lookup, `ensure(subject, parent?, formatPolicy)` and `inspect(operation)` |
 | ID mappings | `AliasSource` or `AliasWriter` | `resolve_alias(scopedAlias)` or conditional `link_alias / unlink_alias` and inspection |
@@ -102,16 +107,16 @@ Keep optional interfaces separate. Reading a certificate does not oblige the imp
 
 ## Worked substitution with one reader
 
-Suppose Shop's platform owner wants to hide the discovery vendor from the workload. Use a selector that names a business service. The earlier [AWS-specific declaration](examples/workloads.yaml) remains useful when the application explicitly requires EC2 tags. These have different portability.
+The [Shop definition](examples/workloads.yaml) selects the business service. Its [mandate](examples/mandates.yaml) maps that selector to EC2 tags in both sites. The following alternative changes the West provider to Consul. Issue the corresponding new assignment and scoped mapping before planning. The workload stays unchanged.
 
 ```yaml
 requires:
-  origins: {contract: "std/endpoints@1", purpose: shop-origins, operations: [resolve]}
+  origins: {contract: "std/endpoints@1", purpose: application-origins, disposition: read}
 spec:
   backends:
     website:
       source: origins
-      selector: {schema: service-key@1, id: commerce/shop-web}
+      selector: {schema: service-key@1, namespace: commerce, id: shop-web}
       protocol: https
       port: 8443
 ```
@@ -119,7 +124,7 @@ spec:
 The estate can supply a typed mapping rule followed by any compatible stock reader, or a customer reader that understands `service-key@1` directly.
 
 ```yaml
-purpose: shop-origins
+purpose: application-origins
 contract: "std/endpoints.resolve@1"
 routes:
   - scope: {site: east}
@@ -137,8 +142,8 @@ A mapping receives the service ID, authorised site and pinned directory. It yiel
 ```yaml
 question:
   type: "std/endpoints.resolve@1"
-  purpose: shop-origins
-  selector: {schema: service-key@1, id: commerce/shop-web}
+  purpose: application-origins
+  selector: {schema: service-key@1, namespace: commerce, id: shop-web}
   scope: {tenant: commerce, environment: production, site: east, space: east-default}
   family: ipv4
   transport: tcp
@@ -159,6 +164,33 @@ answer:
 ```
 
 The function author needs to validate the selector, make one bounded directory query or page walk, map rows to endpoint identities, and return coverage. If an ACL hides some rows, the result must be partial. If the directory is offline, report unavailability. Unknown health requests separate verification. The planner handles minimums, deduplication, reachability, diffs and device rendering. The customer's daemon decides when to ask again.
+
+### One reader in two bindings
+
+These signatures and return values specify the design. They are illustrative and omit implementation. The registered directory client is injected when the reader is constructed. Both hosts grant a scoped read. Neither the application nor the provider chooses the authenticated producer.
+
+| Boundary | Rust shape | Python shape |
+|---|---|---|
+| Input | `&Call` and `&EndpointQuery<ServiceKey>` | `call: Call` and `query: EndpointQuery[ServiceKey]` |
+| Author method | `read(&self, call, query)` | `read(self, call, query)` |
+| Successful return | `Reading<EndpointSet>` | `Reading[EndpointSet]` |
+| Typed failure | `Err(Problem)` | Raise the binding's `Problem` with the same code and paths |
+| Registration | A value implementing `Read` | Any object satisfying the corresponding `Read` protocol |
+
+For both implementations, request the single authorised view with its supplied revision and deadline. Walk the pages under one revision, map each address to the requested family, space, site, stable source ID and port, then state any exclusions. Report incomplete coverage if visibility, pagination or revision consistency is uncertain. Return the small value below for a successful two-member result. The SDK supplies the outer fields shown above.
+
+```yaml
+result:
+  members:
+    - {sourceEntity: machine-51, incarnation: "4", space: east-default, site: east, address: 10.42.1.21, port: 8443, transport: tcp, health: unknown, lifecycle: active}
+    - {sourceEntity: machine-52, incarnation: "1", space: east-default, site: east, address: 10.42.1.22, port: 8443, transport: tcp, health: unknown, lifecycle: active}
+  exclusions: []
+revision: east-217
+coverage: complete-for-requested-scope
+validUntil: "2027-01-01T10:01:00Z"
+```
+
+Repeat with an ACL filtering the second member. Emit only the visible member, mark partial and report the gap without disclosing the hidden identity. A reader omitting coverage has the same conservative outcome. The accepted answer cannot justify a removal. The qualification trial should compare the domain value, scope and decision in each language, allowing for different producer identities. Working source examples belong to that trial.
 
 ## Worked custom allocator
 

@@ -6,12 +6,24 @@ This chapter maps the proposed interfaces onto the public sources at the base of
 
 ## What a host should be able to reuse
 
-A host can retain its editor, native workload documents, source registry, broker, certificate controller and change ledger. It supplies the facts and proofs that it already holds. Each remaining need resolves through a small registered operation. Keep the existing APIs for callers arriving with their own placement, concrete manifest or device observation. No caller needs to adopt the proposed authoring format in order to use a reader.
+A host may keep its editor, registry, broker, certificate controller and change ledger. Bind the facts and proofs these systems hold to the same typed operations as the stock providers. A user can invoke one reader directly. A supplied placement still passes through admission.
+
+**The existing SDK is design evidence.** Change the public API, native representation, storage layout, bindings and callers together wherever that produces a simpler contract. Implement one model. No draft-one importer, old parser fallback, compatibility adapter, parallel callback hierarchy or on-disk upgrade path is a prerequisite. Reuse qualified platform knowledge, tests and safety properties independently of the signatures that expose them today.
+
+| Replaceable boundary | Target design | Check before including it in a pilot |
+|---|---|---|
+| Native version 1 documents and scalar-only late inputs | Typed definitions, independent assignments and a typed graph with scalar, collection and evidence slots | A sealed pair of T2 endpoints renders both T1 pools without string interpolation |
+| String-based estate callback arguments and per-domain handler shapes | One typed registry with `Read`, `Hold`, `Change` and `Rule` | The same rule can consume a supplied reading or an authorised reader result with identical scope |
+| Per-source allocation entry points | One slot-based `Hold` lifecycle and a single durable journal | A second session inspects the first operation and cannot send a second acquire |
+| Direct host choices of writer, queue or physical target | A recorded proposal plus invariant SDK checks and fenced delivery | A substituted target or unqualified worker cannot inherit an approval |
+| Binding-specific trial formats | One canonical value model and corpus for each trial revision | Regenerate every binding and fixture together. Reject stale schema fingerprints at ingestion |
+
+A schema mismatch returns the expected and actual fingerprints and the affected input path. It admits no effects. For a synthetic run with no external state, rebuild fixtures and replan. For a run that did send work, finish or reconcile it under its pinned trial before replacing the deployment. Audit records remain attributable to their original trial. No inferred success, release or automated replay follows from replacing software.
 
 | Current surface | Proposed connection | Must remain true |
 |---|---|---|
 | [Estate calls](../../../crates/estate/src/call.rs) and [placement](../../../crates/estate/src/snapshot/place/mod.rs) | Bind a registered function version and typed arguments, collect missing evidence outside placement | Same snapshot and answers give the same decision |
-| [Application document](../../../crates/application/src/native.rs) | Lower a portable service, shared release or supported baseline component to an existing native form | Continue accepting existing documents and explicit native components |
+| [Application document](../../../crates/application/src/native.rs) | Lower every root to a single typed graph of owners, components and dependencies | A high-level service and an explicitly owned component cannot claim the same field |
 | [Native naming](../../../crates/application/src/native/naming.rs) | Give the policy the selected unit, stable logical IDs, scoped estate inputs and prior bindings | No object acquires management rights from its name |
 | [Association resolver](../../../crates/application/src/association.rs) | Supply attributed read models of registry, aliases and observed objects | Multiple definite associations are legitimate. An ambiguous match stays ambiguous |
 | [Projected inventory](../../../crates/adaptor/src/inventory/refresh.rs) | Preserve collection evidence in a pinned source view | A refresh of one projection cannot refresh another by implication |
@@ -24,11 +36,11 @@ A host can retain its editor, native workload documents, source registry, broker
 
 Today a named estate call serialises a `$call` and optional `with` string arguments. The point that invokes it supplies the typed input. A Rust host can register a local function. A hosted function registered with `Functions::hosted` can yield questions through `Error::Asks`. A question holds the call, point and input. An answer carries that question and a value.
 
-**Proposed adapter.** Resolve the name against a versioned registry under the estate revision. Map the point to the permitted input and result schemas. For example, an estate author can choose a local name `prefer-site` with argument `east`. The placement point supplies the candidate and constraints. The registry maps the call to an approved pure ranking rule. Changing the customer rule creates a new implementation pin even when the friendly name stays the same.
+**Proposed registry.** Resolve the name against a versioned registry under the estate revision. Map the point to the permitted input and result schemas. For example, an estate author can choose a local name `prefer-site` with argument `east`. The placement point supplies the candidate and constraints. The registry maps the call to an approved pure ranking rule. Changing the customer rule creates a new implementation pin even when the friendly name stays the same.
 
 1. Publish a descriptor with the accepted points, argument parser, operation class, schema pair, limits and implementation identity. Support a small ordered decision table, a customer program bound in the calling language or a host-supplied answer. A document does not grant permission to execute arbitrary embedded code.
 2. On expansion validate each use, resolve optional defaults and reject effects at a decision point. A reader needed by a rule becomes an explicit input dependency. For example retrieve the device's site before applying the ranking rule. A candidate search cannot reserve capacity as a side effect of ranking it.
-3. On a missing answer emit the existing question plus the [typed envelope](interfaces.md#questions-answers-and-observations). Scope the answer key by definition path, point, normalised arguments and input, provider and policy pins, caller view, placement context and evidence generation. Validate the returned value against the point. Keep the original question for replay.
+3. On a missing answer emit one question in the [typed envelope](interfaces.md#questions-answers-and-observations). Scope the answer key by definition path, point, normalised arguments and input, provider and policy pins, caller view, placement context and evidence generation. Validate the returned value against the point. Keep the original question for replay.
 4. Save the selected candidates, reasons, rule version, accepted results and source revisions. Replaying a review never executes a changed customer program. A rerun against new inputs creates a new review if its protected contents change.
 
 A user can replace just the site reader or just the ranker. A deployment needing non-deterministic selection can accept a host's recorded draw under an explicit eligibility rule. The planner verifies uniqueness, scope, capability, capacity and spread before accepting it.
@@ -39,7 +51,7 @@ The existing `Document::expand` expands registered packs. `names` takes a schema
 
 **Proposed front end.** After resolving [definitions](definitions.md), expand owned components and borrowed requirements separately. Record the owner and stable service slot on each instance. Resolve prior bindings before proposing names. Expose a declared read-only subset of the device, estate and root to [customer naming](identity.md). A member-local object can use the member's stable identity. A synchronised virtual uses its configuration authority and cannot change name on failover. If the policy cannot produce one name valid on the whole group, reject the placement.
 
-The current [input resolver](../../../crates/application/src/native/inputs.rs) accepts deferred scalar text, numbers and booleans. A T2 handoff is a set of typed records. Do not flatten the set to an interpolated string. The first design option is to construct a concrete table in the front end after the set is known. A later native extension can expose the same semantics as a typed deferred collection.
+The current [input resolver](../../../crates/application/src/native/inputs.rs) accepts deferred scalar text, numbers and booleans. A T2 handoff is a set of typed records. Do not flatten the set to an interpolated string. Make typed collections first-class inputs. Resolve and seal the collection with its per-element provenance before rendering the concrete table. Represent readiness as a separate gate.
 
 ```text
 Deferred<T> = (port, schema, producers, scope, key?, cardinality,
@@ -78,11 +90,11 @@ Produce the before-image, desired owned fields, entry keys, prerequisites, propo
 
 [Application association](../../../crates/application/src/association.rs) has `WorkloadId { provider, name }`, workload and object lookups, synchronous and asynchronous resolvers, observations and an index. Preserve the source revision, complete or partial scope and individual matched or ambiguous results. Project the primary registry ID to this public identity through a reversible namespace mapping. If a provider cannot represent all namespaces losslessly, keep a separate mapping keyed by issuer, tenant, incarnation and source generation. Resolve a child to its parent and service edge. Issuance, alias changes, adoption and release require their own permissions and operations. A reverse lookup never creates an identity.
 
-[Execution allocation](../../../crates/execution/src/allocation.rs) already separates candidates, reservation, inspection, renewal, commitment and release. A provider identifies its version, compatible records and whether repeated reserve is safe. Preserve these distinctions when adapting a new source.
+[Execution allocation](../../../crates/execution/src/allocation.rs) already separates candidates, reservation, inspection, renewal, commitment and release. Generalise these states into `Hold`. Use exact operation and source identities for inspection. Replace the old provider interface as a unit with its callers.
 
 | Existing concept | Meaning in this design |
 |---|---|
-| `Proposal.id` | Stable allocation need derived from the [slot](reservations.md#slot-and-conflict-domain). Retain a verified mapping for existing IDs |
+| `Proposal.id` | Stable allocation need derived from the [slot](reservations.md#slot-and-conflict-domain). The same need survives a new run ID |
 | `request_id` and `id_for(request_id)` | One admitted reservation request and its durable journal key. Reuse for the same reservation after interruption |
 | `Allocation.operation` and epoch | The provider-side reservation correlation and its current version. Later lifecycle calls use the held allocation |
 | `Record` and `Allocations::check` | Reopen by journal key, inspect the provider and validate the current allocation before reuse |
@@ -90,7 +102,7 @@ Produce the before-image, desired owned fields, entry keys, prerequisites, propo
 | `Refused`, `Released`, `Expired` and `Unknown` | Distinct outcomes. A time limit or missing reply alone cannot permit a replacement |
 | `drained` and release proof | Preserve existing drain, unused and retention checks. Add the consumer and rollback edges from all participating owners |
 
-**Proposed addition.** Keep a conditional reverse index from stable slot and generation to source binding, journal key and external record. This can be a view of the same durable journal. Make a missing relationship recoverable through a scoped authoritative lookup where available. A new process looking up `Shop/public/East` reopens its previous reservation even if the current plan has a new run ID. It calls `check` or equivalent inspection. Each renewal, commit and release has its own command receipt and expected version while retaining the original reservation correlation. No second reservation engine is needed. Extend the [allocation tests](../../../crates/execution/tests/allocation.rs) with cross-session, missing-index and provider-version cases.
+**Proposed journal.** Keep a conditional reverse index from stable slot and generation to source binding, journal key and external record. This can be a view of the same durable journal. Make a missing relationship recoverable through a scoped authoritative lookup where available. A new process looking up `Shop/public/East` reopens its previous reservation even if the current plan has a new run ID. It calls `check` or equivalent inspection. Each renewal, commit and release has its own command receipt and expected version while retaining the original reservation correlation. No second reservation engine is needed. Extend the [allocation tests](../../../crates/execution/tests/allocation.rs) with cross-session, missing-index and provider-version cases.
 
 ## Keep engine boundaries observable
 

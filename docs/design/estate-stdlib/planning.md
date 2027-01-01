@@ -118,7 +118,7 @@ The port 80 redirect needs its own handoff evidence where it runs at T2. A late 
 
 ### A fixed-address evidence gate
 
-For the original global estate both addresses are known when selection is sealed. Bind them before approving the combined T2 and T1 plan. Each T2 returns its site and front-end address with its service proof. The join verifies that the observed endpoints exactly match the desired T1 pool. Give the other site and the redirect their own gates.
+For the global estate both addresses are known when selection is sealed. Bind them before approving the combined T2 and T1 plan. Each T2 returns its site and front-end address with its service proof. The join verifies that the observed endpoints exactly match the desired T1 pool. Give the other site and the redirect their own gates.
 
 ```yaml
 port:
@@ -145,11 +145,11 @@ result:
   action: satisfy-existing-gate
 ```
 
-Retain the complete output envelopes and both proofs. Verify the handoff VLAN in `east-default` and the ingress vantage. A different worker on the same target can supply fresh proofs under an appropriate grant. Changing the selected target, attachment generation or actual address invalidates the dependent decision even if a socket happens to compare equal.
+The all-slots gate applies to initial activation and capacity restoration. A proved failure against an accepted binding can instead start [a separate exclusion request](maintenance.md) subject to the incident floor. A timeout on initial activation cannot switch to that request. Retain the complete output envelopes and both proofs. Verify the handoff VLAN in `east-default` and the ingress vantage. A different worker on the same target can supply fresh proofs under an appropriate grant. Changing the selected target, attachment generation or actual address invalidates the dependent decision even if a socket happens to compare equal.
 
 ### A material feedback example
 
-Suppose the algorithm can draw any two eligible global T2 devices and their handoff addresses do not exist yet. After the draw, seal the selected physical identities, placement epochs and site constraints. An authorised producer reserves a front-end address for each target, verifies its attachment and reports `(target, site, address, port, allocationRef, epoch, evidence)`. The planner groups the results by site, rejects stale or cross-site records and creates the exact T1 member sets. For example, two East results of `10.42.8.61:443` and `10.42.8.62:443` now determine the previously unknown East pool. Verify the actual address rights and scope. Store a checkpoint and preview a child containing those sockets and T2 projections. The child's own serving checks remain evidence gates. Likewise an issued identity or allocator-selected next free IP requires a child when it determines actual writes.
+Suppose the algorithm can draw any two eligible global T2 devices and their handoff addresses do not exist yet. After the draw, seal the selected physical identities, placement epochs and site constraints. An authorised producer reserves a front-end address for each target, verifies its attachment and reports `(target, site, address, port, allocationRef, epoch, evidence)`. The planner groups the results by site, rejects stale or cross-site records and creates the exact T1 member sets. For example, two East results of `10.42.8.71:443` and `10.42.8.72:443` now determine the previously unknown East pool. Verify the actual address rights and scope. Store a checkpoint and preview a child containing those sockets and T2 projections. The child's own serving checks remain evidence gates. Likewise an issued identity or allocator-selected next free IP requires a child when it determines actual writes.
 
 ## Failure and supersession
 

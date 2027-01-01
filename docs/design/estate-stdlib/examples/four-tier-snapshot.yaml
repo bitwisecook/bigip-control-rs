@@ -2,11 +2,11 @@ snapshot: routed-inventory@23
 scope: {tenant: commerce, environment: production, domain: example}
 sourceFacts:
   base: shop-inventory@17
-  include: [profiles, inventoryId, siteSpace, routeDomain, management, allocationScopes, ec2, directory]
-  attachments: [public, handoff, shop-private, origins, dns]
+  include: [profiles, occupancy, inventoryId, siteSpace, routeDomain, management, allocationScopes, ec2, directory]
+  attachments: [public, handoff, internal, origins, dns]
   sources: [shop-web, shop-assets, shop-edge]
   exclude: [ingress-snat]
-population: routed-shop
+population: routed
 family: bigip
 attachmentRule: {from: selected-role, hostAddress: hostOctet, taggedPort: "1.1"}
 capacity:
@@ -22,9 +22,7 @@ sites:
   east:
     publicVip: 203.0.113.40
     privateVip: 10.42.9.10
-    attachments:
-      web-transit: {vlan: 120, prefix: 10.42.20.0/24, port: "1.1"}
-      private-transit: {vlan: 122, prefix: 10.42.22.0/24, port: "1.1"}
+    attachments: {web-transit: {vlan: 120, prefix: 10.42.20.0/24, port: "1.1"}, private-transit: {vlan: 122, prefix: 10.42.22.0/24, port: "1.1"}}
     selected-web-prefixes: [192.0.2.0/24, 10.42.1.0/24, 10.42.2.0/24]
     selected-private-prefixes: [10.42.3.0/24, 10.42.4.0/24, 10.42.5.0/24, 10.42.6.0/24]
     devices:
@@ -34,29 +32,37 @@ sites:
       east-l7-1: {physicalId: routed-east-21, incarnation: 1, hypervisor: east-hv-21, role: web, authority: east-l7-1, management: 10.42.250.21, hostOctet: 21}
       east-l7-2: {physicalId: routed-east-22, incarnation: 1, hypervisor: east-hv-22, role: web, authority: east-l7-2, management: 10.42.250.22, hostOctet: 22}
       east-l7-3: {physicalId: routed-east-23, incarnation: 1, hypervisor: east-hv-23, role: web, authority: east-l7-3, management: 10.42.250.23, hostOctet: 23}
-      east-services-a: {physicalId: routed-east-31, incarnation: 1, hypervisor: east-hv-31, role: private, authority: east-services, management: 10.42.250.31, hostOctet: 31}
-      east-services-b: {physicalId: routed-east-32, incarnation: 1, hypervisor: east-hv-32, role: private, authority: east-services, management: 10.42.250.32, hostOctet: 32}
+      east-services-a:
+        physicalId: routed-east-31
+        incarnation: 1
+        hypervisor: east-hv-31
+        role: private
+        authority: east-services
+        management: 10.42.250.31
+        hostOctet: 31
+      east-services-b:
+        physicalId: routed-east-32
+        incarnation: 1
+        hypervisor: east-hv-32
+        role: private
+        authority: east-services
+        management: 10.42.250.32
+        hostOctet: 32
       east-amber-a: {physicalId: routed-east-41, incarnation: 1, hypervisor: east-hv-41, role: egress, authority: east-amber, management: 10.42.250.41, hostOctet: 41}
       east-amber-b: {physicalId: routed-east-42, incarnation: 1, hypervisor: east-hv-42, role: egress, authority: east-amber, management: 10.42.250.42, hostOctet: 42}
       east-blue-a: {physicalId: routed-east-43, incarnation: 1, hypervisor: east-hv-43, role: egress, authority: east-blue, management: 10.42.250.43, hostOctet: 43}
       east-blue-b: {physicalId: routed-east-44, incarnation: 1, hypervisor: east-hv-44, role: egress, authority: east-blue, management: 10.42.250.44, hostOctet: 44}
     authorityEvidence:
-      east-edge: {writer: east-edge-a, epoch: 8, trafficGroup: shop, currentOwner: east-edge-a}
+      east-edge: {writer: east-edge-a, epoch: 8, trafficGroup: public, currentOwner: east-edge-a}
       east-services: {writer: east-services-a, epoch: 5, trafficGroup: private, currentOwner: east-services-a}
       east-amber: {owner: external-platform-owner, epoch: 4, currentOwner: east-amber-a, webGateway: 10.42.20.51, privateGateway: 10.42.22.51, snat: 10.42.7.81}
       east-blue: {owner: external-platform-owner, epoch: 7, currentOwner: east-blue-b, webGateway: 10.42.20.52, privateGateway: 10.42.22.52, snat: 10.42.7.82}
-    gatewayOrder:
-      east-l7-1: [east-amber, east-blue]
-      east-l7-2: [east-blue, east-amber]
-      east-l7-3: [east-amber, east-blue]
-      east-services: [east-blue, east-amber]
+    gatewayOrder: {east-l7-1: [east-amber, east-blue], east-l7-2: [east-blue, east-amber], east-l7-3: [east-amber, east-blue], east-services: [east-blue, east-amber]}
     ingressAdjacencies: [east-edge-a, east-edge-b]
   west:
     publicVip: 198.51.100.40
     privateVip: 10.43.9.10
-    attachments:
-      web-transit: {vlan: 120, prefix: 10.43.20.0/24, port: "1.1"}
-      private-transit: {vlan: 122, prefix: 10.43.22.0/24, port: "1.1"}
+    attachments: {web-transit: {vlan: 120, prefix: 10.43.20.0/24, port: "1.1"}, private-transit: {vlan: 122, prefix: 10.43.22.0/24, port: "1.1"}}
     selected-web-prefixes: [192.0.2.0/24, 10.43.1.0/24, 10.43.2.0/24]
     selected-private-prefixes: [10.43.3.0/24, 10.43.4.0/24, 10.43.5.0/24, 10.43.6.0/24]
     devices:
@@ -66,26 +72,37 @@ sites:
       west-l7-1: {physicalId: routed-west-21, incarnation: 1, hypervisor: west-hv-21, role: web, authority: west-l7-1, management: 10.43.250.21, hostOctet: 21}
       west-l7-2: {physicalId: routed-west-22, incarnation: 1, hypervisor: west-hv-22, role: web, authority: west-l7-2, management: 10.43.250.22, hostOctet: 22}
       west-l7-3: {physicalId: routed-west-23, incarnation: 1, hypervisor: west-hv-23, role: web, authority: west-l7-3, management: 10.43.250.23, hostOctet: 23}
-      west-services-a: {physicalId: routed-west-31, incarnation: 1, hypervisor: west-hv-31, role: private, authority: west-services, management: 10.43.250.31, hostOctet: 31}
-      west-services-b: {physicalId: routed-west-32, incarnation: 1, hypervisor: west-hv-32, role: private, authority: west-services, management: 10.43.250.32, hostOctet: 32}
+      west-services-a:
+        physicalId: routed-west-31
+        incarnation: 1
+        hypervisor: west-hv-31
+        role: private
+        authority: west-services
+        management: 10.43.250.31
+        hostOctet: 31
+      west-services-b:
+        physicalId: routed-west-32
+        incarnation: 1
+        hypervisor: west-hv-32
+        role: private
+        authority: west-services
+        management: 10.43.250.32
+        hostOctet: 32
       west-amber-a: {physicalId: routed-west-41, incarnation: 1, hypervisor: west-hv-41, role: egress, authority: west-amber, management: 10.43.250.41, hostOctet: 41}
       west-amber-b: {physicalId: routed-west-42, incarnation: 1, hypervisor: west-hv-42, role: egress, authority: west-amber, management: 10.43.250.42, hostOctet: 42}
       west-blue-a: {physicalId: routed-west-43, incarnation: 1, hypervisor: west-hv-43, role: egress, authority: west-blue, management: 10.43.250.43, hostOctet: 43}
       west-blue-b: {physicalId: routed-west-44, incarnation: 1, hypervisor: west-hv-44, role: egress, authority: west-blue, management: 10.43.250.44, hostOctet: 44}
     authorityEvidence:
-      west-edge: {writer: west-edge-a, epoch: 8, trafficGroup: shop, currentOwner: west-edge-a}
+      west-edge: {writer: west-edge-a, epoch: 8, trafficGroup: public, currentOwner: west-edge-a}
       west-services: {writer: west-services-a, epoch: 5, trafficGroup: private, currentOwner: west-services-a}
       west-amber: {owner: external-platform-owner, epoch: 4, currentOwner: west-amber-a, webGateway: 10.43.20.51, privateGateway: 10.43.22.51, snat: 10.43.7.81}
       west-blue: {owner: external-platform-owner, epoch: 7, currentOwner: west-blue-b, webGateway: 10.43.20.52, privateGateway: 10.43.22.52, snat: 10.43.7.82}
-    gatewayOrder:
-      west-l7-1: [west-amber, west-blue]
-      west-l7-2: [west-blue, west-amber]
-      west-l7-3: [west-amber, west-blue]
-      west-services: [west-blue, west-amber]
+    gatewayOrder: {west-l7-1: [west-amber, west-blue], west-l7-2: [west-blue, west-amber], west-l7-3: [west-amber, west-blue], west-services: [west-blue, west-amber]}
     ingressAdjacencies: [west-edge-a, west-edge-b]
 ---
 claimSet: routed-shop-claims@6
 assignment: shop-four-tier
+assignmentRevision: "3"
 scope: {tenant: commerce, environment: production, domain: example}
 inventory: routed-inventory@23
 policy: prior-then-spread@1

@@ -4,9 +4,9 @@
 
 A **contract** describes a question or operation. A **provider** implements some operations. A **binding** selects the provider allowed to answer for a purpose and scope. A **recipe** connects operations with typed inputs, dependencies and checks. A recipe has no permissions of its own.
 
-The notation here specifies behaviour. It is independent of transport, language and storage. Use the existing [common records](../api/README.md#common-records), [intent interfaces](../api/intent.md), [host ports](../api/runtime.md) and [execution ledger](../execution-contracts.md). A new domain port expresses a distinct responsibility. It need not become a new service.
+The [provider API](provider-api.md#four-shapes-for-an-author) has four shapes. Execution distinguishes the following steps for admission, observation and recovery. A `Rule` is pure. A `Read` is observational. `Hold` and `Change` require effect admission and each supplies its own inspection operation. The registry handles envelopes, journals and permits. A domain does not add another dispatch protocol.
 
-## Four kinds of operation
+## Execution semantics
 
 | Kind | Inputs | Permitted outcome | Example |
 |---|---|---|---|
@@ -22,7 +22,7 @@ Some reads have privileged side effects in a vendor system. Issuing a credential
 ```text
 Family = namespace / family @ major
 OperationType = (Family, verb)     displayed as namespace / family . verb @ major
-Contract = (type, minorRange, kind, inputSchema, outputSchema,
+Contract = (type, schemaDigest, kind, inputSchema, outputSchema,
             allowedConsumerKinds, scopeKeys, sensitivity, requiredProofs,
             effectFootprint?, inspectType?, inverseType?, limits)
 Implementation = (id, version, implementationDigest, configDigest,
@@ -34,12 +34,12 @@ Need = (root, path, localAlias, purpose, contract, typedArgs,
         requiredGuarantees, requiredScope, evidencePolicy)
 ```
 
-For example `std/endpoints.resolve@1` means `resolve` in family `std/endpoints@1`. The family version governs the typed methods, their semantics and the conformance suite. An optional compatible method is negotiated as a capability. A breaking change advances the family major. `op-701` identifies one admitted effect. Short names in tables omit `std/` and `@1`. A provider ID is local to the estate. An authority ID identifies the underlying system and scope. Multiple read clients may reach the same authority.
+For example `std/endpoints.resolve@1` means `resolve` in family `std/endpoints@1`. The family version governs the typed methods, their semantics and the conformance suite. During design `@1` identifies a proposed family within the current trial. Require an exact schema digest and declared capabilities. We can replace the whole trial at once. After a public contract is established, a breaking change gets a distinct family identity. That does not require supporting multiple versions concurrently. `op-701` identifies one admitted effect. Short names in tables omit `std/` and `@1`. A provider ID is local to the estate. An authority ID identifies the underlying system and scope. Multiple read clients may reach the same authority.
 
 1. Validate the requirement against the subject kind, contract and declared parameters. Derive the requested scope from the assignment and placement. An input may narrow it.
 2. Select by purpose, operation and explicit estate routing rule. Resolve hierarchy by named delegation. Overlapping rules with different owners require an explicit partition or precedence for reads. For effects require a unique writer for the conflict domain or proved shared exclusion.
 3. Intersect host, tenant, owner, operation, worker and provider permissions. Never silently widen a request or call a more privileged provider. Report reduced coverage.
-4. Negotiate a compatible schema, feature set and guarantee profile. Pin the binding revision, implementation, configuration, source identity, policy and resolver evidence. Reject unsupported features before any side effect.
+4. Require the selected schema digest, feature set and guarantee profile. Pin the binding revision, implementation, configuration, source identity, policy and resolver evidence. Reject unsupported features before any side effect.
 5. Use the approved route and credentials of the worker. A definition cannot specify an arbitrary network endpoint, command, credential or worker. A provider replacement must preserve record identity and recover outstanding effects, or pass through an explicit migration.
 
 Inventory and identity have an initial bootstrap scope, usually the estate and tenant. A later question can depend on a discovered site. If choosing a provider already needs the answer to that same question, report the dependency cycle and both paths.
@@ -72,18 +72,21 @@ A pure planning pass can yield `NeedsInputs(continuation, questions)`. The host 
 Effect<T> = (operationId, type, bindingRef, subjectKey, intentDigest, args: T,
              preconditions, approvedFootprint, planRef, stepId,
              authorityEpoch, claimRefs, permitRef, deadline)
-Receipt<T> = (operationId, attemptId, bindingRef, delivery, state,
+Receipt<T> = (operationId, attemptId, bindingRef, delivery, outcome,
               externalRecordRef?, externalOperationRef?, epoch?, value: T?,
               revision?, expiry?, proofRef?, problem?)
 Delivery = NotSent | PossiblySent | Answered
-State = Pending | Applied | Refused | Unknown
-Inspection<T> = Pending | Applied(receipt) | ProvedNoEffect(proof)
-              | Conflict(evidence) | Unknown(reason)
+Outcome = Pending | Applied | Refused | ProvedNoEffect | Conflict | Unknown
+Inspection<T> = (originalOperationRef, observationRef, receipt: Receipt<T>)
 ```
+
+Use the same outcomes for an initial response, inspection and every executor. `Pending` means an identified attempt can still complete. `Applied` requires proof attributed to the effect. `Refused` records an explicit rejection. It does not resolve an earlier ambiguous send. `ProvedNoEffect` requires positive evidence that no effect occurred or can still complete. `Conflict` records incompatible evidence or an invalid precondition. `Unknown` protects the scope while attribution is missing. A provider's “absent” response on an eventually consistent lookup alone maps to `Unknown`. `Delivery` states what is known about sending, independently of the outcome.
 
 Record the provider's domain state separately, for example `Held`, `Committed` or `Released`. `Applied` means the provider operation took effect. Activation still requires its specified verification. Work identity, worker incarnation, grant, attempt, submission permit and result delivery follow the [execution protocol](../execution-contracts.md#work-identity-and-wire-protocol). A local timeout is independent of delivery certainty. A matching address alone cannot establish attribution. Each inverse, renewal, commit and release has its own effect identity and links to the original.
 
 ## Public operation inventory
+
+This is a dictionary of typed domain requests. It is not a list of SDK traits. Each row assigns data and execution semantics to one of the four provider shapes. In particular, `identity.ensure`, `capacity.ensure`, `keys.prepare` and `certificates.order` select `Hold.ensure` with different typed specifications. A key, certificate or permanent ID has a domain-specific state and retirement policy. Acquiring one does not confer authority to revoke or recycle it. `dns.change`, `identity.link_alias` and other conditional changes select `Change.apply`. Inspection remains on the original registration. Host publication, journal transactions, delivery and device execution appear for end-to-end tracing. A source provider never has to implement the host's runtime.
 
 These are contract families. A user implements the subset they advertise. The compiler checks the complete reachable operation set, including inspection and compensation, before approval. In the tables `R` means read, `P` pure, `E` effect and `I` inspect. Every effect family exposes `inspect(operationId, correlations) → Inspection` with its own correlation rules. A provider that cannot prove a result returns `Unknown`. An estate may permit explicitly reviewed manual settlement with independent proof. See the [domain record definitions](records.md) for request and result fields.
 
@@ -123,7 +126,7 @@ These are contract families. A user implements the subset they advertise. The co
 | P | `naming.render / check` | Logical component, root, estate, placement, existing bindings, projected keys and observed namespace → proposal or collision |
 | R | `capacity.lookup / availability / candidates` | Slot or resource scope, units, family, purpose, constraints and snapshot → existing record, usable range or bounded candidates |
 | P | `capacity.propose` | Candidate evidence, prior assignments and demand → proposal with preconditions and rejected alternatives |
-| E | `capacity.reserve / renew / commit / release` | Proposal or held record, expected owner, epoch, duration and proof → authoritative allocation state |
+| E | `capacity.ensure / renew / commit / release` | Proposal or held record, expected owner, epoch, duration and proof → authoritative allocation state |
 | R | `endpoints.resolve` | Typed selector, site, network, family, protocol, port policy and scope → endpoint set and provenance |
 | P | `endpoints.combine / diff` | Sets, merge rules, accepted baseline and safety constraints → canonical members, additions, changes, drains and blockers |
 | R | `dns.resolve / read_rrset` | Resolver view and vantage, or authoritative zone, view, owner and type → scoped answer with TTL or versioned RRset |
@@ -131,7 +134,7 @@ These are contract families. A user implements the subset they advertise. The co
 | R | `network.observe / route / translate` | Topology slice or flow and vantage → path, translations, route and advertisement evidence |
 | E | `network.publish / withdraw` (future) | Prefix, peers, policy, expected advertisement and gate proof → attributed change. Initial scope consumes external evidence only. |
 
-IPAM is the address profile of `capacity`. Preserve an ergonomic `ipam` facade over that profile. A read-only address inventory can provide candidates without registering reservation methods. A pure route calculation over already supplied evidence is a placement function. A live routing observation is a read. A route change needs its own writer.
+IPAM is the address profile of `capacity`. Use the same `Hold` registration for every IPAM writer. A read-only address inventory can provide candidates without registering reservation methods. A pure route calculation over already supplied evidence is a placement function. A live routing observation is a read. A route change needs its own writer.
 
 ### Certificates, secrets, time and operations
 
@@ -164,7 +167,7 @@ A customer can replace `std/endpoints.resolve@1` for a purpose without changing 
 
 ```yaml
 contract: corp.example/windows.lookup@1
-minor: 0
+schemaDigest: reviewed-window-schema-digest
 kind: read
 consumers: [workload, shared, onboarding, estate]
 scopeKeys: [tenant, environment, site]

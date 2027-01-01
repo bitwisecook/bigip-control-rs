@@ -1,4 +1,4 @@
-api: estate.design/v1
+api: estate.design/draft-3
 kind: estate
 id: four-tier
 revision: "1"
@@ -7,12 +7,10 @@ imports:
   common: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
 spec:
   policy:
-    selectSections:
-      from: {import: common}
-      keys: [scope, providers, purposes, access, platforms, naming, tls, dns, limits, evidence, release]
+    selectSections: {from: {import: common}, keys: [scope, providers, purposes, access, platforms, naming, tls, dns, limits, evidence, release]}
     traffic:
-      allowedPublic: [web, redirect]
-      privateIngress: [shop-private]
+      allowedPublic: [public-web]
+      privateIngress: [internal]
       privateSources: declared-classes-only
       publicToPrivate: deny
       family: ipv4
@@ -25,7 +23,7 @@ spec:
   inventory:
     source: inventory
     sites: [east, west]
-    select: {family: bigip, population: routed-shop, require: [physicalId, incarnation, site, hypervisor, labels, attachments]}
+    select: {family: bigip, population: routed, require: [physicalId, incarnation, site, hypervisor, role, authority, attachments]}
     siteFacts: siteDefaults
   bindings:
     device-inventory: inventory
@@ -37,14 +35,14 @@ spec:
     dns:
       tier: T0
       perSite: 1
-      authority: {delivery: independent, serving: standalone}
+      authority: {delivery: independent, serving: standalone, writerRule: qualified-member, members: 1}
       attachments: [dns]
       capabilities: [dns]
       publish: verified-public-vips-only
     ingress:
       tier: T1
       perSiteVip: 1
-      authority: {delivery: manual-sync, members: 2, serving: active-standby, writer: qualified-group-writer}
+      authority: {delivery: manual-sync, members: 2, serving: active-standby, writerRule: qualified-group-writer}
       attachments: [public, handoff]
       capabilities: [tcp]
       virtual: {ingress: public, translateDestination: true, sourceTranslation: none, autoLastHop: require-effective}
@@ -53,25 +51,25 @@ spec:
       tier: T2
       perSite: 2
       maximumWithOverlap: 3
-      authority: {delivery: independent, serving: standalone}
+      authority: {delivery: independent, serving: standalone, writerRule: qualified-member, members: 1}
       attachments: [handoff, web-transit]
-      capabilities: [tcp, http, tls, waf.enforce]
+      capabilities: [tcp, http, tls, waf.enforce, irule]
       virtual: {ingress: handoff, restrictTo: ingress-attachments, destination: verified-frontend-per-port, sourceTranslation: none, autoLastHop: require-effective}
       targets: workload-http-origins
       nextHop: web-egress
     private:
       perSite: 1
       when: has-private-listeners
-      authority: {delivery: manual-sync, members: 2, serving: active-standby, writer: qualified-group-writer}
-      attachments: [shop-private, private-transit]
+      authority: {delivery: manual-sync, members: 2, serving: active-standby, writerRule: qualified-group-writer}
+      attachments: [internal, private-transit]
       capabilities: [tcp]
-      virtual: {ingress: shop-private, restrictTo: declared-caller-classes, sourceTranslation: none, autoLastHop: require-effective}
+      virtual: {ingress: internal, restrictTo: declared-caller-classes, sourceTranslation: none, autoLastHop: require-effective}
       targets: workload-private-origins
       nextHop: private-egress
     egress:
       tier: T3
       perSite: 2
-      authority: {delivery: manual-sync, members: 2, serving: active-standby, writer: external-platform-owner}
+      authority: {delivery: manual-sync, members: 2, serving: active-standby, writerRule: external-platform-owner}
       attachments: [web-transit, private-transit, origins]
       capabilities: [tcp, gateway-forwarding, backend-snat]
       management: observe-only
@@ -79,7 +77,7 @@ spec:
       verify: [gateway-owner, peer-state, permitted-destinations, source-identity, return-flow, auto-last-hop, shared-headroom]
   egressPolicy:
     owner: network-platform
-    assignment: independent-baseline
+    baseline: external-verified
     workloadAccess: borrow-verified
     gatewayPool:
       targets: distinct-site-egress-pairs
@@ -97,10 +95,7 @@ spec:
       web: {authority: egress, source: pair-snat, allowFrom: selected-web-attachment, targets: permitted-web-sockets}
       private: {authority: egress, source: pair-snat, allowFrom: selected-private-attachment, targets: permitted-private-sockets}
     autoLastHop: {requireEffectiveAt: [ingress, web, private, egress], verify: [adjacency, connection, reverse-translation, return-interface]}
-  paths:
-    public: [ingress, web, egress, workload-http-origins]
-    private: [private, egress, workload-private-origins]
-    redirect: [ingress, web]
+  paths: {public: [ingress, web, egress, workload-http-origins], private: [private, egress, workload-private-origins], redirect: [ingress, web]}
   publication:
     mode: gtm-wide-ip-a
     delegation: verify-gtm-authority
@@ -111,7 +106,7 @@ spec:
     handoff: verified-frontend-per-port
     eligibility: approved-operation-and-path@1
     propose: prior-then-spread@1
-    assignments: sealed-selection
+    selection: sealed-selection
     delivery: site-capability-route@1
     distinctBy: [physicalId, hypervisor]
     scopeDistinctBy: per-site-web-cohort
@@ -134,21 +129,3 @@ spec:
       scenarios: [normal, loss-of-either-egress-pair]
     drain: {newConnections: disabled, remaining: 0, quietSeconds: 30, deadlineSeconds: 600, persistence: verify-cleared, onTimeout: hold}
     rollback: {retainSeconds: 3600, require: current-qualification}
-  onboarding:
-    pin: {kind: onboarding, id: platform/application-delivery, revision: "7"}
-    mode: verify
-    targets: [dns, ingress, web, private]
-    capabilitiesFrom: selected-role
-    attachmentsFrom: selected-role
-    externalReadiness: [egress, route-pools, origin-acls]
----
-id: shop-four-tier
-revision: "1"
-deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-routed}
-incarnation: "1"
-definition: {kind: workload, id: commerce/shop, revision: "3"}
-estate: {kind: estate, id: four-tier, revision: "1"}
-subjectScope: {sites: [east, west]}
-arguments: {}
-overrides: []
-policyRefs: [platform/estate-policy@5]

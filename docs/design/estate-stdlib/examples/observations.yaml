@@ -1,11 +1,19 @@
 snapshot: shop-inventory@17
 scope: {tenant: commerce, environment: production, domain: example}
+occupancy:
+  identity: [siteSpace, routeDomain, family, address]
+  count: [member-self, floating-self, leased, virtual-address, snat-translation, external-reservations]
+  onMissingCoverage: hold
 profiles:
   localRegistry: {issuer: corp, namespace: services}
   registry: {issuer: corp, namespace: services}
   shared-certificates: {commerce/webshop: {version: r8, names: [shop.example.com], material: "handle:cert-store/shop/r8"}}
   acme: {names: [shop.example.com], validation: dns-01, issuedExample: "handle:acme/shop/issued-r1"}
-  ec2: {tags: {Application: shop}, state: running, componentTag: Component, address: private-primary}
+  ec2:
+    tags: {Application: shop}
+    state: running
+    componentTag: Component
+    address: private-primary
   interface-address: {disposition: fixed, source: member-host-octet}
   logSender: {role: shop-edge, addressOffset: 16, subnet: shop-edge, excludePrivateListenerLogging: true}
 sites:
@@ -17,17 +25,19 @@ sites:
     attachments:
       public: {vlan: 101, prefix: 203.0.113.0/24, port: "1.1", gateway: 203.0.113.1}
       handoff: {vlan: 108, prefix: 10.42.8.0/24, port: "1.1"}
-      shop-private: {vlan: 109, prefix: 10.42.9.0/24, port: "1.1"}
+      internal: {vlan: 109, prefix: 10.42.9.0/24, port: "1.1"}
       origins: {vlan: 107, prefix: 10.42.7.0/24, port: "1.1", gateway: 10.42.7.1}
       dns: {vlan: 111, prefix: 10.42.11.0/24, port: "1.1", gateway: 10.42.11.1}
     allocationScopes:
       public-web: {space: east-public, prefixId: 4201, vrf: public-east, range: [203.0.113.40, 203.0.113.49], heldExample: 203.0.113.40}
-      private-services: {space: east-private, prefixId: 4209, vrf: private-east, range: [10.42.9.10, 10.42.9.19], exclude: [10.42.9.11, 10.42.9.12], heldExample: 10.42.9.10}
-    sources:
-      shop-web: 10.42.1.0/24
-      shop-assets: 10.42.2.0/24
-      shop-edge: 10.42.10.0/27
-      ingress-snat: [10.42.8.11, 10.42.8.12]
+      private-services:
+        space: east-private
+        prefixId: 4209
+        vrf: private-east
+        range: [10.42.9.10, 10.42.9.19]
+        excludeBy: verified-site-occupancy
+        heldExample: 10.42.9.10
+    sources: {shop-web: 10.42.1.0/24, shop-assets: 10.42.2.0/24, shop-edge: 10.42.10.0/27, ingress-snat: [10.42.8.61, 10.42.8.62]}
     originNetworks: [192.0.2.0/24, 10.42.1.0/24, 10.42.2.0/24, 10.42.3.0/24, 10.42.4.0/24, 10.42.5.0/24, 10.42.6.0/24]
     ec2:
       account: "111122223333"
@@ -52,17 +62,19 @@ sites:
     attachments:
       public: {vlan: 101, prefix: 198.51.100.0/24, port: "1.1", gateway: 198.51.100.1}
       handoff: {vlan: 108, prefix: 10.43.8.0/24, port: "1.1"}
-      shop-private: {vlan: 109, prefix: 10.43.9.0/24, port: "1.1"}
+      internal: {vlan: 109, prefix: 10.43.9.0/24, port: "1.1"}
       origins: {vlan: 107, prefix: 10.43.7.0/24, port: "1.1", gateway: 10.43.7.1}
       dns: {vlan: 111, prefix: 10.43.11.0/24, port: "1.1", gateway: 10.43.11.1}
     allocationScopes:
       public-web: {space: west-public, prefixId: 4301, vrf: public-west, range: [198.51.100.40, 198.51.100.49], heldExample: 198.51.100.40}
-      private-services: {space: west-private, prefixId: 4309, vrf: private-west, range: [10.43.9.10, 10.43.9.19], exclude: [10.43.9.11, 10.43.9.12], heldExample: 10.43.9.10}
-    sources:
-      shop-web: 10.43.1.0/24
-      shop-assets: 10.43.2.0/24
-      shop-edge: 10.43.10.0/27
-      ingress-snat: [10.43.8.11, 10.43.8.12]
+      private-services:
+        space: west-private
+        prefixId: 4309
+        vrf: private-west
+        range: [10.43.9.10, 10.43.9.19]
+        excludeBy: verified-site-occupancy
+        heldExample: 10.43.9.10
+    sources: {shop-web: 10.43.1.0/24, shop-assets: 10.43.2.0/24, shop-edge: 10.43.10.0/27, ingress-snat: [10.43.8.61, 10.43.8.62]}
     originNetworks: [192.0.2.0/24, 10.43.1.0/24, 10.43.2.0/24, 10.43.3.0/24, 10.43.4.0/24, 10.43.5.0/24, 10.43.6.0/24]
     ec2:
       account: "111122223333"

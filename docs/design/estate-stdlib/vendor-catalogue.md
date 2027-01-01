@@ -65,7 +65,7 @@ VendorUse = (entryRef, selectedScope, localKey, attachment, mode,
 | `vendor.compare` | Two product or target contexts and the consumed field set → added, removed, changed and uncertain behaviour | Preflight an upgrade or mixed estate |
 | `vendor.affected` | Changed entry, field or dependency and index scope → consumers or rescan requirement | Assess blast radius across onboarded, shared and workload roots |
 
-The first four operations are bounded reads. The next four can be pure over pinned facts. `affected` queries a scoped relationship index. Implementation may use the common `Reader` and `Function` interfaces. The catalogue cannot submit a device operation. Live facts enter through the existing inventory/adaptor read ports. Missing data requests identify the exact target, kind, projection and facet.
+The first four operations are bounded reads. The next four can be pure over pinned facts. `affected` queries a scoped relationship index. Implementation may use the common `Read` and `Rule` interfaces. The catalogue cannot submit a device operation. Live facts enter through the existing inventory/adaptor read ports. Missing data requests identify the exact target, kind, projection and facet.
 
 ### Resolution and provenance
 
@@ -83,7 +83,7 @@ The existing [inventory classification](../../../crates/adaptor/src/inventory/cl
 
 ```yaml
 requires:
-  shipped: {contract: "std/vendor@1", purpose: appliance-defaults, operations: [get, resolve, match, effective]}
+  shipped: {contract: "std/vendor@1", purpose: appliance-defaults, disposition: pinned}
 values:
   parent:
     read: shipped.get

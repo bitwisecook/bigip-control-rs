@@ -67,7 +67,7 @@ managed:
     rollbackSeconds: 3600
 ```
 
-These are selection fragments. Full pins include scope and material digest. A plain installed import in the earlier [examples](examples/shared.yaml) resolves once to an exact projection under the assignment. On a later invocation start with that binding. A different head requires an explicit migration or a pre-existing tracking policy. Authoring may suggest the newest compatible projection for a new unbound consumer.
+These are selection fragments. Full pins include scope and material digest. A plain installed import in the [Shop workloads](examples/workloads.yaml) resolves once to an exact projection under the assignment. On a later invocation start with that binding. A different head requires an explicit migration or a pre-existing tracking policy. Authoring may suggest the newest compatible projection for a new unbound consumer.
 
 A tracked definition still has an exact definition revision. Evaluate each proposed advance against **both** owner policy and each affected consumer's delegation. Materialise an exact child plan, run admission and retain the policy decision. A change to a service socket, exposure, control owner, attachment semantics, selection behaviour or undelegated field requires a decision for each affected assignment. A release to a channel cannot rewrite an approved run. A separate policy for moving between definition revisions must first resolve and approve the new definition and any migrations.
 

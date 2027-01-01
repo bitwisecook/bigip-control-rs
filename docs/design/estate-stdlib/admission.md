@@ -108,7 +108,7 @@ Use [RunStore, Outbox and WorkLedger](../execution-contracts.md#public-ports). I
 | Receipt recorded, verification missing | Deduplicate the receipt and run only the outstanding checks | Expose traffic from an unverified receipt |
 | Verification committed, event acknowledgement lost | Return the stored result and complete pending delivery bookkeeping | Charge the availability budget again |
 
-A provider replacement must preserve an inspection route for every unresolved operation, keyed by source incarnation, implementation version, authority, request and correlation. Drain old operations, retain a read-only compatible inspector, or migrate under a checked mapping with replay evidence. If none is possible, hold replacement of that scope. Never silently inspect a new source for an old effect.
+A provider replacement must preserve an inspection route for every unresolved operation, keyed by source incarnation, implementation version, authority, request and correlation. Resolve the operation before retiring that inspection route. If resolution is impossible, hold replacement of that scope. There is no requirement to maintain an older SDK or translate persisted trial data. Never silently inspect a new source for an old effect.
 
 ## Three review views
 
