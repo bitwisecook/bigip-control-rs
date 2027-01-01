@@ -6709,6 +6709,12 @@ source = "bindings/js/adaptor/view.mts"
 fixture = "bindings/js/test/adaptor/classification.types.mts"
 manual = "docs/design/api/adaptor.html#identify-system-objects"
 
+[parity_contract.bindings.tcl]
+symbol = "Object classification"
+source = "bindings/tcl/model/kinds.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
 [parity_contract.bindings.wasm]
 symbol = "ObservedObject.classification"
 source = "bindings/wasm/src/front.rs"

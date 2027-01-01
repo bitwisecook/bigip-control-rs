@@ -201,6 +201,11 @@ Return the view as a dictionary with [const authority], [const objects] and [con
 [const objects] maps each ref to an observation: a dictionary with [const key],
 [const source], [const presence] (present, absent or unknown), [const revision] if the
 source gives one, [const fields], [const sources], [const differences] and [const parts].
+[const classification] is a dictionary with [const kind] (system, user or unknown).
+A known classification also has the marker's [const field], [const source] and
+[const revision] when available. It remains available on inventory rows whose
+displayed fields omit the marker. [method classification] on a view object
+returns the same dictionary.
 Each field has a [const state] (known, null, unset, unread or opaque). A known field also
 has its [const type] and its [const value]. [const sources] maps each field that another
 driver gave to that driver. [const differences] maps each field that another driver gives
@@ -415,6 +420,8 @@ Return the identity of the object, the object that has this part, and the view.
 Returns [const known], [const null], [const unset], [const unread] or [const opaque].
 [call [arg object] [method to_dict]]
 Returns the observation of the object, as in the [method to_dict] of the view.
+[call [arg object] [method classification]]
+Returns the observation's [const classification] dictionary without device I/O.
 [call [arg certificate] [method matches] [arg key]]
 Returns 1 if a [cmd ::bigip::model::sys::FileSslCert] and a key have the same public key. A key
 with a passphrase causes an error, because the library cannot read it.

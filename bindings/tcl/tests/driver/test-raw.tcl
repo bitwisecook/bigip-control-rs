@@ -57,6 +57,14 @@ proc raw_test::send {name request} {
             {"name":"back","fullPath":"/Common/back","partition":"Common","generation":42}
         ]}}}
     }
+    if {$path eq "/mgmt/tm/security/log/profile"} {
+        same [dict get $request method] GET
+        return {status 200 body {{"kind":"tm:security:log:profile:profilecollectionstate","totalItems":3,"items":[
+            {"name":"system","partition":"Common","fullPath":"/Common/system","generation":9007199254740993,"builtIn":"enabled"},
+            {"name":"unknown","partition":"Common","fullPath":"/Common/unknown"},
+            {"name":"user","partition":"Common","fullPath":"/Common/user","generation":14,"builtIn":"disabled"}
+        ]}}}
+    }
     if {$path eq "/mgmt/tm/util/bash"} {
         same [dict get $request method] POST
         same [string match {*rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110*} \
@@ -403,9 +411,55 @@ proc raw_test::a_driver_refreshes_inventory_scopes {} {
     }
 }
 
+proc raw_test::a_classification_survives_projection_and_view_release {} {
+    variable paths
+    set kind security/log/profile
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    set adaptor [::bigip::Adaptor open [dict create site $driver]]
+    try {
+        set view [[$adaptor device site] load -kinds [list $kind] -whole 1]
+        set full [dict get [$view to_dict] objects]
+        set object [$view object [list $kind /Common/system]]
+        same [$object classification] [dict get $full [list $kind /Common/system] classification]
+        $view destroy
+        set request [::bigip::inventory_request site $kind Common -fields {built-in} -page_size 4 -max_rows 4]
+        set snapshot [$driver inventory_snapshot [list $request]]
+        set before [llength $paths]
+        set scan [$snapshot scan $kind -fields {}]
+        $snapshot destroy
+        set page [$scan page 4]
+        $scan destroy
+        same [llength $paths] $before
+        set expected [dict create \
+            /Common/system {field built-in source rest revision 9007199254740993 kind system} \
+            /Common/unknown {kind unknown} \
+            /Common/user {field built-in source rest revision 14 kind user}]
+        same [llength [dict get $page rows]] [dict size $expected]
+        set found {}
+        foreach row [dict get $page rows] {
+            set key [dict get $row key]
+            set name [lindex $key 1]
+            same [dict get $row fields] {}
+            same [dict get $row classification] [dict get $expected $name]
+            same [dict get $full $key classification] [dict get $expected $name]
+            lappend found $name
+        }
+        same [lsort $found] [lsort [dict keys $expected]]
+    } finally {
+        foreach variable {scan snapshot view adaptor driver connection exchange} {
+            if {[info exists $variable] && [llength [info commands [set $variable]]]} {
+                [set $variable] destroy
+            }
+        }
+    }
+}
+
 raw_test::a_driver_projects_running_fields
 raw_test::a_driver_pins_and_pages_inventory
 raw_test::a_driver_refreshes_inventory_scopes
+raw_test::a_classification_survives_projection_and_view_release
 raw_test::an_exchange_carries_a_route
 raw_test::a_scoped_lookup_preserves_both_legs
 raw_test::a_reply_is_read_or_in_doubt

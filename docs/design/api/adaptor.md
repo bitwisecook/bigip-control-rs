@@ -182,7 +182,10 @@ readable after the view closes. Swift exposes an owned
 `Observation#classification` with a symbol kind and copied evidence.
 Python exposes an immutable `ObjectClassification` on
 `View.observation(key).classification` and on inventory observations,
-with a string kind and optional marker provenance.
+with a string kind and optional marker provenance. Tcl returns the
+classification as a dictionary from `$object classification` and on each
+observation, including inventory rows. Use
+`dict get $observation classification kind` for the decision.
 In Node.js, the async and sync `ObservedObject.classification` values
 use the same discriminated union, with exact `bigint` revisions in known
 classifications and decimal strings in JSON.

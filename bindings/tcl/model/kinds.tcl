@@ -236,6 +236,9 @@ oo::class create ::bigip::model::Object {
     # fields with their states, the sources, the differences and the parts.
     method to_dict {} {return [::bigip::_adaptor object_dict $handle $ref]}
 
+    # The class established by this object's observed marker, including its provenance.
+    method classification {} {return [dict get [my to_dict] classification]}
+
     method Links {name {class {}}} {
         lassign [::bigip::model::_field [info object class [self]] $name] id shape - - - - through filter
         if {$shape ni {link link-or-word links attachments monitors}} {
