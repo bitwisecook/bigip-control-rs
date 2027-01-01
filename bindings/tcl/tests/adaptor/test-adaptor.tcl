@@ -112,6 +112,7 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::a_routed_driver_keeps_its_bare_primary_and_bound_carriers
 ::adaptor_test::bash_routes_keep_the_native_ssh_binding $::adaptor_test::root
 ::adaptor_test::statistics_use_a_view_and_the_configured_tmctl_driver
+::adaptor_test::scoped_persistence_counts_use_the_protected_driver
 ::adaptor_test::a_connection_takes_the_credentials_of_the_providers
 ::adaptor_test::an_archive_resolves_its_passphrase_only_for_an_encrypted_read [file dirname [file dirname [file dirname [file dirname [file dirname [file normalize [info script]]]]]]]
 ::adaptor_test::a_deleted_interpreter_frees_its_handles
@@ -124,4 +125,6 @@ set ::adaptor_test::root [file normalize [file join [file dirname [info script]]
 ::adaptor_test::a_claim_blocks_another_owner_until_it_is_relinquished
 ::adaptor_test::an_adoption_needs_the_object_as_reviewed
 ::adaptor_test::an_archive_is_a_driver $::adaptor_test::root
+source [file join [file dirname [info script]] test-certificate-expiry.tcl]
+source [file join [file dirname [info script]] test-tls-rollout.tcl]
 puts "Tcl [info patchlevel]: adaptor layer verified"

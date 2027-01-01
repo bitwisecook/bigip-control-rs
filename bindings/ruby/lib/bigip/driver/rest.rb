@@ -38,13 +38,13 @@ module BigIP
   class RestInventory
     attr_reader :authority, :member, :version, :build, :read_at, :observations
 
-    def initialize(record) # :nodoc:
+    def initialize(record, native_observations: nil) # :nodoc:
       @authority = record.fetch("authority").freeze
       @member = record.fetch("member").freeze
       @version = record.fetch("version").freeze
       @build = record.fetch("build").freeze
       @read_at = Time.at(Rational(record.fetch("read_at_ms"), 1000)).utc.freeze
-      @observations = record.fetch("observations").map { |row| Observation.from_projection(row) }.freeze
+      @observations = (native_observations || record.fetch("observations").map { |row| Observation.from_projection(row) }).freeze
       freeze
     end
   end

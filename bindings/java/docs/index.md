@@ -40,7 +40,7 @@ folders with the same names.
 | `io.github.bitwisecook.bigip.driver` | `Driver`, `RestDriver`, `TmshDriver`, `TmctlDriver`, `ArchiveDriver` with `ArchiveFormat`, and `TmuiDriver`. Also `RestMethod`, `Tmsh`, `TmshWriter` and `Declared` |
 | `io.github.bitwisecook.bigip.model` | `Endpoint`, `MonitorPolicy`, `ObjectIdentity` and `ObjectPath`, the types of the values and of the links, such as `Address`, `Network`, `Link`, `Links` and `Ref`, and the base of the classes of the objects |
 | `io.github.bitwisecook.bigip.model.ltm` and one package for each other module | A class for each kind of object, such as `Virtual`, `Pool` and `PoolEdit` |
-| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `Estate` |
+| `io.github.bitwisecook.bigip.adaptor` | The front door: `Adaptor`, `AsyncAdaptor`, `Device`, `Transaction`, `Prepared`, `Run`, `Outcome`, `View` and `Providers`. Also `Estate` and [fleet TLS verification](getting-started.md#verify-a-fleet-tls-rollout) |
 | `io.github.bitwisecook.bigip.errors` | `BigipException` and its subtypes, one for each class of the taxonomy |
 | `io.github.bitwisecook.bigip.application` | `Application` |
 | `io.github.bitwisecook.bigip.secret` | `SecretToken`, `SecretMap`, `SecretAgent` and the resolvers |
@@ -401,6 +401,67 @@ contains the identity of the device and the counters.
 
 [Java sampling reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#sampleRuleTiming(java.lang.String))
 
+## Look up connections across both legs
+
+Use `RestDriver.lookupConnections` with a `ConnectionLookup` for a live,
+bounded read. Select each endpoint by address, port, or both. Route domains
+are optional and apply only to address matches.
+
+```java
+var query = new ConnectionLookup(Map.of(
+    ConnectionLookup.End.CLIENT, ConnectionLookup.Match.address(
+        InetAddress.getByAddress(new byte[] {(byte)192, 0, 2, 80}), OptionalLong.of(7)),
+    ConnectionLookup.End.ORIGIN, ConnectionLookup.Match.port(8443)
+), 200);
+var sample = driver.lookupConnections(query, providers);
+```
+
+The observation retains the exact query, physical member, read-start time
+and unsigned counters. An interrupted thread ends the wait, and an
+out-of-scope reply throws `IntegrityException`.
+
+[Java lookup reference](../../../java-api/io/github/bitwisecook/bigip/driver/RestDriver.html#lookupConnections(io.github.bitwisecook.bigip.profile.ConnectionLookup))
+
+## Count scoped persistence records
+
+Use `Device.persistenceCount` or `AsyncDevice.persistenceCount` with a
+protected tmsh driver. Select a client, a node or an exact member of a fully
+qualified pool. `Address.parse` preserves explicit route domains such as `%0`.
+
+```java
+var query = new PersistenceQuery.PoolMember("/Tenant/App/web", Address.parse("2001:db8::1%0"), 8443);
+var count = device.persistenceCount(query);
+```
+
+The observation retains the physical member, build, query, host read time
+and exact `BigInteger` count. Incomplete replies raise `IntegrityException`.
+Cancel the async future to stop waiting for the read.
+
+[Java persistence reference](../../../java-api/io/github/bitwisecook/bigip/adaptor/Device.html#persistenceCount(io.github.bitwisecook.bigip.adaptor.PersistenceQuery))
+
+## Refresh selected inventory collections
+
+Use `RestDriver.inventorySet` to capture a fixed plan on one verified REST
+member. Call `refresh` with the exact kinds and partitions affected by a
+change. A successful wait publishes one revision. A failed or cancelled
+native wait leaves the previous revision available.
+
+```java
+var pool = new InventoryRequest("east-a", "ltm/pool", "Common",
+    List.of("description"), 100, 1000);
+try (var set = driver.inventorySet(List.of(pool)).join()) {
+    var scope = new InventorySet.Scope("ltm/pool", "Common");
+    set.refresh(List.of(scope)).join();
+    try (var snapshot = set.snapshot().join()) {
+        System.out.println(snapshot.readAt());
+    }
+}
+```
+
+`projection` returns the retained rows and time for one collection.
+`snapshot` opens an immutable view for local scans and links. Both are local.
+Earlier snapshots and their scans remain usable after the set closes.
+
 ## Sample a connection table
 
 Give the example a listener port. An address is an `InetAddress`. A counter is a `BigInteger`,
@@ -430,6 +491,15 @@ and a `Declared.ApplyException` has the outcome of a rehearsal. The reads of
 <!-- example: source bindings/java/examples/driver/BigipDeclared.java -->
 
 [Java API reference](../../../java-api/io/github/bitwisecook/bigip/driver/Declared.html) · [Rules and limits](../../protocol/docs/declared.md)
+
+### Review an AS3 tenant
+
+`device.as3Workload(document, "Shop", "payments", requestId)` drafts deployment
+for the entire named tenant partition. Drafting makes no device request.
+Call `draft.compare()` to run AS3 comparison and load the baseline, then
+review its preview. AS3 can record comparison state on the device, so the
+caller needs write permission. The asynchronous adaptor returns a future
+from `compare()`.
 
 ## Use secrets
 

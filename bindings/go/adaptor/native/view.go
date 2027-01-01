@@ -70,6 +70,14 @@ func observation(source *C.bigip_observation, retain bool) *Observation {
 		key:    goKey(key),
 		source: goText(C.bigip_observation_source(source)),
 	}
+	classification := C.bigip_observation_classification(source)
+	made.classification = Classification{
+		Kind:        ClassificationKind(classification.kind),
+		Field:       goText(classification.field),
+		Source:      goText(classification.source),
+		Revision:    uint64(classification.revision),
+		HasRevision: bool(classification.has_revision),
+	}
 	if retain {
 		made.lent = unsafe.Pointer(source)
 	}

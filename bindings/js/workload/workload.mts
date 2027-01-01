@@ -244,6 +244,12 @@ export abstract class WorkloadDrafts<D> {
     return this.#draft("declared", [textOf(document), owner, requestId]);
   }
 
+  /** Drafts one AS3 tenant from JSON. The declaration owns the entire tenant partition. No I/O. */
+  as3(document: string, options: RequestIdentity & { tenant: string; owner: string }): D {
+    const { tenant, owner, requestId } = needed(options, "tenant", "owner");
+    return this.#draft("as3", [document, tenant, owner, requestId]);
+  }
+
   /** Drafts the deletion of an application of the Declarative API, such as `/Common/shop`. It has no inverse. */
   retireDeclared(path: string, options: RequestIdentity & { owner: string }): D {
     const { owner, requestId } = needed(options, "owner");

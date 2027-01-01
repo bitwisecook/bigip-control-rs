@@ -10,7 +10,7 @@
 //! |---|---|
 //! | [`order`], [`estate::lifecycle`] | `bigip-planner` |
 //! | [`application::declared`] | `bigip-application` for documents and `bigip-adaptor` for the workload codec |
-//! | [`files`], [`stats`], [`tls`] | `bigip-adaptor` |
+//! | [`files`], [`logs`], [`stats`], [`tls`] | `bigip-adaptor` |
 //! | [`transport`] | `bigip-transport`, implementation packages and the compatibility REST client |
 //! | [`profile`] | `bigip-profiler` |
 //! | [`application`], [`estate`] | `bigip-orchestrator`, which exports `bigip-estate` again |
@@ -47,8 +47,8 @@ pub mod access {
     #[doc(inline)]
     pub use bigip_adaptor::access::{Access, AccountRef, LoginShell, Partition};
 }
-pub use bigip_adaptor::inventory;
 pub use bigip_adaptor::{ObservationSource, Preview, Read, UnitPreview, View};
+pub use bigip_adaptor::{inventory, logs};
 
 /// Device baseline observations and desired provisioning levels.
 pub mod baseline {
@@ -141,6 +141,10 @@ pub mod transport {
         #[doc(inline)]
         pub use bigip_transport_https::*;
     }
+
+    /// Application-side HTTP probes on the caller's native network.
+    #[cfg(all(not(target_family = "wasm"), feature = "http-probe"))]
+    pub use bigip_transport_https::probe;
 
     /// SSH exec, the tmsh login shell and SFTP.
     #[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
@@ -261,14 +265,25 @@ pub use bigip_adaptor::projection;
 /// ```
 pub mod managed {
     pub use bigip_adaptor::codec::archive::{ArchiveCodec, ManagedArchive};
-    pub use bigip_adaptor::codec::rest::{InventoryRequest, ManagedReads, ProjectedInventory};
+    pub use bigip_adaptor::codec::rest::{
+        InventoryPages, InventoryRequest, ManagedReads, ProjectedInventory,
+    };
     pub use bigip_adaptor::codec::tmsh::managed_read;
 }
 /// Statistics facets, typed samples and catalogue identities.
 pub use bigip_adaptor::stats;
 /// The state that a device reports for each object of a workload.
 pub use bigip_adaptor::status;
-pub use bigip_adaptor::{field, tls, variable};
+pub use bigip_adaptor::{field, variable};
+
+/// TLS configuration evidence and serving verification.
+pub mod tls {
+    #[doc(inline)]
+    pub use bigip_adaptor::tls::*;
+    /// Native collection of a handshake proof for a reviewed serving path.
+    #[cfg(not(target_family = "wasm"))]
+    pub mod serving;
+}
 #[cfg(not(target_family = "wasm"))]
 pub use http;
 /// The encrypted local journal, and the coordinator session that uses it.
@@ -290,6 +305,7 @@ pub mod journal {
 pub use bigip_planner::order::{self, DraftPreview};
 /// Workload documents and release planning.
 pub mod application {
+    pub use bigip_application::association;
     /// Native workload documents and their checked device placement.
     pub mod native {
         pub use crate::workload_content::Artefacts;

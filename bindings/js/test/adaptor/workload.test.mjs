@@ -9,7 +9,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import {
-  Adaptor, Connection, Draft, InDoubtError, InvalidError, Key, RestDriver, SecretToken, Transaction,
+  Adaptor, BigipError, Connection, Draft, InDoubtError, InvalidError, Key, RestDriver, SecretToken, Transaction,
   defineWorkload,
 } from "bigip-control";
 import * as sync from "bigip-control/sync";
@@ -90,6 +90,122 @@ test("the core refuses a document that is not correct", { skip }, async () => {
     { code: "bigip.preview.path" });
   assert.throws(() => workloads.native(shop(), { placement: {}, requestId: "a" }), refused);
   await adaptor.close();
+});
+
+test("AS3 drafting is local and comparison uses the native route", { skip }, async () => {
+  const declaration = JSON.stringify({ class: "ADC", schemaVersion: "3.50.0", Shop: {
+    class: "Tenant", Web: { class: "Application", template: "generic" },
+  } });
+  const options = { ...common, tenant: "Shop" };
+  const lab = fixture();
+  const adaptor = await open(lab);
+  const { workloads } = adaptor.device("east-a");
+  const draft = workloads.as3(declaration, options);
+  assert.equal(draft.requestId, common.requestId);
+  assert.equal(draft.run, null);
+  assert.equal(draft.preview().ready, false);
+  assert.throws(() => workloads.as3(declaration, { ...options, tenant: "Other" }), { code: "bigip.preview.path" });
+  await assert.rejects(draft.compare(), BigipError);
+  assert.equal(draft.run, null);
+  assert.equal(lab.writes, 0);
+  await adaptor.close();
+
+  const syncLab = fixture();
+  const control = sync.Adaptor.open({ "east-a": new sync.RestDriver(sync.Connection.fixture(syncLab)) });
+  try {
+    const syncDraft = control.device("east-a").workloads.as3(declaration, options);
+    try {
+      assert.throws(() => syncDraft.compare(), BigipError);
+      assert.equal(syncDraft.run, null);
+      assert.equal(syncLab.writes, 0);
+    } finally {
+      syncDraft.close();
+    }
+  } finally {
+    control.close();
+  }
+});
+
+test("AS3 compares exactly one tenant and leaves both native drafts unadmitted", { skip }, async () => {
+  const tenant = "Shop";
+  const route = "/mgmt/shared/appsvcs/declare/Shop";
+  const declaration = { class: "ADC", schemaVersion: "3.50.0", Shop: {
+    class: "Tenant", App: { class: "Application", template: "generic",
+      web: { class: "Pool", members: [{ servicePort: 80, serverAddresses: ["192.0.2.11"] }] } },
+  } };
+  const options = { ...common, tenant };
+  for (const binding of [{ Adaptor, RestDriver, Connection }, sync]) {
+    const lab = fixture();
+    const compared = [];
+    let fixtureFailure;
+    const reply = (status, document) => ({
+      status, headers: { "content-type": "application/json" }, body: JSON.stringify(document),
+    });
+    const dispatch = request => {
+      const { method, target } = request;
+      if (method === "POST") {
+        assert.equal(target, route);
+        const body = JSON.parse(new TextDecoder().decode(request.body));
+        assert.equal(body.action, "dry-run");
+        assert.deepEqual(body.declaration.Shop, {
+          ...declaration.Shop, controls: { class: "Controls", traceResponse: true },
+        });
+        compared.push(body.action);
+        return reply(200, {
+          results: [{ code: 200, message: "success", dryRun: true, tenant }],
+          traces: { ShopDiff: [{ kind: "N", path: ["/Shop/App/web"], command: "ltm pool" }] },
+        });
+      }
+      assert.equal(method, "GET", target);
+      if (target === "/mgmt/shared/appsvcs/info") {
+        return reply(200, { version: "3.56.0", release: "10", schemaCurrent: "3.56.0", schemaMinimum: "3.0.0" });
+      }
+      if (target === route + "?showHash=true") {
+        return reply(404, { code: 404, message: "declaration in specified path not found" });
+      }
+      if (target === "/mgmt/tm/auth/partition/Shop") {
+        return reply(404, { code: 404, message: "01020036:3: The requested folder (/Shop) was not found." });
+      }
+      return lab.send(request);
+    };
+    const adaptor = await binding.Adaptor.open({
+      "east-a": new binding.RestDriver(binding.Connection.exchange(request => {
+        try {
+          return dispatch(request);
+        } catch (error) {
+          fixtureFailure = error;
+          throw error;
+        }
+      })),
+    });
+    try {
+      const draft = adaptor.device("east-a").workloads.as3(JSON.stringify(declaration), options);
+      try {
+        assert.deepEqual(compared, []);
+        assert.equal(draft.run, null);
+        try {
+          await draft.compare();
+        } catch (error) {
+          throw fixtureFailure ?? error;
+        }
+        assert.deepEqual(compared, ["dry-run"]);
+        assert.equal(draft.run, null);
+        const [unit] = draft.preview().units;
+        assert.deepEqual(unit.footprint, ["/Shop", "/Shop/App/web"]);
+        assert.equal(unit.key.name, "/Shop");
+        const [operation] = unit.operations;
+        const { review } = JSON.parse(operation.change.set.text);
+        assert.deepEqual(review.changes, [
+          { effect: "create", kind: "ltm pool", path: "/Shop/App/web", properties: [] },
+        ]);
+        assert.equal(lab.writes, 0);
+      } finally {
+        await draft.close();
+      }
+    } finally {
+      await adaptor.close();
+    }
+  }
 });
 
 test("the status names the unknown and the absent", { skip }, async () => {

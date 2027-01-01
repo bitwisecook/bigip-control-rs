@@ -24,6 +24,9 @@ namespace eval ::bigip {
         timing {rule text document text}
         timing_sample {rule text}
         connection_sample {listener_port uint}
+        connection_lookup {endpoints {map connection_filter} max_rows uint}
+        connection_filter {type text ip text route_domain uint port uint}
+        rrd_history {dataset text start uint end uint resolution uint}
         declared_plan {previous json desired json}
         declared_compare {declaration json response json}
         declared_rehearse {previous json desired json current json fault text}
@@ -222,13 +225,17 @@ source [file join [file dirname [info script]] model kinds.tcl]
 source [file join [file dirname [info script]] model edit.tcl]
 source [file join [file dirname [info script]] secret secrets.tcl]
 source [file join [file dirname [info script]] adaptor handle.tcl]
+source [file join [file dirname [info script]] adaptor logs.tcl]
 source [file join [file dirname [info script]] transport exchange.tcl]
 source [file join [file dirname [info script]] transport connection.tcl]
+source [file join [file dirname [info script]] transport tls.tcl]
+source [file join [file dirname [info script]] transport http-probe.tcl]
 source [file join [file dirname [info script]] driver driver.tcl]
 source [file join [file dirname [info script]] driver rest.tcl]
 source [file join [file dirname [info script]] driver declared.tcl]
 source [file join [file dirname [info script]] driver tmsh.tcl]
 source [file join [file dirname [info script]] adaptor adaptor.tcl]
+source [file join [file dirname [info script]] adaptor association.tcl]
 source [file join [file dirname [info script]] adaptor view.tcl]
 source [file join [file dirname [info script]] adaptor device.tcl]
 source [file join [file dirname [info script]] adaptor transaction.tcl]

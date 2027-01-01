@@ -527,6 +527,33 @@ impl Appliance {
         .device(&self.authority))
     }
 
+    /// Reads a fresh native count for a scoped persistence query.
+    ///
+    /// # Errors
+    /// The problem of the driver, incomplete evidence or the absence of a
+    /// suitable protected tmsh source.
+    pub fn persistence_count(
+        &self,
+        call: &Call,
+        query: &crate::stats::persistence::PersistenceQuery,
+    ) -> Result<crate::stats::persistence::PersistenceCount, Problem> {
+        query.command()?;
+        call.check()?;
+        if let Some(source) = self.live_source()
+            && let Some(count) = source
+                .persistence_count(call, query)
+                .map_err(|problem| problem.device(&self.authority))?
+        {
+            return Ok(count);
+        }
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.connection.carrier",
+            "no driver reads scoped persistence counts",
+        )
+        .device(&self.authority))
+    }
+
     /// Reads the serving peer's readiness through its protected sync codec.
     ///
     /// # Errors

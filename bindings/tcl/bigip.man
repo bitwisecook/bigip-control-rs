@@ -15,6 +15,25 @@ the error fields, an uncertain commit and a wait that stops.
 [para]
 [uri ../bindings/tcl/docs/getting-started.html {Run the offline Tcl exercises}]
 to read saved TLS evidence, recover a fixture commit and rehearse checkout publication.
+[section {Read audit and LTM log evidence}]
+Use a [uri LogReader.html {log reader}] for one verified member and native
+log file. Supply ordered chunks of up to 16 KiB from a binary channel.
+Use the host receipt time in Unix milliseconds.
+[example {
+set reader [::bigip::adaptor::LogReader new ltm $authority $member $version $build]
+try {
+    set batch [$reader push $bytes $receivedAtMs]
+} finally {
+    $reader destroy
+}
+}]
+The returned dictionary contains [const origin], [const received_at_ms]
+and a list of [const evidence] dictionaries. The entries retain their values
+after the reader is destroyed. Each entry has a [const kind] and may carry
+an exact pool path or member identifier.
+[para]
+Call [method interrupted] after losing continuity, reconcile the affected
+source, and resume at a fresh record boundary.
 [section {Front door}]
 Open an adaptor with [method open], then use [method device] to select the
 authority. [method load] reads objects into a view. A saved archive gives
@@ -58,6 +77,17 @@ write. A driver keeps its own copy, so you can destroy the connection after.
 [call [arg connection] [method with_account] [arg account]]
 Returns a new connection for another account. A driver reads the roles of the account at
 the first qualify, and refuses what they do not permit.
+[call [cmd ::bigip::tls] [method probe_handshake] [arg endpoint] [arg verification_name] [option -ca_pem] [arg text] [opt {-sni named|omit}] [opt {-timeout milliseconds}]]
+Collect a fresh, chain- and name-verified serving TLS handshake. Give a literal
+IPv4 or bracketed IPv6 endpoint with a port, and trusted CA certificates as PEM.
+The SNI mode defaults to [const named]. Use [const omit] to test the default
+selection while still verifying the DNS name. The deadline defaults to 3000 ms.
+The probe sends no application data and returns [const endpoint], [const verification_name],
+[const sni], [const started_at], [const trust_roots_sha256] and [const leaf_der].
+The timestamp is a dictionary of Unix [const seconds] and [const nanoseconds].
+The fingerprint and the leaf are byte arrays. Attribute a shared listener to a
+physical member separately. If the Tcl wait is interrupted, the native call can
+continue until its deadline.
 [call [cmd ::bigip::RestDriver] new [arg connection] [opt {-tmui tmuiDriver}]]
 [call [cmd ::bigip::TmshDriver] new [arg connection] [opt {-tmui tmuiDriver}] [opt {-asm connection}] [opt {-shell connection}]]
 [call [cmd ::bigip::TmctlDriver] new [arg connection]]
@@ -87,6 +117,25 @@ error [const bigip.credentials.failed]. Without the command, a login fails with
 [const bigip.credentials.none].
 [call [arg adaptor] [method device] [arg authority]]
 Returns the device of the authority. No I/O.
+[call [arg adaptor] [method estate]]
+Returns a connected estate scoped to the adaptor's registered authorities. No I/O.
+[call [arg estate] [method workload_associations] [arg lookup] [arg resolver] [opt {-timeout ms}]]
+Looks up read-only associations in either direction. [arg lookup] contains exactly one
+key, [const workload] or [const object]. A workload is a dictionary with [const provider]
+and [const name]. An object has [const authority] and [const key]. A part key includes the
+ref of its parent.
+[para]
+[arg resolver] is a Tcl command prefix. It receives the validated selector as its last
+argument and returns a list of source dictionaries. Each source supplies [const source]
+and [const associations], with optional [const revision] and [const partial_reason].
+Each association supplies [const workload] and [const object], with optional
+[const ambiguity]. An empty list means no source coverage. A partial source with no
+matches may omit its revision.
+[para]
+The result contains the [const lookup] and its [const sources]. The resolver runs in
+the current interpreter, with the same re-entry rule as other adaptor callbacks. Bound
+I/O within the resolver itself. The SDK rejects results after the deadline measured in
+milliseconds. Association evidence grants no write authority.
 [call [arg adaptor] [method run] [arg id]]
 Finds a run by its ID, also a run of another process.
 [call [arg adaptor] [method recover]]
@@ -114,6 +163,38 @@ an error, and never an empty list.
 [call [arg view] [method refused]]
 Return the object of a ref, the authority of the device, and a dictionary from each kind that the
 device refused to its error.
+[call [arg view] [method certificate_findings]]
+Returns a dictionary with [const certificates] and [const unread] from the loaded
+view. Each certificate has [const path], one-based [const position],
+[const subject], [const issuer], [const expires] and [const key]. Expiry carries
+signed Unix [const seconds] and [const nanoseconds]. The public key dictionary
+has [const algorithm], [const bits] and an optional [const curve]. Each unread
+file has [const path] and [const reason].
+[call [arg view] [method ssl_profile_findings]]
+Returns a list of profile dictionaries with [const path] and [const side].
+Resolved cipher settings give [const cipher_kind] ([const suites] or
+[const group]) and [const ciphers]. A known [const post_quantum_groups] list may
+be empty. Unknown groups omit the key. Include parent profiles and custom cipher
+groups and rules when loading the view. Both methods perform no device requests
+and their results remain usable after the view is destroyed.
+[call [arg view] [method certificate_expiry_inventory]]
+Projects configured certificate file expiry without making a device request.
+Returns a dictionary with [const authority], [const read_at], [const complete],
+[const refusal] and [const files]. A time is a dictionary with signed Unix
+[const seconds] and [const nanoseconds]. Each file gives its [const ref] and
+[const state]. A readable expiry has [const expires]. Unread entries may have
+[const unread_reason] and [const detail]. The values remain usable after the
+view is destroyed.
+[call [cmd ::bigip::Adaptor] [method verify_tls_rollout] [arg request] [arg inventory] [arg handshakes] [arg now]]
+Reconcile configuration and independent serving evidence without device requests.
+The request supplies the approved generation, scope revision, leaf, evidence window
+and required paths. Inventory has its scope revision, completeness and configured
+selections. Each handshake records the physical member, observed selector, served
+leaf and trust evidence. Record time as whole unsigned Unix seconds.
+Omit [const server_name] for a [const default-profile] path and still supply its
+reviewed [const verification_name]. A report gives [const complete], [const scope_holds]
+and [const selections] in approved path order, with a path and status in each selection.
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#verify-a-fleet-tls-rollout {Fleet TLS verification dictionaries}].
 [call [arg view] [method to_dict]]
 [call [arg view] [method differences]]
 Return the view as a dictionary with [const authority], [const objects] and [const differences].
@@ -134,6 +215,13 @@ Reads statistics for a class against a view loaded from this device. Returns a
 dictionary with [const authority], [const samples], [const unjoined] and [const refused].
 A sample includes the object identity, source, time, counter epoch and values. An unknown
 time or epoch is [const null]. This command uses the Tcllib [cmd json] package.
+[call [arg device] [method persistence_count] [arg query] [opt {-timeout ms}]]
+Counts records through a protected tmsh driver. The query has [const by] (client,
+node, or pool_member) and an [const address] dictionary with [const ip] and
+optional [const route_domain]. A pool-member query also needs a fully qualified
+[const pool] and [const port]. The dictionary returned has [const device],
+[const query], [const read_started_at], and exact [const records]. An incomplete
+reply gives a [const {BIGIP INTEGRITY}] error.
 [call [arg device] [method transaction] [opt {-request-id id}] [opt {-owner owner}]]
 Returns a transaction. No I/O. With [const -owner], it changes objects for that owner.
 A claim of another owner is a blocker. Without an owner, it changes only objects that
@@ -588,6 +676,69 @@ The driver owns the returned [cmd ::bigip::RestInventory]. Use
 [method observations] for the rows, [method revision] for each object's exact
 generation and [method fields] for the fields and their states. Use this
 evidence for discovery and load fresh adaptor evidence for checked changes.
+[section {Refresh selected inventory collections}]
+Call [method inventory_set] with a fixed list of bounded projections on one
+verified REST member. Call [method refresh] with the affected collection scopes
+after an audit event. Each scope is a list of the catalogue kind and the exact
+partition. A failed or timed-out refresh leaves the earlier revision available.
+[example {
+set request [::bigip::inventory_request site ltm/pool Common -fields {description}]
+set set_handle [$driver inventory_set [list $request]]
+set scope {ltm/pool Common}
+$set_handle refresh [list $scope] -timeout 3000
+set snapshot [$set_handle snapshot]
+set capture [$set_handle projection $scope]
+$set_handle destroy
+}]
+[method projection] returns a dictionary with the retained observations and
+capture time. [method snapshot] returns a native handle for an immutable
+view. Its scans and links stay local, and it can outlive the inventory set.
+[method destroy] releases each handle independently.
+[section {Page a captured inventory}]
+Build bounded request lists with [cmd ::bigip::inventory_request] and pass them
+to [method inventory_snapshot] on the REST driver. Each capture must agree on
+authority, physical member, software version and build. A duplicate object key
+raises an error.
+[example {
+set request [::bigip::inventory_request site ltm/virtual Common -fields {default-pool}]
+set snapshot [$driver inventory_snapshot [list $request]]
+set scan [$snapshot scan ltm/virtual -fields {default-pool}]
+$snapshot destroy
+set first [$scan page 100]
+set cursor [dict get $first next]
+if {$cursor ne {}} {
+    set next [$scan page 100 -after $cursor]
+    $cursor destroy
+    set cursor [dict get $next next]
+}
+if {$cursor ne {}} {$cursor destroy}
+$scan destroy
+}]
+[para]
+A scan can outlive its snapshot. An omitted [option -fields] keeps all observed
+fields, and an empty list keeps identity and provenance. Pages return a dictionary
+with [const rows] and [const next]. An empty next cursor marks exhaustion.
+Check [method coverage] on the scan separately. A continuation command resumes
+only its original scan. Paging sends no device requests. Destroy each cursor
+command after use.
+[section {Search a captured inventory}]
+Use [method search] on a snapshot with criteria built by [cmd ::bigip::inventory_name],
+[cmd ::bigip::inventory_field] and [cmd ::bigip::inventory_address].
+All criteria must match. Exact field equality takes a value from
+[cmd ::bigip::inventory_value]. A route-domain number matches an explicitly
+written domain. Use [const unqualified] for addresses without a written domain.
+[example {
+set criteria [list [::bigip::inventory_name chekout -max_edits 1] \
+    [::bigip::inventory_address 192.0.2.1 -field destination -route_domain 42]]
+set scan [$snapshot search $criteria -kind ltm/virtual]
+set page [$scan page 100]
+set cursor [dict get $page next]
+if {$cursor ne {}} {$cursor destroy}
+$scan destroy
+}]
+[para]
+Search reads the pinned evidence without contacting the source. It uses the
+same page, coverage and continuation rules as an inventory scan.
 [section {Sample a connection table}]
 Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the listener
 port to the script. [method sample_connections] on a [uri RestDriver.html RestDriver]
@@ -605,6 +756,64 @@ which can be larger than a signed 64-bit integer.
 [para]
 A denied read, an unauthenticated read or a device change causes a BIGIP error.
 [comment {example profile/sample_connections.tcl}]
+[section {Look up connections across both legs}]
+[method lookup_connections] on a [uri RestDriver.html RestDriver] accepts a
+dictionary of endpoint selectors and a positive row budget. Use [const client],
+[const listener], [const translated_source], or [const origin] as the role.
+Give an [const ip] or [const port] for each role. Add [const route_domain] to
+an address when the domain matters.
+[example {
+set query {client {ip 192.0.2.80 route_domain 7} origin {port 8443}}
+set sample [$driver lookup_connections $query 200 -providers $providers]
+foreach row [$sample connections] {
+    puts "[[$row client] ip] -> [[$row origin] ip]"
+}
+}]
+[para]
+The driver owns the [uri ConnectionLookupSample.html ConnectionLookupSample].
+It retains the physical member, exact query and host read time. A row outside
+the queried scope causes a BIGIP INTEGRITY error.
+
+[section {Read RRD history}]
+Call [method rrd_history] [arg dataset] [arg start] [arg end] [arg resolution]
+on a [uri RestDriver.html RestDriver]. The start and end are positive Unix
+seconds. Start is exclusive and end is inclusive. Resolution is a positive
+number of seconds. Choose [const cpu], [const memory], [const throughput] or
+[const connections]. The login must be able to run the REST shell utility.
+[para]
+The driver owns the returned [uri RrdSample.html RrdSample]. It verifies
+[method device] before and after the read. The [method history] contains
+[method columns], the optional [method observed_step_seconds], and timestamped
+[method rows]. Each [method values] list uses an empty element for an unknown
+reading. A zero is a measured value.
+[section {Export original RRD files}]
+Call [method rrd_archive] on a [uri Device.html Device] with a physical
+origin dictionary, a fixed dataset, a positive byte limit and a qualified
+provider command prefix. The result contains [const bytes], a Tcl bytearray,
+and [const receipt], a dictionary with verified evidence.
+[example {
+set archive [$device rrd_archive $origin cpu 2097152 $snapshot_provider]
+set image [dict get $archive bytes]
+set receipt [dict get $archive receipt]
+}]
+The origin has [const authority], [const member], [const version],
+[const build] and [const boot_id]. The provider prefix handles [method origin]
+and [method open] [arg expected] [arg dataset] [arg max_bytes]. It uses the
+same authenticated physical appliance for both. The open operation returns a
+snapshot command prefix.
+[para]
+The snapshot prefix handles [method read] [arg limit], [method receipt] and
+[method close]. Return a bytearray of up to [arg limit] bytes, or an empty
+bytearray at EOF. Then return a receipt with [const origin], [const dataset],
+[const consistency], [const length] and [const sha256]. The consistency
+method is [const immutable-snapshot] or [const coordinated-read].
+[para]
+The native verifier checks the physical origin before and after the copy,
+the quota, snapshot receipt, header and SHA-256. An acquired snapshot is
+closed on a rejected or completed copy. The optional [option -timeout] is
+in milliseconds. Provider callbacks run on the calling interpreter and need
+finite deadlines of their own. The SDK stops admitting chunks when a
+callback returns after the deadline.
 [section {Plan a declared application}]
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in
 one declaration. Set BIGIP_HOST, BIGIP_USERNAME and BIGIP_PASSWORD. Then pass the
@@ -629,6 +838,14 @@ declaration with a saved response. [method rehearse_declared] runs a plan on a
 device in memory. The field [const detail] of the error code is a dictionary with the
 reason or the outcome.
 [comment {example driver/declared.tcl}]
+[section {Review an AS3 tenant}]
+[list_begin definitions]
+[call [arg device] [method as3_workload] [arg document] [arg tenant] [arg owner] [opt {-request-id id}]]
+Drafts deployment for the entire named tenant partition. Drafting makes no device request.
+[call [arg tx] [method compare] [opt {-timeout ms}]]
+Runs the AS3 comparison and loads the baseline. AS3 can record its comparison state
+on the device, so the caller needs write permission. Review the preview before admitting a run.
+[list_end]
 [section {Use secrets}]
 Give the adaptor a resolver in its providers. A transaction holds a
 [uri SecretToken.html SecretToken], and the driver gets the value immediately before it
@@ -689,6 +906,49 @@ driver. [method check] makes sure that the agent can supply a secret. [method wi
 A failure has the error code BIGIP SECRET and then the reason. To examine the secrets of a
 plan, pass the path of a map and the path of a manifest to this script.
 [comment {example secret/secrets.tcl}]
+[section {Read an exact TCP connection}]
+The [method tcp_connection] method of [uri TmshDriver.html TmshDriver] takes the
+enrolled identity dictionary and two [uri Endpoint.html Endpoint] objects:
+the client source and listener destination. The identity gives [const member],
+[const version] and [const build]. Each endpoint needs a literal address,
+a nonzero port and an explicit route domain.
+[example {
+set client [::bigip::Endpoint new 192.0.2.1%0:51000]
+set listener [::bigip::Endpoint new 192.0.2.2%0:443]
+set scope {kind listener virtual_server /Common/web virtual_address /Common/192.0.2.2}
+set sample [$tmsh tcp_connection $identity $client $listener \
+    -scope $scope -providers $providers -timeout 5000]
+dict get $sample result match
+}]
+Scope [const {kind exact}] is the default. Use [const {kind owner}] with
+an [const owner] dictionary of [const group], [const local] and [const members].
+Use [const {kind listener}] with the two qualified object paths. A listener
+without an owner is local-only. A floating listener needs the owner dictionary.
+[para]
+The sample holds [const device], [const query], [const observed_at_unix_ns]
+and [const result]. The result has [const match] and [const count], and a
+[const connection] dictionary for a unique row. The server-side
+[const translated_source] and [const origin] keys appear when observed.
+A stale scope raises the binding's error code and withholds the sample.
+The read uses the retained authenticated carrier and opens no journal.
+[section {Attribute a live TLS socket to a native listener}]
+The [method observe_tls_listener] method of [uri TmshDriver.html TmshDriver]
+takes the enrolled identity, exact listener scope, literal socket endpoint
+and TLS verification name. It brackets a unique TCP match with native
+listener, member and ownership checks while the verified socket stays open.
+[example {
+set evidence [$tmsh observe_tls_listener $identity $scope $endpoint checkout.example \
+    -route_domain 0 -ca_pem $roots -trust_roots_sha256 $reviewed_roots \
+    -not_before_ns $approved_start -not_after_ns $approved_end \
+    -vantage edge-east -scope_revision $revision -providers $providers -timeout 3000]
+dict get $evidence sample result connection
+}]
+Trust fingerprints are binary. The window bounds the handshake start in Unix
+nanoseconds. The timeout covers the handshake and reads in milliseconds.
+Use [option {-sni omit}] to exercise the default profile, or
+[option -leaf_sha256] to pin the served leaf. The result owns the handshake,
+socket addresses and unique TCP sample. An absent or ambiguous row
+raises an integrity error.
 [section {Use any tmsh component}]
 The method [method read] [arg query] of a [uri TmshDriver.html TmshDriver] reads any
 component. The options are [option -providers] and [option -timeout] in milliseconds. The query is a dictionary
@@ -838,4 +1098,78 @@ device. It prints [const {Registered east-a}].
 [para]
 [uri ../bindings/tcl/examples/adaptor/bash_route.tcl {Download the complete Tcl example}].
 [comment {example adaptor/bash_route.tcl}]
+[section {Collect a fleet TLS receipt}]
+[list_begin definitions]
+[call [cmd ::bigip::Adaptor] [method tls_serving_trust_revision] [arg ca_pem]]
+Calculate the root-set fingerprint for the trusted PEM roots in the reviewed request.
+[call [cmd ::bigip::Adaptor] [method observe_tls_serving] [arg request] [arg path] [arg endpoint] [arg attribute] [opt {-ca_pem roots}] [opt {-timeout milliseconds}]]
+Collect a handshake dictionary for one enrolled path on the literal listener socket.
+The request supplies the verification name and SNI. The command prefix receives
+the borrowed socket command and an evidence dictionary. Return independent
+[const member] and [const selector_digest] values from the appliance, omitting
+unknown values. The receipt is owned by Tcl and can be passed directly to
+[method verify_tls_rollout]. The borrowed command is valid only during the callback.
+[list_end]
+[uri ../bindings/tcl/docs/reference/adaptor/adaptor.html#collect-a-fleet-tls-receipt {Fleet TLS receipt example}].
+
+[section {Probe an application over HTTP}]
+[list_begin definitions]
+[call [cmd ::bigip::http_probe] [method observe] [arg endpoint] [arg authority] [arg vantage] [arg scope_revision] [opt {options}]]
+Send one native HTTP request to a literal endpoint. The authority is the TLS
+verification name. Use [option -http_host] for an HTTP/1.x Host override.
+[option -resource] is an origin-form path with optional query.
+[option -protocol] accepts [const http10], [const http11], [const http2] or [const http3].
+[option -method] accepts [const head] or [const get].
+[option -trust] defaults to [const tls]. [option -ca_pem] replaces the public roots
+and [option -leaf_sha256] pins the 32-byte serving fingerprint.
+Select [const plain] for cleartext HTTP/1.x or prior-knowledge HTTP/2.
+[option -timeout] is a positive deadline in milliseconds, defaulting to 5000.
+The owned dictionary includes socket identity, start and elapsed times, status,
+ordered header pairs and TLS trust evidence. The SDK finishes at complete response
+headers with no body collection, redirects, retries or protocol fallback.
+[uri ../bindings/tcl/docs/reference/adaptor/index.html#probe-an-application-over-http {HTTP probe example and evidence fields}]
+[list_end]
+
+[section {Inspect a verified TLS connection}]
+[cmd {::bigip::tls inspect_handshake}] [arg endpoint] [arg verification_name]
+[arg inspector] [option -ca_pem] [arg text] [opt {-sni named|omit}]
+[opt {-timeout milliseconds}]
+[para]
+After verifying trust, this command calls the Tcl command prefix [arg inspector]
+with a borrowed socket command and an evidence dictionary. The dictionary has
+[const local] and [const peer] addresses and an [const observation] with the
+same handshake fields as [method probe_handshake]. An address contains
+[const ip], [const port] and [const scope_id]. The returned dictionary also
+contains the callback's [const value].
+[para]
+The borrowed command accepts [method remaining] for whole milliseconds,
+[method read] [arg maxBytes], [method write] [arg bytes] and [method flush].
+Read and write bounds are 1 through 65536 bytes. An empty read means end of
+stream and a short write leaves the remaining input with the caller. The
+interpreter runs the inspection synchronously. The socket closes before the
+call returns or propagates an error, and the borrowed socket command expires.
+The deadline includes the handshake and the inspection. Bound outside work
+using the remaining time. A late callback result yields a deadline error.
+[para]
+[uri ../bindings/tcl/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection {Scoped TLS example and ownership}]
+
+[section {Stream a verified encrypted UCS}]
+
+Pass the reviewed physical member ID, TMOS version and build, and the
+acknowledged archive's basename, size and SHA-256 digest in the request
+dictionary. Set the private writable staging channel to binary translation.
+Supply a byte ceiling and optionally a [option -timeout] in milliseconds.
+
+[example {
+fconfigure $stage -translation binary
+set receipt [$device download_encrypted_ucs $request $stage $archiveBudget -timeout 60000]
+close $stage
+}]
+
+Publish the staged file only after the method returns and closing the channel
+succeeds. The receipt contains [const member], [const version], [const build],
+[const size] and [const sha256]. Discard staging on errors or cancellation.
+The SDK flushes staged writes after verifying the archive and REST member.
+Use a blocking channel with bounded writes of its own.
+
 [manpage_end]

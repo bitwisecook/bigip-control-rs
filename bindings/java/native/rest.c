@@ -87,7 +87,7 @@ JNIEXPORT jbyteArray JNICALL Java_io_github_bitwisecook_bigip_driver_Driver_0002
 
 #define REST_INVENTORY "io/github/bitwisecook/bigip/adaptor/RestInventory"
 
-static jobject inventory_result(JNIEnv *env, const bigip_rest_inventory *inventory) {
+jobject rest_inventory_object(JNIEnv *env, const bigip_rest_inventory *inventory) {
     jni_context c;
     if (!context_init(env, &c)) return NULL;
     jclass type = (*env)->FindClass(env, REST_INVENTORY);
@@ -131,10 +131,76 @@ JNIEXPORT jobject JNICALL Java_io_github_bitwisecook_bigip_driver_Driver_00024Na
                                         &request, CALL(call), &inventory, &error) != BIGIP_SUCCEEDED) {
             throw_error(env, error);
         } else {
-            result = inventory_result(env, inventory);
+            result = rest_inventory_object(env, inventory);
         }
     }
     bigip_rest_inventory_free(inventory);
     arena_free(&memory);
+    return result;
+}
+
+/* The history carries copied metadata and Java rows, so no reference borrows the sample. */
+static jobjectArray rrd_result(JNIEnv *env, const bigip_rrd_sample *sample) {
+    bigip_rrd_info info;
+    if (!bigip_rrd_sample_info(sample, &info)) {
+        jni_throw(env, "java/lang/IllegalStateException", "Invalid native RRD metadata");
+        return NULL;
+    }
+    jni_context c;
+    if (!context_init(env, &c)) return NULL;
+    jclass row_type = (*env)->FindClass(env, "io/github/bitwisecook/bigip/driver/RrdSample$Row");
+    if (row_type == NULL) return NULL;
+    jmethodID ctor = (*env)->GetMethodID(env, row_type, "<init>", "(JZDZD)V");
+    if (ctor == NULL) return NULL;
+
+    jobjectArray tree = objects(&c, 8);
+    put(&c, tree, 0, bytes(&c, info.device.member));
+    put(&c, tree, 1, bytes(&c, info.device.version));
+    put(&c, tree, 2, bytes(&c, info.device.build));
+    put(&c, tree, 3, box(&c, (int64_t)info.read_started_at_ms));
+    put(&c, tree, 4, bytes(&c, info.columns[0]));
+    put(&c, tree, 5, bytes(&c, info.columns[1]));
+    if (info.observed_step_seconds.present)
+        put(&c, tree, 6, box(&c, (int64_t)info.observed_step_seconds.value));
+    if (failed(&c)) return NULL;
+
+    /* The shared sampler limits the result to at most 512 rows. */
+    jobjectArray rows = (*env)->NewObjectArray(env, (jsize)info.count, row_type, NULL);
+    for (size_t i = 0; rows != NULL && i < info.count && !failed(&c); ++i) {
+        bigip_rrd_row row;
+        if (!bigip_rrd_sample_row(sample, i, &row)) {
+            jni_throw(env, "java/lang/IllegalStateException", "Invalid native RRD row");
+            break;
+        }
+        jvalue parts[] = {
+            {.j = (jlong)row.unix_seconds},
+            {.z = row.values[0].present}, {.d = row.values[0].value},
+            {.z = row.values[1].present}, {.d = row.values[1].value},
+        };
+        put(&c, rows, i, (*env)->NewObjectA(env, row_type, ctor, parts));
+    }
+    put(&c, tree, 7, rows);
+    return failed(&c) ? NULL : tree;
+}
+
+JNIEXPORT jobjectArray JNICALL Java_io_github_bitwisecook_bigip_driver_Driver_00024Native_rrdHistory(
+    JNIEnv *env, jclass type, jlong driver, jlong providers, jint dataset, jlong start,
+    jlong end, jlong resolution, jlong call
+) {
+    (void)type;
+    const bigip_rrd_query query = {
+        .dataset = (bigip_rrd_dataset)dataset, .start = (uint64_t)start,
+        .end = (uint64_t)end, .resolution = (uint32_t)resolution,
+    };
+    bigip_rrd_sample *sample = NULL;
+    bigip_error *error = NULL;
+    jobjectArray result = NULL;
+    if (bigip_driver_rrd_history(POINTER(const bigip_driver, driver), POINTER(const bigip_providers, providers),
+                                 &query, CALL(call), &sample, &error) != BIGIP_SUCCEEDED) {
+        throw_error(env, error);
+    } else {
+        result = rrd_result(env, sample);
+    }
+    bigip_rrd_sample_free(sample);
     return result;
 }

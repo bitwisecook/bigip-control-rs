@@ -26,13 +26,14 @@
 //! ```
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::io::Write;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex, PoisonError, RwLock};
 use std::time::Duration;
 
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Permit, Transfer,
+    EncryptedUcsReceipt, Fetched, Permit, Transfer,
     artefact::{self, Artefact, ArtefactRef},
 };
 use bigip_adaptor::port::{Guarantee, Unit};
@@ -704,6 +705,22 @@ impl Device {
         Ok(samples.map_err(|problem| problem.device(&self.authority))?)
     }
 
+    /// Reads a bounded persistence summary through this device's protected
+    /// tmsh source. The response carries no persistence keys.
+    ///
+    /// # Errors
+    /// Invalid scope, unavailable carrier, incomplete reply or changed device.
+    pub fn persistence_count(
+        &self,
+        call: &Call,
+        query: &bigip_adaptor::stats::persistence::PersistenceQuery,
+    ) -> Result<bigip_adaptor::stats::persistence::PersistenceCount, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .persistence_count(call, query)?)
+    }
+
     /// Reads one bounded RRD history window using this device's REST login.
     ///
     /// # Errors
@@ -717,6 +734,33 @@ impl Device {
         Ok(samples
             .rrd_history(call, query)
             .map_err(|problem| problem.device(&self.authority))?)
+    }
+
+    /// Exports original RRD bytes using a qualified snapshot provider for this authority.
+    ///
+    /// # Errors
+    /// The origin belongs to another authority, or the snapshot could not be verified.
+    pub fn rrd_archive_with(
+        &self,
+        call: &Call,
+        expected: &crate::stats::rrd::archive::Origin,
+        request: crate::stats::rrd::archive::Request,
+        provider: &dyn crate::stats::rrd::archive::Provider,
+    ) -> Result<crate::stats::rrd::archive::Archive, Error> {
+        if expected.authority != self.authority() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.device.identity-changed",
+                "the requested RRD archive belongs to another authority",
+            )
+            .delivered(bigip_call::Delivery::NotSent)
+            .device(self.authority())
+            .into());
+        }
+        Ok(
+            crate::stats::rrd::archive::read(call, expected, request, provider)
+                .map_err(|problem| problem.device(self.authority()))?,
+        )
     }
 
     /// Finds the catalogue file areas that this connection can read and write.
@@ -812,6 +856,27 @@ impl Device {
         limit: u64,
     ) -> Result<Fetched, Error> {
         Ok(artefact::fetch(call, &self.files(call)?, reference, limit)?)
+    }
+
+    /// Streams an encrypted UCS from the reviewed REST member into a staged writer.
+    ///
+    /// Callers publish the staged output only after the returned receipt verifies
+    /// size, digest and member identity.
+    ///
+    /// # Errors
+    /// As [`Transfer::download_encrypted_ucs_to`], or if no file session can be opened.
+    pub fn fetch_encrypted_ucs_to(
+        &self,
+        call: &Call,
+        expected: &bigip_call::DeviceIdentity,
+        reference: &ArtefactRef,
+        limit: u64,
+        output: &mut dyn Write,
+    ) -> Result<EncryptedUcsReceipt, Error> {
+        call.check()?;
+        Ok(self
+            .files(call)?
+            .download_encrypted_ucs_to(call, expected, reference, limit, output)?)
     }
 
     /// Fetches a verified snapshot and makes a read-only archive source for it.

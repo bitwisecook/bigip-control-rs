@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: MIT
 
 require_relative "../transport/connection"
+require_relative "tcp"
+require_relative "tls_listener"
 
 module BigIP
   # The drivers over a Connection, for Adaptor.open. Each driver is frozen, and raises InvalidError
@@ -206,6 +208,35 @@ module BigIP
       ConnectionSample.new(raw("connection_sample", { listener_port: listener_port }, providers, timeout))
     end
 
+    # Finds live connections that match every endpoint selector within a row budget.
+    # An out-of-scope reply raises IntegrityError. A limit on the wait is in seconds.
+    def lookup_connections(endpoints, max_rows:, providers: nil, timeout: nil)
+      raise ArgumentError, "max_rows must be a positive integer" unless max_rows.is_a?(Integer) && max_rows.positive?
+      unless endpoints.is_a?(Hash) && !endpoints.empty?
+        raise ArgumentError, "endpoints must map at least one role to an EndpointMatch"
+      end
+
+      selectors = endpoints.to_h do |role, match|
+        unless %i[client listener translated_source origin].include?(role) && match.is_a?(EndpointMatch)
+          raise ArgumentError, "each connection role must map to an EndpointMatch"
+        end
+        [role, match.to_wire]
+      end
+      sample = raw("connection_lookup", { endpoints: selectors, max_rows: max_rows }, providers, timeout)
+      ConnectionLookupSample.new(sample)
+    rescue BindingError => error
+      failure = ErrorRecord.value(error.record, nil)
+      raise failure, cause: error.cause || failure.cause
+    end
+
+    # Reads one bounded RrdQuery and returns a RrdSample. The device account needs
+    # access to the REST shell utility. A member or build change invalidates the sample.
+    def rrd_history(query, providers: nil, timeout: nil)
+      raise TypeError, "query must be a BigIP::RrdQuery" unless query.is_a?(RrdQuery)
+
+      RrdSample.new(raw("rrd_history", query.to_h, providers, timeout), query)
+    end
+
     # Reads the path of each application of the Declarative API into DeclaredApplications.
     def declared_applications(providers: nil, timeout: nil)
       DeclaredApplications.new(raw("declared_applications", {}, providers, timeout))
@@ -267,6 +298,43 @@ module BigIP
                                                                          timeout: timeout))
     end
 
+    # Reads a complete exact TCP tuple bracketed with the reviewed physical member and build.
+    def exact_tcp_connection(expected, query, providers: nil, timeout: nil)
+      read_tcp(expected, query, { kind: "exact" }, providers, timeout)
+    end
+
+    # Also verifies that the local appliance owns the reviewed floating traffic group.
+    def owned_tcp_connection(expected, query, owner, providers: nil, timeout: nil)
+      raise TypeError, "expected a BigIP::TcpOwnerScope" unless owner.is_a?(TcpOwnerScope)
+
+      read_tcp(expected, query, { kind: "owner", owner: owner.to_wire }, providers, timeout)
+    end
+
+    # Also verifies the named virtual and virtual address before and after the read.
+    def listener_tcp_connection(expected, query, listener, providers: nil, timeout: nil)
+      raise TypeError, "expected a BigIP::TcpListenerScope" unless listener.is_a?(TcpListenerScope)
+
+      read_tcp(expected, query, listener.to_wire, providers, timeout)
+    end
+
+    # Verify the reviewed handshake and bracket the exact TCP row with native listener and
+    # identity checks while the same socket stays open. Use a protected carrier.
+    def observe_tls_listener(expected, listener, review:, ca_pem:, route_domain:, providers: nil)
+      raise TypeError, "expected a BigIP::DeviceIdentity" unless expected.is_a?(DeviceIdentity)
+      raise TypeError, "expected a BigIP::TcpListenerScope" unless listener.is_a?(TcpListenerScope)
+      raise TypeError, "expected a BigIP::TLS::ListenerReview" unless review.is_a?(TLS::ListenerReview)
+
+      identity = { member: expected.member, version: expected.version, build: expected.build }
+      binding = { virtualServer: listener.virtual_server, virtualAddress: listener.virtual_address,
+                  owner: listener.owner&.to_wire }
+      input = { review: { handshake: review.to_wire, expected: identity, listener: binding, routeDomain: route_domain },
+                caPem: ca_pem }
+      TLS::ListenerObservation.new(Protocol.invoke("tmsh_tls_listener_receipt", input,
+                                                    driver: self, providers: providers), listener)
+    rescue BindingError => error
+      raise ErrorRecord.build(error.record, nil), cause: error.cause
+    end
+
     # Returns a TmshWriter for this device. The limit is the longest time for one change, in
     # seconds. The resolver of the providers gives the value of each SecretToken. Opens no
     # connection.
@@ -280,6 +348,19 @@ module BigIP
 
     def inspect
       "#<#{self.class} #{connection.inspect}>"
+    end
+
+    private
+
+    def read_tcp(expected, query, scope, providers, timeout)
+      raise TypeError, "expected a BigIP::DeviceIdentity" unless expected.is_a?(DeviceIdentity)
+      raise TypeError, "expected a BigIP::TcpTuple" unless query.is_a?(TcpTuple)
+
+      identity = { member: expected.member, version: expected.version, build: expected.build }
+      input = query.to_wire.merge(expected: identity, scope: scope)
+      TcpSample.new(Protocol.invoke("tmsh_tcp_connection", input, driver: self, providers: providers, timeout: timeout))
+    rescue BindingError => error
+      raise ErrorRecord.build(error.record, nil), cause: error.cause
     end
   end
 

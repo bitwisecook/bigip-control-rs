@@ -17,11 +17,13 @@
 #include <iterator>
 #include <memory>
 #include <optional>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <tuple>
 #include <type_traits>
 #include <vector>
+#include "../../../tests/encrypted_ucs_fixture.h"
 
 using namespace std::chrono_literals;
 
@@ -144,6 +146,24 @@ static void a_load_gives_a_typed_view() {
         device.key("ltm/no-such-kind", "/P/x");
         assert(false);
     } catch (const bigip::error &) {
+    }
+}
+
+static void as3_drafting_and_comparison_are_separate() {
+    const auto lab = fixture();
+    const auto adaptor = open_fixture(lab);
+    const auto device = device_of(adaptor);
+    const auto document = R"({"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant",
+        "Web":{"class":"Application","template":"generic"}}})";
+    auto draft = device.as3_workload(document, "Shop", "payments", "shop");
+    assert(draft.request_id() == "shop" && !draft.run() && !draft.preview().ready());
+    expect<bigip::invalid_error>([&] { (void)device.as3_workload(document, "Other", "payments"); }, "bigip.preview.path");
+    expect<bigip::invalid_error>([&] { (void)device.as3_workload("{", "Shop", "payments"); }, "bigip.c.argument");
+    try {
+        draft.compare();
+        assert(false);
+    } catch (const bigip::error &) {
+        assert(lab.writes() == 0 && !draft.run());
     }
 }
 
@@ -620,6 +640,72 @@ static void statistics_use_the_retained_view_and_the_configured_tmctl_driver() {
     assert(json.find(R"("text":"bad")") != std::string::npos && shell_calls == 1);
 }
 
+static void persistence_counts_match_the_typed_scope_and_verified_device() {
+    using bigip::transport::Connection;
+    using namespace bigip::adaptor;
+    int reads = 0;
+    bool incomplete = false;
+    bool changing = false;
+    std::string selection;
+    const auto rest = Connection::exchange([&](const bigip::RestMessage &request) -> bigip::RestAnswer {
+        assert(request.method == "POST" && request.target == "/mgmt/tm/util/bash");
+        const auto body = [&]() -> std::string {
+            if (request.body.find("show sys version") != std::string_view::npos)
+                return R"(Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n)";
+            if (request.body.find("list /cm device recursive self-device base-mac") != std::string_view::npos) {
+                const auto ending = changing && reads == 5 ? "02" : "01";
+                return std::string{R"(cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:)"}
+                    + ending + R"(\n}\n)";
+            }
+            assert(request.body.find("show ltm persistence persist-records " + selection) != std::string_view::npos);
+            ++reads;
+            if (incomplete) return R"(Sys::Persistent Connections\nTotal records returned: 1\n)";
+            return reads == 2
+                ? R"(Sys::Persistent Connections\nopaque fixture row\nTotal records returned: 1\n)"
+                : R"(Sys::Persistent Connections\nTotal records returned: 0\n)";
+        }();
+        return {200, {{"Content-Type", "application/json"}},
+            R"({"kind":"tm:util:bash:runstate","commandResult":")" + body + R"(\n__bigip_shell_status=0\n"})"};
+    }, true);
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::tmsh(Connection::shell_over_rest(rest)));
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto device = device_of(adaptor);
+    const auto ipv4 = bigip::parse_address("192.0.2.10%0");
+    const auto ipv6 = bigip::parse_address("2001:db8::1%12");
+    const auto start = std::chrono::system_clock::now();
+    selection = "client-addr 192.0.2.10%0";
+    const auto first = device.persistence_count(PersistenceClient{ipv4});
+    assert(first.records == 0 && std::get<PersistenceClient>(first.query).address == ipv4);
+    assert(first.device.member == "baseMac:02:00:00:00:00:01" && first.device.version == "21.1.0.4"
+           && first.device.build == "0.0.3");
+    assert(first.read_started_at >= start && first.read_started_at <= std::chrono::system_clock::now());
+
+    selection = "node-addr 2001:db8::1%12";
+    const auto second = device.persistence_count(PersistenceNode{ipv6});
+    assert(second.records == 1 && std::get<PersistenceNode>(second.query).address == ipv6);
+    selection = "pool /Tenant/App/web node-addr 2001:db8::1%12 node-port 8443";
+    const auto third = device.persistence_count(PersistencePoolMember{"/Tenant/App/web", ipv6, 8443});
+    const auto &member = std::get<PersistencePoolMember>(third.query);
+    assert(third.records == 0 && member.address == ipv6 && member.pool == "/Tenant/App/web" && member.port == 8443);
+
+    selection = "client-addr 192.0.2.10%0";
+    incomplete = true;
+    expect<bigip::integrity_error>(
+        [&] { device.persistence_count(PersistenceClient{ipv4}); }, "bigip.persistence.reply");
+    incomplete = false;
+    changing = true;
+    expect<bigip::integrity_error>(
+        [&] { device.persistence_count(PersistenceClient{ipv4}); }, "bigip.device.identity-changed");
+    expect<bigip::invalid_error>(
+        [&] { device.persistence_count(PersistencePoolMember{"/Tenant/App/web", ipv6, 0}); }, "bigip.c.argument");
+    const auto call = bigip::Call();
+    call.cancel();
+    expect<bigip::cancelled_error>(
+        [&] { device.persistence_count(PersistenceClient{ipv4}, call); }, "bigip.wait.cancelled");
+    assert(reads == 5);
+}
+
 static std::vector<bigip::Claim> adopt(const bigip::Device &device, const bigip::Key &pool, std::string_view owner,
                                        const bigip::View *expected = nullptr) {
     bigip::Adoption adoption;
@@ -865,6 +951,29 @@ static void an_estate_stage_prepares_stops_and_commits() {
     assert(estate.recover() == "[]");
 }
 
+static void log_profile_classification_carries_marker_evidence() {
+    const auto connection = bigip::transport::Connection::exchange([](const bigip::RestMessage &request) -> bigip::RestAnswer {
+        assert(request.method == "GET" && request.target.find("/mgmt/tm/security/log/profile") == 0);
+        return {200, {}, R"({"items":[
+            {"name":"system","partition":"Common","fullPath":"/Common/system","builtIn":"enabled","generation":12},
+            {"name":"unread","partition":"Common","fullPath":"/Common/unread"}
+        ]})"};
+    });
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(connection));
+    const auto device = device_of(bigip::Adaptor::open(drivers));
+    bigip::LoadOptions options;
+    options.kinds = {"security/log/profile"};
+    options.whole = true;
+    const auto view = device.load(options);
+    const auto system = view.at(device.key("security/log/profile", "/Common/system")).classification();
+    assert(system.kind == bigip::ClassificationKind::system && system.field == "built-in");
+    assert(system.source == "rest" && system.revision == 12);
+    const auto unread = view.at(device.key("security/log/profile", "/Common/unread")).classification();
+    assert(unread.kind == bigip::ClassificationKind::unknown && unread.field.empty());
+    assert(unread.source.empty() && !unread.revision);
+}
+
 static void certificate_expiry_owns_typed_evidence() {
     unsigned reads = 0;
     const auto inventory = [&] {
@@ -912,11 +1021,49 @@ static void certificate_expiry_owns_typed_evidence() {
     assert(unread.state == bigip::tls::ExpiryState::unread && unread.unread_reason);
 }
 
+static void encrypted_ucs_streams_into_cpp_staging() {
+    UcsStreamFixture fixture{};
+    const auto connection = bigip::transport::Connection::exchange([&](const bigip::RestMessage &request) {
+        assert(request.method == "GET");
+        const auto header = std::find_if(request.headers.begin(), request.headers.end(),
+            [](const auto &field) { return field.first == "content-range"; });
+        const auto range = header == request.headers.end() ? std::string{} : std::string(header->second);
+        const std::string path(request.target);
+        UcsStreamReply reply{};
+        ucs_fixture_read(&fixture, path.c_str(), range.empty() ? nullptr : range.c_str(), &reply);
+        bigip::RestAnswer answer{200, {}, std::string(reply.body, reply.size)};
+        if (reply.range) answer.headers.emplace_back("Content-Range", reply.range);
+        return answer;
+    }, true).with_account("ucs-reader");
+    bigip::Drivers drivers;
+    drivers.add("east-a", bigip::Driver::rest(connection));
+    const auto adaptor = bigip::Adaptor::open(drivers);
+    const auto device = device_of(adaptor);
+    const bigip::adaptor::EncryptedUcsRequest request{
+        {UCS_TEST_MEMBER, UCS_TEST_VERSION, UCS_TEST_BUILD}, "reviewed.ucs", UCS_TEST_SHA256, UCS_TEST_SIZE,
+    };
+
+    std::ostringstream staged;
+    const bigip::adaptor::EncryptedUcsReceipt receipt = device.download_encrypted_ucs(request, UCS_TEST_SIZE, staged);
+    assert(fixture.downloads == 2 && staged.str() == UCS_TEST_BODY);
+    assert(receipt.size == UCS_TEST_SIZE && receipt.sha256 == UCS_TEST_SHA256);
+    assert(receipt.device.member == UCS_TEST_MEMBER && receipt.device.build == UCS_TEST_BUILD);
+
+    fixture.downloads = 0;
+    std::ostream refuse(nullptr);
+    expect<bigip::unavailable_error>([&] { (void)device.download_encrypted_ucs(request, UCS_TEST_SIZE, refuse); },
+                                     "bigip.file.sink");
+    assert(fixture.downloads == 1);
+}
+
 int main() {
+    encrypted_ucs_streams_into_cpp_staging();
     workload_constructors_return_unadmitted_drafts();
+    as3_drafting_and_comparison_are_separate();
     onboarding_refuses_invalid_or_unavailable_inputs_without_writes();
     onboarding_results_own_their_values();
     certificate_expiry_owns_typed_evidence();
+    log_profile_classification_carries_marker_evidence();
     an_estate_stage_prepares_stops_and_commits();
     a_composition_owns_its_drivers();
     a_load_gives_a_typed_view();
@@ -933,6 +1080,7 @@ int main() {
     an_owner_that_traffic_uses_changes_by_copy_or_in_place();
     an_ordered_list_reads_and_writes_through_its_first_driver();
     statistics_use_the_retained_view_and_the_configured_tmctl_driver();
+    persistence_counts_match_the_typed_scope_and_verified_device();
     an_adoption_is_a_claim_that_blocks_another_owner();
     an_exchange_can_load_from_the_device_that_calls_it();
     std::cout << "adaptor: ok\n";

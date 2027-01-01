@@ -100,7 +100,7 @@ impl TrafficControl for PyControl {
     fn share(&self, scope: &str, authority: &str, found: &[&Observation]) -> Option<u16> {
         let found: Vec<_> = found
             .iter()
-            .map(|&one| PyObservation(one.clone()))
+            .map(|&one| PyObservation::from(one.clone()))
             .collect();
         Python::attach(|py| {
             let control = self.object.bind(py);

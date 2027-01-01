@@ -3,6 +3,7 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.io.OutputStream;
 import java.lang.ref.Cleaner;
 import java.lang.ref.Reference;
 import java.time.Duration;
@@ -167,6 +168,40 @@ public final class AsyncDevice {
     }
 
     /**
+     * Streams an existing encrypted UCS into caller-owned private staging on the verified REST member.
+     * The SDK flushes the output before returning a receipt. Close it successfully before publishing.
+     * Discard staged bytes after a failure, once the completion stage has settled.
+     * @param request the reviewed archive and expected appliance
+     * @param maxBytes the maximum bytes permitted for the transfer
+     * @param staging the output, kept exclusively for this transfer until completion
+     * @param timeout overall native deadline, or zero to use the configured transport limits
+     * @return the staged transfer and its cancellation control
+     */
+    public UcsDownload downloadEncryptedUcs(EncryptedUcsRequest request, long maxBytes,
+                                           OutputStream staging, Duration timeout) {
+        Objects.requireNonNull(staging, "staging");
+        if (maxBytes < 0) throw new IllegalArgumentException("The UCS byte limit cannot be negative");
+        byte[][] texts = {
+            NativeText.encode(request.member(), "member"),
+            NativeText.encode(request.software().version(), "version"),
+            NativeText.encode(request.software().build(), "build"),
+            NativeText.encode(request.name(), "UCS name"),
+            NativeText.encode(request.sha256(), "UCS digest"),
+        };
+        return NativeCall.startUcs(executor, timeout, call -> {
+            try {
+                var receipt = handle.use(pointer -> Native.deviceDownloadEncryptedUcs(
+                    pointer, texts, request.size(), maxBytes, staging, call));
+                return new EncryptedUcsReceipt(FromNative.text(receipt[0]),
+                    new DeviceIdentity(FromNative.text(receipt[1]), FromNative.text(receipt[2])),
+                    (long) receipt[3], FromNative.text(receipt[4]));
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        });
+    }
+
+    /**
      * Reads what the account of the first connection can see.
      *
      * @return the access, or empty for a device without an account, such as an archive
@@ -178,6 +213,31 @@ public final class AsyncDevice {
             return new AccountAccess((String) access.get("account"), (String) access.get("shell"), roles,
                 (Boolean) access.get("sees_all_partitions"));
         }));
+    }
+
+    /**
+     * Copies one original RRD image using the qualified provider on a native-call worker.
+     * Cancelling the future stops further copy admission. Provider I/O must have finite deadlines.
+     *
+     * @param expected required physical source including boot identity
+     * @param request fixed dataset and byte limit
+     * @param provider a stable snapshot provider tied to the same authenticated appliance
+     * @return a future for the verified archive and receipt
+     */
+    public BigipFuture<RrdArchive> rrdArchive(RrdArchive.Origin expected, RrdArchive.Request request,
+                                            RrdArchive.Provider provider) {
+        var bridge = new RrdArchive.Bridge(provider, request);
+        var origin = expected.encode();
+        return NativeCall.start(executor, call -> {
+            try {
+                return new RrdArchive(handle.use(pointer -> Native.deviceRrdArchive(pointer, origin,
+                    RrdArchive.datasetCode(request.dataset()), request.maxBytes(), bridge, call)));
+            } catch (RuntimeException refused) {
+                throw bridge.withCause(refused);
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        });
     }
 
     /**
@@ -201,6 +261,17 @@ public final class AsyncDevice {
                 Reference.reachabilityFence(this);
             }
         });
+    }
+
+    /**
+     * Starts a scoped count through the protected tmsh driver.
+     * @param query exact selector for the count
+     * @return a cancellable future containing the count from the verified device
+     */
+    public BigipFuture<PersistenceCount> persistenceCount(PersistenceQuery query) {
+        var scope = NativeText.encode(PersistenceCount.wire(Objects.requireNonNull(query, "query")), "persistence query");
+        return reportText((pointer, call) -> Native.devicePersistenceCount(pointer, scope, call),
+            json -> PersistenceCount.fromNative(json, query));
     }
 
     /**

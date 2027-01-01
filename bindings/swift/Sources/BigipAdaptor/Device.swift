@@ -266,7 +266,7 @@ public final class Device: Sendable {
 }
 
 /// The value of a JSON document that a call gives.
-private func document<Value: Decodable>(
+func document<Value: Decodable>(
     _ body: (UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>, UnsafeMutablePointer<OpaquePointer?>) -> bigip_result
 ) throws -> Value {
     var json: UnsafeMutablePointer<CChar>?
@@ -286,6 +286,12 @@ public struct DeviceIdentity: Sendable, Hashable, Decodable {
     public let version: String
     /// The build, such as `0.0.3`.
     public let build: String
+
+    /// Identifies the expected software version and build of the device.
+    public init(version: String, build: String) {
+        self.version = version
+        self.build = build
+    }
 }
 
 /// What the account of a connection can see.

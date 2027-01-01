@@ -12,15 +12,39 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 
+[features]
+http-probe = [
+    "dep:bytes", "dep:h3", "dep:h3-quinn", "dep:http", "dep:http-body-util",
+    "dep:hyper", "dep:hyper-util", "dep:quinn", "dep:tokio", "dep:tokio-rustls",
+    "dep:webpki-roots",
+]
+
 [dependencies]
 bigip-call.workspace = true
 bigip-transport.workspace = true
 thiserror.workspace = true
-rustls = { version = "0.23", default-features = false, features = ["std"] }
+rustls = { version = "0.23", default-features = false, features = ["aws_lc_rs", "std", "tls12"] }
+sha2.workspace = true
 ureq = "3"
+
+bytes = { version = "1", optional = true }
+h3 = { version = "0.0.8", optional = true }
+h3-quinn = { version = "0.0.10", optional = true }
+http = { workspace = true, optional = true }
+http-body-util = { version = "0.1", optional = true }
+hyper = { version = "1", features = ["client", "http1", "http2"], optional = true }
+hyper-util = { version = "0.1", features = ["tokio"], optional = true }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-aws-lc-rs"], optional = true }
+tokio = { version = "1", features = ["net", "rt", "macros", "time"], optional = true }
+tokio-rustls = { version = "0.26", default-features = false, features = ["aws_lc_rs", "tls12"], optional = true }
+webpki-roots = { version = "1", optional = true }
 
 [dev-dependencies]
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
+
+# Loopback servers exercise actual TCP and QUIC connections.
+hyper = { version = "1", features = ["server", "http2"] }
+tokio = { version = "1", features = ["io-util", "macros", "net", "rt", "sync", "time"] }
 
 [lints]
 workspace = true

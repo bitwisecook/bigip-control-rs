@@ -1,0 +1,37 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+module BigIP
+  module HTTPProbe
+    type protocol = :http10 | :http11 | :http2 | :http3
+    type method = :head | :get
+    type trust = :plain | :tls
+
+    class Evidence < Struct[untyped]
+      attr_reader vantage: String
+      attr_reader scope_revision: String
+      attr_reader endpoint: String
+      attr_reader authority: String
+      attr_reader resource: String
+      attr_reader http_host: String?
+      attr_reader peer: String
+      attr_reader local: String?
+      attr_reader verified_name: String?
+      attr_reader leaf_sha256: String?
+      attr_reader roots_sha256: String?
+      attr_reader started_at: Time
+      attr_reader headers_elapsed: Rational
+      attr_reader requested_protocol: protocol
+      attr_reader observed_protocol: protocol
+      attr_reader method: method
+      attr_reader trust: trust
+      attr_reader status: Integer
+      attr_reader headers: Array[[String, String]]
+    end
+
+    def self.observe: (String, authority: String, vantage: String, scope_revision: String,
+                       ?resource: String, ?http_host: String?, ?protocol: protocol,
+                       ?method: method, ?trust: trust, ?ca_pem: String?, ?leaf_sha256: String?,
+                       ?timeout: Numeric) -> Evidence
+  end
+end

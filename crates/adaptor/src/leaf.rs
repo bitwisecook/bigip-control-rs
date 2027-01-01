@@ -190,6 +190,14 @@ impl Source for NamedSource {
         self.source.traffic_group(call, group)
     }
 
+    fn persistence_count(
+        &self,
+        call: &Call,
+        query: &crate::stats::persistence::PersistenceQuery,
+    ) -> Result<Option<crate::stats::persistence::PersistenceCount>, Problem> {
+        self.source.persistence_count(call, query)
+    }
+
     fn config_sync_writer(&self) -> Option<&dyn crate::baseline::ha::GroupWriter> {
         self.source.config_sync_writer()
     }

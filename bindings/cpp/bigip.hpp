@@ -9,10 +9,13 @@
 #include "bigip/model.hpp"
 #include "bigip/secret.hpp"
 #include "bigip/transport.hpp"
+#include "bigip/http_probe.hpp"
 #include "bigip/control.hpp"
+#include "bigip/logs.hpp"
 #include "bigip/tls.hpp"
 #include "bigip/driver.hpp"
 #include "bigip/profile.hpp"
+#include "bigip/stats.hpp"
 #include "bigip/application.hpp"
 #include "bigip/estate.hpp"
 

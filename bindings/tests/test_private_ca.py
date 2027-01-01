@@ -42,7 +42,7 @@ def authority(folder, name):
 
 
 @contextmanager
-def serve(folder, issuer, handler):
+def serve(folder, issuer, handler, *, sni_callback=None):
     """A server with a certificate of the issuer, for the name localhost only."""
     key, request, names, certificate = (folder / name for name in ("site.key", "site.csr", "site.ext", "site.pem"))
     names.write_text("subjectAltName=DNS:localhost\n")
@@ -52,6 +52,8 @@ def serve(folder, issuer, handler):
             "-extfile", names, "-out", certificate)
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     context.load_cert_chain(certificate, key)
+    if sni_callback is not None:
+        context.set_servername_callback(sni_callback)
     with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server:
         server.socket = context.wrap_socket(server.socket, server_side=True)
         thread = Thread(target=server.serve_forever)

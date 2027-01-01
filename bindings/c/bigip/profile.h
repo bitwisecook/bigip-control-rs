@@ -4,7 +4,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_PROFILE_H
 #define TCL_LSP_BIGIP_BINDING_PROFILE_H
 
-#include "call.h"
+#include "control.h"
 #include "transport.h"
 
 #include <stdbool.h>
@@ -147,6 +147,65 @@ bool bigip_connection_sample_info(const bigip_connection_sample *sample, bigip_c
 bool bigip_connection_sample_row(
     const bigip_connection_sample *sample, size_t index, bigip_connection_row *output);
 
+/** The endpoint of a connection whose address or port is selected. */
+typedef uint32_t bigip_connection_end;
+enum {
+    BIGIP_CONNECTION_CLIENT = 0,
+    BIGIP_CONNECTION_LISTENER = 1,
+    BIGIP_CONNECTION_TRANSLATED_SOURCE = 2,
+    BIGIP_CONNECTION_ORIGIN = 3
+};
+
+/** Match one role. Family 0 selects only a port and cannot carry a route domain. */
+typedef struct {
+    bigip_connection_end end; /**< The role on the client or origin leg. */
+    bigip_connection_endpoint endpoint; /**< Address, positive port, or both. */
+} bigip_connection_filter;
+
+/** A conjunction of one to four filters, with each role selected at most once. */
+typedef struct {
+    const bigip_connection_filter *filters; /**< Readable filters for this call. */
+    size_t filter_count; /**< Number of filters, from 1 through 4. */
+    size_t max_rows; /**< Positive row budget. An over-budget reply returns an error. */
+} bigip_connection_lookup;
+
+/** An owned, scoped observation from one physical appliance. */
+typedef struct bigip_connection_lookup_sample bigip_connection_lookup_sample;
+
+/** The sample's scope, device and host read-start time. Text is borrowed from the sample. */
+typedef struct {
+    bigip_read_device device; /**< Device whose identity was checked around the read. */
+    size_t filter_count; /**< Number of endpoint selectors. */
+    size_t max_rows; /**< Requested row budget. */
+    size_t count; /**< Number of connection rows. */
+    uint64_t read_started_seconds; /**< Whole seconds since the Unix epoch, when present. */
+    uint32_t read_started_nanoseconds; /**< Fractional nanoseconds, when present. */
+    bool has_read_started_at; /**< False if the caller's clock precedes the Unix epoch. */
+    bigip_bytes warning; /**< Borrowed warning text, valid when has_warning is true. */
+    bool has_warning; /**< False when the device did not report a warning. */
+} bigip_connection_lookup_info;
+
+/**
+ * Reads one filtered REST connection table. Every returned row must match each
+ * selector. The request and its filters are borrowed only during this call.
+ * The providers and call can be NULL. Free the result with
+ * bigip_connection_lookup_sample_free().
+ */
+bigip_result bigip_driver_lookup_connections(
+    const bigip_driver *driver, const bigip_providers *providers,
+    const bigip_connection_lookup *request, const bigip_call *call,
+    bigip_connection_lookup_sample **sample, bigip_error **error);
+/** Frees the sample and borrowed text. NULL is safe. */
+void bigip_connection_lookup_sample_free(const bigip_connection_lookup_sample *sample);
+/** Reads metadata. Returns false if the sample or output is NULL. */
+bool bigip_connection_lookup_sample_info(
+    const bigip_connection_lookup_sample *sample, bigip_connection_lookup_info *output);
+/** Copies a selector from the sample. Returns false for an invalid index or output. */
+bool bigip_connection_lookup_sample_filter(
+    const bigip_connection_lookup_sample *sample, size_t index, bigip_connection_filter *output);
+/** Copies one connection. The row's slot text belongs to the sample. */
+bool bigip_connection_lookup_sample_row(
+    const bigip_connection_lookup_sample *sample, size_t index, bigip_connection_row *output);
 /** One fixed BIG-IP round-robin database (RRD) dataset. */
 typedef uint32_t bigip_rrd_dataset;
 enum {
@@ -204,6 +263,71 @@ void bigip_rrd_sample_free(const bigip_rrd_sample *sample);
 bool bigip_rrd_sample_info(const bigip_rrd_sample *sample, bigip_rrd_info *output);
 /** Copies an indexed row. Returns false if the sample or row is missing. */
 bool bigip_rrd_sample_row(const bigip_rrd_sample *sample, size_t index, bigip_rrd_row *output);
+
+/** Physical identity of a raw RRD source, including its boot. */
+typedef struct {
+    bigip_bytes authority;
+    bigip_read_device device;
+    bigip_bytes boot_id;
+} bigip_rrd_origin;
+
+/** How the host obtained a consistent image of this RRD file. */
+typedef uint32_t bigip_rrd_consistency;
+enum {
+    BIGIP_RRD_UNVERIFIED = 0,
+    BIGIP_RRD_IMMUTABLE_SNAPSHOT = 1,
+    BIGIP_RRD_COORDINATED_READ = 2,
+};
+
+/** Evidence for the original database image. sha256 is 64 hexadecimal digits. */
+typedef struct {
+    bigip_rrd_origin origin;
+    bigip_rrd_dataset dataset;
+    bigip_rrd_consistency consistency;
+    size_t length;
+    bigip_bytes sha256;
+} bigip_rrd_receipt;
+
+typedef struct bigip_rrd_origin_answer bigip_rrd_origin_answer;
+typedef struct bigip_rrd_transfer bigip_rrd_transfer;
+typedef struct bigip_rrd_archive bigip_rrd_archive;
+
+/** Transient callbacks borrowed by one synchronous archive read on the calling thread. */
+typedef struct {
+    void *context; /**< Remains valid until bigip_device_rrd_archive() returns. */
+    bool (*origin)(void *context, bigip_rrd_origin_answer *answer);
+    bool (*copy)(void *context, const bigip_rrd_origin *expected, bigip_rrd_dataset dataset,
+                 size_t max_bytes, bigip_rrd_transfer *transfer);
+} bigip_rrd_provider;
+
+/** True while the callback's call can admit origin checks. */
+bool bigip_rrd_origin_active(const bigip_rrd_origin_answer *answer);
+/** Copies origin once while the origin callback is running. */
+bool bigip_rrd_origin_set(bigip_rrd_origin_answer *answer, const bigip_rrd_origin *origin);
+/** True while the copy callback is allowed to write. */
+bool bigip_rrd_transfer_active(const bigip_rrd_transfer *transfer);
+/** Copies a bounded chunk while the copy callback is running. Return false on refusal. */
+bool bigip_rrd_transfer_write(bigip_rrd_transfer *transfer, bigip_bytes bytes);
+/** Copies the receipt once, after the last chunk and while the copy callback is running. */
+bool bigip_rrd_transfer_finish(bigip_rrd_transfer *transfer, const bigip_rrd_receipt *receipt);
+
+/**
+ * Reads one original RRD image through a qualified provider. Callbacks run
+ * synchronously on the calling thread. They must use the same authenticated
+ * appliance connection, enforce the source and byte limit, and use a
+ * verified stable snapshot. Use the activity checks during a long callback.
+ * Use callback arguments only on that thread and only until the callback
+ * returns. Free the result with bigip_rrd_archive_free().
+ */
+bigip_result bigip_device_rrd_archive(const bigip_device *device, const bigip_rrd_origin *expected,
+    bigip_rrd_dataset dataset, size_t max_bytes, const bigip_rrd_provider *provider,
+    const bigip_call *call, bigip_rrd_archive **archive, bigip_error **error);
+/** Copies the receipt view. Its text borrows the archive. */
+bool bigip_rrd_archive_receipt(const bigip_rrd_archive *archive, bigip_rrd_receipt *receipt);
+/** Borrows the raw file bytes. They remain valid until the archive is freed. */
+bigip_bytes bigip_rrd_archive_bytes(const bigip_rrd_archive *archive);
+/** Frees the archive and all views into it. NULL is safe. */
+void bigip_rrd_archive_free(const bigip_rrd_archive *archive);
 
 #ifdef __cplusplus
 }

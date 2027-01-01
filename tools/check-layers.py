@@ -49,6 +49,7 @@ RANKS: dict[str, int] = {
     # Services that more than one layer uses.
     "bigip-secrets": 2,
     "bigip-profiler": 2,
+    "bigip-log-evidence": 2,
     # Transports and drivers.
     "bigip-transport": 2,
     "bigip-transport-fixture": 3,

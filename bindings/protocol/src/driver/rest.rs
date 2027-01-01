@@ -12,6 +12,8 @@ use bigip_control::driver::rest::routes::{EndpointPath, bind_catalogued};
 
 use crate::{Failure, refused_input};
 
+pub mod inventory_wire;
+
 #[cfg(not(target_family = "wasm"))]
 mod native;
 #[cfg(not(target_family = "wasm"))]
@@ -22,7 +24,7 @@ pub(crate) use native::{inspect, inventory};
 #[cfg(not(target_family = "wasm"))]
 mod sampling;
 #[cfg(not(target_family = "wasm"))]
-pub(crate) use sampling::{connection_lookup, connections, timing};
+pub(crate) use sampling::{connection_lookup, connections, rrd_history, timing};
 #[cfg(not(target_family = "wasm"))]
 pub use sampling::{
     lookup_connections, sample_connections, sample_rrd_history, sample_rule_timing,

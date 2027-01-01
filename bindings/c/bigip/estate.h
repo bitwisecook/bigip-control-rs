@@ -4,6 +4,7 @@
 #ifndef TCL_LSP_BIGIP_BINDING_ESTATE_H
 #define TCL_LSP_BIGIP_BINDING_ESTATE_H
 
+#include "association.h"
 #include "call.h"
 #include "model.h"
 #include "secret.h"

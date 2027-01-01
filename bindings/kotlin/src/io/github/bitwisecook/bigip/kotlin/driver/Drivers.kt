@@ -5,19 +5,29 @@ package io.github.bitwisecook.bigip.kotlin.driver
 
 import io.github.bitwisecook.bigip.adaptor.RestInventory
 import io.github.bitwisecook.bigip.driver.InventoryRequest as JavaInventoryRequest
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySnapshot
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySet
+import io.github.bitwisecook.bigip.kotlin.adaptor.awaitOwned
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.driver.ArchiveDriver as JavaArchiveDriver
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
 import io.github.bitwisecook.bigip.driver.Driver as JavaDriver
 import io.github.bitwisecook.bigip.driver.RestDriver as JavaRestDriver
+import io.github.bitwisecook.bigip.driver.RestMethod
 import io.github.bitwisecook.bigip.driver.TmctlDriver as JavaTmctlDriver
 import io.github.bitwisecook.bigip.driver.TmshDriver as JavaTmshDriver
 import io.github.bitwisecook.bigip.driver.TmuiDriver as JavaTmuiDriver
+import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookup
+import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookupSample
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.secret.SecretToken
+import io.github.bitwisecook.bigip.transport.RestResponse
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.runInterruptible
 import kotlin.time.Duration
 import kotlin.time.toJavaDuration
-import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.future.await
 
 /**
@@ -98,9 +108,55 @@ class RestDriver(override val connection: Connection, val tmui: TmuiDriver? = nu
         tmui?.let { rest.withTmui(it.java) } ?: rest
     }
 
+    /**
+     * Reads one bounded connection table. Every row must match each selector.
+     * Coroutine cancellation ends the native wait. A reply that cannot prove
+     * the scope throws [io.github.bitwisecook.bigip.errors.IntegrityException].
+     */
+    suspend fun lookupConnections(
+        query: ConnectionLookup, providers: Providers = Providers.inMemory(),
+    ): ConnectionLookupSample = coroutineScope {
+        val nativeQuery = query.java()
+        val credentials = providers.java(this)
+        runInterruptible(Dispatchers.IO) {
+            ConnectionLookupSample(java.lookupConnections(nativeQuery, credentials))
+        }
+    }
+
+    /**
+     * Inspects a read-only REST catalogue route. Returns the response even for HTTP error
+     * statuses. Supply path parameters in template order and leave path and query values
+     * unencoded. Cancellation ends the native wait.
+     */
+    suspend fun inspect(
+        method: RestMethod,
+        route: String,
+        parameters: List<String> = emptyList(),
+        query: Map<String, String> = emptyMap(),
+        providers: Providers = Providers.inMemory(),
+    ): RestResponse = coroutineScope {
+        java.inspectAsync(method, route, parameters, query, providers.java(this)).await()
+    }
+
     /** Reads selected running fields for discovery. Cancellation ends the native wait. */
     suspend fun inventory(request: InventoryRequest, providers: Providers = Providers.inMemory()): RestInventory =
         coroutineScope { java.inventory(request.java(), providers.java(this)).await() }
+
+    /** Reads one verified RRD window over a trusted connection with REST shell access. */
+    suspend fun rrdHistory(query: RrdQuery, providers: Providers = Providers.inMemory()): RrdSample =
+        coroutineScope { RrdSample(java.rrdHistory(query.java(), providers.java(this)).await(), query) }
+    /** Captures related projections in one owned snapshot. Cancellation ends the native wait. */
+    suspend fun inventorySnapshot(
+        projections: List<InventoryRequest>, providers: Providers = Providers.inMemory(),
+    ): InventorySnapshot = coroutineScope {
+        InventorySnapshot(java.inventorySnapshot(projections.map { it.java() }, providers.java(this)).awaitOwned())
+    }
+
+    /** Captures a fixed plan. Later refreshes retain the same connection and credential callbacks. */
+    suspend fun inventorySet(
+        projections: List<InventoryRequest>, providers: Providers = Providers.inMemory(),
+    ): InventorySet =
+        InventorySet(java.inventorySet(projections.map { it.java() }, providers.javaForConnection()).awaitOwned())
 }
 
 /**
@@ -118,6 +174,40 @@ class TmshDriver(
         val withAsm = asm?.let { withTmui.withAsm(it.java) } ?: withTmui
         shell?.let { withAsm.withShell(it.java) } ?: withAsm
     }
+
+    /**
+     * Reads one exact TCP tuple with the selected physical member, owner or listener checks.
+     * Coroutine cancellation cancels the native call. The read uses credentials without opening a journal.
+     */
+    suspend fun tcpConnection(
+        query: TcpEvidence.Tuple,
+        expected: TcpEvidence.Identity,
+        timeout: Duration,
+        scope: TcpEvidence.Scope = TcpEvidence.Scope.Exact,
+        providers: Providers = Providers.inMemory(),
+    ): TcpEvidence.Sample = coroutineScope {
+        ensureActive()
+        val answer = java.tcpConnection(query.java(), expected.java(), TcpEvidence.java(scope),
+            providers.java(this), timeout.toJavaDuration()).await()
+        TcpEvidence.sample(answer)
+    }
+
+    /**
+     * Verifies TLS and reads the unique protected TCP row while the socket remains open.
+     * Coroutine cancellation cancels the native call. The handshake and management reads share a timeout.
+     */
+    suspend fun observeTlsListener(
+        probe: TcpEvidence.TlsProbe,
+        expected: TcpEvidence.Identity,
+        scope: TcpEvidence.Scope,
+        providers: Providers = Providers.inMemory(),
+    ): TcpEvidence.TlsListenerObservation = coroutineScope {
+        ensureActive()
+        val observed = java.observeTlsListener(probe.java(), expected.java(), TcpEvidence.java(scope),
+            providers.java(this)).await()
+        TcpEvidence.tlsListener(observed)
+    }
+
 }
 
 /** The tmctl statistics driver over a shell connection. Pair it with a REST or tmsh driver. */

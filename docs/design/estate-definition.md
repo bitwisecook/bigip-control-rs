@@ -274,6 +274,8 @@ same = Estate.loads(text, functions=[management, ring, headroom, shop])
 
 ## Kinds of the customer
 
+[External workload backends](external-backends.md) use estate provider and network scope to resolve pool member sources.
+
 `Item::Use` expands a statement of the customer into built-in items, and it stays. A kind or a relationship of the customer that must stay in the snapshot also has its own registration. One box that serves L4, TLS, WAF and DNS has one device identity with four assignments. A placement resolves the serving group, the authority and its sync domain, the writer and the principal, the traffic role, the address space and the scope of ownership separately. Return paths, the use of `/Common`, reachability of tenants and naming conventions are configured policy. Structural integrity, authority and the prerequisites of evidence stay in the core.
 
 | Extension | Example | Semantics |

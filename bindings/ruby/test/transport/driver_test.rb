@@ -16,14 +16,16 @@ PROJECTED = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterva
 
 # A device in memory that has one monitor.
 class Device
-  attr_accessor :before_answer, :status, :headers, :shown
+  attr_accessor :before_answer, :status, :headers, :shown, :member, :generation
   attr_reader :changes, :requests
 
   def initialize
+    @member = "lab"
     @headers = HEADERS
     @shown = "$M$ab$sealed"
     @changes = []
     @requests = []
+    @generation = 9_007_199_254_740_993
   end
 
   def call(request)
@@ -33,10 +35,24 @@ class Device
     before_answer&.call(request)
     case request.target
     when "/mgmt/tm/sys/version" then answer(200, VERSION)
-    when "/mgmt/tm/cm/device" then answer(200, JSON.generate(items: [{ selfDevice: true, machineId: "lab" }]))
+    when "/mgmt/tm/cm/device" then answer(200, JSON.generate(items: [{ selfDevice: true, machineId: member }]))
+    when "/mgmt/tm/util/bash"
+      command = "rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110"
+      unless request.method == "POST" && request.body.include?(command) && request.body.include?("unset RRDCACHED_ADDRESS")
+        raise "unexpected RRD command"
+      end
+
+      answer(200, JSON.generate(kind: "tm:util:bash:runstate", commandResult:
+        "Rtmmused Rtmmmemory\n1700000040: NaN 0\n1700000100: 25.25 90\n\n__bigip_shell_status=0\n"))
     when PROJECTED
-      answer(200, JSON.generate(kind: "tm:ltm:monitor:http:httpcollectionstate", totalItems: 1, items: [
-        { name: "probe", partition: "Common", fullPath: "/Common/probe", generation: 9_007_199_254_740_993, interval: 5 }
+      answer(200, JSON.generate(kind: "tm:ltm:monitor:http:httpcollectionstate", totalItems: 2, items: [
+        { name: "probe", partition: "Common", fullPath: "/Common/probe", generation: generation, interval: 5 },
+        { name: "probe-b", partition: "Common", fullPath: "/Common/probe-b", generation: 3, interval: 7 }
+      ]))
+    when "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition" \
+      "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+      answer(200, JSON.generate(kind: "tm:ltm:pool:poolcollectionstate", totalItems: 1, items: [
+        { name: "back", partition: "Common", fullPath: "/Common/back", generation: 42 }
       ]))
     when "/mgmt/tm/ltm/monitor/http/~Common~probe"
       @changes << request.body.dup if request.method == "PATCH"
@@ -90,6 +106,113 @@ row, = inventory.observations
 same([row.key.name, row.revision, row.field("interval").value], ["/Common/probe", 9_007_199_254_740_993, 5])
 same(row.field("interval").type, :integer)
 same(device.requests.count { |request| request.target == PROJECTED && request.method == "GET" }, 1)
+
+# The native RRD result survives the driver and distinguishes unknown from zero.
+rrd_device = Device.new
+rrd_driver = BigIP::RestDriver.new(BigIP::Connection.exchange(rrd_device, verifies_tls: true))
+query = BigIP::RrdQuery.new(dataset: :memory, start: Time.at(1_700_000_000),
+                            finish: Time.at(1_700_000_110), resolution_seconds: 30)
+sample = rrd_driver.rrd_history(query)
+same(sample.query, query)
+same([sample.device.member, sample.device.version, sample.device.build], ["machineId:lab", "21.1.0.1", "0.0.26"])
+same(sample.read_started_at.utc?, true)
+same(sample.columns, %w[Rtmmmemory Rtmmused])
+same(sample.observed_step_seconds, 60)
+same(sample.rows.map { |row| [row.time, row.values] },
+     [[Time.at(1_700_000_040).utc, [0.0, nil]], [Time.at(1_700_000_100).utc, [90.0, 25.25]]])
+same(sample.rows.all? { |row| row.time.utc? && row.values.frozen? }, true)
+utility = "/mgmt/tm/util/bash"
+same(rrd_device.requests.count { |request| request.target == utility }, 1)
+rrd_device.requests.clear
+fails(ArgumentError) do
+  BigIP::RrdQuery.new(dataset: :memory, start: Time.at(1_700_000_000, 1),
+                     finish: query.finish, resolution_seconds: 30)
+end
+same(rrd_device.requests, [])
+rrd_device.before_answer = ->(request) { rrd_device.member = "other" if request.target == utility }
+same(fails(BigIP::BindingError) { rrd_driver.rrd_history(query) }.code, "bigip.device.identity-changed")
+same(rrd_device.requests.count { |request| request.target == utility }, 1)
+rrd_device.member = "lab"
+rrd_device.requests.clear
+rrd_device.before_answer = ->(request) { sleep if request.target == utility }
+fails(BigIP::WaitTimeoutError) { rrd_driver.rrd_history(query, timeout: 0.1) }
+same(rrd_device.requests.count { |request| request.target == utility }, 1)
+projection = BigIP::InventoryRequest.new(authority: "site", kind: "ltm/monitor/http", partition: "Common",
+                                         fields: ["interval"], page_size: 2, max_rows: 2)
+pool = BigIP::InventoryRequest.new(authority: "site", kind: "ltm/pool", partition: "Common", page_size: 2, max_rows: 2)
+pinned = driver.inventory_snapshot([pool, projection])
+before = device.requests.length
+same([pinned.authority, pinned.member, pinned.version, pinned.build], ["site", "machineId:lab", "21.1.0.1", "0.0.26"])
+same(pinned.observation("ltm/monitor/http", "/Common/probe").revision, 9_007_199_254_740_993)
+same(pinned.observation("ltm/pool", "/Common/back").revision, 42)
+scan = pinned.scan("ltm/monitor/http", fields: [])
+other = pinned.scan("ltm/monitor/http")
+search = pinned.search(BigIP::InventorySearch.name("prbe", max_edits: 1),
+                       BigIP::InventorySearch.equals("interval", 5),
+                       kind: "ltm/monitor/http", partition: "Common", fields: [])
+pinned = nil
+GC.start
+same(scan.shares_revision?(search), true)
+same(search.coverage?, false)
+matches = search.page(2)
+same(matches.rows.map { |hit| [hit.key.name, hit.fields.empty?] }, [["/Common/probe", true]])
+same(matches.next_cursor, nil)
+same(scan.shares_revision?(other), true)
+same(scan.coverage?, false)
+first = scan.page(1)
+same(first.rows.first.key.name, "/Common/probe")
+same(first.rows.first.fields.empty?, true)
+cursor = first.next_cursor
+first = nil
+GC.start
+fails(BigIP::StaleError) { other.page(1, after: cursor) }
+second = scan.page(1, after: cursor)
+same([second.rows.first.key.name, second.next_cursor], ["/Common/probe-b", nil])
+same(other.page(2).rows.first.field("interval").value, 5)
+same(device.requests.length, before)
+fails(BigIP::IntegrityError) { driver.inventory_snapshot([projection, projection]) }
+
+
+# The set keeps its driver and Ruby callback dispatch group after capture.
+refresh_device = Device.new
+set = open(refresh_device).inventory_set([projection])
+scope = BigIP::InventoryScope.new(kind: "ltm/monitor/http", partition: "Common")
+GC.start
+before = set.snapshot
+previous = before.scan(scope.kind, partition: scope.partition)
+original = set.projection(scope)
+same([original.member, original.read_at], [before.member, before.read_at])
+same(original.observations.first.revision, 9_007_199_254_740_993)
+requests = refresh_device.requests.length
+set.refresh([])
+same(refresh_device.requests.length, requests)
+
+refusal = IOError.new("collection unavailable")
+refresh_device.before_answer = ->(request) { raise refusal if request.target == PROJECTED }
+same(fails(BigIP::UnavailableError) { set.refresh([scope]) }.cause, refusal)
+same(previous.shares_revision?(set.snapshot.scan(scope.kind)), true)
+refresh_device.generation += 1
+held = Queue.new
+refresh_device.before_answer = ->(request) do
+  if request.target == PROJECTED
+    held << true
+    sleep(3)
+  end
+end
+fails(BigIP::WaitTimeoutError) { set.refresh([scope], timeout: 1) }
+same(held.size, 1)
+same(previous.shares_revision?(set.snapshot.scan(scope.kind)), true)
+refresh_device.before_answer = nil
+reads = refresh_device.requests.count { |request| request.target == PROJECTED }
+set.refresh([scope, scope])
+same(refresh_device.requests.count { |request| request.target == PROJECTED }, reads + 1)
+updated = set.snapshot.scan(scope.kind)
+same(previous.shares_revision?(updated), false)
+set = before = nil
+GC.start
+same(previous.page(2).rows.first.revision, 9_007_199_254_740_993)
+same(updated.page(2).rows.first.revision, 9_007_199_254_740_994)
+same(original.observations.first.revision, 9_007_199_254_740_993)
 
 # The exception of the driver is the cause, and its text is not in the message.
 offline = IOError.new(SECRET)
@@ -148,6 +271,70 @@ device.before_answer = ->(_) { sleep }
 fails(BigIP::WaitTimeoutError) { driver.route("/mgmt/tm/sys/version", timeout: 0.05).get }
 device.before_answer = nil
 fails(BigIP::BindingError) { BigIP.invoke("no_such_operation", {}) }
+
+class LookupDevice < Device
+  TARGET = "/mgmt/tm/sys/connection?options="            "cs-client-addr,2001:db8::80%257,cs-client-port,4321,ss-server-port,8443,all-properties"
+
+  attr_accessor :origin_port, :before_lookup
+  attr_reader :lookups
+
+  def initialize
+    super
+    @origin_port = 8443
+    @lookups = 0
+  end
+
+  def call(request)
+    return super unless request.target == TARGET
+
+    same([request.method, request.body], ["GET", nil])
+    @lookups += 1
+    before_lookup&.call
+    fields = {
+      csClientAddr: { description: "2001:db8::80%7" }, csClientPort: { value: 4321 },
+      csServerAddr: { description: "192.0.2.9" }, csServerPort: { value: 443 },
+      ssClientAddr: { description: "192.0.2.10" }, ssClientPort: { value: 3210 },
+      ssServerAddr: { description: "198.51.100.10" }, ssServerPort: { value: origin_port },
+      csBytesIn: { value: (1 << 64) - 1 }, protocol: { value: 6 }, slot: { description: "1" }
+    }
+    body = JSON.generate(kind: "tm:sys:connection:connectionstats", selfLink: "https://localhost#{TARGET}&ver=21.1.0.1",
+                         entries: { row: { nestedStats: { entries: fields } } })
+    [200, HEADERS.merge("X-F5-API-Status" => "sampled"), body]
+  end
+end
+
+lookup_device = LookupDevice.new
+lookup_driver = open(lookup_device)
+endpoint = IPAddr.new("2001:db8::80")
+query = { client: BigIP::EndpointMatch.new(ip: endpoint, route_domain: 7, port: 4321),
+          origin: BigIP::EndpointMatch.new(port: 8443) }
+fails(ArgumentError) { lookup_driver.lookup_connections({}, max_rows: 10) }
+fails(ArgumentError) { lookup_driver.lookup_connections(query, max_rows: 0) }
+fails(ArgumentError) { lookup_driver.lookup_connections({ peer: query[:origin] }, max_rows: 10) }
+fails(ArgumentError) { BigIP::EndpointMatch.new(ip: IPAddr.new("2001:db8::80%eth0")) }
+fails(ArgumentError) { BigIP::EndpointMatch.new(ip: IPAddr.new("192.0.2.0/24")) }
+same(BigIP::EndpointMatch.new(ip: IPAddr.new("192.0.2.80")).ip.to_s, "192.0.2.80")
+same([lookup_device.requests, lookup_device.lookups], [[], 0])
+
+started = Time.now
+sample = lookup_driver.lookup_connections(query, max_rows: 10)
+raise "invalid host read time" unless sample.read_started_at.utc? && sample.read_started_at.between?(started, Time.now)
+same([sample.device.member, sample.max_rows, sample.warning], ["machineId:lab", 10, "sampled"])
+client = sample.endpoints.fetch(:client)
+same([client.ip, client.route_domain, client.port], [endpoint, 7, 4321])
+origin = sample.endpoints.fetch(:origin)
+same([origin.ip, origin.route_domain, origin.port], [nil, nil, 8443])
+same([sample.connections.length, lookup_device.lookups], [1, 1])
+row = sample.connections.first
+same([row.client_leg.bytes_received, row.origin_leg.bytes_received, row.origin.port, row.ip_protocol, row.slot],
+     [(1 << 64) - 1, nil, 8443, 6, "1"])
+
+lookup_device.origin_port = 8444
+refusal = fails(BigIP::IntegrityError) { lookup_driver.lookup_connections(query, max_rows: 10) }
+same([refusal.code, refusal.delivery, lookup_device.lookups], ["bigip.rest.reply", "answered", 2])
+lookup_device.before_lookup = -> { sleep }
+fails(BigIP::WaitTimeoutError) { lookup_driver.lookup_connections(query, max_rows: 10, timeout: 0.1) }
+same(lookup_device.lookups, 3)
 
 fails(ArgumentError) { BigIP::Exchange.new }
 fails(ArgumentError) { BigIP::Exchange.new(device) { nil } }

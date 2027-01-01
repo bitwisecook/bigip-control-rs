@@ -11,6 +11,7 @@ use std::fmt;
 
 use bigip_call::{Call, Class, Delivery, Problem};
 
+pub mod http_probe;
 pub mod tmsh_over_shell;
 
 /// One HTTP request that a driver prepared.

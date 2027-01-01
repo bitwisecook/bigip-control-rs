@@ -53,6 +53,39 @@ public struct Observation: Sendable, Hashable {
         case unknown
     }
 
+    /// Object classification and any evidence from the source.
+    public enum Classification: Sendable, Hashable {
+        /// The observed marker identifies a system object.
+        case system(Evidence)
+        /// The observed marker identifies an object outside the system set.
+        case user(Evidence)
+        /// The observation lacks conclusive evidence.
+        case unknown
+
+        /// The marker field and its source.
+        public struct Evidence: Sendable, Hashable {
+            /// Catalogue name of the marker.
+            public let field: String
+            /// The source that supplied the marker.
+            public let source: String
+            /// Its observed revision, when the source reports one.
+            public let revision: UInt64?
+        }
+
+        fileprivate init(_ value: bigip_classification) {
+            guard let field = text(value.field), let source = text(value.source) else {
+                self = .unknown
+                return
+            }
+            let evidence = Evidence(field: field, source: source, revision: value.has_revision ? value.revision : nil)
+            switch Int(value.kind) {
+            case Int(BIGIP_CLASSIFICATION_SYSTEM): self = .system(evidence)
+            case Int(BIGIP_CLASSIFICATION_USER): self = .user(evidence)
+            default: self = .unknown
+            }
+        }
+    }
+
     /// A part of an object, such as a member of a pool.
     public struct Part: Sendable, Hashable {
         public let name: String
@@ -63,6 +96,8 @@ public struct Observation: Sendable, Hashable {
     /// Source of the facts, such as `rest` or `archive`.
     public let source: String
     public let presence: Presence
+    /// Classification from the pinned observation. It is also available on projected inventory rows.
+    public let classification: Classification
     /// Revision of the object, if the source gives one.
     public let revision: UInt64?
     /// Fields in name order.
@@ -106,6 +141,7 @@ public struct Observation: Sendable, Hashable {
         }
         var number: UInt64 = 0
         revision = bigip_observation_revision(observation, &number) ? number : nil
+        classification = Classification(bigip_observation_classification(observation))
         let fields = (0..<bigip_observation_field_count(observation)).compactMap { index in
             bigip_observation_field_at(observation, index).map { Field($0.pointee) }
         }

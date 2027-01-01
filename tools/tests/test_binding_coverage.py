@@ -3,6 +3,7 @@
 """The coverage inventory must separate a gap from a driver that is not available."""
 
 from contextlib import redirect_stdout
+import hashlib
 from io import StringIO
 from pathlib import Path
 import json
@@ -181,6 +182,15 @@ class RustOperationInventoryTest(unittest.TestCase):
         self.assertEqual(layers["Unclassified"]["namespaces"]["blocking::Device"]["unmatched"],
                          ["rust:blocking::Device::diagnostic"])
 
+    def test_companion_exports_count_in_the_same_reviewed_layer(self):
+        primary, companion = "rust:blocking::Device::load", "rust:Device::load"
+        items = {name: {"family": "Rust API", "kind": "function"} for name in (primary, companion)}
+        report = coverage.rust_operation_inventory(items, {
+            "adaptor.load": {"rust": primary, "rust_companions": [companion], "layer": "Adaptor"},
+        })
+        self.assertEqual((report["total"], report["matched"], report["unmatched"]), (2, 2, 0))
+        self.assertEqual(report["by_layer"]["Adaptor"]["matched"], 2)
+
     def test_one_export_with_two_reviewed_layers_counts_once_and_stays_unclassified(self):
         item = "rust:application::plan"
         items = {item: {"family": "Rust API", "kind": "function"}}
@@ -251,6 +261,68 @@ class ParityTest(unittest.TestCase):
         })
         self.assertEqual(report["summary"]["swift"]["Rust API"]["unrecorded"], 1)
 
+    def proof_inventory(self):
+        binding = {"symbol": "Device.load", "source": SOURCE, "fixture": SOURCE, "manual": MANUAL}
+        return coverage.parity_inventory(INVENTORY, {
+            "languages": {"swift": "Swift", "kotlin": "Kotlin"},
+            "parity_contract": [self.contract(bindings={"swift": binding})],
+        }, None)
+
+    def test_receipt_records_each_kind_and_counts_a_contract_once(self):
+        revision = "a" * 64
+        with tempfile.TemporaryDirectory() as work:
+            folder = Path(work)
+            artifact = folder / "local.log"
+            artifact.write_bytes(b"reviewed fixture results")
+            digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+            installed = {"contract": "adaptor.load", "language": "swift", "kind": "installed",
+                         "subject": SOURCE, "scope": "macOS arm64", "artifact": "local.log", "sha256": digest}
+            proof = [installed, {**installed, "scope": "Linux arm64"},
+                     {**installed, "kind": "connected", "subject": "Device.load", "scope": "scoped read fixture"},
+                     {**installed, "kind": "published_docs", "subject": MANUAL, "scope": "versioned manual"}]
+            receipt = folder / "receipt.json"
+            receipt.write_text(json.dumps({"version": 1, "revision": revision, "proof": proof}))
+            report = self.proof_inventory()
+            self.assertEqual(coverage.add_parity_evidence(report, [receipt], revision), 4)
+        bindings = report["contracts"]["adaptor.load"]["bindings"]
+        self.assertEqual(report["evidence_revision"], revision)
+        self.assertEqual(len(bindings["swift"]["evidence"]), 4)
+        self.assertEqual(bindings["swift"]["evidence"][0]["receipt"], "receipt.json")
+        self.assertRegex(bindings["swift"]["evidence"][0]["receipt_sha256"], r"^[a-f0-9]{64}$")
+        for kind in ("installed", "connected", "published_docs"):
+            self.assertEqual(bindings["swift"][kind], "recorded")
+            self.assertEqual(bindings["kotlin"][kind], "unrecorded")
+            self.assertEqual(report["summary_by_layer"]["swift"]["Adaptor"][kind], 1)
+
+    def test_receipts_refuse_stale_wrong_escaping_or_duplicate_proofs(self):
+        revision = "a" * 64
+        with tempfile.TemporaryDirectory() as work:
+            root = Path(work)
+            folder = root / "proofs"
+            folder.mkdir()
+            artifact = folder / "local.log"
+            artifact.write_bytes(b"reviewed fixture results")
+            (root / "outside.log").write_bytes(artifact.read_bytes())
+            digest = hashlib.sha256(artifact.read_bytes()).hexdigest()
+            installed = {"contract": "adaptor.load", "language": "swift", "kind": "installed",
+                         "subject": SOURCE, "scope": "macOS arm64", "artifact": "local.log", "sha256": digest}
+            receipt = folder / "receipt.json"
+            for version, proofs, message in (
+                ("b" * 64, [installed], "source revision"),
+                (revision, [installed, installed], "duplicate parity proof scope"),
+                (revision, [installed, {**installed, "scope": "other", "sha256": "0" * 64}], "digest differs"),
+                (revision, [{**installed, "artifact": "../outside.log"}], "beside its receipt"),
+                (revision, [{**installed, "subject": "wrong fixture"}], "matching public API and subject"),
+                (revision, [{**installed, "language": "kotlin"}], "matching public API and subject"),
+            ):
+                with self.subTest(message=message):
+                    receipt.write_text(json.dumps({"version": 1, "revision": version, "proof": proofs}))
+                    report = self.proof_inventory()
+                    with self.assertRaisesRegex(ValueError, message):
+                        coverage.add_parity_evidence(report, [receipt], revision)
+                    self.assertNotIn("evidence_revision", report)
+                    self.assertEqual(report["summary_by_layer"]["swift"]["Adaptor"]["installed"], 0)
+
     def test_unknown_language_and_duplicate_identifier_are_refused(self):
         settings = {"languages": {"swift": "Swift"}}
         with self.assertRaisesRegex(ValueError, "unknown language"):
@@ -276,6 +348,10 @@ class ParityTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid parity entry point fields"):
             coverage.parity_inventory(INVENTORY, settings({
                 "symbol": "Device.load", "source": SOURCE, "installed": "passed",
+            }), None)
+        with self.assertRaisesRegex(ValueError, "must name a rendered HTML reference"):
+            coverage.parity_inventory(INVENTORY, settings({
+                "symbol": "Device.load", "source": SOURCE, "manual": "api.md#load",
             }), None)
         with tempfile.TemporaryDirectory() as work:
             site = Path(work)

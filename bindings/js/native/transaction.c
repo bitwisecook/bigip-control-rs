@@ -5,6 +5,7 @@
  */
 
 SUBJECT_CALL(tx_load, OP_TX_LOAD, H_TX)
+SUBJECT_CALL(tx_compare, OP_TX_COMPARE, H_TX)
 SUBJECT_CALL(tx_qualify, OP_QUALIFY, H_TX)
 SUBJECT_CALL(tx_find_run, OP_FIND_RUN, H_TX)
 SUBJECT_CALL(tx_submit, OP_SUBMIT, H_TX)

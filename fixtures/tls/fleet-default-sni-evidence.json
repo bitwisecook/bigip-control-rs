@@ -1,0 +1,195 @@
+{
+  "scope": "Two dedicated scratch virtuals on each of lab1 and lab2",
+  "issuer": "Pebble DNS-01",
+  "original_serial": "8100",
+  "replacement_serial": "43fe5923da7b80ba",
+  "fallback_serial": "8199",
+  "one_recovered_order": true,
+  "initial_selectors": [
+    {
+      "device_id": "lab1",
+      "virtual_server": "/OffsiteTLSDefaults/sni",
+      "selector": "sni"
+    },
+    {
+      "device_id": "lab1",
+      "virtual_server": "/OffsiteTLSDefaults/sni",
+      "selector": "no-sni"
+    },
+    {
+      "device_id": "lab1",
+      "virtual_server": "/OffsiteTLSDefaults/irule",
+      "selector": "irule"
+    },
+    {
+      "device_id": "lab2",
+      "virtual_server": "/OffsiteTLSDefaults/sni",
+      "selector": "sni"
+    },
+    {
+      "device_id": "lab2",
+      "virtual_server": "/OffsiteTLSDefaults/sni",
+      "selector": "no-sni"
+    },
+    {
+      "device_id": "lab2",
+      "virtual_server": "/OffsiteTLSDefaults/irule",
+      "selector": "irule"
+    }
+  ],
+  "held": {
+    "complete": false,
+    "coverage": {
+      "complete": false,
+      "missing": [],
+      "mismatched": [
+        {
+          "device_id": "lab2",
+          "virtual_server": "/OffsiteTLSDefaults/irule",
+          "selector": "irule"
+        }
+      ],
+      "inventory_revision": "scope-v1:b93470ae8fd143c40e76cd4e6b733af72262b63b11d31c8c9d145432c6f3a52f"
+    },
+    "proofs": [
+      {
+        "selector": {
+          "device_id": "lab1",
+          "virtual_server": "/OffsiteTLSDefaults/irule",
+          "selector": "irule"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536253
+      },
+      {
+        "selector": {
+          "device_id": "lab1",
+          "virtual_server": "/OffsiteTLSDefaults/sni",
+          "selector": "no-sni"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536267
+      },
+      {
+        "selector": {
+          "device_id": "lab1",
+          "virtual_server": "/OffsiteTLSDefaults/sni",
+          "selector": "sni"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536280
+      },
+      {
+        "selector": {
+          "device_id": "lab2",
+          "virtual_server": "/OffsiteTLSDefaults/irule",
+          "selector": "irule"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "8199",
+        "observed_at": 1798536293
+      },
+      {
+        "selector": {
+          "device_id": "lab2",
+          "virtual_server": "/OffsiteTLSDefaults/sni",
+          "selector": "no-sni"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536307
+      },
+      {
+        "selector": {
+          "device_id": "lab2",
+          "virtual_server": "/OffsiteTLSDefaults/sni",
+          "selector": "sni"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536321
+      }
+    ]
+  },
+  "verified": {
+    "complete": true,
+    "coverage": {
+      "complete": true,
+      "missing": [],
+      "mismatched": [],
+      "inventory_revision": "scope-v1:b93470ae8fd143c40e76cd4e6b733af72262b63b11d31c8c9d145432c6f3a52f"
+    },
+    "proofs": [
+      {
+        "selector": {
+          "device_id": "lab1",
+          "virtual_server": "/OffsiteTLSDefaults/irule",
+          "selector": "irule"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536385
+      },
+      {
+        "selector": {
+          "device_id": "lab1",
+          "virtual_server": "/OffsiteTLSDefaults/sni",
+          "selector": "no-sni"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536398
+      },
+      {
+        "selector": {
+          "device_id": "lab1",
+          "virtual_server": "/OffsiteTLSDefaults/sni",
+          "selector": "sni"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536412
+      },
+      {
+        "selector": {
+          "device_id": "lab2",
+          "virtual_server": "/OffsiteTLSDefaults/irule",
+          "selector": "irule"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536426
+      },
+      {
+        "selector": {
+          "device_id": "lab2",
+          "virtual_server": "/OffsiteTLSDefaults/sni",
+          "selector": "no-sni"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536440
+      },
+      {
+        "selector": {
+          "device_id": "lab2",
+          "virtual_server": "/OffsiteTLSDefaults/sni",
+          "selector": "sni"
+        },
+        "configured_serial": "43fe5923da7b80ba",
+        "served_serial": "43fe5923da7b80ba",
+        "observed_at": 1798536453
+      }
+    ]
+  },
+  "independent_chain_and_hostname_checks": 6,
+  "no_sni_profiles_verified": [
+    "lab1",
+    "lab2"
+  ],
+  "lab3": "read-only address and ownership preflight; outside the two-device certificate scope",
+  "scratch_cleanup_verified": true
+}

@@ -60,8 +60,33 @@ def settle(future: asyncio.Future[Any], ok: bool, value: Any) -> None:
         future.set_exception(value)
 
 
-def call(function: Callable[..., Any], *arguments: Any, caller: bool = False) -> Any:
+async def _complete_staging(start: Callable[[], tuple[asyncio.Future[Any], Any]]) -> Any:
+    """Drain a cancelled transfer before the caller can close its staging."""
+    transfer, control = start()
+    try:
+        return await asyncio.shield(transfer)
+    except asyncio.CancelledError:
+        control.cancel()
+        while not transfer.done():
+            try:
+                await asyncio.wait((transfer,))
+            except asyncio.CancelledError:
+                # A second caller cancellation still cannot release the writer.
+                continue
+        if not transfer.cancelled():
+            transfer.exception()
+        raise
+
+
+def call(
+    function: Callable[..., Any],
+    *arguments: Any,
+    caller: bool = False,
+    active: Callable[[], bool] | None = None,
+) -> Any:
     """Calls a function of the program from a thread of the core."""
+    if active is not None and not active():
+        raise concurrent.futures.CancelledError
     loop: asyncio.AbstractEventLoop | None = getattr(_local, "loop", None)
     if loop is None:
         result = function(*arguments)
@@ -74,12 +99,22 @@ def call(function: Callable[..., Any], *arguments: Any, caller: bool = False) ->
         return _on_loop(loop, function, arguments)
     result = function(*arguments)
     if inspect.isawaitable(result):
-        return _wait(loop, asyncio.run_coroutine_threadsafe(_await(result), loop))
+        value, error = _wait(loop, asyncio.run_coroutine_threadsafe(_await(result), loop), active)
+        if error is not None:
+            raise error
+        return value
     return result
 
 
-async def _await(awaitable: Any) -> Any:
-    return await awaitable
+async def _await(awaitable: Any) -> tuple[Any, BaseException | None]:
+    # The asyncio bridge copies some exception types when it completes a
+    # concurrent future. Return the callback's exception as data instead.
+    try:
+        return await awaitable, None
+    except asyncio.CancelledError:
+        raise
+    except BaseException as error:  # noqa: BLE001 - repeat it on the caller's thread
+        return None, error
 
 
 def _on_loop(
@@ -112,12 +147,21 @@ def _on_loop(
     return _wait(loop, done)
 
 
-def _wait(loop: asyncio.AbstractEventLoop, done: concurrent.futures.Future[Any]) -> Any:
+def _wait(
+    loop: asyncio.AbstractEventLoop,
+    done: concurrent.futures.Future[Any],
+    active: Callable[[], bool] | None = None,
+) -> Any:
     # A loop that closes never runs the call, so the thread of the core stops waiting.
     while True:
+        if active is not None and not active():
+            done.cancel()
+            raise concurrent.futures.CancelledError
         try:
             return done.result(timeout=_TICK)
         except concurrent.futures.TimeoutError:
+            if done.done():
+                return done.result()
             if loop.is_closed():
                 done.cancel()
                 raise RuntimeError("the event loop of the call closed") from None

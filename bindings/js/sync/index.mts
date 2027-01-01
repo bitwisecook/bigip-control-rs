@@ -39,22 +39,29 @@ export type {
 export { Run } from "./run.mjs";
 export type { Outcome, OutcomeActions } from "./run.mjs";
 export { Draft, Prepared, Transaction } from "./transaction.mjs";
+export type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "../adaptor/ucs-download.mjs";
 export type { SyncOptions } from "../adaptor/run.mjs";
 export {
   BigipError, CancelledError, Claim, ConflictError, DeadlineError, DeniedError, ExhaustedError, FixtureDevice,
   InDoubtError, IntegrityError, InternalError, InvalidError, InvalidRangeError, Key, LostRaceError, MissingInputError,
   NotFoundError, NotLoadedError, ObservedObject, PartialError, Pending, RefusedError, StaleError,
   UnauthenticatedError, UnavailableError, UnknownBigipError, UnsupportedError, View, WaitTimeoutError, isBigipError,
-  isRetryable,
+  certificateExpiryInventory, certificateFindings, isRetryable, sslProfileFindings, verifyTLSRollout,
 } from "../adaptor/index.mjs";
 export type {
   Activation, AdoptOptions, AnyBigipError, AttemptRecord, BigipErrorFields, BlockedPreview, Change, ConvergeOptions,
-  Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
-  FixtureAnswer, InPlaceOwner, IrreversibleStep, KeptLoadOptions, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObservedObjectRecord,
+  CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry, CertificateInventoryRefusal,
+  CertificateUnreadReason, CertificateFinding, CertificateFindings, SslCipherSetting, SslProfileFinding,
+  UnreadCertificateFile, Credential, Delivery, DeviceRef, Edits, ErrorClass, ErrorKind, Field, FieldInput, FieldPath, FieldRecord,
+  FixtureAnswer, InPlaceOwner, IrreversibleStep, KeptLoadOptions, KeyRecord, LastAttempt, LoadOptions, LoadScope, NativeDetail, ObjectClassification, ObservedObjectRecord,
+  PersistenceCount, PersistenceQuery,
   OperationRef, OrderedGroup, Preview, PreviewWarning, ReadyPreview, RelinquishOptions, RequestIdentity, RetryAdvice,
   RunClosure, RunDecision, RunRef, RunReview, RunState, RunStatus, Scalar, SourceDifference, SourceValue,
   StatisticObject, StatisticSample,
   StatisticValue, Statistics, StoredPreview, TransactionOptions, Value, ValueRecord, ViewRecord,
+  TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,
+  TLSRollout, TLSRolloutVerification, TLSScopeHold, TLSSelectionStatus, TLSSelectionVerification, TLSSelector,
+  TLSServingPath,
 } from "../adaptor/index.mjs";
 export type {
   BaselineDrafts, BootVolume, FirstContact, LicenseStatus, NetworkChange, NetworkService, NetworkSettings,
@@ -63,6 +70,17 @@ export type {
   ProvisionLevel, Readiness, ReadinessFlags, SoftwareImage, SoftwareInventory, SoftwareRelease,
 } from "../baseline/index.mjs";
 export { SecretToken } from "../secret/index.mjs";
+export { inspectTLSHandshakeSync as inspectTLSHandshake, probeTLSHandshakeSync as probeTLSHandshake } from "../transport/tls-handshake.mjs";
+export { observeHTTPSync as observeHTTP } from "../transport/http-probe.mjs";
+export { httpProbeReceipt } from "../transport/http-probe-receipt.mjs";
+export type { HTTPProbeReceipt, HTTPProbeTarget } from "../transport/http-probe-receipt.mjs";
+export type {
+  HTTPProbeEvidence, HTTPProbeMethod, HTTPProbeProtocol, HTTPProbeRequest, HTTPProbeTrust, HTTPProbeVerifiedTrust,
+} from "../transport/http-probe.mjs";
+export type {
+  SyncTLSConnection as TLSConnection, TLSHandshakeObservation, TLSHandshakeOptions, TLSInspection,
+  TLSSNIMode, TLSSocketAddress,
+} from "../transport/tls-handshake.mjs";
 export { ArchiveDriver, TmctlDriver, TmuiDriver } from "../transport/index.mjs";
 export type {
   ArchiveFormat, ArchiveOptions, ConnectedDriver, ConnectionKind, HttpsOptions, RestOptions, TmshOptions,
@@ -74,4 +92,38 @@ export type {
   WorkloadDocument, WorkloadDrafts,
 } from "../workload/index.mjs";
 
-export type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchValue } from "../driver/inventory-search.mjs";
+
+export { openLogReader } from "../adaptor/node-logs.mjs";
+export { logKinds } from "../adaptor/logs.mjs";
+export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "../adaptor/logs.mjs";
+export type { RrdDataset, RrdHistory, RrdQuery, RrdRow, RrdSample } from "../driver/rrd.mjs";
+
+export type {
+  RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveReceipt, RrdArchiveRequest,
+  SyncRrdArchiveProvider, SyncRrdArchiveStream,
+} from "../profile/rrd-archive.mjs";
+export { InventoryCursor, InventoryScan, InventorySet, InventorySnapshot } from "../driver/inventory.mjs";
+export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, InventoryScope, RestInventory } from "../driver/inventory.mjs";
+
+export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "../driver/tcp.mjs";
+
+export { observeTLSServingSync as observeTLSServing, tlsServingTrustRevision } from "../adaptor/tls-serving.mjs";
+export type { TLSServingAttribution, TLSServingOptions } from "../adaptor/tls-serving.mjs";
+
+export { reviewTCPConnection } from "../driver/tcp-receipt.mjs";
+export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCPConnectionSelection } from "../driver/tcp-receipt.mjs";
+
+export { captureTLSHandshakeSync as captureTLSHandshake } from "../transport/capture-tls-handshake.mjs";
+export { reviewTLSHandshake } from "../transport/tls-handshake-receipt.mjs";
+export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TLSHandshakeTarget }
+  from "../transport/tls-handshake-receipt.mjs";
+
+export { reviewTLSListener } from "../driver/tls-listener-receipt.mjs";
+export type { TLSListenerBinding, TLSListenerReceipt, TLSListenerReview, TLSListenerSelection } from "../driver/tls-listener-receipt.mjs";
+
+export { SyncConnectedEstate as ConnectedEstate } from "../adaptor/association.mjs";
+export type {
+  AssociationLookup, AssociationObject, AssociationReport, AssociationSource,
+  SyncAssociationResolver as AssociationResolver, WorkloadAssociation, WorkloadId,
+} from "../adaptor/association.mjs";

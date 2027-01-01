@@ -27,12 +27,39 @@ wait_body(void *data)
         self->result = bigip_device_load_kept(self->a, self->b, self->max_age_ms,
                                              (bigip_view **) &self->out, &self->error);
         break;
+    case OP_RRD_ARCHIVE: {
+        const rrd_archive_input *input = self->b;
+        self->result = bigip_device_rrd_archive(self->a, &input->expected, input->dataset, input->max_bytes,
+                                              &input->provider, call, (bigip_rrd_archive **) &self->out, &self->error);
+        break;
+    }
+    case OP_WORKLOAD_ASSOCIATIONS: {
+        const association_input *input = self->b;
+        bigip_estate *estate = NULL;
+        self->result = bigip_estate_open(self->a, NULL, 0, &estate, &self->error);
+        if (self->result == BIGIP_SUCCEEDED) {
+            self->result = bigip_estate_workload_associations(
+                estate, &input->lookup, &input->resolver, call,
+                (bigip_association_report **) &self->out, &self->error);
+        }
+        bigip_estate_free(estate);
+        break;
+    }
+    case OP_DOWNLOAD_ENCRYPTED_UCS: {
+        const ucs_download_input *input = self->b;
+        self->result = bigip_device_download_encrypted_ucs(self->a, &input->request, input->max_bytes,
+            &input->writer, call, (bigip_ucs_receipt **) &self->out, &self->error);
+        break;
+    }
     case OP_STATISTICS: {
         const statistics_input *input = self->b;
         self->result = bigip_device_statistics(self->a, input->view, input->kind, call,
                                               (char **) &self->out, &self->error);
         break;
     }
+    case OP_PERSISTENCE_COUNT:
+        self->result = bigip_device_persistence_count(self->a, self->b, call, (char **) &self->out, &self->error);
+        break;
     case OP_IDENTITY:
         self->result = bigip_device_identity(self->a, call, (char **) &self->out, &self->error);
         break;
@@ -41,6 +68,9 @@ wait_body(void *data)
         break;
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(self->subject, call, &self->error);
+        break;
+    case OP_TX_COMPARE:
+        self->result = bigip_transaction_compare(self->subject, call, &self->error);
         break;
     case OP_QUALIFY:
         self->result = bigip_transaction_qualify(self->subject, call, (bigip_preview **) &self->out, &self->error);
@@ -87,6 +117,41 @@ wait_body(void *data)
                                           (bigip_claims **) &self->out, &self->error);
         break;
     }
+    case OP_INVENTORY_SNAPSHOT: {
+        const inventory_input *input = self->subject;
+        self->result = bigip_driver_inventory_snapshot_rest(self->a, self->b, input->requests, input->count, call,
+                                                           (bigip_inventory_snapshot **)&self->out, &self->error);
+        break;
+    }
+    case OP_INVENTORY_SET: {
+        const inventory_input *input = self->subject;
+        self->result = bigip_driver_inventory_set(self->a, self->b, input->requests, input->count, call,
+                                                  (bigip_inventory_set **)&self->out, &self->error);
+        break;
+    }
+    case OP_INVENTORY_SET_REFRESH: {
+        const inventory_refresh_input *input = self->b;
+        self->result = bigip_inventory_set_refresh(self->a, input->scopes, input->count, call, &self->error);
+        break;
+    }
+    case OP_INVENTORY_SET_SNAPSHOT:
+        self->result = bigip_inventory_set_snapshot(self->a, call,
+                                                     (bigip_inventory_snapshot **)&self->out, &self->error);
+        break;
+    case OP_INVENTORY_SCAN:
+        self->result = bigip_inventory_snapshot_scan(self->a, self->b, call,
+                                                     (bigip_inventory_scan **)&self->out, &self->error);
+        break;
+    case OP_INVENTORY_SEARCH:
+        self->result = bigip_inventory_snapshot_search_json(self->a, self->b, call,
+                                                            (bigip_inventory_scan **)&self->out, &self->error);
+        break;
+    case OP_INVENTORY_PAGE: {
+        const inventory_page_input *input = self->b;
+        self->result = bigip_inventory_scan_page(self->a, input->limit, input->after, call,
+                                                 (bigip_inventory_page **)&self->out, &self->error);
+        break;
+    }
     case OP_INVOKE:
         self->result = bigip_driver_invoke(self->a, self->b, self->subject, call, (char **) &self->out, &self->error);
         break;
@@ -109,7 +174,14 @@ free_output(int op, void *out)
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
-    case OP_STATISTICS: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
+    case OP_DOWNLOAD_ENCRYPTED_UCS: bigip_ucs_receipt_free(out); break;
+    case OP_RRD_ARCHIVE: bigip_rrd_archive_free(out); break;
+    case OP_INVENTORY_SET: bigip_inventory_set_free(out); break;
+    case OP_INVENTORY_SET_SNAPSHOT: case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
+    case OP_INVENTORY_SCAN: case OP_INVENTORY_SEARCH: bigip_inventory_scan_free(out); break;
+    case OP_INVENTORY_PAGE: bigip_inventory_page_free(out); break;
+    case OP_WORKLOAD_ASSOCIATIONS: bigip_association_report_free(out); break;
+    case OP_STATISTICS: case OP_PERSISTENCE_COUNT: case OP_IDENTITY: case OP_ACCESS: case OP_INVOKE: case OP_INVOKE_DRIVERS:
         bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
@@ -130,7 +202,7 @@ free_inputs(wait_call *self)
         bigip_drivers_free((bigip_drivers *) self->a);
         bigip_providers_free((bigip_providers *) self->b);
         self->a = self->b = NULL;
-    } else if (self->op == OP_INVOKE) {
+    } else if (self->op == OP_INVOKE || self->op == OP_INVENTORY_SNAPSHOT || self->op == OP_INVENTORY_SET) {
         bigip_driver_free((bigip_driver *) self->a);
         bigip_providers_free((bigip_providers *) self->b);
         self->a = self->b = NULL;

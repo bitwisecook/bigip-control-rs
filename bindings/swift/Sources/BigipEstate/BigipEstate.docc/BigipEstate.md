@@ -20,6 +20,33 @@ finish. The preview does not apply the proposed changes or open a run.
 [See the deployment sequence](https://bitwisecook.github.io/bigip-control-rs/docs/guides/estate-deployment.html) ·
 [Read the glossary](https://bitwisecook.github.io/bigip-control-rs/docs/glossary.html)
 
+## Find workload associations
+
+Open a ``CheckedEstate`` over the adaptor and call
+``CheckedEstate/workloadAssociations(_:resolver:)`` to look up device objects
+for a workload or workloads for an authority-qualified object. A part key
+retains its parent.
+
+```swift
+let workload = WorkloadAssociations.WorkloadID(provider: "registry", name: "checkout")
+let pool = try adaptor.device("east").key(kind: "ltm/pool", path: "/Tenant/checkout")
+let object = WorkloadAssociations.ObjectID(authority: "east", key: pool)
+let row = WorkloadAssociations.Match(workload: workload, object: object)
+let evidence = WorkloadAssociations.Source(source: "registry", revision: "r7", associations: [row])
+let estate = try CheckedEstate(adaptor: adaptor)
+let report = try await estate.workloadAssociations(.workload(workload)) { _ in [evidence] }
+```
+
+For the reverse lookup, pass `.object(object)` and return only matches for
+that object. The resolver supplies separate evidence for each source. Set
+`partialReason` for incomplete coverage and `ambiguity` for a candidate
+relationship. An empty array indicates no source coverage.
+
+The resolver can suspend and should give its own I/O a deadline. Task
+cancellation retires the native answer and requests cancellation of the
+resolver. A resolver error is available through
+``WorkloadAssociations/ResolverFailure``. The report grants no write authority.
+
 ## Stage device drafts
 
 Open an adaptor with a directory journal for work that must survive a process
@@ -67,6 +94,11 @@ preview reads the peers and does not send a push.
 
 - ``Estate``
 - ``EstatePreview``
+
+### Find workload associations
+
+- ``CheckedEstate/workloadAssociations(_:resolver:)``
+- ``WorkloadAssociations``
 
 ### Stage checked changes
 

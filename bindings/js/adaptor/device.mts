@@ -3,11 +3,14 @@
 
 // A device of an adaptor.
 
+import { downloadUCS, ucsOptionNames, ucsReceipt } from "./ucs-download.mjs";
+import type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "./ucs-download.mjs";
 import { baselineOf } from "../baseline/baseline.mjs";
 import type { Baseline } from "../baseline/baseline.mjs";
 import { nonNegativeInteger } from "../driver/composition.mjs";
 import { made, onlyLibrary, optionsOf } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
+import type { RrdArchive, RrdArchiveOrigin, RrdArchiveProvider, RrdArchiveRequest } from "../profile/rrd-archive.mjs";
 import { workloadsOf } from "../workload/workload.mjs";
 import type { Workloads } from "../workload/workload.mjs";
 import { native, path, unwrap, wait } from "./call.mjs";
@@ -18,8 +21,11 @@ import { argumentError } from "./errors.mjs";
 import type { DeviceHandle, RawClaim, RawDraft, RawKey, RawView, ViewHandle } from "./host.mjs";
 import { keyFrom, keysOf } from "./key.mjs";
 import type { Key } from "./key.mjs";
+import { persistenceCountOf, persistenceRead } from "./persistence.mjs";
+import type { PersistenceCount, PersistenceQuery } from "./persistence.mjs";
 import type { StoredPreview } from "./preview.mjs";
 import type { WaitOptions } from "./run.mjs";
+import { rrdArchiveOf, startRrdArchive } from "./rrd-archive.mjs";
 import { statisticsFacet } from "./statistics.mjs";
 import type { Statistics } from "./statistics.mjs";
 import { draftOf, transactionOf } from "./transaction.mjs";
@@ -32,6 +38,8 @@ export interface LoadScope {
   follow?: FieldPath | undefined;
   /** The account sees every partition, so a missing object is absent. */
   whole?: boolean | undefined;
+  /** Keep the view when a source refuses a kind. */
+  partial?: boolean | undefined;
 }
 
 /** What a load reads: every object of `kind`, or the `keys`. It must have one of them. */
@@ -56,11 +64,11 @@ function handleOf(view: unknown, what: string): ViewHandle {
 /** The calls of a device, which each entry waits for in its form. */
 export const calls = {
   load(device: DeviceHandle, options: LoadOptions, maxAgeMilliseconds?: number): Start<RawView> {
-    const { kind, keys, follow, whole } = options ?? {};
+    const { kind, keys, follow, whole, partial } = options ?? {};
     const selection = [device, kind ?? null, keysOf(keys ?? []), path(follow ?? []), whole === true] as const;
     return maxAgeMilliseconds === undefined
-      ? (sync, call) => native().deviceLoad(sync, call, ...selection)
-      : (sync, call) => native().deviceLoadKept(sync, call, ...selection, maxAgeMilliseconds);
+      ? (sync, call) => native().deviceLoad(sync, call, ...selection, partial === true)
+      : (sync, call) => native().deviceLoadKept(sync, call, ...selection, maxAgeMilliseconds, partial === true);
   },
   statistics(device: DeviceHandle, view: View, kind: KindName): Start<string> {
     const handle = handleOf(view, "statistics takes");
@@ -86,8 +94,8 @@ export const calls = {
 
 /** The names of the options of each call. */
 export const names = {
-  load: ["kind", "keys", "follow", "whole"],
-  loadKept: ["kind", "keys", "follow", "whole", "maxAgeMilliseconds"],
+  load: ["kind", "keys", "follow", "whole", "partial"],
+  loadKept: ["kind", "keys", "follow", "whole", "maxAgeMilliseconds", "partial"],
   adopt: ["owner", "actor", "approval", "managed", "expected"],
   relinquish: ["owner", "actor", "approval"],
 };
@@ -192,9 +200,27 @@ export class Device {
     return wait(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
   }
 
+  /** Exports verified original RRD bytes from an explicitly qualified provider. */
+  async rrdArchive(
+    request: RrdArchiveRequest, expected: RrdArchiveOrigin, provider: RrdArchiveProvider, options?: WaitOptions,
+  ): Promise<RrdArchive> {
+    return wait(options, startRrdArchive(this.#handle, request, expected, provider), rrdArchiveOf);
+  }
+
+  /** Streams a verified encrypted UCS into private staging. Abort waits for an active write to finish. */
+  async downloadEncryptedUCS(request: EncryptedUCSRequest, staging: UCSStaging,
+    options: EncryptedUCSOptions & WaitOptions): Promise<EncryptedUCSReceipt> {
+    return wait(options, downloadUCS(this.#handle, request, staging, options?.maxBytes), ucsReceipt, ucsOptionNames, "join");
+  }
+
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   async statistics(view: View, kind: KindName, options?: WaitOptions): Promise<Statistics> {
     return wait(options, calls.statistics(this.#handle, view, kind), statisticsFacet);
+  }
+
+  /** Counts scoped records through the protected tmsh driver. Returns no persistence keys or rows. */
+  async persistenceCount(query: PersistenceQuery, options?: WaitOptions): Promise<PersistenceCount> {
+    return wait(options, persistenceRead(this.#handle, query), persistenceCountOf);
   }
 
   /**

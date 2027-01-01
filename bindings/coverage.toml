@@ -26,13 +26,10 @@ c = ["c"]
 cpp = ["cpp"]
 ruby = ["ruby-2.7", "ruby-3.4", "ruby-4.0"]
 java = ["java-21", "java-27"]
+kotlin = ["kotlin-21", "kotlin-27"]
+swift = ["swift-macos"]
 javascript = ["javascript-node22", "javascript-node26"]
 typescript = ["typescript-node22", "typescript-node26"]
-
-# First-class targets whose installed HTTPS fixture has yet to join the gate.
-[rest_https_pending]
-swift = "Add the native Swift HTTPS catalogue fixture and report."
-kotlin = "Add the native Kotlin HTTPS catalogue fixture and report."
 
 # Fields that the archive adaptor can establish if the snapshot contains the object
 # and the field. Each format has its own inventory entry.
@@ -2127,6 +2124,22 @@ symbol = "RestDriver.inspect (OPTIONS)"
 manual = "reference/java/rest/routes/mgmt-tm-ltm-virtual-resource-id-cf58872671/options.html#java"
 example = "bindings/java/examples/driver/BigipInspectRest.java"
 test = "bindings/tests/test_rest_manual.py"
+
+[[proof]]
+language = "swift"
+items = ["rest:GET /mgmt/tm/ltm/pool", "rust:driver::rest::RestDriver::inspect_endpoint"]
+symbol = "RestDriver.inspect(_:route:parameters:query:providers:)"
+manual = "swift-api/documentation/bigipadaptor/restinspection/index.html"
+example = "bindings/swift/Sources/BigipAdaptor/BigipAdaptor.docc/RESTInspection.md"
+test = "bindings/swift/Examples/Consumer/Sources/RESTCatalogueFixture/main.swift"
+
+[[proof]]
+language = "kotlin"
+items = ["rest:GET /mgmt/tm/ltm/pool", "rust:driver::rest::RestDriver::inspect_endpoint"]
+symbol = "RestDriver.inspect"
+manual = "bindings/kotlin/docs/core-workflow.html#inspect-a-rest-catalogue-route"
+example = "bindings/kotlin/docs/core-workflow.md"
+test = "bindings/kotlin/test/driver/RestCatalogueHttps.kt"
 
 [[proof]]
 language = "python"
@@ -5538,6 +5551,416 @@ symbol = "Connection.https"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/Connection.kt"
 
 [[parity_contract]]
+id = "transport.tls-handshake"
+layer = "Transport"
+rust = "rust:transport::https::handshake::verify"
+scope = "Collect a fresh, chain- and name-verified serving leaf from a literal endpoint, with named SNI or no SNI."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "transport::https::handshake::verify"
+source = "crates/transports/https/src/handshake.rs"
+fixture = "crates/transports/https/tests/private_ca.rs"
+manual = "docs/design/agent-sdk-acceptance.html#collect-native-serving-evidence"
+
+[parity_contract.open]
+wasm = "Native handshake collection remains host-only. Import authorized host receipts with importTLSHandshakeEvidence or readHostedTLSHandshake."
+
+[parity_contract.bindings.c]
+symbol = "bigip_tls_probe_handshake"
+source = "bindings/c/bigip/tls.h"
+fixture = "bindings/c/tests/transport/tls_handshake_test.c"
+manual = "bindings/c/docs/index.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::tls::probe_handshake"
+source = "bindings/cpp/bigip/tls.hpp"
+fixture = "bindings/cpp/tests/transport/tls_handshake_test.cpp"
+manual = "bindings/cpp/docs/index.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.go]
+symbol = "native.ProbeTLSHandshake"
+source = "bindings/go/adaptor/native/tls_handshake.go"
+fixture = "bindings/go/adaptor/native/tls_handshake_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.transport.tls.probe_handshake"
+source = "bindings/python/python/bigip_control/transport/tls.py"
+fixture = "bindings/python/tests/transport/test_tls.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.javascript]
+symbol = "probeTLSHandshake"
+source = "bindings/js/transport/tls-handshake.mts"
+fixture = "bindings/js/test/installed/tls-handshake.mjs"
+manual = "bindings/js/README.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.typescript]
+symbol = "probeTLSHandshake"
+source = "bindings/js/transport/tls-handshake.mts"
+fixture = "bindings/js/test/installed/tls-handshake.mjs"
+manual = "bindings/js/typescript.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.ruby]
+symbol = "BigIP::TLS.probe_handshake"
+source = "bindings/ruby/lib/bigip/transport/tls.rb"
+fixture = "bindings/ruby/test/transport/tls_handshake_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.swift]
+symbol = "TLSHandshake.probe"
+source = "bindings/swift/Sources/BigipTransport/TLSHandshake.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TLSProbe/main.swift"
+manual = "bindings/swift/docs/getting-started.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.java]
+symbol = "TlsHandshake.probe"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/TlsHandshake.java"
+fixture = "bindings/java/test/transport/TlsHandshakeTest.java"
+manual = "bindings/java/docs/getting-started.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.kotlin]
+symbol = "TlsHandshake.probe"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/TlsHandshake.kt"
+fixture = "bindings/kotlin/test/transport/TlsHandshakeTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#probe-a-serving-tls-listener"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::tls probe_handshake"
+source = "bindings/tcl/transport/tls.tcl"
+fixture = "bindings/tcl/tests/transport/test-tls-handshake.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#probe-a-serving-tls-listener"
+
+[[parity_contract]]
+id = "transport.tls-inspection"
+layer = "Transport"
+rust = "rust:transport::https::handshake::with_verified_connection"
+scope = "Inspect the exact verified live socket tuple within its deadline and optionally send reviewed application data."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "transport::https::handshake::with_verified_connection"
+source = "crates/transports/https/src/handshake.rs"
+fixture = "crates/transports/https/tests/private_ca.rs"
+manual = "docs/design/agent-sdk-acceptance.html#collect-native-serving-evidence"
+
+[parity_contract.bindings.c]
+symbol = "bigip_tls_inspect_handshake"
+source = "bindings/c/bigip/tls.h"
+fixture = "bindings/c/tests/transport/tls_inspection_test.c"
+manual = "bindings/c/docs/index.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::tls::with_verified_connection"
+source = "bindings/cpp/bigip/tls.hpp"
+fixture = "bindings/cpp/tests/transport/tls_inspection_test.cpp"
+manual = "bindings/cpp/docs/index.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.go]
+symbol = "native.InspectTLSHandshake"
+source = "bindings/go/adaptor/native/tls_inspection.go"
+fixture = "bindings/go/adaptor/native/tls_inspection_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.transport.tls.inspect_handshake"
+source = "bindings/python/python/bigip_control/transport/tls.py"
+fixture = "bindings/python/tests/transport/tls_inspection_fixture.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.javascript]
+symbol = "inspectTLSHandshake"
+source = "bindings/js/transport/tls-handshake.mts"
+fixture = "bindings/js/test/installed/tls-inspection.mjs"
+manual = "bindings/js/README.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.typescript]
+symbol = "inspectTLSHandshake"
+source = "bindings/js/transport/tls-handshake.mts"
+fixture = "bindings/js/test/installed/tls-inspection.mjs"
+manual = "bindings/js/typescript.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.ruby]
+symbol = "BigIP::TLS.inspect_handshake"
+source = "bindings/ruby/lib/bigip/transport/tls.rb"
+fixture = "bindings/ruby/test/transport/tls_inspection_fixture.rb"
+manual = "bindings/ruby/docs/adaptor.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.swift]
+symbol = "TLSHandshake.inspect"
+source = "bindings/swift/Sources/BigipTransport/TLSInspection.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TLSInspectionProbe/main.swift"
+manual = "swift-api/documentation/bigiptransport/inspecttls/index.html"
+
+[parity_contract.bindings.java]
+symbol = "TlsHandshake.inspect"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/TlsHandshake.java"
+fixture = "bindings/java/test/transport/TlsInspectionTest.java"
+manual = "bindings/java/docs/getting-started.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.kotlin]
+symbol = "TlsHandshake.inspect"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/TlsHandshake.kt"
+fixture = "bindings/kotlin/test/transport/TlsInspectionTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#inspect-a-verified-tls-connection"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::tls inspect_handshake"
+source = "bindings/tcl/transport/tls.tcl"
+fixture = "bindings/tcl/tests/transport/test-tls-inspection.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#inspect-a-verified-tls-connection"
+
+[parity_contract.open]
+wasm = "A live inspection callback requires native socket access. The browser can verify the exact peer and local endpoints from a host handshake receipt."
+
+[[parity_contract]]
+id = "adaptor.exact-tcp-connection"
+layer = "Adaptor"
+rust = "rust:stats::tmsh::TmshSamples::exact_tcp_connection"
+scope = "Read the exact client-side TCP tuple with physical member verification, complete reply and separate absent, unique and ambiguous outcomes."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "stats::tmsh::TmshSamples::exact_tcp_connection"
+source = "crates/adaptor/src/codec/tmsh/connections.rs"
+fixture = "crates/control/tests/exact_connection.rs"
+manual = "docs/design/agent-sdk-acceptance.html#match-an-exact-client-side-tcp-tuple"
+
+[parity_contract.bindings.c]
+symbol = "bigip_connection_read_tcp"
+source = "bindings/c/bigip/stats.h"
+fixture = "bindings/c/tests/adaptor/tcp_sample_test.c"
+manual = "bindings/c/docs/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::stats::TcpSampler::exact"
+source = "bindings/cpp/bigip/stats.hpp"
+fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
+manual = "bindings/cpp/docs/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.go]
+symbol = "TmshDriver.ExactTCPConnection"
+source = "bindings/go/adaptor/native/tcp_cgo.go"
+fixture = "bindings/go/adaptor/native/tcp_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.adaptor.tcp.exact_tcp_connection"
+source = "bindings/python/python/bigip_control/adaptor/tcp.py"
+fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.javascript]
+symbol = "TmshDriver.exactTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/README.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.typescript]
+symbol = "TmshDriver.exactTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/typescript.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.ruby]
+symbol = "TmshDriver#exact_tcp_connection"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/adaptor/tcp_evidence_fixture.rb"
+manual = "ruby-api/README_rdoc.html#label-Read+an+exact+TCP+connection"
+
+[parity_contract.bindings.swift]
+symbol = "TmshDriver.tcpConnection(_:expected:scope:providers:timeout:)"
+source = "bindings/swift/Sources/BigipAdaptor/TCPEvidence.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TCPEvidenceProbe/main.swift"
+manual = "swift-api/documentation/bigipadaptor/tcpevidence/index.html"
+
+[parity_contract.bindings.java]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/TmshDriver.java"
+fixture = "bindings/java/test/driver/TcpEvidenceTest.java"
+manual = "bindings/java/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.kotlin]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.tcl]
+symbol = "TmshDriver tcp_connection"
+source = "bindings/tcl/driver/tmsh.tcl"
+fixture = "bindings/tcl/tests/driver/test-tcp-evidence.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.open]
+wasm = "Native tmsh collection remains host-only. The browser checks authorized host receipts with importTCPConnectionEvidence or readHostedTCPConnection."
+
+[[parity_contract]]
+id = "adaptor.owned-tcp-connection"
+layer = "Adaptor"
+rust = "rust:stats::tmsh::TmshSamples::owned_tcp_connection"
+scope = "Bracket an exact client-side tuple with fresh physical identity and approved floating traffic-group ownership on one protected carrier."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "stats::tmsh::TmshSamples::owned_tcp_connection"
+source = "crates/adaptor/src/codec/tmsh/connections.rs"
+fixture = "crates/control/tests/exact_connection.rs"
+manual = "docs/design/agent-sdk-acceptance.html#attribute-a-tcp-tuple-to-the-active-traffic-group-member"
+
+[parity_contract.bindings.c]
+symbol = "bigip_connection_read_tcp"
+source = "bindings/c/bigip/stats.h"
+fixture = "bindings/c/tests/adaptor/tcp_sample_test.c"
+manual = "bindings/c/docs/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::stats::TcpSampler::owned"
+source = "bindings/cpp/bigip/stats.hpp"
+fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
+manual = "bindings/cpp/docs/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.go]
+symbol = "TmshDriver.OwnedTCPConnection"
+source = "bindings/go/adaptor/native/tcp_cgo.go"
+fixture = "bindings/go/adaptor/native/tcp_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.adaptor.tcp.owned_tcp_connection"
+source = "bindings/python/python/bigip_control/adaptor/tcp.py"
+fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.javascript]
+symbol = "TmshDriver.ownedTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/README.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.typescript]
+symbol = "TmshDriver.ownedTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/typescript.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.ruby]
+symbol = "TmshDriver#owned_tcp_connection"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/adaptor/tcp_evidence_fixture.rb"
+manual = "ruby-api/README_rdoc.html#label-Read+an+exact+TCP+connection"
+
+[parity_contract.bindings.swift]
+symbol = "TmshDriver.tcpConnection(_:expected:scope:providers:timeout:)"
+source = "bindings/swift/Sources/BigipAdaptor/TCPEvidence.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TCPEvidenceProbe/main.swift"
+manual = "swift-api/documentation/bigipadaptor/tcpevidence/index.html"
+
+[parity_contract.bindings.java]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/TmshDriver.java"
+fixture = "bindings/java/test/driver/TcpEvidenceTest.java"
+manual = "bindings/java/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.kotlin]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.tcl]
+symbol = "TmshDriver tcp_connection"
+source = "bindings/tcl/driver/tmsh.tcl"
+fixture = "bindings/tcl/tests/driver/test-tcp-evidence.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.open]
+wasm = "Native tmsh collection remains host-only. The browser checks authorized host receipts with importTCPConnectionEvidence or readHostedTCPConnection."
+
+[[parity_contract]]
+id = "adaptor.listener-tcp-connection"
+layer = "Adaptor"
+rust = "rust:stats::tmsh::TmshSamples::listener_tcp_connection"
+scope = "Verify the reviewed native virtual and host virtual address before and after the exact client tuple, including local-only and floating ownership."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "stats::tmsh::TmshSamples::listener_tcp_connection"
+source = "crates/adaptor/src/codec/tmsh/connections.rs"
+fixture = "crates/control/tests/exact_connection.rs"
+manual = "docs/design/agent-sdk-acceptance.html#verify-the-exact-listener-binding"
+
+[parity_contract.bindings.c]
+symbol = "bigip_connection_read_tcp"
+source = "bindings/c/bigip/stats.h"
+fixture = "bindings/c/tests/adaptor/tcp_sample_test.c"
+manual = "bindings/c/docs/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::stats::TcpSampler::listener"
+source = "bindings/cpp/bigip/stats.hpp"
+fixture = "bindings/cpp/tests/adaptor/tcp_sample_test.cpp"
+manual = "bindings/cpp/docs/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.go]
+symbol = "TmshDriver.ListenerTCPConnection"
+source = "bindings/go/adaptor/native/tcp_cgo.go"
+fixture = "bindings/go/adaptor/native/tcp_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.adaptor.tcp.listener_tcp_connection"
+source = "bindings/python/python/bigip_control/adaptor/tcp.py"
+fixture = "bindings/python/tests/adaptor/test_tcp_evidence.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.javascript]
+symbol = "TmshDriver.listenerTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/README.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.typescript]
+symbol = "TmshDriver.listenerTCPConnection"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tcp-evidence.mjs"
+manual = "bindings/js/typescript.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.ruby]
+symbol = "TmshDriver#listener_tcp_connection"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/adaptor/tcp_evidence_fixture.rb"
+manual = "ruby-api/README_rdoc.html#label-Read+an+exact+TCP+connection"
+
+[parity_contract.bindings.swift]
+symbol = "TmshDriver.tcpConnection(_:expected:scope:providers:timeout:)"
+source = "bindings/swift/Sources/BigipAdaptor/TCPEvidence.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TCPEvidenceProbe/main.swift"
+manual = "swift-api/documentation/bigipadaptor/tcpevidence/index.html"
+
+[parity_contract.bindings.java]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/TmshDriver.java"
+fixture = "bindings/java/test/driver/TcpEvidenceTest.java"
+manual = "bindings/java/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.kotlin]
+symbol = "TmshDriver.tcpConnection"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/driver/TcpEvidenceTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#read-an-exact-tcp-connection"
+
+[parity_contract.bindings.tcl]
+symbol = "TmshDriver tcp_connection"
+source = "bindings/tcl/driver/tmsh.tcl"
+fixture = "bindings/tcl/tests/driver/test-tcp-evidence.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#read-an-exact-tcp-connection"
+
+[parity_contract.open]
+wasm = "Native tmsh collection remains host-only. The browser verifies scoped TCP receipts and joined TLS listener evidence from the authorized host."
+
+[[parity_contract]]
 id = "transport.tmsh-over-bash"
 layer = "Transport"
 rust = "rust:transport::Connection::tmsh_over_bash"
@@ -5578,7 +6001,8 @@ fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 id = "adaptor.load"
 layer = "Adaptor"
 rust = "rust:blocking::Device::load"
-scope = "Load selected observations into a fresh view."
+rust_companions = ["rust:Device::load"]
+scope = "Load selected observations into a fresh view from the configured source, including portable archive or fixture sources in Wasm."
 owner = "SDK adaptor integration"
 
 [parity_contract.bindings.swift]
@@ -5593,10 +6017,67 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/core-workflow.html#read-a-pool-member"
 
+[parity_contract.bindings.rust]
+symbol = "Device::load"
+source = "crates/control/src/adaptor/device.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_load"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::load"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "Device.Load"
+source = "bindings/go/adaptor/native/device.go"
+fixture = "bindings/go/adaptor/native/drivers_test.go"
+
+[parity_contract.bindings.python]
+symbol = "Device.load"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#load"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/drivers_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness"
+
+[parity_contract.bindings.tcl]
+symbol = "Device load"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-adaptor.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#compose-drivers-and-permit-cached-reads"
+
+[parity_contract.bindings.java]
+symbol = "Device.load"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+
+[parity_contract.bindings.javascript]
+symbol = "Device.load"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/composition.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.load"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/adaptor.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeDevice.loadView"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/commit.mjs"
+
 [[parity_contract]]
 id = "adaptor.load-kept"
 layer = "Adaptor"
 rust = "rust:blocking::Device::load_kept"
+rust_companions = ["rust:Device::load_kept"]
 scope = "Read with an explicit maximum age for kept configuration."
 owner = "SDK adaptor integration"
 
@@ -5609,6 +6090,62 @@ fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
 symbol = "Device.loadKept"
 source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
 fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.rust]
+symbol = "Device::load_kept"
+source = "crates/control/src/adaptor/device.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_load_kept"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::load_kept"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "Device.LoadKept"
+source = "bindings/go/adaptor/native/device.go"
+fixture = "bindings/go/adaptor/native/drivers_test.go"
+
+[parity_contract.bindings.python]
+symbol = "Device.load_kept"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#load_kept"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/drivers_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#compose-drivers-and-choose-read-freshness"
+
+[parity_contract.bindings.tcl]
+symbol = "Device load_kept"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-adaptor.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#compose-drivers-and-permit-cached-reads"
+
+[parity_contract.bindings.java]
+symbol = "Device.loadKept"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+
+[parity_contract.bindings.javascript]
+symbol = "Device.loadKept"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/composition.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.loadKept"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/adaptor.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeDevice.loadViewKept"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/commit.mjs"
 
 [[parity_contract]]
 id = "model.certificate-pair"
@@ -5653,6 +6190,151 @@ symbol = "bigip::tls::certificate_expiry_inventory"
 source = "bindings/cpp/bigip/tls.hpp"
 fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
 manual = "bindings/cpp/docs/index.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.tls.certificate_expiry_inventory"
+source = "bindings/python/python/bigip_control/tls.py"
+fixture = "bindings/python/tests/adaptor/test_certificate_expiry.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.go]
+symbol = "(*View).CertificateExpiryInventory"
+source = "bindings/go/adaptor/native/tls.go"
+fixture = "bindings/go/adaptor/native/tls_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.typescript]
+symbol = "certificateExpiryInventory"
+source = "bindings/js/adaptor/certificate-expiry.mts"
+fixture = "bindings/js/test/adaptor/certificate-expiry.test.mjs"
+manual = "bindings/js/typescript.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.javascript]
+symbol = "certificateExpiryInventory"
+source = "bindings/js/adaptor/certificate-expiry.mts"
+fixture = "bindings/js/test/adaptor/certificate-expiry.test.mjs"
+manual = "bindings/js/README.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.java]
+symbol = "View.certificateExpiryInventory"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/View.java"
+fixture = "bindings/java/test/adaptor/CertificateExpiryTest.java"
+manual = "bindings/java/docs/getting-started.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.kotlin]
+symbol = "View.certificateExpiry"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CertificateExpiry.kt"
+fixture = "bindings/kotlin/test/adaptor/CertificateExpiryTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.ruby]
+symbol = "View#certificate_expiry_inventory"
+source = "bindings/ruby/lib/bigip/adaptor/view.rb"
+fixture = "bindings/ruby/test/adaptor/certificate_expiry_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.tcl]
+symbol = "View certificate_expiry_inventory"
+source = "bindings/tcl/adaptor/view.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-certificate-expiry.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.swift]
+symbol = "View.certificateExpiryInventory"
+source = "bindings/swift/Sources/BigipAdaptor/CertificateExpiry.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/CertificateExpiryTests.swift"
+manual = "bindings/swift/docs/getting-started.html#read-configured-certificate-expiry"
+
+[parity_contract.bindings.wasm]
+symbol = "certificateExpiryInventory"
+source = "bindings/js/browser-certificate-expiry.mts"
+fixture = "bindings/wasm/test/adaptor/certificate-expiry.mjs"
+manual = "bindings/wasm/README.html#read-configured-certificate-expiry"
+
+[[parity_contract]]
+id = "tls.verify-rollout"
+layer = "Adaptor"
+rust = "rust:tls::rollout::verify_rollout"
+scope = "Verify configured leaf and independent fresh handshake coverage of the approved physical fleet and selector scope."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::rollout::verify_rollout"
+source = "crates/adaptor/src/tls/rollout.rs"
+fixture = "crates/control/tests/tls_rollout.rs"
+manual = "docs/design/agent-sdk-acceptance.html#reconcile-the-fleet-tls-rollout"
+
+[parity_contract.bindings.c]
+symbol = "bigip_tls_verify_rollout"
+source = "bindings/c/bigip/tls_rollout.h"
+fixture = "bindings/c/tests/adaptor/tls_rollout_test.c"
+manual = "bindings/c/docs/index.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::tls::rollout::verify_rollout"
+source = "bindings/cpp/bigip/tls_rollout.hpp"
+fixture = "bindings/cpp/tests/adaptor/tls_rollout_test.cpp"
+manual = "bindings/cpp/docs/index.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.go]
+symbol = "VerifyTLSRollout"
+source = "bindings/go/adaptor/native/tls_rollout_cgo.go"
+fixture = "bindings/go/adaptor/native/tls_rollout_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.tls_rollout.verify_rollout"
+source = "bindings/python/python/bigip_control/tls_rollout.py"
+fixture = "bindings/python/tests/adaptor/test_tls_rollout.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.typescript]
+symbol = "verifyTLSRollout"
+source = "bindings/js/adaptor/tls-rollout.mts"
+fixture = "bindings/js/test/adaptor/tls-rollout.test.mjs"
+manual = "bindings/js/typescript.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.javascript]
+symbol = "verifyTLSRollout"
+source = "bindings/js/adaptor/tls-rollout.mts"
+fixture = "bindings/js/test/adaptor/tls-rollout.test.mjs"
+manual = "bindings/js/README.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.ruby]
+symbol = "BigIP::TLSRollout.verify"
+source = "bindings/ruby/lib/bigip/adaptor/tls_rollout.rb"
+fixture = "bindings/ruby/test/adaptor/tls_rollout_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.swift]
+symbol = "TLSRollout.verify"
+source = "bindings/swift/Sources/BigipAdaptor/TLSRollout.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/TLSRolloutTests.swift"
+manual = "swift-api/documentation/bigipadaptor/tlsrollout/verify(_:inventory:handshakes:now:)/index.html"
+
+[parity_contract.bindings.java]
+symbol = "TlsRollout.verify"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/TlsRollout.java"
+fixture = "bindings/java/test/adaptor/TlsRolloutTest.java"
+manual = "bindings/java/docs/getting-started.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.kotlin]
+symbol = "TlsRollout.verify"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/TlsRollout.kt"
+fixture = "bindings/kotlin/test/adaptor/TlsRolloutTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::Adaptor verify_tls_rollout"
+source = "bindings/tcl/adaptor/adaptor.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-tls-rollout.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#verify-a-fleet-tls-rollout"
+
+[parity_contract.bindings.wasm]
+symbol = "verifyTLSRollout"
+source = "bindings/js/browser-tls-rollout.mts"
+fixture = "bindings/wasm/test/adaptor/tls-rollout.mjs"
+manual = "bindings/wasm/README.html#verify-a-fleet-tls-rollout"
 
 [[parity_contract]]
 id = "execution.preview"
@@ -5810,15 +6492,77 @@ rust_feature = "document-types"
 scope = "Compile a named AS3 tenant into a checked workload transaction."
 owner = "SDK engine integration"
 
+[parity_contract.bindings.wasm]
+symbol = "NativeDevice.as3Workload"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/as3-workload.mjs"
+manual = "bindings/wasm/README.html#draft-an-as3-tenant"
+
+[parity_contract.bindings.rust]
+symbol = "blocking::Device::as3_workload"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/as3_workload.rs"
+manual = "docs/design/api/adaptor.html#review-an-as3-tenant"
+
 [parity_contract.bindings.c]
 symbol = "bigip_device_as3_workload"
 source = "bindings/c/bigip/control.h"
 fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::as3_workload"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.go]
+symbol = "Device.AS3Workload"
+source = "bindings/go/adaptor/native/device.go"
+fixture = "bindings/go/adaptor/native/baseline_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#review-an-as3-tenant"
+
+[parity_contract.bindings.python]
+symbol = "Device.as3_workload"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+manual = "python-api/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.javascript]
+symbol = "Workloads.as3"
+source = "bindings/js/workload/workload.mts"
+fixture = "bindings/js/test/adaptor/workload.test.mjs"
+manual = "bindings/js/README.html#review-an-as3-tenant"
+
+[parity_contract.bindings.typescript]
+symbol = "Workloads.as3"
+source = "bindings/js/workload/workload.mts"
+fixture = "bindings/js/test/index.types.mts"
+manual = "bindings/js/README.html#review-an-as3-tenant"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#as3_workload"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/transaction_test.rb"
+manual = "bindings/ruby/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.tcl]
+symbol = "Device as3_workload"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-transaction.tcl"
+manual = "bindings/tcl/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.java]
+symbol = "Device.as3Workload"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+manual = "bindings/java/docs/index.html#review-an-as3-tenant"
 
 [parity_contract.bindings.swift]
 symbol = "Device.as3Workload"
 source = "bindings/swift/Sources/BigipAdaptor/DeviceWorkloads.swift"
 fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "swift-api/documentation/bigipadaptor/workloads/index.html"
 
 [parity_contract.bindings.kotlin]
 symbol = "Device.as3Workload"
@@ -5827,14 +6571,162 @@ fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
 manual = "bindings/kotlin/docs/application-and-estate.html#review-an-as3-tenant"
 
 [[parity_contract]]
+id = "engine.as3-comparison"
+layer = "Workload engine"
+rust = "rust:blocking::Transaction::compare"
+scope = "Compare a tenant through its negotiated AS3 carrier before preview and qualification, preserving the unadmitted draft."
+owner = "SDK engine integration"
+
+[parity_contract.open]
+wasm = "Direct browser comparison requires a carrier approved for AS3 dry-runs. The installed handoff transfers an offline draft to an authorised native SDK for comparison."
+
+[parity_contract.bindings.rust]
+symbol = "blocking::Transaction::compare"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/as3_workload.rs"
+manual = "docs/design/api/adaptor.html#review-an-as3-tenant"
+
+[parity_contract.bindings.c]
+symbol = "bigip_transaction_compare"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.cpp]
+symbol = "Transaction::compare"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.go]
+symbol = "Transaction.Compare"
+source = "bindings/go/adaptor/native/transaction.go"
+fixture = "bindings/go/adaptor/native/baseline_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#review-an-as3-tenant"
+
+[parity_contract.bindings.python]
+symbol = "Transaction.compare"
+source = "bindings/python/src/transaction.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+manual = "python-api/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.javascript]
+symbol = "Transaction.compare"
+source = "bindings/js/adaptor/transaction.mts"
+fixture = "bindings/js/test/adaptor/workload.test.mjs"
+manual = "bindings/js/README.html#review-an-as3-tenant"
+
+[parity_contract.bindings.typescript]
+symbol = "Transaction.compare"
+source = "bindings/js/adaptor/transaction.mts"
+fixture = "bindings/js/test/adaptor/workload.test.mjs"
+manual = "bindings/js/README.html#review-an-as3-tenant"
+
+[parity_contract.bindings.ruby]
+symbol = "Transaction#compare"
+source = "bindings/ruby/lib/bigip/adaptor/transaction.rb"
+fixture = "bindings/ruby/test/adaptor/transaction_test.rb"
+manual = "bindings/ruby/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.tcl]
+symbol = "Transaction compare"
+source = "bindings/tcl/adaptor/transaction.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-transaction.tcl"
+manual = "bindings/tcl/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.java]
+symbol = "Transaction.compare"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Transaction.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+manual = "bindings/java/docs/index.html#review-an-as3-tenant"
+
+[parity_contract.bindings.kotlin]
+symbol = "Transaction.compare"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Transaction.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/application-and-estate.html#review-an-as3-tenant"
+
+[parity_contract.bindings.swift]
+symbol = "Transaction.compare"
+source = "bindings/swift/Sources/BigipAdaptor/Transaction.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/AdaptorTests.swift"
+manual = "swift-api/documentation/bigipadaptor/workloads/index.html"
+
+
+[[parity_contract]]
+id = "adaptor.object-classification"
+layer = "Adaptor"
+rust = "rust:inventory::Classification::of"
+rust_companions = ["rust:inventory::Row::classification"]
+scope = "Classify a security log profile from its explicit and unconflicted built-in marker, retaining the field's observed source. Unknown evidence remains unknown."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "Classification::of"
+source = "crates/adaptor/src/inventory/classification.rs"
+fixture = "crates/adaptor/src/inventory.rs"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.c]
+symbol = "bigip_observation_classification"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.cpp]
+symbol = "Observation::classification"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.go]
+symbol = "Observation.Classification"
+source = "bindings/go/adaptor/native/values.go"
+fixture = "bindings/go/adaptor/native/classification_test.go"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.swift]
+symbol = "Observation.classification"
+source = "bindings/swift/Sources/BigipAdaptor/Observation.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/ClassificationTests.swift"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.ruby]
+symbol = "Observation#classification"
+source = "bindings/ruby/lib/bigip/adaptor/view.rb"
+fixture = "bindings/ruby/test/adaptor/classification_test.rb"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.javascript]
+symbol = "ObservedObject.classification"
+source = "bindings/js/adaptor/view.mts"
+fixture = "bindings/js/test/adaptor/classification.test.mjs"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.typescript]
+symbol = "ObservedObject.classification"
+source = "bindings/js/adaptor/view.mts"
+fixture = "bindings/js/test/adaptor/classification.types.mts"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.wasm]
+symbol = "ObservedObject.classification"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[parity_contract.bindings.python]
+symbol = "Observation.classification"
+source = "bindings/python/src/observation.rs"
+fixture = "bindings/python/tests/adaptor/test_classification.py"
+manual = "docs/design/api/adaptor.html#identify-system-objects"
+
+[[parity_contract]]
 id = "adaptor.projected-inventory"
 layer = "Adaptor"
 rust = "rust:managed::ManagedReads::inventory"
-scope = "Read one partition and kind from a pinned native REST source, with selected fields, bounded pagination and per-object generation."
+scope = "Read one partition and kind from a pinned native REST source, with selected fields, bounded pagination and per-object generation. The browser uses a caller-authorized GET exchange and checks the expected member and build."
 owner = "SDK observation integration"
-
-[parity_contract.open]
-wasm = "Native host required for the live REST carrier. Browser archive observation is covered separately."
 
 [parity_contract.bindings.rust]
 symbol = "ManagedReads::inventory"
@@ -5896,6 +6788,239 @@ symbol = "RestDriver inventory"
 source = "bindings/tcl/driver/rest.tcl"
 fixture = "bindings/tcl/tests/driver/test-raw.tcl"
 
+[parity_contract.bindings.wasm]
+symbol = "readProjectedInventory"
+source = "bindings/js/driver/browser-inventory.mts"
+fixture = "bindings/wasm/test/driver/inventory.mjs"
+manual = "bindings/wasm/README.html#read-a-running-rest-projection"
+
+[[parity_contract]]
+id = "adaptor.projected-snapshot"
+layer = "Adaptor"
+rust = "rust:inventory::ProjectedSnapshot"
+scope = "Combine projected captures of the same member and inspect their objects and direct links in one immutable view, with missing scope left unresolved."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.java]
+symbol = "RestDriver.inventorySnapshot"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/RestDriver.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/client.html#page-a-captured-inventory"
+
+[parity_contract.bindings.kotlin]
+symbol = "RestDriver.inventorySnapshot"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#page-a-captured-inventory"
+
+[parity_contract.bindings.rust]
+symbol = "ProjectedSnapshot::new"
+source = "crates/adaptor/src/inventory.rs"
+fixture = "crates/adaptor/tests/managed_rest.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_snapshot_new"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySnapshot::from"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.InventorySnapshot"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.inventorySnapshot(_:providers:)"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.python]
+symbol = "rest.inventory_snapshot"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+
+[parity_contract.bindings.javascript]
+symbol = "InventorySnapshot"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySnapshot"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.ruby]
+symbol = "RestDriver#inventory_snapshot"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver inventory_snapshot"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeProjectedSnapshot::from_documents"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
+
+[[parity_contract]]
+id = "adaptor.inventory-paging"
+layer = "Adaptor"
+rust = "rust:inventory::Inventory::page"
+scope = "Page through a local pinned snapshot. Continue the exact scan, preserve the field projection and expose source coverage separately from page exhaustion."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "Inventory::page"
+source = "crates/adaptor/src/inventory.rs"
+fixture = "crates/adaptor/src/inventory.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_scan_page"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.cpp]
+symbol = "InventoryScan::page"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+
+[parity_contract.bindings.go]
+symbol = "InventoryScan"
+source = "bindings/go/adaptor/native/inventory.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+
+[parity_contract.bindings.swift]
+symbol = "InventoryScan"
+source = "bindings/swift/Sources/BigipAdaptor/InventoryScan.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+
+[parity_contract.bindings.python]
+symbol = "InventoryScan"
+source = "bindings/python/src/driver.rs"
+fixture = "bindings/python/tests/driver/test_rest.py"
+
+[parity_contract.bindings.java]
+symbol = "InventoryScan"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventoryScan.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventoryScan"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+
+[parity_contract.bindings.ruby]
+symbol = "InventoryScan"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::InventoryScan"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+
+[parity_contract.bindings.javascript]
+symbol = "InventoryScan.page"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventoryScan.page"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeInventoryScan::continue_page"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/archive.mjs"
+
+[[parity_contract]]
+id = "adaptor.inventory-search"
+layer = "Adaptor"
+rust = "rust:inventory::Snapshot::search"
+scope = "Find names, typed or opaque properties, and route-domain-scoped addresses on one pinned revision without device requests. Continue the exact search and preserve unresolved coverage."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "Snapshot::search"
+source = "crates/adaptor/src/inventory.rs"
+fixture = "crates/adaptor/src/inventory.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_snapshot_search_json"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+
+[parity_contract.bindings.javascript]
+symbol = "InventorySnapshot.search"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySnapshot.search"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeProjectedSnapshot::search"
+source = "bindings/wasm/src/front.rs"
+fixture = "bindings/wasm/test/adaptor/projected-inventory.mjs"
+manual = "bindings/wasm/docs/archive-observation.html#search-the-pinned-observations"
+
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySnapshot::search"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/index.html#search-a-pinned-inventory"
+
+[parity_contract.bindings.ruby]
+symbol = "InventorySnapshot#search"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+
+[parity_contract.bindings.tcl]
+symbol = "InventorySnapshot search"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "tcl-api/index.html#section17"
+
+[parity_contract.bindings.go]
+symbol = "InventorySnapshot.Search"
+source = "bindings/go/adaptor/native/inventory_search.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+manual = "bindings/go/docs/read-a-snapshot.html#search-the-pinned-inventory"
+
+[parity_contract.bindings.python]
+symbol = "InventorySnapshot.search"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+manual = "bindings/python/docs/reference/adaptor/rest.html#search-the-pinned-inventory"
+
+[parity_contract.bindings.swift]
+symbol = "InventorySnapshot.search"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+manual = "swift-api/documentation/bigipadaptor/inventorysnapshot/search(_:)/index.html"
+
+[parity_contract.bindings.java]
+symbol = "InventorySnapshot.search"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventorySnapshot.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/client.html#search-a-captured-inventory"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventorySnapshot.search"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#search-a-pinned-inventory"
+
 [[parity_contract]]
 id = "adaptor.scoped-inventory-refresh"
 layer = "Adaptor"
@@ -5903,25 +7028,83 @@ rust = "rust:inventory::ProjectedInventorySet::refresh"
 scope = "Replace selected projected collections from a pinned member and publish one new discovery revision after all reads succeed."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-c = "Expose the scoped inventory refresh handle through the native ABI."
-cpp = "Expose retained collection refresh through the C++ adaptor."
-go = "Expose retained collection refresh through the Go adaptor."
-python = "Expose retained collection refresh through PyO3."
-ruby = "Expose retained collection refresh through the Ruby extension."
-tcl = "Expose retained collection refresh through the Tcl extension."
-swift = "Expose retained collection refresh through the Swift adaptor."
-java = "Expose retained collection refresh through JNI."
-kotlin = "Expose retained collection refresh through the Kotlin adaptor."
-javascript = "Expose retained collection refresh through native Node.js."
-typescript = "Expose typed retained collection refresh through native Node.js."
-wasm = "Qualify refresh through a browser-compatible projected inventory carrier."
-
 [parity_contract.bindings.rust]
 symbol = "ProjectedInventorySet::refresh"
 source = "crates/adaptor/src/inventory/refresh.rs"
 fixture = "crates/adaptor/tests/managed_rest.rs"
 manual = "docs/design/api/adaptor.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.c]
+symbol = "bigip_inventory_set_refresh"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/c/docs/index.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.cpp]
+symbol = "InventorySet::refresh"
+source = "bindings/cpp/bigip/driver.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/read-a-snapshot.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.go]
+symbol = "InventorySet.Refresh"
+source = "bindings/go/adaptor/native/inventory_set.go"
+fixture = "bindings/go/adaptor/native/raw_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.swift]
+symbol = "InventorySet.refresh(_:)"
+source = "bindings/swift/Sources/BigipAdaptor/RestInventory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RestInventoryTests.swift"
+manual = "swift-api/documentation/bigipadaptor/inventoryset/refresh(_:)/index.html"
+
+[parity_contract.bindings.python]
+symbol = "InventorySet.refresh"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+manual = "bindings/python/docs/reference/adaptor/rest.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.java]
+symbol = "InventorySet.refresh"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/InventorySet.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/index.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.kotlin]
+symbol = "InventorySet.refresh"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Inventory.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.ruby]
+symbol = "InventorySet#refresh"
+source = "bindings/ruby/lib/bigip/adaptor/inventory.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+manual = "bindings/ruby/docs/drivers.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::InventorySet"
+source = "bindings/tcl/driver/rest.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "tcl-api/index.html"
+
+[parity_contract.bindings.javascript]
+symbol = "InventorySet.refresh"
+source = "bindings/js/native/inventory.c"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+manual = "bindings/js/README.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.typescript]
+symbol = "InventorySet.refresh"
+source = "bindings/js/driver/inventory.mts"
+fixture = "bindings/js/test/transport/inventory.types.mts"
+manual = "bindings/js/README.html#refresh-selected-inventory-collections"
+
+[parity_contract.bindings.wasm]
+symbol = "NativeInventorySet::refresh"
+source = "bindings/wasm/src/inventory.rs"
+fixture = "bindings/wasm/test/driver/inventory-refresh.mjs"
+manual = "bindings/wasm/README.html#refresh-selected-inventory-collections"
 
 [[parity_contract]]
 id = "adaptor.filtered-connections"
@@ -5930,18 +7113,23 @@ rust = "rust:stats::rest::RestSamples::lookup_connections"
 scope = "Read a bounded two-leg connection table through the native REST driver, retaining the device, endpoint roles, route domains, and observation scope."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-c = "Expose typed connection filters and retain the scope of each sample."
-cpp = "Wrap the native typed connection lookup."
-go = "Expose typed filters and context-aware waits."
-java = "Expose typed filters through JNI."
-kotlin = "Wrap the typed JNI lookup."
-swift = "Expose typed filters and a cancellable native lookup."
-ruby = "Expose native endpoint-role selectors and observation results."
-tcl = "Expose endpoint-role selectors through the native package."
-javascript = "Expose typed filters through the native Node driver."
-typescript = "Declare and verify the native Node lookup."
-wasm = "Qualify a browser-supported transport for scoped live reads."
+[parity_contract.bindings.wasm]
+symbol = "BrowserRestDriver.lookupConnections"
+source = "bindings/js/browser-rest.mts"
+fixture = "bindings/wasm/test/driver/connection-lookup.mjs"
+manual = "bindings/wasm/README.html#look-up-live-connections"
+
+[parity_contract.bindings.javascript]
+symbol = "RestDriver.lookupConnections"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[parity_contract.bindings.typescript]
+symbol = "RestDriver.lookupConnections"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/index.types.mts"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
 
 [parity_contract.bindings.rust]
 symbol = "RestSamples::lookup_connections"
@@ -5954,6 +7142,138 @@ source = "bindings/python/python/bigip_control/profile/connections.py"
 fixture = "bindings/python/tests/profile/test_connection_lookup.py"
 manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
 
+[parity_contract.bindings.c]
+symbol = "bigip_driver_lookup_connections"
+source = "bindings/c/bigip/profile.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[parity_contract.bindings.cpp]
+symbol = "Driver::lookup_connections"
+source = "bindings/cpp/bigip/profile.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[parity_contract.bindings.go]
+symbol = "RestDriver.LookupConnections"
+source = "bindings/go/adaptor/native/connection_lookup.go"
+fixture = "bindings/go/adaptor/native/connection_lookup_test.go"
+manual = "bindings/go/docs/index.html#look-up-connections-across-both-legs"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.lookupConnections"
+source = "bindings/swift/Sources/BigipAdaptor/ConnectionLookup.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/ConnectionLookupTests.swift"
+manual = "bindings/protocol/docs/connection-sample.html#find-a-flow-across-both-legs"
+
+[parity_contract.bindings.java]
+symbol = "RestDriver.lookupConnections"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/RestDriver.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/index.html#look-up-connections-across-both-legs"
+
+[parity_contract.bindings.kotlin]
+symbol = "RestDriver.lookupConnections"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#look-up-connections-across-both-legs"
+
+[parity_contract.bindings.ruby]
+symbol = "RestDriver.lookup_connections"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+manual = "bindings/ruby/docs/index.html#look-up-connections-across-both-legs"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver.lookup_connections"
+source = "bindings/tcl/profile/profiler.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "bindings/tcl/docs/index.html#look-up-connections-across-both-legs"
+
+[[parity_contract]]
+id = "adaptor.persistence-count"
+layer = "Adaptor"
+rust = "rust:blocking::Device::persistence_count"
+scope = "Read a bounded native persistence count scoped to a client, node or pool member, with fresh physical identity and no persistence keys."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.wasm]
+symbol = "BrowserRestDriver.persistenceCount"
+source = "bindings/js/browser-rest.mts"
+fixture = "bindings/wasm/test/driver/persistence-count.mjs"
+manual = "bindings/wasm/README.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.rust]
+symbol = "Device::persistence_count"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/persistence_count.rs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_persistence_count"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.python]
+symbol = "Device.persistence_count"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_adaptor.py"
+manual = "python-api/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.go]
+symbol = "Device.PersistenceCount"
+source = "bindings/go/adaptor/native/persistence.go"
+fixture = "bindings/go/adaptor/native/persistence_test.go"
+manual = "bindings/go/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.swift]
+symbol = "Device.persistenceCount"
+source = "bindings/swift/Sources/BigipAdaptor/Persistence.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/PersistenceTests.swift"
+manual = "bindings/protocol/docs/connection-sample.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.javascript]
+symbol = "Device.persistenceCount"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/adaptor/persistence.test.mjs"
+manual = "bindings/protocol/docs/connection-sample.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.persistenceCount"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/index.types.mts"
+manual = "bindings/protocol/docs/connection-sample.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.java]
+symbol = "Device.persistenceCount"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/AdaptorTest.java"
+manual = "bindings/java/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.persistenceCount"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::persistence_count"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#persistence_count"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/drivers_test.rb"
+manual = "bindings/ruby/docs/index.html#count-scoped-persistence-records"
+
+[parity_contract.bindings.tcl]
+symbol = "Device.persistence_count"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-connection.tcl"
+manual = "bindings/tcl/docs/index.html#count-scoped-persistence-records"
+
 [[parity_contract]]
 id = "adaptor.rrd-history"
 layer = "Adaptor"
@@ -5961,23 +7281,71 @@ rust = "rust:stats::rest::RestSamples::rrd_history"
 scope = "Read a bounded window from a fixed RRD dataset, verify the physical member and build, and preserve the observed cadence and unknown values."
 owner = "SDK observation integration"
 
-[parity_contract.open]
-go = "Expose history with a context-aware wait and typed timestamped rows."
-java = "Expose typed history and cancellation through JNI."
-kotlin = "Expose typed history through the native JNI binding."
-swift = "Expose native history and a cancellable read."
-python = "Expose native history with typed rows and a UTC read time."
-javascript = "Expose native history through Node-API."
-typescript = "Declare and test native history, observed cadence and unknown values."
-ruby = "Expose typed native history and its member attribution."
-tcl = "Expose bounded device history through the native Tcl package."
-wasm = "Qualify history through an explicit trusted carrier and keep browser portability separate from the appliance shell."
+[parity_contract.bindings.go]
+symbol = "RestDriver.RRDHistory"
+source = "bindings/go/adaptor/native/rrd.go"
+fixture = "bindings/go/adaptor/native/rrd_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#read-rrd-history"
+
+[parity_contract.bindings.wasm]
+symbol = "readHostedRrdHistory"
+source = "bindings/js/browser-rrd.mts"
+fixture = "bindings/wasm/test/adaptor/rrd-history.mjs"
+manual = "bindings/wasm/README.html#read-rrd-history"
+
+[parity_contract.bindings.ruby]
+symbol = "rrd_history"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/transport/driver_test.rb"
+manual = "bindings/ruby/docs/drivers.html#read-rrd-history"
+
+[parity_contract.bindings.tcl]
+symbol = "RestDriver rrd_history"
+source = "bindings/tcl/profile/profiler.tcl"
+fixture = "bindings/tcl/tests/driver/test-raw.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/rest.html#read-rrd-history"
+
+[parity_contract.bindings.javascript]
+symbol = "RestDriver.rrdHistory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+manual = "bindings/js/typescript.html#read-rrd-history"
+
+[parity_contract.bindings.typescript]
+symbol = "RestDriver.rrdHistory"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/transport/driver.test.mjs"
+manual = "bindings/js/typescript.html#read-rrd-history"
+
+[parity_contract.bindings.java]
+symbol = "RestDriver.rrdHistory"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/RestDriver.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/client.html#read-rrd-history"
+
+[parity_contract.bindings.kotlin]
+symbol = "RestDriver.rrdHistory"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#read-rrd-history"
+
+[parity_contract.bindings.python]
+symbol = "rrd_history"
+source = "bindings/python/python/bigip_control/driver/rest.py"
+fixture = "bindings/python/tests/driver/test_rest.py"
+manual = "bindings/python/docs/reference/adaptor/rest.html#read-rrd-history"
 
 [parity_contract.bindings.rust]
 symbol = "RestSamples::rrd_history"
 source = "crates/adaptor/src/stats/rest.rs"
 fixture = "crates/adaptor/src/stats/rest/tests.rs"
 manual = "docs/design/api/adaptor.html#read-rrd-history"
+
+[parity_contract.bindings.swift]
+symbol = "RestDriver.rrdHistory"
+source = "bindings/swift/Sources/BigipAdaptor/RRDHistory.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RRDHistoryTests.swift"
+manual = "swift-api/documentation/bigipadaptor/rrdhistory/index.html"
 
 [parity_contract.bindings.c]
 symbol = "bigip_driver_rrd_history"
@@ -5990,3 +7358,680 @@ symbol = "Driver::rrd_history"
 source = "bindings/cpp/bigip/profile.hpp"
 fixture = "bindings/cpp/tests/transport/driver_test.cpp"
 manual = "bindings/cpp/docs/index.html#read-rrd-history"
+
+[[parity_contract]]
+id = "adaptor.raw-rrd-archive"
+layer = "Adaptor"
+rust = "rust:stats::rrd::archive::read"
+scope = "Read original bounded RRD bytes through a qualified host provider, matching authority, physical member, build, boot, consistency, header and digest."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "rrd_archive_with"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/device_statistics.rs"
+manual = "docs/design/api/adaptor.html#export-original-rrd-files"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_rrd_archive"
+source = "bindings/c/bigip/profile.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/c/docs/index.html#export-original-rrd-files"
+
+[parity_contract.bindings.cpp]
+symbol = "Device::rrd_archive"
+source = "bindings/cpp/bigip/profile.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/index.html#export-original-rrd-files"
+
+[parity_contract.bindings.go]
+symbol = "Device.RRDArchive"
+source = "bindings/go/adaptor/native/rrd_archive.go"
+fixture = "bindings/go/adaptor/native/rrd_archive_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#export-original-rrd-files"
+
+[parity_contract.bindings.python]
+symbol = "rrd_archive"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_rrd_archive.py"
+manual = "bindings/python/docs/reference/adaptor/rest.html#export-original-rrd-files"
+
+[parity_contract.bindings.swift]
+symbol = "Device.rrdArchive"
+source = "bindings/swift/Sources/BigipAdaptor/RRDArchive.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/RRDArchiveTests.swift"
+manual = "swift-api/documentation/bigipadaptor/rawrrdexport/index.html"
+
+[parity_contract.bindings.javascript]
+symbol = "Device.rrdArchive"
+source = "bindings/js/native/archive.c"
+fixture = "bindings/js/test/adaptor/rrd-archive.test.mjs"
+manual = "bindings/js/README.html#export-original-rrd-files"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.rrdArchive"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/index.types.mts"
+manual = "bindings/js/typescript.html#export-original-rrd-files"
+
+[parity_contract.bindings.java]
+symbol = "Device.rrdArchive"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/RrdArchiveTest.java"
+manual = "bindings/java/docs/client.html#export-original-rrd-files"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.rrdArchive"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/RrdArchiveTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#export-original-rrd-files"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#rrd_archive"
+source = "bindings/ruby/lib/bigip/adaptor/device.rb"
+fixture = "bindings/ruby/test/adaptor/rrd_archive_test.rb"
+manual = "ruby-api/README_rdoc.html#label-Export+original+RRD+files"
+
+[parity_contract.bindings.tcl]
+symbol = "Device.rrd_archive"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-rrd-archive.tcl"
+manual = "tcl-api/index.html#section21"
+
+[parity_contract.bindings.wasm]
+symbol = "importRrdArchive / readHostedRrdArchive"
+source = "bindings/js/browser-rrd-archive.mts"
+fixture = "bindings/wasm/test/adaptor/rrd-archive.mjs"
+manual = "bindings/wasm/README.html#import-original-rrd-files"
+
+[[parity_contract]]
+id = "adaptor.log-evidence"
+layer = "Adaptor"
+rust = "rust:logs::LogReader"
+scope = "Decode bounded newline-framed audit and LTM bytes from a provisioned member, produce structured hints and preserve stream gaps for reconciliation."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "LogReader"
+source = "crates/adaptor/src/logs.rs"
+fixture = "crates/control/tests/log_evidence.rs"
+manual = "docs/design/api/adaptor.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.c]
+symbol = "bigip_log_reader_push"
+source = "bindings/c/bigip/logs.h"
+fixture = "bindings/c/tests/transport/driver_test.c"
+manual = "bindings/c/docs/index.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.cpp]
+symbol = "LogReader::push"
+source = "bindings/cpp/bigip/logs.hpp"
+fixture = "bindings/cpp/tests/transport/driver_test.cpp"
+manual = "bindings/cpp/docs/read-a-snapshot.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.go]
+symbol = "LogReader.Push"
+source = "bindings/go/adaptor/native/logs.go"
+fixture = "bindings/go/adaptor/native/logs_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.python]
+symbol = "LogReader.push"
+source = "bindings/python/python/bigip_control/adaptor/logs.py"
+fixture = "bindings/python/tests/adaptor/test_logs.py"
+manual = "python-api/index.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.javascript]
+symbol = "openLogReader"
+source = "bindings/js/adaptor/node-logs.mts"
+fixture = "bindings/js/test/adaptor/logs.test.mjs"
+manual = "bindings/js/typescript.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.typescript]
+symbol = "openLogReader"
+source = "bindings/js/adaptor/node-logs.mts"
+fixture = "bindings/js/test/adaptor/logs.test.mjs"
+manual = "bindings/js/typescript.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.swift]
+symbol = "LogReader.push"
+source = "bindings/swift/Sources/BigipAdaptor/LogReader.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/LogReaderTests.swift"
+manual = "swift-api/documentation/bigipadaptor/logevidence/index.html"
+
+[parity_contract.bindings.java]
+symbol = "LogReader.push"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/LogReader.java"
+fixture = "bindings/java/test/transport/DriverTest.java"
+manual = "bindings/java/docs/client.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.kotlin]
+symbol = "LogReader.push"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/LogReader.kt"
+fixture = "bindings/kotlin/test/adaptor/AdaptorTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#read-audit-and-ltm-log-evidence"
+
+[parity_contract.bindings.ruby]
+symbol = "LogReader#push"
+source = "bindings/ruby/lib/bigip/adaptor/logs.rb"
+fixture = "bindings/ruby/test/adaptor/logs_test.rb"
+manual = "ruby-api/BigIP/Adaptor/LogReader.html"
+
+[parity_contract.bindings.tcl]
+symbol = "LogReader push"
+source = "bindings/tcl/adaptor/logs.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-logs.tcl"
+manual = "tcl-api/LogReader.html#push"
+
+[parity_contract.bindings.wasm]
+symbol = "openLogReader(origin, module)"
+source = "bindings/js/browser.mts"
+fixture = "bindings/wasm/test/adaptor/logs.mjs"
+manual = "bindings/wasm/README.html#read-audit-and-ltm-log-evidence"
+
+[[parity_contract]]
+id = "tls.observe-serving"
+layer = "Adaptor"
+rust = "rust:tls::serving::observe"
+scope = "Collect a typed fleet rollout receipt from a verified live socket and independent member and selector evidence."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::serving::observe"
+source = "crates/control/src/tls/serving.rs"
+fixture = "crates/control/tests/tls_serving.rs"
+manual = "docs/design/agent-sdk-acceptance.html#collect-native-serving-evidence"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.tls_rollout.observe_serving"
+source = "bindings/python/python/bigip_control/tls_rollout.py"
+fixture = "bindings/python/tests/transport/test_tls.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.c]
+symbol = "bigip_tls_observe_serving"
+source = "bindings/c/bigip/tls.h"
+fixture = "bindings/c/tests/transport/tls_serving_test.c"
+manual = "bindings/c/docs/index.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::tls::observe_serving"
+source = "bindings/cpp/bigip/tls.hpp"
+fixture = "bindings/cpp/tests/transport/tls_serving_test.cpp"
+manual = "bindings/cpp/docs/index.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.go]
+symbol = "ObserveTLSServing"
+source = "bindings/go/adaptor/native/tls_serving.go"
+fixture = "bindings/go/adaptor/native/tls_serving_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.swift]
+symbol = "TLSRollout.observeServing"
+source = "bindings/swift/Sources/BigipAdaptor/TLSRollout.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TLSServingProbe/main.swift"
+manual = "bindings/swift/docs/getting-started.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.java]
+symbol = "TlsRollout.observeServing"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/TlsRollout.java"
+fixture = "bindings/java/test/transport/TlsServingTest.java"
+manual = "bindings/java/docs/getting-started.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.kotlin]
+symbol = "TlsRollout.observeServing"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/TlsRollout.kt"
+fixture = "bindings/kotlin/test/transport/TlsServingTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.javascript]
+symbol = "observeTLSServing"
+source = "bindings/js/adaptor/tls-serving.mts"
+fixture = "bindings/js/test/installed/tls-serving.mjs"
+manual = "bindings/js/README.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.typescript]
+symbol = "observeTLSServing"
+source = "bindings/js/adaptor/tls-serving.mts"
+fixture = "bindings/js/test/installed/tls-serving.mjs"
+manual = "bindings/js/typescript.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.ruby]
+symbol = "BigIP::TLSRollout.observe_serving"
+source = "bindings/ruby/lib/bigip/adaptor/tls_rollout.rb"
+fixture = "bindings/ruby/test/transport/tls_serving_fixture.rb"
+manual = "bindings/ruby/docs/adaptor.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::Adaptor observe_tls_serving"
+source = "bindings/tcl/adaptor/adaptor.tcl"
+fixture = "bindings/tcl/tests/transport/test-tls-serving.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#collect-a-fleet-tls-receipt"
+
+[parity_contract.open]
+wasm = "Native TLS socket access is required. Browser clients can evaluate receipts through tls.verify-rollout."
+
+
+[[parity_contract]]
+id = "transport.http-probe"
+layer = "Transport"
+rust = "rust:transport::probe::observe"
+rust_feature = "http-probe"
+scope = "Collect exact-protocol application HTTP evidence from an enrolled native vantage and pinned socket."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "transport::probe::observe"
+source = "crates/transports/https/src/probe.rs"
+fixture = "crates/transports/https/tests/http_probe.rs"
+manual = "docs/design/agent-sdk-acceptance.html#probe-an-exact-application-http-protocol"
+
+[parity_contract.bindings.c]
+symbol = "bigip_http_probe_observe"
+source = "bindings/c/bigip/http_probe.h"
+fixture = "bindings/c/tests/transport/http_probe_test.c"
+manual = "bindings/c/docs/index.html#probe-an-application-over-http"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::transport::http::observe"
+source = "bindings/cpp/bigip/http_probe.hpp"
+fixture = "bindings/cpp/tests/transport/http_probe_test.cpp"
+manual = "bindings/cpp/docs/index.html#probe-an-application-over-http"
+
+[parity_contract.bindings.go]
+symbol = "ProbeHTTP"
+source = "bindings/go/adaptor/native/http_probe.go"
+fixture = "bindings/go/adaptor/native/http_probe_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#probe-an-application-over-http"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.transport.http_probe.observe"
+source = "bindings/python/python/bigip_control/transport/http_probe.py"
+fixture = "bindings/python/tests/transport/http_probe_fixture.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#probe-an-application-over-http"
+
+[parity_contract.bindings.javascript]
+symbol = "observeHTTP"
+source = "bindings/js/transport/http-probe.mts"
+fixture = "bindings/js/test/installed/http-probe.mjs"
+manual = "bindings/js/README.html#probe-an-application-over-http"
+
+[parity_contract.bindings.typescript]
+symbol = "observeHTTP"
+source = "bindings/js/transport/http-probe.mts"
+fixture = "bindings/js/test/installed/http-probe-types.mts"
+manual = "bindings/js/typescript.html#probe-an-application-over-http"
+
+[parity_contract.bindings.java]
+symbol = "HttpProbe.observe"
+source = "bindings/java/src/io/github/bitwisecook/bigip/transport/HttpProbe.java"
+fixture = "bindings/java/test/transport/HttpProbeTest.java"
+manual = "bindings/java/docs/getting-started.html#probe-an-application-over-http"
+
+[parity_contract.bindings.kotlin]
+symbol = "HttpProbe.observe"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/transport/HttpProbe.kt"
+fixture = "bindings/kotlin/test/transport/HttpProbeTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#probe-an-application-over-http"
+
+[parity_contract.bindings.swift]
+symbol = "HTTPProbe.observe"
+source = "bindings/swift/Sources/BigipTransport/HTTPProbe.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/HTTPProbeFixture/main.swift"
+manual = "bindings/swift/docs/getting-started.html#probe-an-application-over-http"
+
+[parity_contract.bindings.ruby]
+symbol = "BigIP::HTTPProbe.observe"
+source = "bindings/ruby/lib/bigip/transport/http_probe.rb"
+fixture = "bindings/ruby/test/transport/http_probe_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#probe-an-application-over-http"
+
+[parity_contract.bindings.tcl]
+symbol = "::bigip::http_probe observe"
+source = "bindings/tcl/transport/http-probe.tcl"
+fixture = "bindings/tcl/tests/transport/test-http-probe.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#probe-an-application-over-http"
+
+[parity_contract.bindings.wasm]
+symbol = "importHTTPProbeEvidence"
+source = "bindings/js/browser-http-probe.mts"
+fixture = "bindings/wasm/test/adaptor/http-probe.mjs"
+manual = "bindings/wasm/README.html#import-native-http-probe-evidence"
+
+[[parity_contract]]
+id = "adaptor.tls-listener-attribution"
+layer = "Adaptor"
+rust = "rust:tls::serving::observe_listener"
+scope = "Collect a verified handshake and one protected TCP row while the same TLS socket remains open, checking the reviewed physical member, listener and ownership."
+owner = "SDK transport integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::serving::observe_listener"
+source = "crates/control/src/tls/serving.rs"
+fixture = "bindings/tests/test_tls_listener_attribution.py"
+manual = "docs/design/agent-sdk-acceptance.html#verify-the-exact-listener-binding"
+
+[parity_contract.bindings.c]
+symbol = "bigip_connection_observe_tls_listener"
+source = "bindings/c/bigip/stats.h"
+fixture = "bindings/c/tests/adaptor/tls_listener_test.c"
+manual = "bindings/c/docs/index.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::stats::TcpSampler::observe_tls_listener"
+source = "bindings/cpp/bigip/stats.hpp"
+fixture = "bindings/cpp/tests/adaptor/tls_listener_test.cpp"
+manual = "bindings/cpp/docs/index.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.go]
+symbol = "TmshDriver.ObserveTLSListener"
+source = "bindings/go/adaptor/native/tls_listener.go"
+fixture = "bindings/go/internal/test/tlslistener/main.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.adaptor.tcp.observe_tls_listener"
+source = "bindings/python/python/bigip_control/adaptor/tcp.py"
+fixture = "bindings/python/tests/adaptor/test_tls_listener_fixture.py"
+manual = "python-api/api/bigip_control.adaptor.tcp.observe_tls_listener.html#bigip_control.adaptor.tcp.observe_tls_listener"
+
+[parity_contract.bindings.javascript]
+symbol = "TmshDriver.captureTLSListener"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tls-listener-receipt.mjs"
+manual = "bindings/js/README.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.typescript]
+symbol = "TmshDriver.captureTLSListener"
+source = "bindings/js/transport/transport.mts"
+fixture = "bindings/js/test/installed/tls-listener-receipt.mjs"
+manual = "bindings/js/README.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.ruby]
+symbol = "TmshDriver#observe_tls_listener"
+source = "bindings/ruby/lib/bigip/driver/drivers.rb"
+fixture = "bindings/ruby/test/adaptor/tls_listener_fixture.rb"
+manual = "ruby-api/README_rdoc.html#label-Attribute+a+live+TLS+socket+to+a+native+listener"
+
+[parity_contract.bindings.tcl]
+symbol = "TmshDriver observe_tls_listener"
+source = "bindings/tcl/driver/tmsh.tcl"
+fixture = "bindings/tcl/tests/driver/test-tls-listener.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/index.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.swift]
+symbol = "TmshDriver.observeTLSListener"
+source = "bindings/swift/Sources/BigipAdaptor/TCPEvidence.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TLSListenerProbe/main.swift"
+manual = "bindings/swift/docs/getting-started.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.java]
+symbol = "TmshDriver.observeTlsListener"
+source = "bindings/java/src/io/github/bitwisecook/bigip/driver/TmshDriver.java"
+fixture = "bindings/java/test/driver/TlsListenerTest.java"
+manual = "bindings/java/docs/getting-started.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.bindings.kotlin]
+symbol = "TmshDriver.observeTlsListener"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/driver/Drivers.kt"
+fixture = "bindings/kotlin/test/driver/TlsListenerTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#attribute-a-live-tls-socket-to-a-native-listener"
+
+[parity_contract.open]
+wasm = "Native TLS sockets and tmsh collection require an authorized host. Import and verify its combined receipt with readHostedTLSListener."
+
+[[parity_contract]]
+id = "adaptor.tls-findings"
+layer = "Adaptor"
+rust = "rust:tls::certificates and tls::ssl_profiles"
+scope = "Project configured certificate details, unread files, cipher settings and SSL profile inheritance from the loaded view without device I/O."
+owner = "SDK adaptor integration"
+
+[parity_contract.bindings.rust]
+symbol = "tls::certificates and tls::ssl_profiles"
+source = "crates/adaptor/src/tls.rs"
+fixture = "crates/adaptor/tests/tls.rs"
+manual = "docs/design/agent-sdk-acceptance.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.c]
+symbol = "bigip_view_certificate_findings and bigip_view_ssl_profile_findings"
+source = "bindings/c/bigip/tls.h"
+fixture = "bindings/c/tests/adaptor/tls_findings_test.c"
+manual = "bindings/c/docs/index.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.cpp]
+symbol = "bigip::tls::certificate_findings and bigip::tls::ssl_profile_findings"
+source = "bindings/cpp/bigip/tls.hpp"
+fixture = "bindings/cpp/tests/adaptor/tls_findings_test.cpp"
+manual = "bindings/cpp/docs/index.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.go]
+symbol = "View.CertificateFindings and View.SSLProfileFindings"
+source = "bindings/go/adaptor/native/tls.go"
+fixture = "bindings/go/adaptor/native/tls_test.go"
+manual = "bindings/go/docs/reference/adaptor/index.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.python]
+symbol = "bigip_control.tls.certificate_findings and bigip_control.tls.ssl_profile_findings"
+source = "bindings/python/python/bigip_control/tls.py"
+fixture = "bindings/python/tests/adaptor/test_tls_findings.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.swift]
+symbol = "View.certificateFindings and View.sslProfileFindings"
+source = "bindings/swift/Sources/BigipAdaptor/TLSFindings.swift"
+fixture = "bindings/swift/Examples/Consumer/Sources/TLSFindings/main.swift"
+manual = "bindings/swift/docs/getting-started.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.java]
+symbol = "View.certificateFindings and View.sslProfileFindings"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/View.java"
+fixture = "bindings/java/test/adaptor/TlsFindingsTest.java"
+manual = "bindings/java/docs/getting-started.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.kotlin]
+symbol = "View.certificateFindings and View.sslProfileFindings"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/TlsFindings.kt"
+fixture = "bindings/kotlin/test/adaptor/TlsFindingsTest.kt"
+manual = "bindings/kotlin/docs/getting-started.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.ruby]
+symbol = "View#certificate_findings and View#ssl_profile_findings"
+source = "bindings/ruby/lib/bigip/adaptor/view.rb"
+fixture = "bindings/ruby/test/adaptor/tls_findings_fixture.rb"
+manual = "bindings/ruby/docs/adaptor.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.tcl]
+symbol = "View certificate_findings and View ssl_profile_findings"
+source = "bindings/tcl/adaptor/view.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-tls-findings.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.javascript]
+symbol = "certificateFindings and sslProfileFindings"
+source = "bindings/js/adaptor/tls-findings.mts"
+fixture = "bindings/js/test/installed/tls-findings.mjs"
+manual = "bindings/js/README.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.typescript]
+symbol = "certificateFindings and sslProfileFindings"
+source = "bindings/js/adaptor/tls-findings.mts"
+fixture = "bindings/js/test/installed/tls-findings-types.mts"
+manual = "bindings/js/typescript.html#inspect-configured-tls-findings"
+
+[parity_contract.bindings.wasm]
+symbol = "certificateFindings and sslProfileFindings"
+source = "bindings/js/browser-tls-findings.mts"
+fixture = "bindings/wasm/test/adaptor/tls-findings.mjs"
+manual = "bindings/wasm/README.html#inspect-configured-tls-findings"
+
+[[parity_contract]]
+id = "workload.read-only-association"
+layer = "Application"
+rust = "rust:blocking::Estate::workload_associations"
+scope = "Resolve workloads and authority-qualified objects in both directions with per-source revision, coverage and ambiguous candidates. Association evidence grants no write authority."
+owner = "SDK observation integration"
+
+[parity_contract.bindings.rust]
+symbol = "Estate::workload_associations and Estate::workload_associations_async"
+source = "crates/control/src/adaptor/estate.rs"
+fixture = "crates/control/tests/workload_association.rs"
+manual = "docs/design/checkout-workload.html#find-workload-associations"
+
+[parity_contract.bindings.c]
+symbol = "bigip_estate_workload_associations"
+source = "bindings/c/bigip/association.h"
+fixture = "bindings/c/tests/adaptor/workload_association_test.c"
+manual = "bindings/c/docs/index.html#find-workload-associations"
+
+[parity_contract.bindings.cpp]
+symbol = "Estate::workload_associations"
+source = "bindings/cpp/bigip/estate.hpp"
+fixture = "bindings/cpp/tests/adaptor/workload_association_test.cpp"
+manual = "bindings/cpp/docs/index.html#find-workload-associations"
+
+[parity_contract.bindings.go]
+symbol = "Estate.WorkloadAssociations"
+source = "bindings/go/adaptor/native/association.go"
+fixture = "bindings/go/adaptor/native/association_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#find-workload-associations"
+
+[parity_contract.bindings.python]
+symbol = "Estate.workload_associations and AsyncEstate.workload_associations"
+source = "bindings/python/src/association.rs"
+fixture = "bindings/python/tests/adaptor/test_association.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#find-workload-associations"
+
+[parity_contract.bindings.javascript]
+symbol = "ConnectedEstate.workloadAssociations"
+source = "bindings/js/adaptor/association.mts"
+fixture = "bindings/js/test/adaptor/association.test.mjs"
+manual = "bindings/js/README.html#find-workload-associations"
+
+[parity_contract.bindings.typescript]
+symbol = "ConnectedEstate.workloadAssociations"
+source = "bindings/js/adaptor/association.mts"
+fixture = "bindings/js/test/adaptor/association.types.mts"
+manual = "bindings/js/typescript.html#find-workload-associations"
+
+[parity_contract.bindings.ruby]
+symbol = "ConnectedEstate#workload_associations"
+source = "bindings/ruby/lib/bigip/adaptor/association.rb"
+fixture = "bindings/ruby/test/adaptor/workload_association_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#find-workload-associations"
+
+[parity_contract.bindings.tcl]
+symbol = "ConnectedEstate workload_associations"
+source = "bindings/tcl/adaptor/association.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-workload-associations.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#find-workload-associations"
+
+[parity_contract.bindings.java]
+symbol = "CheckedEstate.workloadAssociations and AsyncEstate.workloadAssociations"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/AsyncEstate.java"
+fixture = "bindings/java/test/adaptor/WorkloadAssociationsTest.java"
+manual = "bindings/java/docs/estate-stages.html#find-workload-associations"
+
+[parity_contract.bindings.kotlin]
+symbol = "CheckedEstate.workloadAssociations"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/CheckedEstate.kt"
+fixture = "bindings/kotlin/test/adaptor/WorkloadAssociationsTest.kt"
+manual = "bindings/kotlin/docs/estate-stages.html#find-workload-associations"
+
+[parity_contract.bindings.swift]
+symbol = "CheckedEstate.workloadAssociations"
+source = "bindings/swift/Sources/BigipEstate/CheckedEstate.swift"
+fixture = "bindings/swift/Tests/BigipEstateTests/WorkloadAssociationTests.swift"
+manual = "swift-api/documentation/bigipestate/checkedestate/workloadassociations(_:resolver:)/index.html"
+
+[parity_contract.bindings.wasm]
+symbol = "AssociationEstate.workloadAssociations and WorkloadAssociationIndex.workloadAssociations"
+source = "bindings/js/browser-association.mts"
+fixture = "bindings/wasm/test/estate/workload-associations.mjs"
+manual = "bindings/wasm/README.html#find-workload-associations"
+
+[[parity_contract]]
+id = "adaptor.encrypted-ucs-download"
+layer = "Adaptor"
+rust = "rust:blocking::Device::fetch_encrypted_ucs_to"
+rust_companions = ["rust:Device::fetch_encrypted_ucs_to"]
+scope = "Stream an acknowledged encrypted UCS on the verified REST member into a staged writer with a byte ceiling, streamed digest and before and after physical identity checks."
+owner = "SDK file transfer"
+
+[parity_contract.bindings.rust]
+symbol = "blocking::Device::fetch_encrypted_ucs_to, Device::fetch_encrypted_ucs_to"
+source = "crates/control/src/blocking.rs"
+fixture = "crates/control/tests/device_files.rs"
+manual = "docs/design/api/adaptor.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.c]
+symbol = "bigip_device_download_encrypted_ucs / bigip_ucs_receipt_get_info / bigip_ucs_receipt_free"
+source = "bindings/c/bigip/control.h"
+fixture = "bindings/c/tests/adaptor/adaptor_test.c"
+manual = "bindings/c/docs/index.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.cpp]
+symbol = "adaptor::Device::download_encrypted_ucs"
+source = "bindings/cpp/bigip/control.hpp"
+fixture = "bindings/cpp/tests/adaptor/adaptor_test.cpp"
+manual = "bindings/cpp/docs/index.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.go]
+symbol = "Device.DownloadEncryptedUCS"
+source = "bindings/go/adaptor/native/ucs_download.go"
+fixture = "bindings/go/adaptor/native/ucs_download_test.go"
+manual = "bindings/go/docs/getting-started.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.swift]
+symbol = "Device.downloadEncryptedUCS"
+source = "bindings/swift/Sources/BigipAdaptor/EncryptedUCS.swift"
+fixture = "bindings/swift/Tests/BigipAdaptorTests/EncryptedUCSTests.swift"
+manual = "swift-api/documentation/bigipadaptor/encrypteducstransfers/index.html"
+
+[parity_contract.bindings.python]
+symbol = "Device.download_encrypted_ucs / AsyncDevice.download_encrypted_ucs"
+source = "bindings/python/python/bigip_control/__init__.pyi"
+fixture = "bindings/python/tests/adaptor/test_encrypted_ucs.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#download_encrypted_ucs"
+source = "bindings/ruby/sig/bigip/adaptor.rbs"
+fixture = "bindings/ruby/test/adaptor/encrypted_ucs_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.tcl]
+symbol = "Device download_encrypted_ucs"
+source = "bindings/tcl/adaptor/device.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-encrypted-ucs.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.java]
+symbol = "Device.downloadEncryptedUcs / AsyncDevice.downloadEncryptedUcs"
+source = "bindings/java/src/io/github/bitwisecook/bigip/adaptor/Device.java"
+fixture = "bindings/java/test/adaptor/EncryptedUcsTest.java"
+manual = "bindings/java/docs/client.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.kotlin]
+symbol = "Device.downloadEncryptedUcs"
+source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.kt"
+fixture = "bindings/kotlin/test/adaptor/EncryptedUcsKotlinTest.kt"
+manual = "bindings/kotlin/docs/core-workflow.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.javascript]
+symbol = "Device.downloadEncryptedUCS in the async and sync entries"
+source = "bindings/js/adaptor/device.mts"
+fixture = "bindings/js/test/installed/encrypted-ucs.mjs"
+manual = "bindings/js/README.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.typescript]
+symbol = "Device.downloadEncryptedUCS, EncryptedUCSReceipt and UCSStaging"
+source = "bindings/js/adaptor/ucs-download.mts"
+fixture = "bindings/js/test/installed/encrypted-ucs-types.mts"
+manual = "bindings/js/typescript.html#stream-a-verified-encrypted-ucs"
+
+[parity_contract.bindings.wasm]
+symbol = "importEncryptedUCSReceipt and readHostedEncryptedUCS"
+source = "bindings/js/browser-ucs.mts"
+fixture = "bindings/wasm/test/adaptor/encrypted-ucs.mjs"
+manual = "bindings/wasm/README.html#read-an-encrypted-ucs-receipt-from-a-host"

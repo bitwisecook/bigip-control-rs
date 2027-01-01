@@ -7,13 +7,17 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroUsize;
 use std::time::SystemTime;
 
-use bigip_call::{Advice, Call, Class, Delivery, DeviceIdentity, Problem, clock::Moment};
-use bigip_driver_rest::routes::{EndpointPath, bind_catalogued};
-use bigip_driver_rest::{CollectionProgress, PAGE, page_items};
-use bigip_object::{
-    Field, FieldState, Form, Kind, ObjectId, Observation, Provenance, UnreadReason, name,
+use bigip_call::{
+    Advice, Call, Class, Delivery, DeviceIdentity, Problem, RetryClass, clock::Moment,
 };
-use bigip_transport::HttpExchange;
+use bigip_driver_rest::routes::{EndpointPath, bind_catalogued};
+use bigip_driver_rest::{
+    CollectionProgress, PAGE, local_member, native_error, page_items, software_version,
+};
+use bigip_object::{
+    Field, FieldState, Form, Kind, ObjectId, ObjectRef, Observation, Provenance, UnreadReason, name,
+};
+use bigip_transport::{HttpExchange, HttpReply, HttpRequest};
 use serde_json::Value;
 
 use super::{ManagedReads, check_page, native};
@@ -64,68 +68,235 @@ impl<E: HttpExchange> ManagedReads<E> {
         call: &Call,
         request: &InventoryRequest,
     ) -> Result<ProjectedInventory, Problem> {
-        let endpoint = endpoint(request)?;
-        let fields = Projection::new(request)?;
+        let mut pages = InventoryPages::new(request.clone())?;
         let call = &call.fresh();
         let started = Moment::now();
         let (driver, identity) = self.bound_driver();
-        driver.verify_appliance(call, identity, endpoint.as_str())?;
-
-        let filter = format!("partition eq {}", request.partition);
-        let mut observations = Vec::new();
-        let mut seen = BTreeSet::new();
-        let mut progress = CollectionProgress::default();
-        loop {
-            let remaining = request.max_rows.get() - observations.len();
-            let take = request.page_size.get().min(remaining.max(1));
-            let path = endpoint.with_query(&[
-                ("$select", &fields.select),
-                ("$filter", &filter),
-                ("$top", &take.to_string()),
-                ("$skip", &observations.len().to_string()),
-            ]);
-            let mut reply = driver.get(call, path.as_str())?;
-            check_page(&request.kind, &reply).map_err(answered)?;
-            let items = page_items(&mut reply, endpoint.as_str())?;
-            if items.len() > remaining
-                || reply["totalItems"]
-                    .as_u64()
-                    .is_some_and(|total| total > request.max_rows.get() as u64)
-            {
-                let mut problem = Problem::new(
-                    Class::Exhausted,
-                    "bigip.inventory.budget",
-                    "the projected REST collection exceeds its row limit",
-                );
-                problem.retry = Advice::Never;
-                return Err(answered(problem));
-            }
-            if items.len() > take {
-                return Err(integrity(
-                    "the REST collection ignored the requested page size",
-                ));
-            }
-            let more = progress.advance(&reply, items.len(), take, endpoint.as_str())?;
-            for item in items {
-                call.check()?;
-                let observation = fields.read(request, item)?;
-                if !seen.insert(observation.key.clone()) {
-                    return Err(integrity("the REST collection returned a duplicate object"));
-                }
-                observations.push(observation);
-            }
-            if !more {
-                break;
-            }
+        driver.verify_appliance(call, identity, pages.endpoint.as_str())?;
+        while let Some(path) = pages.next_path() {
+            pages.accept(call, driver.get(call, path.as_str())?)?;
         }
-
-        driver.verify_appliance(call, identity, endpoint.as_str())?;
+        driver.verify_appliance(call, identity, pages.endpoint.as_str())?;
         Ok(ProjectedInventory {
             identity: identity.clone(),
             authority: request.authority.clone(),
             read_at: SystemTime::UNIX_EPOCH + started.wall,
-            observations,
+            observations: pages.finish()?,
         })
+    }
+}
+
+/// Reads a projected collection over an asynchronous HTTP carrier.
+///
+/// The caller binds the exchange to one authenticated HTTPS origin, enforces
+/// response-size limits and rejects redirects. The collection follows only the
+/// SDK's own offset requests. Member identity is verified around every read.
+///
+/// # Errors
+/// Invalid input, a failed exchange, invalid evidence, or a cancelled call.
+pub(crate) async fn inventory_over<F, Reply>(
+    call: &Call,
+    expected: &DeviceIdentity,
+    request: &InventoryRequest,
+    send: &mut F,
+) -> Result<ProjectedInventory, Problem>
+where
+    F: FnMut(HttpRequest) -> Reply,
+    Reply: Future<Output = Result<HttpReply, Problem>>,
+{
+    let mut pages = InventoryPages::new(request.clone())?;
+    let call = &call.fresh();
+    let started = Moment::now();
+    verify_identity(call, expected, send).await?;
+    while let Some(path) = pages.next_path() {
+        pages.accept(call, read_json(call, send, path.as_str()).await?)?;
+    }
+    verify_identity(call, expected, send).await?;
+    Ok(ProjectedInventory {
+        identity: expected.clone(),
+        authority: request.authority.clone(),
+        read_at: SystemTime::UNIX_EPOCH + started.wall,
+        observations: pages.finish()?,
+    })
+}
+
+async fn verify_identity<F, Reply>(
+    call: &Call,
+    expected: &DeviceIdentity,
+    send: &mut F,
+) -> Result<(), Problem>
+where
+    F: FnMut(HttpRequest) -> Reply,
+    Reply: Future<Output = Result<HttpReply, Problem>>,
+{
+    let version = read_json(call, send, "/mgmt/tm/sys/version").await?;
+    let (version, build) =
+        software_version(&version).ok_or_else(|| integrity("system version is missing"))?;
+    let member = read_json(call, send, "/mgmt/tm/cm/device").await?;
+    let member = local_member(&member)
+        .ok_or_else(|| integrity("local HA member is missing or ambiguous"))?;
+    if *expected
+        != (DeviceIdentity {
+            member,
+            version,
+            build,
+        })
+    {
+        return Err(answered(Problem::new(
+            Class::Integrity,
+            "bigip.device.identity-changed",
+            "the snapshot belongs to another device or build",
+        )));
+    }
+    Ok(())
+}
+
+async fn read_json<F, Reply>(call: &Call, send: &mut F, path: &str) -> Result<Value, Problem>
+where
+    F: FnMut(HttpRequest) -> Reply,
+    Reply: Future<Output = Result<HttpReply, Problem>>,
+{
+    call.check()?;
+    let reply = send(HttpRequest::new("GET", path).header("Accept", "application/json")).await?;
+    call.check().map_err(answered)?;
+    match reply.status {
+        200 => serde_json::from_slice(&reply.body).map_err(|_| integrity("invalid inventory JSON")),
+        code @ 400..=599 => {
+            let mut problem = native_error(code, &reply.body, RetryClass::Read);
+            problem.native.text = None;
+            Err(problem)
+        }
+        _ => Err(integrity("invalid inventory response status")),
+    }
+}
+
+/// Validates and projects pages fetched by a caller-provided REST carrier.
+///
+/// A host must verify appliance identity around the read. The page state
+/// preserves scope and order without establishing an appliance or device-wide
+/// inventory revision.
+pub struct InventoryPages {
+    request: InventoryRequest,
+    endpoint: EndpointPath,
+    fields: Projection,
+    filter: String,
+    observations: Vec<Observation>,
+    seen: BTreeSet<ObjectRef>,
+    progress: CollectionProgress,
+    complete: bool,
+    failed: bool,
+}
+
+impl std::fmt::Debug for InventoryPages {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.debug_struct("InventoryPages")
+            .field("request", &self.request)
+            .field("count", &self.observations.len())
+            .field("complete", &self.complete)
+            .field("failed", &self.failed)
+            .finish_non_exhaustive()
+    }
+}
+
+impl InventoryPages {
+    /// Validates the catalogue projection and read budget before any request.
+    ///
+    /// # Errors
+    /// The request uses an invalid scope or an unsupported selection.
+    pub fn new(request: InventoryRequest) -> Result<Self, Problem> {
+        Ok(Self {
+            endpoint: endpoint(&request)?,
+            fields: Projection::new(&request)?,
+            filter: format!("partition eq {}", request.partition),
+            request,
+            observations: Vec::new(),
+            seen: BTreeSet::new(),
+            progress: CollectionProgress::default(),
+            complete: false,
+            failed: false,
+        })
+    }
+
+    fn take(&self) -> usize {
+        self.request
+            .page_size
+            .get()
+            .min((self.request.max_rows.get() - self.observations.len()).max(1))
+    }
+
+    /// Gives the exact next GET path, including the selected fields and offset.
+    #[must_use]
+    pub fn next_path(&self) -> Option<EndpointPath> {
+        (!self.complete && !self.failed).then(|| {
+            self.endpoint.with_query(&[
+                ("$select", &self.fields.select),
+                ("$filter", &self.filter),
+                ("$top", &self.take().to_string()),
+                ("$skip", &self.observations.len().to_string()),
+            ])
+        })
+    }
+
+    /// Accepts the response to the next page. A refusal invalidates the scan.
+    ///
+    /// # Errors
+    /// A page is inconsistent, exceeds its budget, or the call has ended.
+    pub fn accept(&mut self, call: &Call, reply: Value) -> Result<(), Problem> {
+        if self.complete || self.failed {
+            return Err(integrity("the projected inventory is closed"));
+        }
+        let result = self.read_page(call, reply);
+        self.failed = result.is_err();
+        result
+    }
+
+    fn read_page(&mut self, call: &Call, mut reply: Value) -> Result<(), Problem> {
+        let remaining = self.request.max_rows.get() - self.observations.len();
+        let take = self.take();
+        check_page(&self.request.kind, &reply).map_err(answered)?;
+        let items = page_items(&mut reply, self.endpoint.as_str())?;
+        if items.len() > remaining
+            || reply["totalItems"]
+                .as_u64()
+                .is_some_and(|total| total > self.request.max_rows.get() as u64)
+        {
+            let mut problem = Problem::new(
+                Class::Exhausted,
+                "bigip.inventory.budget",
+                "the projected REST collection exceeds its row limit",
+            );
+            problem.retry = Advice::Never;
+            return Err(answered(problem));
+        }
+        if items.len() > take {
+            return Err(integrity(
+                "the REST collection ignored the requested page size",
+            ));
+        }
+        let more = self
+            .progress
+            .advance(&reply, items.len(), take, self.endpoint.as_str())?;
+        for item in items {
+            call.check()?;
+            let observation = self.fields.read(&self.request, item)?;
+            if !self.seen.insert(observation.key.clone()) {
+                return Err(integrity("the REST collection returned a duplicate object"));
+            }
+            self.observations.push(observation);
+        }
+        self.complete = !more;
+        Ok(())
+    }
+
+    /// Returns observations only after the final page.
+    ///
+    /// # Errors
+    /// The scan was incomplete or refused a page.
+    pub fn finish(self) -> Result<Vec<Observation>, Problem> {
+        if !self.complete || self.failed {
+            return Err(integrity("the projected inventory is incomplete"));
+        }
+        Ok(self.observations)
     }
 }
 

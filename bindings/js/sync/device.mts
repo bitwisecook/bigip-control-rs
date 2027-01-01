@@ -3,6 +3,8 @@
 
 // A device of an adaptor and its facets, for the sync entry.
 
+import { downloadUCS, ucsOptionNames, ucsReceipt } from "../adaptor/ucs-download.mjs";
+import type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "../adaptor/ucs-download.mjs";
 import { block, blockJournal } from "../adaptor/call.mjs";
 import { claimsOf, heldOf } from "../adaptor/claim.mjs";
 import type { AdoptOptions, Claim, RelinquishOptions } from "../adaptor/claim.mjs";
@@ -11,7 +13,10 @@ import type { KeptLoadOptions, LoadOptions } from "../adaptor/device.mjs";
 import { draftsOn } from "../adaptor/draft.mjs";
 import type { DeviceHandle } from "../adaptor/host.mjs";
 import type { Key } from "../adaptor/key.mjs";
+import { persistenceCountOf, persistenceRead } from "../adaptor/persistence.mjs";
+import type { PersistenceCount, PersistenceQuery } from "../adaptor/persistence.mjs";
 import type { StoredPreview } from "../adaptor/preview.mjs";
+import { rrdArchiveOf, startRrdArchive } from "../adaptor/rrd-archive.mjs";
 import type { SyncOptions } from "../adaptor/run.mjs";
 import { statisticsFacet } from "../adaptor/statistics.mjs";
 import type { Statistics } from "../adaptor/statistics.mjs";
@@ -26,6 +31,9 @@ import type {
 import { nonNegativeInteger } from "../driver/composition.mjs";
 import { made, onlyLibrary } from "../internal.mjs";
 import type { KindName } from "../model/_catalogue.mjs";
+import type {
+  RrdArchive, RrdArchiveOrigin, RrdArchiveRequest, SyncRrdArchiveProvider,
+} from "../profile/rrd-archive.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 import { WorkloadDrafts, statusRead, statusesOf } from "../workload/workload.mjs";
 import type { ObjectStatus, Placement, WorkloadDocument } from "../workload/workload.mjs";
@@ -154,9 +162,27 @@ export class Device {
     return block(options, calls.load(this.#handle, options, maxAge), viewOf, names.loadKept);
   }
 
+  /** Exports verified original RRD bytes using a synchronous qualified provider. */
+  rrdArchive(
+    request: RrdArchiveRequest, expected: RrdArchiveOrigin, provider: SyncRrdArchiveProvider, options?: SyncOptions,
+  ): RrdArchive {
+    return block(options, startRrdArchive(this.#handle, request, expected, provider), rrdArchiveOf);
+  }
+
+  /** Streams a verified encrypted UCS into private staging using synchronous write and flush methods. */
+  downloadEncryptedUCS(request: EncryptedUCSRequest, staging: UCSStaging<void | undefined>,
+    options: EncryptedUCSOptions & SyncOptions): EncryptedUCSReceipt {
+    return block(options, downloadUCS(this.#handle, request, staging, options?.maxBytes), ucsReceipt, ucsOptionNames);
+  }
+
   /** Reads statistics against a loaded view of this device, preserving integer values as bigint. */
   statistics(view: View, kind: KindName, options?: SyncOptions): Statistics {
     return block(options, calls.statistics(this.#handle, view, kind), statisticsFacet);
+  }
+
+  /** Counts scoped records through the protected tmsh driver. This call blocks. */
+  persistenceCount(query: PersistenceQuery, options?: SyncOptions): PersistenceCount {
+    return block(options, persistenceRead(this.#handle, query), persistenceCountOf);
   }
 
   /**

@@ -26,6 +26,31 @@ let package = Package(
         .executableTarget(name: "Consumer", dependencies: layers),
         // Goes from a virtual server in an archive to its certificate and key.
         .executableTarget(name: "CertificatePath", dependencies: layers),
+        .executableTarget(name: "RESTCatalogueFixture", dependencies: layers),
+        .executableTarget(name: "TLSProbe", dependencies: [
+            .product(name: "BigipErrors", package: "BigipControl"),
+            .product(name: "BigipTransport", package: "BigipControl"),
+        ]),
+        .executableTarget(name: "HTTPProbeFixture", dependencies: [
+            .product(name: "BigipErrors", package: "BigipControl"),
+            .product(name: "BigipTransport", package: "BigipControl"),
+        ]),
+        .executableTarget(name: "TLSInspectionProbe", dependencies: layers),
+        .executableTarget(name: "TLSServingProbe", dependencies: layers),
+        .executableTarget(name: "TLSListenerProbe", dependencies: layers),
+        .executableTarget(name: "TLSFindings", dependencies: layers),
+        .executableTarget(name: "TCPEvidenceProbe", dependencies: [
+            .product(name: "BigipAdaptor", package: "BigipControl"),
+            .product(name: "BigipDriver", package: "BigipControl"),
+            .product(name: "BigipErrors", package: "BigipControl"),
+            .product(name: "BigipTransport", package: "BigipControl"),
+        ]),
+        .executableTarget(name: "WorkloadLookup", dependencies: [
+            .product(name: "BigipAdaptor", package: "BigipControl"),
+            .product(name: "BigipDriver", package: "BigipControl"),
+            .product(name: "BigipEstate", package: "BigipControl"),
+            .product(name: "BigipTransport", package: "BigipControl"),
+        ]),
         .executableTarget(name: "EstatePlanning", dependencies: [
             .product(name: "BigipApplication", package: "BigipControl"),
             .product(name: "BigipDriver", package: "BigipControl"),

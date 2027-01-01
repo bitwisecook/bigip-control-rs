@@ -5,6 +5,7 @@
 
 import { made, onlyLibrary } from "../internal.mjs";
 import { native, unwrap, wait } from "./call.mjs";
+import { ConnectedEstate } from "./association.mjs";
 import { deviceOf } from "./device.mjs";
 import type { Device } from "./device.mjs";
 import { SETTINGS, nativeDrivers, nativeSettings } from "./drivers.mjs";
@@ -95,6 +96,9 @@ export class Adaptor implements AsyncDisposable {
     return wait(options, (sync, call) => native().adaptorOpen(sync, call, list, options?.journal ?? null, ...settings),
       handle => new Adaptor(made, new Opened(handle)), OPEN_NAMES);
   }
+
+  /** The connected estate across this adaptor's authorities. No I/O. */
+  estate(): ConnectedEstate { return new ConnectedEstate(made, this.#open); }
 
   /** The device of an authority. No I/O. */
   device(authority: string): Device {

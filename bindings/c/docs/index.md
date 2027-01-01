@@ -326,6 +326,20 @@ from the staged filename, reviewed SHA-256 digest and inactive boot volume.
 Review the effects before submission. A capability record and durable journal
 are required to apply.
 
+### Review an AS3 tenant
+
+Use `bigip_device_as3_workload` to draft changes for one named AS3 tenant
+from an ADC JSON declaration. This creates a transaction without device I/O.
+AS3 owns the tenant's entire partition. Check the tenant name against the
+reviewed declaration before drafting.
+
+Run `bigip_transaction_compare` with a bounded call to fetch the baseline
+and ask AS3 to compare the desired tenant. The operation requires a role
+with write permission because AS3 can record comparison state. Review the
+result with `bigip_transaction_preview`. Comparison leaves the transaction
+unadmitted. Free the preview with `bigip_preview_free` and the draft with
+`bigip_transaction_free` when you finish.
+
 ## Read device statistics
 
 Call `bigip_device_statistics` with a loaded view of the same device and an
@@ -334,6 +348,28 @@ keys, including parent keys, native source and normalized values. A missing
 device time or counter epoch is JSON null. Diagnostics carry unmatched rows
 and refused fields. Add a `bigip_driver_tmctl` over a qualified shell
 connection alongside the configuration driver to include it in route selection.
+
+## Count scoped persistence records
+
+Call `bigip_device_read_persistence_count` on a device with a protected tmsh
+source. Set `by` to the client, node or pool-member selector and supply the
+address in network order. For an exact pool member, supply the qualified
+`pool` and nonzero `port`. A `bigip_persistence_count_info` view borrows the
+member identity and gives the exact count and host read time. Release the
+owning handle with `bigip_persistence_count_free`.
+
+The `bigip_device_persistence_count` entry returns the same observation as JSON.
+For a retiring member, pass a JSON scope such as
+
+```json
+{"by":"pool_member","pool":"/Tenant/web","address":{"ip":"192.0.2.10","route_domain":0},"port":443}
+```
+
+The JSON result contains the physical device and build, query, read start time
+and record count. Free it with `bigip_text_free`. Only a successful result with
+a zero count establishes an empty table for the requested scope.
+
+[Persistence evidence](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
 
 ## Coordinate an estate stage
 
@@ -557,6 +593,51 @@ per-object generations. Use the result for discovery. A missing selected
 field remains unread, and a complete offset scan cannot prove device-wide
 absence or one device-wide revision.
 
+### Inspect related captures in one snapshot
+
+After reading listeners with the `default-pool` field and pools with the
+fields you need, pass both captures to `bigip_inventory_snapshot_new`.
+Use `bigip_inventory_snapshot_view` for exact keyed lookups, and
+`bigip_inventory_snapshot_link` to follow the listener's `default-pool`
+field. A pool that was outside the capture reports
+`BIGIP_INVENTORY_LINK_NOT_LOADED` with a null observation. Both lookups run
+locally against the same captured view.
+
+The snapshot owns its evidence and can outlive the input captures. The view and
+observations borrow the snapshot. Release them by freeing the snapshot. The
+captures may have completed at different times.
+
+### Page through a snapshot
+
+Use `bigip_inventory_snapshot_scan` with a concrete kind, optional partition,
+and optional field projection. Each scan keeps the snapshot alive and can be
+used after freeing the snapshot handle. Call `bigip_inventory_scan_page`
+with a positive row limit and a null cursor for the first page.
+
+Use `bigip_inventory_page_next` to borrow the continuation. Copy it with
+`bigip_inventory_cursor_copy` before freeing the page if you need to keep
+it, and release the copy with `bigip_inventory_cursor_free`. A continuation
+belongs to one scan, even when two scans share a revision. A cancelled call
+leaves the continuation usable. Each page owns its projected observations.
+
+Page exhaustion and collection coverage are separate. Check
+`bigip_inventory_scan_has_coverage` before interpreting a missing row as
+absence. Projected REST snapshots give no such coverage.
+
+### Refresh selected inventory collections
+
+Pass a fixed array of distinct requests to `bigip_driver_inventory_set`. The
+set retains the REST connection, member and running build. Use
+`bigip_inventory_set_refresh` with the exact kinds and partitions affected by
+an audit hint. The set publishes a new revision after all selected reads
+succeed. A failed or cancelled refresh retains the previous revision.
+
+Use `bigip_inventory_set_snapshot` for local scans and links, or
+`bigip_inventory_set_projection` for one collection's rows and capture time.
+Free each returned handle with its matching free function. Previously
+returned snapshots and projections remain usable after refresh and after
+`bigip_inventory_set_free`. A continuation still belongs to its original scan.
+
 ## Sample a connection table
 
 A REST driver reads the connections to a listener port. The sample contains the
@@ -564,6 +645,29 @@ identity of the device, and the addresses and counters of the client leg and the
 server leg. A route domain or port that the device did not report has a flag.
 
 [C sampling reference](../../../c-family-api/c_sample_connections_example.html)
+
+## Find workload associations
+
+Use `bigip_estate_workload_associations` when you have a workload identity
+or an estate object and want to discover the related objects or workloads.
+Select `BIGIP_ASSOCIATION_BY_WORKLOAD` with the provider and workload name, or
+`BIGIP_ASSOCIATION_BY_OBJECT` with the authority and a `bigip_key`. Use a
+child key when the relationship is with a pool member or other part.
+
+Supply a `bigip_association_resolver` from your inventory, names or registry.
+It runs on the calling thread. Add one observation per source with
+`bigip_association_answer_add`. The library copies the text and keys before the
+callback returns. Use `bigip_association_answer_active` to check the call
+budget and bound work inside the resolver. A failed callback returns a typed
+`bigip_error` and gives no report.
+
+Read the original selector with `bigip_association_report_lookup`. Iterate
+sources with `bigip_association_report_source_at` and read each source's
+rows with `bigip_association_report_association_at`. Each source has its own
+revision and coverage. A partial source with no rows can have an unknown
+revision. Each row has an optional ambiguity reason. The report owns the
+borrowed strings and keys until `bigip_association_report_free`. These reads
+give evidence for navigation and never grant write authority.
 
 ## Read RRD history
 
@@ -811,6 +915,52 @@ HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/c/examples/driver/inspect_rest.c -->
 
+## Read audit and LTM log evidence
+
+Include [`bigip/logs.h`](../bigip/logs.h) and create a reader with
+`bigip_log_reader_new`. Supply the authority, verified physical member and
+software version, and whether the host opened the audit or LTM log. Feed
+newline-framed bytes through `bigip_log_reader_push` in chunks of at most
+16 KiB, with the host's receipt time in Unix milliseconds. The reader can
+finish a record started in a previous call.
+
+A returned batch belongs to the caller. Use `bigip_log_batch_count` and
+`bigip_log_batch_at` to enumerate its evidence and
+`bigip_log_batch_origin` to recover the provisioned scope. The strings remain
+valid until `bigip_log_batch_free`. On transport loss, use
+`bigip_log_reader_interrupted` to discard partial data and obtain a gap.
+A gap calls for a fresh observation. Use the pool scope of a hint to choose
+what to reread.
+
+## Export original RRD files
+
+Use `bigip_device_rrd_archive` with a `bigip_rrd_provider` and the expected
+authority, appliance identity and boot. The origin callback supplies one
+observation with `bigip_rrd_origin_set`. The copy callback appends chunks
+with `bigip_rrd_transfer_write` and supplies one final receipt with
+`bigip_rrd_transfer_finish`. The callbacks run on the calling thread.
+The SDK copies strings and chunks within each callback.
+
+For long copies, stop when the call is no longer active or when the writer
+refuses a chunk. After success, `bigip_rrd_archive_bytes` and
+`bigip_rrd_archive_receipt` lend views until `bigip_rrd_archive_free`.
+
+A qualified provider must resolve the fixed dataset on the verified build,
+open the canonical regular file without following a symlink, bound the read
+and prove a consistent snapshot. The SDK checks identity, boot, byte count,
+digest and header before exposing the image.
+
+## Inspect configured TLS findings
+
+Load `sys/file/ssl-cert`, both SSL profile kinds and any custom cipher groups
+and rules the profiles depend on. These calls use the loaded view without
+device requests. A certificate file can contain multiple entries. An SCF
+can name a file while leaving its certificate details unread.
+
+Call `bigip_view_certificate_findings()` and `bigip_view_ssl_profile_findings()`
+from `bigip/tls.h`. Free each result with its matching free function. You can free
+the view first. Row pointers are valid while the report is alive.
+
 ## Read configured certificate expiry
 
 Load `sys/file/ssl-cert` into a device view, then call `bigip_view_certificate_expiry()`
@@ -821,3 +971,193 @@ whether the read covered all certificate files. An empty complete inventory
 means the view established absence. A limited or refused read retains its
 coverage separately from each file’s expiry. A key, bundle detail, or TLS
 handshake is outside this projection. The expiry describes the configured file.
+
+## Read an exact TCP connection
+
+Use `bigip_connection_read_tcp` with a native tmsh connection and a
+`bigip_tcp_identity` holding the enrolled physical member, TMOS version
+and build. Supply both literal client-side endpoints and both route domains.
+A zero route domain is valid and must be marked present.
+
+Use `BIGIP_TCP_SCOPE_EXACT` for a member-pinned read or
+`BIGIP_TCP_SCOPE_OWNER` to check a reviewed floating group. Supply the
+exact virtual and virtual-address paths with `BIGIP_TCP_SCOPE_LOCAL_LISTENER`
+or `BIGIP_TCP_SCOPE_FLOATING_LISTENER` to validate the listener binding.
+Floating modes require the full group path, local CM name and complete
+peer set. Ownership modes require protected management replies.
+
+`bigip_tcp_sample_get_summary` distinguishes absence, a unique row and an
+ambiguous count. `bigip_tcp_sample_get_row` succeeds only for a unique row.
+Each server-side endpoint is optional. Release the sample with
+`bigip_tcp_sample_free` after reading its borrowed strings. The connection
+can be freed before the sample. Pass a `bigip_call` for a deadline or
+cancellation.
+
+[Runnable C test](../tests/adaptor/tcp_sample_test.c) ·
+[Listener binding contract](../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
+## Verify a fleet TLS rollout
+
+Use `bigip_tls_verify_rollout()` from `bigip/tls_rollout.h` with the approved
+rollout, configuration inventory and independent TLS receipts. Use exact
+physical member identities, qualified listener paths and SHA-256 digests.
+Times are whole Unix seconds. For a default-profile test, omit the SNI and
+still supply the name that the probe must verify.
+
+The evaluation runs in memory. A successful call can return a held
+rollout. Read `complete` from `bigip_tls_rollout_get_summary()` and inspect
+the fleet holds and per-selection results for details. Inputs are borrowed
+for the call. The report owns its data until `bigip_tls_rollout_free()`.
+
+[Runnable C test](../tests/adaptor/tls_rollout_test.c) ·
+[Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+
+## Probe an application over HTTP
+
+Use `bigip_http_probe_observe()` from `c/bigip/http_probe.h` to collect
+headers over a specific HTTP protocol from the current host. Supply an
+operator-reviewed scope and vantage, a literal socket address with port,
+and the application's authority. The authority supplies the name for TLS
+verification. HTTP/1.x also accepts a separate Host override.
+
+```c
+#define SPAN(text) {(const uint8_t *)(text), sizeof(text) - 1}
+bigip_http_probe_request request = {
+    .vantage = SPAN("support-eu1"),
+    .scope_revision = SPAN("checkout-v2"),
+    .endpoint = SPAN("192.0.2.10:443"),
+    .authority = SPAN("checkout.example"),
+    .resource = SPAN("/health"),
+    .protocol = BIGIP_HTTP_PROBE_HTTP3,
+    .method = BIGIP_HTTP_PROBE_HEAD,
+    .trust = BIGIP_HTTP_PROBE_TLS,
+    .timeout_ms = 2000,
+};
+bigip_http_probe_evidence *evidence = NULL;
+bigip_error *error = NULL;
+if (bigip_http_probe_observe(&request, &evidence, &error) == 0) {
+    bigip_http_probe_summary summary;
+    if (bigip_http_probe_get_summary(evidence, &summary)) {
+        printf("HTTP status %u\n", (unsigned)summary.status);
+    }
+    bigip_http_probe_free(evidence);
+} else {
+    fprintf(stderr, "%s\n", bigip_error_message(error));
+    bigip_error_free(error);
+}
+#undef SPAN
+```
+
+TLS uses public Web PKI roots unless you specify an exclusive PEM bundle.
+Set `leaf_sha256` to require the exact reviewed leaf on the response socket.
+The result owns its time, peer and allowable headers. Copy any borrowed spans
+you need after freeing it. The call completes after response headers and
+preserves HTTP error and redirect statuses. It makes a single request and an
+HTTP/3 failure does not open a TCP connection.
+
+## Attribute a live TLS socket to a native listener
+
+Use `bigip_connection_observe_tls_listener` with a protected management
+connection, the expected physical member and a local-only or floating
+`bigip_tcp_scope`. Fill a `bigip_tls_listener_probe` with the literal endpoint,
+verification name, SNI mode, explicit CA roots, route domain, and timeout in
+milliseconds. The optional leaf pin is a 32-byte SHA-256 digest.
+
+```c
+bigip_tls_listener_sample *sample = NULL;
+if (bigip_connection_observe_tls_listener(connection, providers, &member,
+        &listener, &probe, call, &sample, &error) == BIGIP_SUCCEEDED) {
+    bigip_tls_listener_summary summary;
+    if (bigip_tls_listener_sample_get_summary(sample, &summary)) {
+        print_evidence(&summary.tls.handshake, summary.tcp);
+    }
+    bigip_tls_listener_sample_free(sample);
+}
+```
+
+The summary borrows the handshake, actual socket addresses and TCP sample
+from the observation. Free the parent after using those views. The SDK
+closes the socket before returning and withholds an observation if it cannot
+establish one exact row within the budget.
+
+## Probe a serving TLS listener
+
+Call `bigip_tls_probe_handshake()` from `bigip/tls.h` with a literal socket
+address, the DNS verification name, explicit PEM trust roots and a positive
+timeout in milliseconds. Use `BIGIP_TLS_SNI_SEND` for the named path and
+`BIGIP_TLS_SNI_OMIT` for a default path. Both verify the supplied DNS name.
+
+Use `bigip_tls_handshake_get_summary()` to read the verified name, serving leaf
+DER, connection start time and trust-root-set fingerprint. Copy any borrowed
+data you will keep before calling `bigip_tls_handshake_free()`. Establish the
+physical serving member separately before submitting a fleet rollout proof.
+
+[Native C test](../tests/transport/tls_handshake_test.c) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Call `bigip_tls_inspect_handshake()` when a serving observation must be
+attributed while the connection remains open. The callback receives the
+actual local and peer IP addresses and ports, the verified certificate
+evidence, and a token for the current thread. The addresses do not include
+BIG-IP route domains. Supply the reviewed domains when constructing a
+`bigip_tcp_tuple` for a management-side exact read.
+
+Call `bigip_tls_inspection_remaining_ms()` before a management read and cap
+its call budget to the returned positive milliseconds. Use the inspection
+read, write and flush functions to send and read approved application traffic
+on the same TLS socket. Handle short counts. A failed write can have sent data.
+
+The callback must return normally. Return false to withhold the result. A
+trusted handshake whose inspection finishes late also gives no observation.
+Once the callback returns, the native connection closes and its token cannot
+be used. Copy evidence you need from the callback, or keep the owned handshake
+result and free it with `bigip_tls_handshake_free()`.
+
+[Native C inspection test](../tests/transport/tls_inspection_test.c) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Collect a fleet TLS receipt
+
+Use `bigip_tls_serving_trust_revision()` when recording the approved PEM CA
+roots. Call `bigip_tls_observe_serving()` with the reviewed rollout request,
+path and enrolled listener address. In the synchronous callback, use the
+socket tuple for independent member attribution and read the selector's
+current revision. Pass those observations to
+`bigip_tls_serving_set_attribution()` on the callback thread. Unknown
+values can be NULL.
+
+Use `bigip_tls_serving_receipt_get()` to fill separate
+`bigip_tls_handshake_proof` and `bigip_tls_rollout_leaf` records. Keep the owned
+receipt and both records live while passing the proof and separately read
+configuration inventory to `bigip_tls_verify_rollout()`. Free the receipt
+with `bigip_tls_serving_receipt_free()` when verification is done.
+
+[Installed C fixture](../tests/transport/tls_serving_test.c) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Stream a verified encrypted UCS
+
+Pass the acknowledged archive's basename, size and SHA-256 digest in a
+`bigip_encrypted_ucs_request`. Its `device` field identifies the reviewed physical
+member using the member ID, TMOS version and build. Use a staged `bigip_ucs_writer`
+whose write callback consumes the entire borrowed span before returning. Both
+callbacks run synchronously. The flush callback runs after verification.
+
+```c
+bigip_ucs_receipt *receipt = NULL;
+bigip_result status = bigip_device_download_encrypted_ucs(
+    device, &request, max_bytes, &staging, call, &receipt, &error);
+if (status == BIGIP_SUCCEEDED) {
+    bigip_ucs_receipt_info info;
+    if (bigip_ucs_receipt_get_info(receipt, &info)) {
+        /* Publish the staged output using the verified member, digest and size. */
+    }
+    bigip_ucs_receipt_free(receipt);
+}
+```
+
+Dispose of private staging on failure. The [Adaptor transfer
+contract](../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs)
+describes the verified REST route and transfer checks.

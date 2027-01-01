@@ -36,6 +36,8 @@ Follow [checkout from application input to deployed objects](checkout-workload.m
 
 ## Application document
 
+For pools backed by an external service, see [external workload backends](external-backends.md).
+
 Start with the [native checkout YAML](diagrams/checkout-workload.yaml).
 The [native parser](../../crates/application/src/native.rs) accepts YAML or
 JSON with `version`, `application`, `owner` and `components`. Add `packs`

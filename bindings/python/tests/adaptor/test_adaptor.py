@@ -8,6 +8,7 @@ import json
 import os
 import tempfile
 import unittest
+from ipaddress import IPv6Address
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -322,6 +323,55 @@ class AdaptorTest(unittest.TestCase):
 
         asyncio.run(check_async())
 
+    def test_scoped_persistence_count_uses_its_native_driver_in_both_facades(self) -> None:
+        class PersistenceExchange(transport.Exchange):
+            verifies_tls = True
+            complete = True
+            reads = 0
+
+            def send(self, request: Request) -> Response:
+                assert (request.method, request.target) == ("POST", "/mgmt/tm/util/bash")
+                arguments = json.loads(request.content)["utilCmdArgs"]
+                if "show sys version" in arguments:
+                    output = "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n"
+                elif "list /cm device recursive self-device base-mac" in arguments:
+                    output = "cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:01\n}\n"
+                else:
+                    assert "show ltm persistence persist-records pool /Tenant/web node-addr 2001:db8::1%12 node-port 8443" in arguments
+                    self.reads += 1
+                    output = "Sys::Persistent Connections\n"
+                    if self.complete:
+                        output += "Total records returned: 0\n"
+                return Response(200, (), json.dumps({
+                    "kind": "tm:util:bash:runstate",
+                    "commandResult": output + "\n__bigip_shell_status=0\n",
+                }).encode())
+
+        exchange = PersistenceExchange()
+        drivers = {"edge": TmshDriver(Connection.shell_over_rest(Connection.exchange(exchange)))}
+        ip = IPv6Address("2001:db8::1")
+        query = bigip_control.PersistenceQuery.pool_member("/Tenant/web", ip, 8443, route_domain=12)
+        self.assertEqual((query.by, query.ip, query.route_domain, query.port), ("pool_member", ip, 12, 8443))
+        with self.assertRaises(ValueError):
+            bigip_control.PersistenceQuery.client(IPv6Address("2001:db8::1%12"))
+        with Adaptor.open(drivers) as adaptor:
+            count = adaptor.device("edge").persistence_count(query, timeout=2)
+            self.assertEqual((count.records, count.query, count.member), (0, query, "baseMac:02:00:00:00:00:01"))
+            self.assertEqual(count.read_started_at.utcoffset().total_seconds(), 0)
+            exchange.complete = False
+            with self.assertRaises(BigipError) as incomplete:
+                adaptor.device("edge").persistence_count(query)
+            self.assertEqual(incomplete.exception.code, "bigip.persistence.reply")
+
+        async def check_async() -> None:
+            exchange.complete = True
+            async with AsyncAdaptor.open(drivers) as adaptor:
+                count = await adaptor.device("edge").persistence_count(query)
+                self.assertEqual((count.records, count.version, count.build), (0, "21.1.0.4", "0.0.3"))
+
+        asyncio.run(check_async())
+        self.assertEqual(exchange.reads, 3)
+
     def test_software_inventory_and_draft_in_both_facades(self) -> None:
         image = "BIGIP-21.1.0.4.0.0.3.iso"
 
@@ -583,6 +633,37 @@ components:
             async with AsyncAdaptor.open(drivers) as adaptor:
                 found = await adaptor.device("east-a").workload_status(document, placement=roles)
                 self.assertEqual({s.key.name: s.state for s in found}, {n: s.state for n, s in report.items()})
+
+        asyncio.run(check_async())
+
+    def test_as3_drafts_are_local_and_comparison_requires_a_route(self) -> None:
+        declaration = '{"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant","Web":{"class":"Application","template":"generic"}}}'
+        wire = Driver(fixture())
+        with Adaptor.open({"east-a": RestDriver(Connection.exchange(wire))}) as adaptor:
+            device = adaptor.device("east-a")
+            before = wire.sent
+            tx = device.as3_workload(declaration, tenant="Shop", owner="payments", request_id="shop")
+            self.assertEqual(tx.request_id, "shop")
+            self.assertIsNone(tx.run)
+            self.assertFalse(tx.preview().is_ready())
+            with self.assertRaises(BigipError) as wrong:
+                device.as3_workload(declaration, tenant="Other", owner="payments")
+            self.assertEqual(wrong.exception.code, "bigip.preview.path")
+            with self.assertRaises(BigipError) as invalid:
+                device.as3_workload("{", tenant="Shop", owner="payments")
+            self.assertEqual(invalid.exception.code, "bigip.preview.as3")
+            self.assertEqual(wire.sent, before)
+            with self.assertRaises(BigipError):
+                tx.compare(timeout=2)
+            self.assertIsNone(tx.run)
+
+        async def check_async() -> None:
+            async with AsyncAdaptor.open({"east-a": RestDriver(Connection.exchange(fixture()))}) as adaptor:
+                tx = adaptor.device("east-a").as3_workload(declaration, tenant="Shop", owner="payments")
+                self.assertIsNone(tx.run)
+                with self.assertRaises(BigipError):
+                    await tx.compare()
+                self.assertIsNone(tx.run)
 
         asyncio.run(check_async())
 

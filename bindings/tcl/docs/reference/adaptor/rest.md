@@ -20,6 +20,7 @@ which take `-providers` and `-timeout ms`:
 
 - `route template` gives a [route of the catalogue](rest-inspect.md).
 - `sample_timing rule` and `sample_connections port` [sample statistics](../profiler.md).
+- `lookup_connections endpoints max_rows` [reads a scoped live connection table](../../index.md#look-up-connections-across-both-legs).
 - `declared_applications`, `declared_application` and `check_declared`
   [read declared applications](../../index.md#plan-a-declared-application).
 
@@ -31,3 +32,14 @@ This script reads one object. Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASS
 The examples open the connection with this script:
 
 <!-- example: source bindings/tcl/examples/connect.tcl -->
+
+## Read RRD history
+
+Call rrd_history with a dataset (cpu, memory, throughput or connections),
+an exclusive start and inclusive end in Unix seconds, and a positive
+resolution in seconds. The login needs access to the REST shell utility.
+
+The driver owns the RrdSample and verifies its device before and after the
+read. The history contains ordered columns, an optional observed cadence in
+seconds, and timestamped rows. Within each values list, an empty element
+represents an unknown reading and zero is a measured value.

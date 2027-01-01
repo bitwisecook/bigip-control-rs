@@ -20,16 +20,19 @@ use bigip_control::Error as CoreError;
 use bigip_control::blocking;
 use bigip_control::logout;
 use pyo3::prelude::*;
+use pyo3::types::{PyCFunction, PyDict, PyTuple};
 
 use crate::connection::{PyProviders, drivers_of};
 use crate::device::{PyClaim, read_of};
 use crate::error::{core, raise};
 use crate::key::{KindName, Kinds, PyKey};
 use crate::preview::PyPreview;
+use crate::rrd_archive;
 use crate::run::PyRunStatus;
 use crate::source::{PyPlace, add_source};
 use crate::statistics::PyStatistics;
 use crate::transaction::{PyPrepared, Shared, draft_methods, run_of, shared, submit, with_draft};
+use crate::ucs_download::{self, Request, Staging};
 use crate::view::PyView;
 
 /// Cancels the call of a future that the program cancels. Work before an
@@ -39,6 +42,10 @@ struct Canceller(Call);
 
 #[pymethods]
 impl Canceller {
+    fn cancel(&self) {
+        self.0.cancel();
+    }
+
     fn __call__(&self, future: &Bound<'_, PyAny>) -> PyResult<()> {
         if future.call_method0("cancelled")?.extract::<bool>()? {
             self.0.cancel();
@@ -56,9 +63,17 @@ where
     W: FnOnce(&Call) -> Result<T, CoreError> + Send + 'static,
     A: FnOnce(Python<'_>, T) -> PyResult<Py<PyAny>> + Send + 'static,
 {
+    spawn_on(py, Call::new(), work, answer)
+}
+
+fn spawn_on<T, W, A>(py: Python<'_>, call: Call, work: W, answer: A) -> PyResult<Bound<'_, PyAny>>
+where
+    T: Send + 'static,
+    W: FnOnce(&Call) -> Result<T, CoreError> + Send + 'static,
+    A: FnOnce(Python<'_>, T) -> PyResult<Py<PyAny>> + Send + 'static,
+{
     let event_loop = py.import("asyncio")?.call_method0("get_running_loop")?;
     let future = event_loop.call_method0("create_future")?;
-    let call = Call::new();
     future.call_method1("add_done_callback", (Canceller(call.clone()),))?;
     let (bound_loop, waiter) = (event_loop.unbind(), future.clone().unbind());
     thread::Builder::new()
@@ -213,6 +228,34 @@ impl AsyncAdaptor {
     }
 }
 
+/// A native estate for asynchronous lookups across the adaptor's authorities.
+#[pyclass(frozen, module = "bigip_control._native", name = "AsyncEstate")]
+pub(crate) struct AsyncEstate(blocking::Estate);
+
+#[pymethods]
+impl AsyncEstate {
+    #[new]
+    fn new(adaptor: &AsyncAdaptor) -> Self {
+        Self(blocking::Estate::new(adaptor.0.clone(), Vec::new()))
+    }
+
+    /// Looks up an object or workload. The resolver may be a sync function or a coroutine.
+    fn workload_associations<'py>(
+        &self,
+        py: Python<'py>,
+        lookup: &Bound<'py, PyAny>,
+        resolver: Py<PyAny>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let lookup = crate::association::lookup(lookup)?;
+        let estate = self.0.clone();
+        spawn(
+            py,
+            move |call| Ok(crate::association::resolve(&estate, call, lookup, resolver)),
+            crate::association::result,
+        )
+    }
+}
+
 /// The device of an authority in the async form.
 #[pyclass(frozen, module = "bigip_control._native", name = "AsyncDevice")]
 pub(crate) struct AsyncDevice(blocking::Device);
@@ -239,6 +282,67 @@ impl AsyncDevice {
             move |call| device.identity(call),
             |py, identity| object(py, PyDeviceIdentity(identity)),
         )
+    }
+
+    /// Exports verified original RRD bytes. The provider may use asyncio callbacks.
+    fn rrd_archive<'py>(
+        &self,
+        py: Python<'py>,
+        expected: &Bound<'_, PyAny>,
+        request: &Bound<'_, PyAny>,
+        provider: Py<PyAny>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let (expected, request) = rrd_archive::arguments(expected, request)?;
+        let device = self.0.clone();
+        let provider = rrd_archive::PythonProvider(provider);
+        spawn(
+            py,
+            move |call| device.rrd_archive_with(call, &expected, request, &provider),
+            |py, archive| rrd_archive::result(py, &archive),
+        )
+    }
+
+    /// Streams an acknowledged encrypted UCS into caller-owned private staging.
+    /// Cancelling the await joins the transfer before returning to the caller.
+    #[pyo3(signature = (request, staging, *, max_bytes, timeout = None))]
+    fn download_encrypted_ucs<'py>(
+        &self,
+        py: Python<'py>,
+        request: &Request,
+        staging: &Bound<'_, PyAny>,
+        max_bytes: u64,
+        timeout: Option<f64>,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let device = self.0.clone();
+        let request = request.clone();
+        let staging = staging.clone().unbind();
+        let start = PyCFunction::new_closure(
+            py,
+            None,
+            None,
+            move |args: &Bound<'_, PyTuple>, _: Option<&Bound<'_, PyDict>>| {
+                let py = args.py();
+                let call = ucs_download::transfer_call(timeout)?;
+                let cancel = Py::new(py, Canceller(call.clone()))?;
+                let output = Staging::new(staging.bind(py))?;
+                let request = request.clone();
+                let device = device.clone();
+                let future = if device.place() == blocking::Place::Caller {
+                    let result = output.download(&device, &call, &request, max_bytes)?;
+                    ready(py, object(py, result)?)?
+                } else {
+                    spawn_on(
+                        py,
+                        call,
+                        move |call| Ok(output.download(&device, call, &request, max_bytes)),
+                        |py, result| object(py, result?),
+                    )?
+                };
+                Ok::<_, PyErr>((future.unbind(), cancel))
+            },
+        )?;
+        py.import("bigip_control._calls")?
+            .call_method1("_complete_staging", (start,))
     }
 
     /// What the account of the first connection can see, or `None`.
@@ -363,6 +467,26 @@ impl AsyncDevice {
             py,
             move |call| device.baseline_readiness(call),
             |py, report| object(py, PyBaselineReadiness(report)),
+        )
+    }
+
+    /// Reads a scoped, fresh persistence count over protected tmsh.
+    fn persistence_count<'py>(
+        &self,
+        py: Python<'py>,
+        query: &crate::persistence::PyPersistenceQuery,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        use crate::persistence::PyPersistenceCount;
+        let device = self.0.clone();
+        let query = query.0.clone();
+        if device.place() == blocking::Place::Caller {
+            let report = core(py, device.persistence_count(&Call::new(), &query))?;
+            return ready(py, object(py, PyPersistenceCount(report))?);
+        }
+        spawn(
+            py,
+            move |call| device.persistence_count(call, &query),
+            |py, report| object(py, PyPersistenceCount(report)),
         )
     }
 
@@ -661,6 +785,20 @@ impl AsyncDevice {
             .map(|tx| AsyncTransaction(shared(tx)))
     }
 
+    /// Drafts deployment for one AS3 tenant. The declaration owns the entire tenant partition. No I/O.
+    #[pyo3(signature = (document, *, tenant, owner, request_id = None))]
+    fn as3_workload(
+        &self,
+        py: Python<'_>,
+        document: &str,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<&str>,
+    ) -> PyResult<AsyncTransaction> {
+        crate::device::as3_workload(py, &self.0, document, tenant, owner, request_id)
+            .map(|tx| AsyncTransaction(shared(tx)))
+    }
+
     /// Plans a native workload document with explicit role placement. No I/O.
     #[pyo3(signature = (document, *, placement = None, request_id = None))]
     fn workload(
@@ -800,6 +938,16 @@ draft_methods!(AsyncTransaction {
         self.io(
             py,
             |tx, call| with_draft(tx, call, blocking::Transaction::load),
+            |py, ()| Ok(py.None()),
+        )
+    }
+
+    /// Runs AS3 comparison and loads the baseline. AS3 can record state on the device.
+    /// Requires write permission.
+    fn compare<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
+        self.io(
+            py,
+            |tx, call| with_draft(tx, call, blocking::Transaction::compare),
             |py, ()| Ok(py.None()),
         )
     }
@@ -1009,6 +1157,7 @@ impl AsyncOutcome {
 
 pub(crate) fn register(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<AsyncAdaptor>()?;
+    module.add_class::<AsyncEstate>()?;
     module.add_class::<AsyncDevice>()?;
     module.add_class::<AsyncTransaction>()?;
     module.add_class::<AsyncRun>()?;

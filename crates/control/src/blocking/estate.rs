@@ -19,6 +19,7 @@ use std::{
 use bigip_adaptor::baseline::ha::{Convergence, GroupAudit, GroupKind, GroupSync};
 use bigip_adaptor::port::Unit;
 use bigip_adaptor::{Read, View};
+use bigip_application::association::{self, Lookup, Report, Resolver};
 use bigip_call::{Call, Class, Error, Problem, RunRef};
 use bigip_execution::RunState;
 use bigip_execution::estate::{
@@ -30,6 +31,50 @@ use super::{
     Adaptor, CommitOutcome, Device, Estate, EstateTransaction, Irreversible, Place, Prepared,
     outcome_of,
 };
+
+impl Estate {
+    /// Looks up read-only associations for a workload or an exact object.
+    /// The resolver supplies evidence only for authorities in this estate.
+    ///
+    /// # Errors
+    /// The estate does not contain an authority, the provider failed, or its
+    /// evidence is invalid or out of scope.
+    pub fn workload_associations(
+        &self,
+        call: &Call,
+        lookup: Lookup,
+        resolver: &dyn Resolver,
+    ) -> Result<Report, Error> {
+        call.check()?;
+        self.check_association_target(&lookup)?;
+        let report = association::lookup(call, resolver, lookup)?;
+        self.check_association_report(call, &report)?;
+        Ok(report)
+    }
+
+    pub(crate) fn check_association_target(&self, lookup: &Lookup) -> Result<(), Error> {
+        if let Lookup::Object(object) = lookup {
+            self.adaptor().device(&object.authority)?;
+        }
+        Ok(())
+    }
+
+    pub(crate) fn check_association_report(
+        &self,
+        call: &Call,
+        report: &Report,
+    ) -> Result<(), Error> {
+        let authorities: BTreeSet<_> = report
+            .associations()
+            .map(|(_, association)| association.object.authority.as_str())
+            .collect();
+        for authority in authorities {
+            call.check()?;
+            self.adaptor().device(authority)?;
+        }
+        Ok(call.check()?)
+    }
+}
 
 /// A checked estate preview and its prior group evidence.
 #[derive(Debug)]

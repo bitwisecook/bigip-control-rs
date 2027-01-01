@@ -3,10 +3,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-test("the browser package gives each request to the WebAssembly module, and has no driver", async () => {
+test("the browser package gives each request to the WebAssembly module, and exposes only its scoped REST driver", async () => {
   const exported = await import("../dist/browser.mjs");
   const { BigipError, MonitorPolicy, driverCapabilities, useModule } = exported;
-  assert.deepEqual(Object.keys(exported).filter(name => /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)), []);
+  assert.equal("probeTLSHandshake" in exported, false);
+  assert.equal("inspectTLSHandshake" in exported, false);
+  assert.equal(typeof exported.verifyTLSRollout, "function");
+  assert.equal(typeof exported.BrowserRestDriver, "function");
+  // The TCP helpers only review and verify captured evidence or call a supplied host.
+  // BrowserRestDriver remains the only exported device driver.
+  assert.deepEqual(Object.keys(exported).filter(name =>
+    /Resolver|Agent|SecretValue|resolve|Driver|Adaptor|Connection/.test(name)).sort(), [
+    "BrowserRestDriver", "importTCPConnectionEvidence", "readHostedTCPConnection", "reviewTCPConnection",
+  ]);
   assert.throws(() => MonitorPolicy.parse("/Common/tcp"), { code: "bigip.call.no-native" });
   assert.throws(() => useModule({}), TypeError);
 
@@ -21,7 +30,9 @@ test("the browser package gives each request to the WebAssembly module, and has 
     return JSON.stringify({ version: 1, result: { mode: "all_of", monitors: ["/Common/tcp"] } });
   });
   assert.deepEqual(driverCapabilities, {
-    archive: "read-only", rest: "native-host-required", tmsh: "native-host-required",
+    archive: "read-only", rest: "native-host-required", projectedInventory: "host-exchange", tmsh: "native-host-required",
+    connectionLookup: "read-only", persistenceCount: "read-only",
+    inventory: "read-only",
   });
   assert.equal(Object.isFrozen(driverCapabilities), true);
   assert.equal(MonitorPolicy.parse("/Common/tcp").monitors[0].name, "tcp");

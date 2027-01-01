@@ -1,0 +1,2 @@
+Dec 24 03:32:43 lab-a notice mcpd[20903]: 01070727:5: Pool /Common/support-monitor-fixture member 192.0.2.20:18131 monitor status up.
+Dec 24 03:55:37 lab-a notice mcpd[20903]: 01070638:5: Pool /Common/support-monitor-fixture member 192.0.2.20:18131 monitor status down.

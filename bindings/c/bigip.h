@@ -8,10 +8,13 @@
 #include "bigip/model.h"
 #include "bigip/secret.h"
 #include "bigip/transport.h"
+#include "bigip/http_probe.h"
 #include "bigip/driver.h"
 #include "bigip/control.h"
+#include "bigip/logs.h"
 #include "bigip/tls.h"
 #include "bigip/profile.h"
+#include "bigip/stats.h"
 #include "bigip/application.h"
 #include "bigip/estate.h"
 

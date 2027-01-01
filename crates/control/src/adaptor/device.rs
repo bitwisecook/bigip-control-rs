@@ -7,13 +7,14 @@ use crate::blocking::{self, CacheStatus, Place};
 use crate::pool;
 use bigip_adaptor::access::Access;
 use bigip_adaptor::files::{
-    Fetched, Permit, Transfer,
+    EncryptedUcsReceipt, Fetched, Permit, Transfer,
     artefact::{Artefact, ArtefactRef},
 };
 use bigip_adaptor::{DeviceIdentity, Read, View};
 use bigip_call::{Call, Error};
 use bigip_object::ObjectRef;
 use serde_json::Value as Json;
+use std::io::Write;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
@@ -72,6 +73,22 @@ impl Device {
         pool::run(move || device.samples(&call)).await
     }
 
+    /// Reads the fresh native persistence summary for a scoped query.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::persistence_count`].
+    pub async fn persistence_count(
+        &self,
+        call: &Call,
+        query: &bigip_adaptor::stats::persistence::PersistenceQuery,
+    ) -> Result<bigip_adaptor::stats::persistence::PersistenceCount, Error> {
+        if self.0.place() == Place::Caller {
+            return self.0.persistence_count(call, query);
+        }
+        let (device, call, query) = (self.0.clone(), call.clone(), query.clone());
+        pool::run(move || device.persistence_count(&call, &query)).await
+    }
+
     /// Reads one bounded RRD history window on the device's configured worker.
     ///
     /// # Errors
@@ -86,6 +103,27 @@ impl Device {
         }
         let (device, call) = (self.0.clone(), call.clone());
         pool::run(move || device.rrd_history(&call, query)).await
+    }
+
+    /// Exports one original RRD image on this device's configured worker.
+    ///
+    /// # Errors
+    /// The authority or snapshot could not be verified.
+    pub async fn rrd_archive_with(
+        &self,
+        call: &Call,
+        expected: &crate::stats::rrd::archive::Origin,
+        request: crate::stats::rrd::archive::Request,
+        provider: Arc<dyn crate::stats::rrd::archive::Provider>,
+    ) -> Result<crate::stats::rrd::archive::Archive, Error> {
+        if self.0.place() == Place::Caller {
+            return self
+                .0
+                .rrd_archive_with(call, expected, request, provider.as_ref());
+        }
+        let (device, call, expected) = (self.0.clone(), call.clone(), expected.clone());
+        pool::run(move || device.rrd_archive_with(&call, &expected, request, provider.as_ref()))
+            .await
     }
 
     /// Reads the capabilities of the file carrier attached to this device.
@@ -150,6 +188,37 @@ impl Device {
         }
         let (device, call, reference) = (self.0.clone(), call.clone(), reference.clone());
         pool::run(move || device.fetch_artefact(&call, &reference, limit)).await
+    }
+
+    /// Streams an encrypted UCS into an owned staged writer.
+    ///
+    /// The caller can publish the staged output after the verified receipt.
+    ///
+    /// # Errors
+    /// As [`blocking::Device::fetch_encrypted_ucs_to`].
+    pub async fn fetch_encrypted_ucs_to(
+        &self,
+        call: &Call,
+        expected: &bigip_call::DeviceIdentity,
+        reference: &ArtefactRef,
+        limit: u64,
+        mut output: impl Write + Send + 'static,
+    ) -> Result<EncryptedUcsReceipt, Error> {
+        if self.0.place() == Place::Caller {
+            return self
+                .0
+                .fetch_encrypted_ucs_to(call, expected, reference, limit, &mut output);
+        }
+        let (device, call, expected, reference) = (
+            self.0.clone(),
+            call.clone(),
+            expected.clone(),
+            reference.clone(),
+        );
+        pool::run(move || {
+            device.fetch_encrypted_ucs_to(&call, &expected, &reference, limit, &mut output)
+        })
+        .await
     }
 
     /// Fetches a snapshot and makes a read-only archive source from its verified bytes.

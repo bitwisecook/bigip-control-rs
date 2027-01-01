@@ -140,9 +140,11 @@ for language in "$@"; do
                 bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java bindings/java/test/errors/ErrorsTest.java \
                 bindings/java/examples/BigipLayers.java bindings/java/examples/BigipConnect.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/adaptor/BigipCertificatePath.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
             javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/AdaptorTest.java \
-                bindings/java/test/model/KindsTest.java bindings/java/test/model/LinksTest.java bindings/java/test/model/ListsTest.java bindings/java/test/model/VariablesTest.java bindings/java/test/driver/ErrorMatrix.java
+                bindings/java/test/adaptor/EncryptedUcsTest.java bindings/java/test/model/KindsTest.java bindings/java/test/model/LinksTest.java bindings/java/test/model/ListsTest.java bindings/java/test/model/VariablesTest.java bindings/java/test/driver/ErrorMatrix.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 AdaptorTest >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                EncryptedUcsTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 KindsTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
@@ -301,10 +303,23 @@ for language in "$@"; do
             coroutines="$kotlin_lib/kotlinx-coroutines-core-jvm.jar"
             python3 tools/java_binding.py "$scratch/java" "$scratch/jni" "$library" >&2
             kotlinc -jvm-target 21 -cp "$scratch/java:$coroutines" -d "$scratch/kotlin" bindings/kotlin/src >&2
-            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-test" \
-                bindings/kotlin/test/adaptor/AdaptorTest.kt >&2
+            javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/kotlin-test" \
+                bindings/java/test/adaptor/EncryptedUcsTest.java
+            kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$coroutines" -d "$scratch/kotlin-test" \
+                bindings/kotlin/test/adaptor/AdaptorTest.kt bindings/kotlin/test/driver/RestCatalogueHttps.kt \
+                bindings/kotlin/test/adaptor/EncryptedUcsKotlinTest.kt >&2
+            kotlin_classpath="$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$kotlin_lib/kotlin-stdlib.jar:$coroutines"
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
-                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-test:$kotlin_lib/kotlin-stdlib.jar:$coroutines" AdaptorTestKt >&2
+                -cp "$kotlin_classpath" AdaptorTestKt >&2
+            report=()
+            if [[ -n ${BIGIP_KOTLIN_REST_HTTPS_REPORT:-} ]]; then
+                report=(--out "$BIGIP_KOTLIN_REST_HTTPS_REPORT")
+            fi
+            python3 bindings/tests/test_rest_catalogue_https.py --jobs 3 --empty-path "${report[@]}" -- \
+                "$(command -v java)" --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea \
+                -Djava.library.path="$scratch/jni" -cp "$kotlin_classpath" RestCatalogueHttpsKt >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \
+                -cp "$kotlin_classpath" EncryptedUcsKotlinTestKt >&2
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-kinds" \
                 bindings/kotlin/test/model/KindsTest.kt >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" \

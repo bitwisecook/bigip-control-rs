@@ -3,6 +3,8 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.io.IOException;
+import java.io.OutputStream;
 import java.time.Duration;
 import java.util.Arrays;
 import java.util.List;
@@ -130,11 +132,40 @@ public final class Device {
     public DeviceIdentity identity() { return NativeCall.await(device.identity()); }
 
     /**
+     * Streams a reviewed encrypted UCS into private staging and waits for its verified receipt.
+     * Publish only after successfully closing the output. Discard staged bytes after failure.
+     * @param request the reviewed archive and expected appliance
+     * @param maxBytes the maximum bytes permitted for the transfer
+     * @param staging the caller-owned output
+     * @param timeout overall native deadline, or zero to use the configured transport limits
+     * @return the verified receipt
+     * @throws IOException if the staging output refused a write or flush
+     */
+    public EncryptedUcsReceipt downloadEncryptedUcs(EncryptedUcsRequest request, long maxBytes,
+                                                    OutputStream staging, Duration timeout) throws IOException {
+        return device.downloadEncryptedUcs(request, maxBytes, staging, timeout).await();
+    }
+
+    /**
      * Reads what the account of the first connection can see.
      *
      * @return the access, or empty for a device without an account, such as an archive
      */
     public Optional<AccountAccess> access() { return NativeCall.await(device.access()); }
+
+    /**
+     * Copies one original RRD image from a stable snapshot with a verified receipt.
+     *
+     * @param expected required physical source including boot identity
+     * @param request fixed dataset and byte limit
+     * @param provider a qualified provider tied to the same authenticated appliance
+     * @return the verified archive and receipt
+     */
+    public RrdArchive rrdArchive(RrdArchive.Origin expected, RrdArchive.Request request,
+                                 RrdArchive.Provider provider) {
+        return NativeCall.await(device.rrdArchive(expected, request, provider),
+            "The original RRD copy was cancelled");
+    }
 
     /**
      * Reads statistics joined to a loaded view of this device.
@@ -145,6 +176,16 @@ public final class Device {
      * @throws IllegalArgumentException if the view was constructed without a native load
      */
     public String statistics(View view, String kind) { return NativeCall.await(device.statistics(view, kind)); }
+
+    /**
+     * Counts scoped persistence records through the protected tmsh driver.
+     * @param query exact selector for the count
+     * @return a fresh scoped count from the verified device
+     * @throws io.github.bitwisecook.bigip.errors.IntegrityException if the reply is incomplete
+     */
+    public PersistenceCount persistenceCount(PersistenceQuery query) {
+        return NativeCall.await(device.persistenceCount(query));
+    }
 
     /** {@return a new transaction with a new request ID. No I/O} */
     public Transaction transaction() { return new Transaction(device, device.open(null)); }

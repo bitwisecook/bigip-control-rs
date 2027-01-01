@@ -12,6 +12,35 @@ A stage drafts changes for named authorities in switch order. They can switch
 at different times. This API opens an estate without a DNS traffic switch.
 Use a journal directory to recover in another process.
 
+## Find workload associations
+
+The connected estate can also resolve read-only workload associations.
+Pass a workload identity for its objects or an authority-qualified object
+key for its workloads. Part keys retain the parent. The resolver provides
+one observation per source, with revision, coverage and ambiguous candidates.
+
+```java
+import io.github.bitwisecook.bigip.adaptor.WorkloadAssociations.*;
+import java.util.List;
+import java.util.Optional;
+
+var workload = new WorkloadId("registry", "checkout");
+var object = new ObjectId("east-a", adaptor.device("east-a").key("ltm/pool", "/Tenant/checkout"));
+var source = new Source("registry", Optional.of("r7"),
+    List.of(new Match(workload, object)), Optional.empty());
+try (var estate = adaptor.estate()) {
+    var report = estate.workloadAssociations(workload, selected -> List.of(source));
+    System.out.println(report.sources());
+}
+```
+
+Return an empty list for no source coverage. Put a reason in `partialReason`
+for a partial source or in `ambiguity` for a candidate match. Association
+evidence grants no write authority. With
+[`AsyncEstate`](../../../java-api/io/github/bitwisecook/bigip/adaptor/AsyncEstate.html),
+the resolver returns a cancellable future. Call `cancel` or `orTimeout`
+on the original lookup future so the SDK can stop waiting for the resolver.
+
 ## Preview and prepare
 
 Copy unsubmitted device drafts into the estate stage, then preview and inspect

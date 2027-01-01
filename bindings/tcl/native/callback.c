@@ -269,6 +269,7 @@ job_here(Job *job)
     case JOB_DRIVER: return drive_here(job->callback, job->request, job->answer);
     case JOB_RESOLVER: return resolve_here(job->callback, job->lookup, job->secret);
     case JOB_CREDENTIALS: return credentials_here(job->callback, job->authority, job->account, job->secret);
+    case JOB_UCS_STAGE: return ucs_stage_here(job);
     case JOB_RELEASE: break;
     }
     return false;

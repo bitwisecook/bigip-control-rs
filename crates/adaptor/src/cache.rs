@@ -777,6 +777,14 @@ impl Source for Cached {
         self.shared.source.traffic_group(call, group)
     }
 
+    fn persistence_count(
+        &self,
+        call: &Call,
+        query: &crate::stats::persistence::PersistenceQuery,
+    ) -> Result<Option<crate::stats::persistence::PersistenceCount>, Problem> {
+        self.shared.source.persistence_count(call, query)
+    }
+
     fn config_sync_writer(&self) -> Option<&dyn crate::baseline::ha::GroupWriter> {
         self.shared.source.config_sync_writer()
     }

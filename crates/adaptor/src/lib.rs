@@ -86,6 +86,7 @@ mod full_names;
 mod hidden;
 pub mod leaf;
 pub mod lock;
+pub mod logs;
 mod new_secrets;
 pub mod ordered;
 pub mod port;
@@ -325,6 +326,18 @@ pub trait Source: Send + Sync {
         _call: &Call,
         _group: &str,
     ) -> Result<Option<baseline::ha::TrafficStatus>, Problem> {
+        Ok(None)
+    }
+
+    /// Reads a bounded native persistence count, if this codec supports it.
+    ///
+    /// # Errors
+    /// The problem of the read or an incomplete scope, identity or summary.
+    fn persistence_count(
+        &self,
+        _call: &Call,
+        _query: &stats::persistence::PersistenceQuery,
+    ) -> Result<Option<stats::persistence::PersistenceCount>, Problem> {
         Ok(None)
     }
 

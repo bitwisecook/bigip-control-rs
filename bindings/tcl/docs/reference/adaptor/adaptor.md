@@ -50,6 +50,34 @@ try {
 }
 ```
 
+## Find workload associations
+
+Use the connected estate to query a named workload or an authority-qualified
+device object. The SDK passes the validated selector to your command prefix.
+Keep each source's revision, attribution and coverage in its own dictionary.
+
+```tcl
+proc registry_evidence {source lookup} {
+    # A registry client would query by lookup and report the revision it observed.
+    return [list $source]
+}
+set estate [$adaptor estate]
+set workload [dict create provider registry name checkout]
+set object [dict create authority east-a key [[$adaptor device east-a] ref ltm::Pool /Tenant/checkout]]
+set match [dict create workload $workload object $object]
+set source [dict create source registry revision r7 associations [list $match]]
+set result [$estate workload_associations [dict create workload $workload] \
+    [list registry_evidence $source] -timeout 1000]
+puts [dict get $result sources]
+```
+
+In the reverse direction, pass `[dict create object $object]` and return only
+matches for that object. Part refs include their parent. Add `partial_reason`
+for incomplete coverage and `ambiguity` for a candidate match. Return an empty
+list when no source was observed. The prefix runs on the interpreter thread.
+Bound any I/O in the prefix. The SDK checks the deadline before the callback
+and rejects late results. The returned evidence grants no write authority.
+
 ## Objects and values
 
 | Object | Methods |
@@ -61,7 +89,8 @@ try {
 | `::bigip::TmctlDriver new shell`, `::bigip::ArchiveDriver new connection ?-format f? ?-passphrase token?`, `::bigip::TmuiDriver new connection` | none |
 | `::bigip::RoutedDriver new primary ?-tmui t? ?-asm-shell c? ?-zonerunner-shell c?` | none |
 | `::bigip::ListDriver new drivers ?-rule ordered?`, `::bigip::CachedDriver new driver maxAgeMs ?-max-bytes bytes?` | none |
-| `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `run id`, `recover` |
+| `::bigip::Adaptor open drivers ?-providers p?` | `device authority`, `estate`, `run id`, `recover` |
+| Connected estate | `workload_associations lookup resolver ?-timeout ms?` |
 | Device | `authority`, `ref class ?name?`, `load`, `load_kept maxAgeMs`, `statistics view class ?-timeout ms?`, `transaction ?-request-id id? ?-owner owner?`, `restore stored`, `adopt keys`, `claims keys`, `relinquish keys` |
 | View | `get class ?name?`, `find class ?name?`, `all class`, `objects`, `object ref`, `refused`, `differences`, `authority`, `to_dict` |
 | Object | a method for each field, `ref`, `kind`, `name`, `parent`, `view`, `names field`, `links field ?class?`, `used_by ?class?`, `field_state field`, `to_dict` |
@@ -278,3 +307,124 @@ so a change of its item `/P/portal_ent` with another change makes a switch. `$la
 gives the number of lock and token data groups.
 [bindings/tcl/tests/adaptor/test-adaptor.tcl](../../../tests/adaptor/test-adaptor.tcl)
 runs the tests that show each call.
+
+## Inspect configured TLS findings
+
+Load the certificate files, SSL profiles and cipher settings into one view.
+Include the parent profiles and any custom cipher groups and rules.
+
+```tcl
+set view [$device load -kinds {
+    sys/file/ssl-cert ltm/profile/client-ssl ltm/profile/server-ssl ltm/cipher/group ltm/cipher/rule
+} -whole 1 -partial 1]
+set certificates [$view certificate_findings]
+set profiles [$view ssl_profile_findings]
+foreach row [dict get $certificates certificates] {
+    puts [list [dict get $row path] [dict get $row position] [dict get $row expires seconds]]
+}
+foreach file [dict get $certificates unread] {
+    puts stderr [list [dict get $file path] [dict get $file reason]]
+}
+```
+
+Bundle positions start at one. Each expiry keeps signed Unix `seconds`
+and `nanoseconds`. Unresolved profile settings omit `cipher_kind`,
+`ciphers` or `post_quantum_groups` as applicable. A present empty list
+means the profile has no active post-quantum group. The result dictionaries
+survive the view. Check view coverage and use a serving handshake to identify
+the certificate a listener presents.
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view, then read the expiry inventory
+without making another device request.
+
+```tcl
+set view [$device load -kinds sys/file/ssl-cert -whole 1 -partial 1]
+set inventory [$view certificate_expiry_inventory]
+foreach file [dict get $inventory files] {
+    if {[dict get $file state] eq "expires"} {
+        puts [dict get $file expires seconds]
+    }
+}
+```
+
+Check `complete` before treating an empty inventory as absence. A refused kind
+can be retained in a partial load and is recorded separately from per-file
+expiry. Times use signed Unix seconds and a nanosecond offset. The returned
+dictionary and file refs can outlive the view.
+
+## Collect a fleet TLS receipt
+
+Use the literal listener socket, an enrolled rollout path and PEM trust roots.
+The rollout's reviewed path determines the verified name and SNI. Compute the
+trust revision with `::bigip::Adaptor tls_serving_trust_revision $ca_pem` when
+reviewing the request.
+
+```tcl
+proc serving_attribution {socket evidence} {
+    set budget [$socket remaining]
+    return [read_serving_attribution [dict get $evidence local] [dict get $evidence peer] $budget]
+}
+set proof [::bigip::Adaptor observe_tls_serving $request $path 192.0.2.10:443 serving_attribution \
+    -ca_pem $ca_pem -timeout 3000]
+```
+
+The command prefix receives a temporary socket command and evidence about the
+same verified connection. Independently read the actual serving member and
+selector, and return a dictionary with `member` and `selector_digest` when
+known. The owned receipt uses integer Unix seconds and can be passed directly
+to `verify_tls_rollout`. The socket closes before the adaptor returns.
+
+## Verify a fleet TLS rollout
+
+Use `::bigip::Adaptor verify_tls_rollout` with the approved request, observed
+configuration inventory and independent handshake receipts. The command
+makes no device requests. All timestamps are unsigned whole Unix seconds.
+
+```tcl
+set report [::bigip::Adaptor verify_tls_rollout $request $inventory $proofs [clock seconds]]
+foreach result [dict get $report selections] {
+    if {[dict get $result status] ne "verified"} {
+        puts [list [dict get $result path] [dict get $result status]]
+    }
+}
+```
+
+| Dictionary | Fields |
+|---|---|
+| Request | `generation`, `scope_revision`, `expected_leaf`, `evidence_not_before`, `leaf_expires_at`, `max_evidence_age`, `required` |
+| Required path | `path`, `selector_digest`, `verification_name`, `trust_revision` |
+| Inventory | `scope_revision`, `complete`, `selections` |
+| Configured selection | `path`, `observed_at`, and, when known, `selector_digest` and `leaf` |
+| Handshake | `generation`, `scope_revision`, `path`, `observed_at`, `fresh_handshake`, `chain_verified`, and, when known, `serving_member`, `leaf`, `selector_digest`, `trust_revision` and `verified_name` |
+
+A `leaf` has the hexadecimal `serial` and `sha256` digest. Scope, selector and
+trust revisions are SHA-256 hexadecimal digests. A `path` has the physical
+`member`, qualified `listener` and `selector` (`sni`, `default-profile`, `irule`
+or `ltm-policy`). Supply a qualified `selector_object` for an iRule or LTM
+policy. Omit `server_name` when exercising the default profile without SNI,
+and still provide its reviewed `verification_name`.
+
+The report contains `generation`, `reviewed_scope_revision`,
+`observed_scope_revision`, `evaluated_at`, `complete`, `scope_holds` and
+`selections` in approved path order. A matching configured leaf can still
+produce `wrong-served-leaf` when the listener serves a fallback.
+Check `complete` before completing the rollout.
+
+## Stream a verified encrypted UCS
+
+Pass a request dictionary containing the reviewed physical `member`, TMOS
+`version` and `build`, and the acknowledged archive's `name`, `size` and
+`sha256`. Use a private blocking writable channel with binary translation.
+
+```tcl
+fconfigure $stage -translation binary
+set receipt [$device download_encrypted_ucs $request $stage $archiveBudget -timeout 60000]
+close $stage
+```
+
+Publish staging once the call returns a verified receipt and the channel
+closes successfully. Discard staging on failure or cancellation. Use the
+[Adaptor transfer contract](../../../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs)
+for the REST carrier and transfer checks.

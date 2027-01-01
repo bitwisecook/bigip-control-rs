@@ -91,6 +91,11 @@ module BigIP
   #
   #   :include: adaptor/archive_evidence.rb
   class Observation
+    # Object classification and any marker evidence. Kind is :system, :user, or :unknown.
+    Classification = Struct.new(:kind, :field, :source, :revision)
+    UNKNOWN_CLASSIFICATION = Classification.new(:unknown).freeze
+    private_constant :UNKNOWN_CLASSIFICATION
+
     # The Key.
     attr_reader :key
     # The source of the facts, such as "rest" or "archive".
@@ -110,7 +115,10 @@ module BigIP
     # of [driver, Field]. The field keeps the value of the first driver in the order of the profile.
     attr_reader :differences
 
-    def initialize(key, source, presence, revision, fields, parts, sources, differences)
+    # Frozen Classification from the pinned observation, also on projected inventory rows.
+    attr_reader :classification
+
+    def initialize(key, source, presence, revision, fields, parts, sources, differences, evidence = nil)
       @key = key
       @source = source
       @presence = presence
@@ -119,6 +127,7 @@ module BigIP
       @parts = parts
       @sources = sources
       @differences = differences
+      @classification = evidence ? Classification.new(*evidence).freeze : UNKNOWN_CLASSIFICATION
       freeze
     end
     private_class_method :new
@@ -189,6 +198,96 @@ module BigIP
 
     def inspect
       "#<#{self.class} #{key} #{field} source=#{source} others=#{others.map(&:first).join(',')}>"
+    end
+  end
+
+  # Configured certificate detail and unread files from one view.
+  class CertificateFindings
+    # Public key algorithm, size in bits and optional named curve.
+    PublicKey = Struct.new(:algorithm, :bits, :curve)
+    # A configured certificate with a one-based bundle position and UTC expiry.
+    Certificate = Struct.new(:path, :position, :subject, :issuer, :expires_at, :key)
+    # A configured file that could not supply per-certificate detail.
+    UnreadFile = Struct.new(:path, :reason)
+
+    # Readable certificates in file and bundle order.
+    attr_reader :certificates
+    # Configured files without readable detail.
+    attr_reader :unread
+
+    def initialize(certificates, unread) # :nodoc:
+      @certificates = certificates.map do |path, position, subject, issuer, expires, key|
+        seconds, nanos = expires
+        expiry = Time.at(seconds, Rational(nanos, 1_000)).utc.freeze
+        Certificate.new(path, position, subject, issuer, expiry, PublicKey.new(*key).freeze).freeze
+      end.freeze
+      @unread = unread.map { |path, reason| UnreadFile.new(path, reason).freeze }.freeze
+      freeze
+    end
+  end
+
+  # Effective settings resolved for one client or server SSL profile.
+  class SSLProfileFinding
+    # The qualified profile path.
+    attr_reader :path
+    # :clientside or :serverside.
+    attr_reader :side
+    # :suites, :group, or nil when unresolved.
+    attr_reader :cipher_kind
+    # A cipher suite expression or a qualified cipher group path.
+    attr_reader :ciphers
+    # Named groups. An empty array means none, while nil means unresolved.
+    attr_reader :post_quantum_groups
+
+    def initialize(path, side, cipher_kind, ciphers, post_quantum_groups) # :nodoc:
+      @path = path
+      @side = side
+      @cipher_kind = cipher_kind
+      @ciphers = ciphers
+      @post_quantum_groups = post_quantum_groups
+      freeze
+    end
+  end
+
+  # Configured certificate file expiry from one completed load.
+  class CertificateExpiryInventory
+    # The source refusal to read this kind.
+    Refusal = Struct.new(:error_class, :code, :message)
+    # A missing expiry and the source reason and detail, when recorded.
+    Unavailable = Struct.new(:state, :unread_reason, :detail)
+    # One configured file. Exactly one of expires_at and unavailable is set.
+    FileExpiry = Struct.new(:key, :expires_at, :unavailable)
+
+    # The authority of the view.
+    attr_reader :authority
+    # Oldest answer time as a UTC Time, when the source provides it.
+    attr_reader :read_at
+    # The source refusal, or nil.
+    attr_reader :refusal
+    # Present or unresolved files in key order.
+    attr_reader :files
+
+    def initialize(authority, read_at, complete, refusal, files) # :nodoc:
+      @authority = authority
+      @read_at = timestamp(read_at)
+      @complete = complete
+      @refusal = Refusal.new(*refusal).freeze if refusal
+      @files = files.map do |key, expires, state, reason, detail|
+        unavailable = expires ? nil : Unavailable.new(state, reason, detail).freeze
+        FileExpiry.new(key, timestamp(expires), unavailable).freeze
+      end.freeze
+      freeze
+    end
+
+    # True if the source covered the kind across all partitions without a refusal.
+    def complete?
+      @complete
+    end
+
+    private
+
+    def timestamp(time)
+      Time.at(*time, :nanosecond).utc.freeze if time
     end
   end
 
@@ -268,6 +367,24 @@ module BigIP
     # Each kind that the device refused in a partial load, as a frozen Hash to its error.
     def refused
       native_handle.refused
+    end
+
+    # Projects certificate and public key detail without I/O.
+    # The loaded view supplies coverage. Observe a handshake to identify a served certificate.
+    def certificate_findings
+      CertificateFindings.new(*native_handle.certificate_findings)
+    end
+
+    # Resolves effective cipher settings and post-quantum groups without I/O.
+    # Include the parent profiles, cipher groups and cipher rules in the load.
+    def ssl_profile_findings
+      native_handle.ssl_profile_findings.map { |row| SSLProfileFinding.new(*row) }.freeze
+    end
+
+    # Projects certificate file expiry from this view without I/O.
+    # Load the certificate file kind to obtain inventory coverage.
+    def certificate_expiry_inventory
+      CertificateExpiryInventory.new(*native_handle.certificate_expiry)
     end
 
     def each

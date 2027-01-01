@@ -17,3 +17,6 @@ pub mod raw;
 #[cfg(not(target_family = "wasm"))]
 #[doc(hidden)]
 pub mod session;
+
+#[cfg(all(not(target_family = "wasm"), feature = "ssh"))]
+pub(crate) mod tcp;

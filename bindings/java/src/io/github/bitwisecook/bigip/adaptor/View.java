@@ -153,6 +153,41 @@ public final class View {
     /** {@return the error of each kind that the device refused, for a load with {@code partial}} */
     public Map<String, BigipException> refused() { return links().refused(); }
 
+    /**
+     * Projects configured certificate file expiry from this view without I/O.
+     * Load the certificate file kind to obtain inventory coverage.
+     *
+     * @return owned file evidence with authority, coverage and source refusal
+     * @throws IllegalStateException if this view has no native observations
+     */
+    public CertificateExpiryInventory certificateExpiryInventory() {
+        if (handle == null) throw new IllegalStateException("The view is not from a load");
+        return CertificateExpiryInventory.decode(handle.use(Native::viewCertificateExpiry));
+    }
+
+    /**
+     * Projects readable certificates and unread files from the native view without I/O.
+     *
+     * @return owned certificate details
+     * @throws IllegalStateException if this view is not from a load
+     */
+    public CertificateFindings certificateFindings() {
+        if (handle == null) throw new IllegalStateException("The view is not from a load");
+        return CertificateFindings.decode(handle.use(Native::viewCertificateFindings));
+    }
+
+    /**
+     * Resolves client and server SSL profiles from the native view without I/O.
+     * Include both profile kinds, their parents and any custom cipher group rules.
+     *
+     * @return owned profile settings
+     * @throws IllegalStateException if this view is not from a load
+     */
+    public List<SslProfileFinding> sslProfileFindings() {
+        if (handle == null) throw new IllegalStateException("The view is not from a load");
+        return SslProfileFinding.decode(handle.use(Native::viewSslProfileFindings));
+    }
+
     /** {@return the keys, in key order} */
     public Set<Key> keys() { return objects.keySet(); }
 

@@ -442,6 +442,169 @@ uint64_t bigip_rest_inventory_read_at_ms(const bigip_rest_inventory *inventory);
 size_t bigip_rest_inventory_count(const bigip_rest_inventory *inventory);
 /** A borrowed observation, valid while the inventory is alive, or NULL. */
 const bigip_observation *bigip_rest_inventory_at(const bigip_rest_inventory *inventory, size_t index);
+/** An immutable discovery snapshot assembled from projected REST captures. */
+typedef struct bigip_inventory_snapshot bigip_inventory_snapshot;
+typedef struct bigip_inventory_set bigip_inventory_set;
+
+/** An exact collection in the set's original plan. */
+typedef struct {
+    const char *kind;
+    const char *partition;
+} bigip_inventory_scope;
+
+/** Captures distinct collections from one REST member and retains the connection.
+ * The driver and providers can be freed once this call returns. Free the set with
+ * bigip_inventory_set_free(). Existing snapshots and projections own their evidence.
+ */
+bigip_result bigip_driver_inventory_set(const bigip_driver *driver, const bigip_providers *providers,
+                                        const bigip_rest_inventory_request *requests, size_t count,
+                                        const bigip_call *call, bigip_inventory_set **set, bigip_error **error);
+void bigip_inventory_set_free(const bigip_inventory_set *set);
+
+/** Refreshes exactly the named scopes. Repeated scopes are read once.
+ * An empty input does no I/O. Failed or cancelled refreshes leave the prior revision
+ * intact. Overlapping calls on a busy set fail. Keep the set alive during every call.
+ */
+bigip_result bigip_inventory_set_refresh(const bigip_inventory_set *set, const bigip_inventory_scope *scopes,
+                                         size_t count, const bigip_call *call, bigip_error **error);
+
+/** Returns an owned immutable snapshot of the current revision without device I/O. */
+bigip_result bigip_inventory_set_snapshot(const bigip_inventory_set *set, const bigip_call *call,
+                                          bigip_inventory_snapshot **snapshot, bigip_error **error);
+
+/** Returns an owned copy of one retained collection without device I/O. */
+bigip_result bigip_inventory_set_projection(const bigip_inventory_set *set, const bigip_inventory_scope *scope,
+                                            bigip_rest_inventory **inventory, bigip_error **error);
+
+
+/** Assemble captures from one authority and one physical member/build, without I/O.
+ * Captures keep their ownership. The snapshot can outlive every input.
+ * A repeated object key or conflicting source is an error.
+ */
+bigip_result bigip_inventory_snapshot_new(const bigip_rest_inventory *const *captures, size_t count,
+                                           const bigip_call *call, bigip_inventory_snapshot **snapshot,
+                                           bigip_error **error);
+/** Capture related projections in one cancellable wait. */
+bigip_result bigip_driver_inventory_snapshot_rest(const bigip_driver *driver, const bigip_providers *providers,
+                                                   const bigip_rest_inventory_request *requests, size_t count,
+                                                   const bigip_call *call, bigip_inventory_snapshot **snapshot,
+                                                   bigip_error **error);
+void bigip_inventory_snapshot_free(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_member(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_version(const bigip_inventory_snapshot *snapshot);
+const char *bigip_inventory_snapshot_build(const bigip_inventory_snapshot *snapshot);
+/** Start of the oldest capture in Unix milliseconds. Zero for NULL. */
+uint64_t bigip_inventory_snapshot_read_at_ms(const bigip_inventory_snapshot *snapshot);
+/** A borrowed immutable view. Do not free it separately. The snapshot gives no coverage. */
+const bigip_view *bigip_inventory_snapshot_view(const bigip_inventory_snapshot *snapshot);
+typedef enum {
+    BIGIP_INVENTORY_LINK_RESOLVED,
+    BIGIP_INVENTORY_LINK_NOT_CONFIGURED,
+    BIGIP_INVENTORY_LINK_NOT_FOUND,
+    BIGIP_INVENTORY_LINK_NOT_LOADED,
+} bigip_inventory_link;
+
+/** Follow a direct catalogue field in the same snapshot, without I/O.
+ * Both outputs are optional. A resolved observation borrows the snapshot.
+ * An unresolved link succeeds with a reason and a NULL observation.
+ */
+bigip_result bigip_inventory_snapshot_link(const bigip_inventory_snapshot *snapshot,
+                                            const bigip_key *source, const char *field,
+                                            const bigip_observation **observation, bigip_inventory_link *reason,
+                                            bigip_error **error);
+/** One indexed query over a pinned inventory snapshot. */
+typedef struct bigip_inventory_scan bigip_inventory_scan;
+/** A batch of projected observations. */
+typedef struct bigip_inventory_page bigip_inventory_page;
+/** A continuation tied to exactly one scan. */
+typedef struct bigip_inventory_cursor bigip_inventory_cursor;
+
+typedef struct {
+    const char *kind; /**< A concrete catalogue kind. */
+    const char *partition; /**< NULL includes every observed partition. */
+    const char *const *fields; /**< NULL is legal for zero fields. */
+    size_t field_count;
+    bool project_fields; /**< False keeps all fields. True with zero fields keeps identity and provenance. */
+} bigip_inventory_query;
+
+/** Index a local query. The resulting scan can outlive the snapshot. */
+bigip_result bigip_inventory_snapshot_scan(const bigip_inventory_snapshot *snapshot,
+                                            const bigip_inventory_query *request, const bigip_call *call,
+                                            bigip_inventory_scan **scan, bigip_error **error);
+/** One predicate in a native inventory search. */
+typedef enum {
+    BIGIP_INVENTORY_NAME,
+    BIGIP_INVENTORY_FIELD_EQUALS,
+    BIGIP_INVENTORY_FIELD_TEXT_CONTAINS,
+    BIGIP_INVENTORY_FIELD_OPAQUE_CONTAINS,
+    BIGIP_INVENTORY_FIELD_NULL,
+    BIGIP_INVENTORY_FIELD_UNSET,
+    BIGIP_INVENTORY_ADDRESS,
+} bigip_inventory_criterion_type;
+
+/** Compare the route domain as written, without assuming the partition default. */
+typedef enum {
+    BIGIP_INVENTORY_ANY_DOMAIN,
+    BIGIP_INVENTORY_UNQUALIFIED_DOMAIN,
+    BIGIP_INVENTORY_EXACT_DOMAIN,
+} bigip_inventory_domain_match;
+
+typedef struct {
+    bigip_inventory_criterion_type type;
+    const char *field; /**< Catalogue field for a field predicate. NULL searches all fields for an address. */
+    const char *text; /**< Name, substring or IP address, according to type. */
+    const bigip_data *value; /**< Typed comparison value for BIGIP_INVENTORY_FIELD_EQUALS. */
+    uint8_t max_edits; /**< Allowed name edits, in addition to substring matches. */
+    bigip_inventory_domain_match domain; /**< Route-domain selector for BIGIP_INVENTORY_ADDRESS. */
+    uint32_t route_domain; /**< Domain number when the selector is BIGIP_INVENTORY_EXACT_DOMAIN. */
+} bigip_inventory_criterion;
+
+typedef struct {
+    const char *kind; /**< NULL searches all observed kinds. */
+    const char *partition; /**< NULL searches all observed partitions. */
+    const bigip_inventory_criterion *criteria; /**< All predicates must match. */
+    size_t criterion_count; /**< The number of readable search predicates, at least one. */
+    const char *const *fields; /**< NULL is legal when field_count is zero. */
+    size_t field_count;
+    bool project_fields; /**< False keeps all fields. True with zero fields keeps identity and provenance. */
+} bigip_inventory_search_query;
+
+/** Search local evidence using typed predicates. The scan owns its continuation scope. */
+bigip_result bigip_inventory_snapshot_search(const bigip_inventory_snapshot *snapshot,
+                                             const bigip_inventory_search_query *query, const bigip_call *call,
+                                             bigip_inventory_scan **scan, bigip_error **error);
+
+/** Search locally using the SDK's tagged inventory query document.
+ * The query has optional kind, partition and fields with required criteria. A
+ * name criterion is {"type":"name","text":"checkout","max_edits":1}.
+ * An address criterion can select a route domain with
+ * {"type":"address","ip":"192.0.2.1","route_domain":{"mode":"exact","id":42}}.
+ * The scan shares the snapshot revision and has an independent cursor.
+ */
+bigip_result bigip_inventory_snapshot_search_json(const bigip_inventory_snapshot *snapshot,
+                                                  const char *query, const bigip_call *call,
+                                                  bigip_inventory_scan **scan, bigip_error **error);
+void bigip_inventory_scan_free(const bigip_inventory_scan *scan);
+/** True when the source proved coverage of this query's collection. */
+bool bigip_inventory_scan_has_coverage(const bigip_inventory_scan *scan);
+/** The two scans share exactly the same pinned revision. */
+bool bigip_inventory_scans_share_revision(const bigip_inventory_scan *first, const bigip_inventory_scan *second);
+
+/** Read at most limit observations. NULL starts at the beginning.
+ * A failed or cancelled page leaves the prior cursor usable.
+ */
+bigip_result bigip_inventory_scan_page(const bigip_inventory_scan *scan, size_t limit,
+                                      const bigip_inventory_cursor *after, const bigip_call *call,
+                                      bigip_inventory_page **page, bigip_error **error);
+void bigip_inventory_page_free(const bigip_inventory_page *page);
+size_t bigip_inventory_page_count(const bigip_inventory_page *page);
+/** A borrowed observation valid while the page is alive. Query named parts separately. */
+const bigip_observation *bigip_inventory_page_at(const bigip_inventory_page *page, size_t index);
+/** A borrowed cursor valid while the page is alive, or NULL on exhaustion. */
+const bigip_inventory_cursor *bigip_inventory_page_next(const bigip_inventory_page *page);
+/** Copy a cursor to keep it after freeing its page. */
+bigip_inventory_cursor *bigip_inventory_cursor_copy(const bigip_inventory_cursor *cursor);
+void bigip_inventory_cursor_free(const bigip_inventory_cursor *cursor);
 /** A transaction: a draft bound to a device and its journal. */
 typedef struct bigip_transaction bigip_transaction;
 /** A preview: the changes, the units and the blockers. */
@@ -529,6 +692,50 @@ void bigip_run_statuses_free(bigip_run_statuses *statuses);
 /** Releases the caller's device handle returned by bigip_adaptor_device(). Accepts NULL. */
 void bigip_device_free(bigip_device *device);
 const char *bigip_device_authority(const bigip_device *device);
+/** A reviewed encrypted UCS and the expected REST member. */
+typedef struct {
+    bigip_read_device device;
+    const char *name; /**< NUL-terminated UCS basename in the catalogue area. */
+    const char *sha256; /**< Reviewed NUL-terminated SHA-256 digest in hexadecimal. */
+    uint64_t size; /**< Reviewed file length. */
+} bigip_encrypted_ucs_request;
+
+/** Caller-owned staging callbacks. Return false to stop; no receipt is returned.
+ *  The write callback accepts the whole span on success. Its bytes are borrowed
+ *  until it returns. Use flush to check completion of the staged output. */
+typedef struct {
+    void *context;
+    bool (*write)(void *context, bigip_bytes part);
+    bool (*flush)(void *context);
+} bigip_ucs_writer;
+
+/** Owns the evidence of a complete encrypted UCS download. */
+typedef struct bigip_ucs_receipt bigip_ucs_receipt;
+
+/** Borrowed receipt fields. Each span remains valid until receipt disposal. */
+typedef struct {
+    bigip_read_device device;
+    uint64_t size;
+    bigip_bytes sha256;
+} bigip_ucs_receipt_info;
+
+/**
+ * Streams an existing encrypted UCS to private staging on the verified REST
+ * session. The caller publishes only after getting a receipt, and discards
+ * any unverified bytes on failure. The writer callbacks run synchronously
+ * on the calling thread, even with a call budget. They must return and may
+ * not unwind across this interface. The input spans, strings and context
+ * remain live until the call returns. No callback or byte span is retained.
+ */
+bigip_result bigip_device_download_encrypted_ucs(const bigip_device *device,
+    const bigip_encrypted_ucs_request *request, uint64_t max_bytes, const bigip_ucs_writer *writer,
+    const bigip_call *call, bigip_ucs_receipt **out, bigip_error **error);
+
+/** Lends the verified receipt fields. */
+bool bigip_ucs_receipt_get_info(const bigip_ucs_receipt *receipt, bigip_ucs_receipt_info *out);
+/** Frees the local receipt. */
+void bigip_ucs_receipt_free(bigip_ucs_receipt *receipt);
+
 /**
  * The key of an object of a catalogue kind, such as `ltm/pool`. The name of the only object of its
  * kind is empty. No I/O.
@@ -721,6 +928,53 @@ bool bigip_onboarding_task_result_code(const bigip_onboarding_task *task, uint16
 bool bigip_onboarding_task_rolled_back(const bigip_onboarding_task *task);
 /** Borrows the message identifier until the task is freed. NULL when absent. */
 const char *bigip_onboarding_task_message_id(const bigip_onboarding_task *task);
+
+/** Reads a scoped persistence count through protected tmsh.
+ *  Query JSON has "by" (client, node or pool_member) and "address" with "ip"
+ *  and optional "route_domain". Pool members also require "pool" and "port".
+ *  The result contains device identity, query, read start time, and record
+ *  count. Free it with bigip_text_free(). */
+bigip_result bigip_device_persistence_count(const bigip_device *device, const char *query,
+                                            const bigip_call *call, char **json, bigip_error **error);
+/** Selects the persistence endpoint or exact pool member. */
+typedef uint32_t bigip_persistence_scope;
+enum {
+    BIGIP_PERSISTENCE_CLIENT = 1,
+    BIGIP_PERSISTENCE_NODE = 2,
+    BIGIP_PERSISTENCE_POOL_MEMBER = 3,
+};
+
+/** Input to a scoped persistence count. */
+typedef struct {
+    const char *pool; /**< Fully qualified pool for a member. NULL otherwise. */
+    bigip_persistence_scope by; /**< How to match the address. */
+    uint32_t route_domain; /**< Valid if has_route_domain is true. */
+    uint8_t ip_bytes[16]; /**< Network order. IPv4 uses the first 4 bytes. */
+    uint16_t port; /**< Nonzero member port. Zero for client and node queries. */
+    uint8_t family; /**< 4 for IPv4, 6 for IPv6. */
+    bool has_route_domain; /**< Distinguishes an explicit zero from an omitted route domain. */
+} bigip_persistence_query;
+
+typedef struct bigip_persistence_count bigip_persistence_count;
+
+/** Evidence borrowed from a typed count. */
+typedef struct {
+    bigip_read_device device; /**< Physical member verified before and after the read. */
+    uint64_t read_started_seconds; /**< Host read-start time, in seconds since the Unix epoch. */
+    uint32_t read_started_nanoseconds; /**< Fraction of a second. */
+    uint64_t records; /**< Exact count. */
+} bigip_persistence_info;
+
+/** Reads a scoped persistence count through protected tmsh. Free the result with
+ *  bigip_persistence_count_free(). A successful read exposes no native rows or keys. */
+bigip_result bigip_device_read_persistence_count(const bigip_device *device,
+                                                 const bigip_persistence_query *query,
+                                                 const bigip_call *call,
+                                                 bigip_persistence_count **count, bigip_error **error);
+/** Frees a typed count. NULL is safe. */
+void bigip_persistence_count_free(bigip_persistence_count *count);
+/** Copies the borrowed view. Returns false without writing if either argument is NULL. */
+bool bigip_persistence_count_info(const bigip_persistence_count *count, bigip_persistence_info *info);
 
 /** Reads a statistics facet for a kind against a loaded view of this device.
  *  JSON contains authority, samples, unjoined rows and refused fields.
@@ -1015,6 +1269,25 @@ const char *bigip_observation_source(const bigip_observation *observation);
 int32_t bigip_observation_presence(const bigip_observation *observation);
 /** Revision of the object, if the source gives one. */
 bool bigip_observation_revision(const bigip_observation *observation, uint64_t *revision);
+/** Object classification from observed evidence. */
+typedef uint32_t bigip_classification_kind;
+enum {
+    BIGIP_CLASSIFICATION_UNKNOWN = 0, /**< The evidence does not establish a class. */
+    BIGIP_CLASSIFICATION_SYSTEM, /**< The marker identifies a system object. */
+    BIGIP_CLASSIFICATION_USER /**< The marker identifies an object outside the system set. */
+};
+
+/** Classification and its evidence. Strings, when present, borrow the observation. */
+typedef struct {
+    bigip_classification_kind kind;
+    const char *field; /**< Catalogue name of the marker, or NULL if unknown. */
+    const char *source; /**< Source of the marker, or NULL if unknown. */
+    uint64_t revision; /**< Observed marker revision, valid if has_revision is true. */
+    bool has_revision;
+} bigip_classification;
+
+/** Classifies an observation without I/O. A NULL observation gives UNKNOWN. */
+bigip_classification bigip_observation_classification(const bigip_observation *observation);
 size_t bigip_observation_field_count(const bigip_observation *observation);
 /** Field by index, in name order, or NULL. */
 const bigip_field *bigip_observation_field_at(const bigip_observation *observation, size_t index);

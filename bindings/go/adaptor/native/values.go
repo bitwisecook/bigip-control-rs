@@ -224,18 +224,38 @@ type Field struct {
 	Value Value
 }
 
+// ClassificationKind says whether the observed marker establishes a system or user object.
+type ClassificationKind uint32
+
+const (
+	ClassificationUnknown ClassificationKind = iota
+	ClassificationSystem
+	ClassificationUser
+)
+
+// Classification carries the observed marker and its source.
+// Field and Source are empty for ClassificationUnknown.
+type Classification struct {
+	Kind        ClassificationKind
+	Field       string
+	Source      string
+	Revision    uint64
+	HasRevision bool
+}
+
 // Observation is the facts about one object from one source. It never changes.
 type Observation struct {
-	lent        unsafe.Pointer // the observation of the library, while its view is open
-	key         Key
-	source      string
-	presence    Presence
-	revision    uint64
-	hasRevision bool
-	fields      []Field
-	parts       []Part
-	sources     map[string]string
-	differences map[string][]SourceField
+	lent           unsafe.Pointer // the observation of the library, while its view is open
+	key            Key
+	source         string
+	presence       Presence
+	revision       uint64
+	hasRevision    bool
+	classification Classification
+	fields         []Field
+	parts          []Part
+	sources        map[string]string
+	differences    map[string][]SourceField
 }
 
 // SourceField is a field as one driver of the device gives it.
@@ -264,6 +284,9 @@ func (observation *Observation) Presence() Presence { return observation.presenc
 func (observation *Observation) Revision() (uint64, bool) {
 	return observation.revision, observation.hasRevision
 }
+
+// Classification returns the observed classification and marker provenance without I/O.
+func (observation *Observation) Classification() Classification { return observation.classification }
 
 // Fields returns the fields in name order.
 func (observation *Observation) Fields() []Field { return slices.Clone(observation.fields) }
@@ -359,6 +382,9 @@ type retainedView interface {
 	variable(key unsafe.Pointer, part variablePart) (VariableValue, VariableRange, error)
 	documentObject(pointer string, index int) (Key, error)
 	named(kinds []string, name string) (Key, error)
+	certificateExpiryInventory() (CertificateExpiryInventory, error)
+	certificateFindings() (CertificateFindings, error)
+	sslProfileFindings() ([]SSLProfile, error)
 }
 
 // lentLinks are links with the key of each target in place of the object.

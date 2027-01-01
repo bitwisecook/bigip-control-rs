@@ -14,10 +14,12 @@ from pathlib import Path
 import socket
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
 
 from test_rest_catalogue import fixture
-from test_rest_fixture import IDENTITY, TokenHandler, serve_https
+from test_private_ca import authority, serve
+from test_rest_fixture import IDENTITY, TokenHandler
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 
@@ -97,18 +99,24 @@ class CatalogueHandler(TokenHandler):
     do_OPTIONS = inspect
 
 
-def verify(command, entries):
+def verify(command, entries, *, empty_path=False):
     exchanges = [entry.exchange() for entry in entries]
     requests = []
     errors = []
-    with serve_https(partial(CatalogueHandler, {exchange for _, exchange in exchanges}, requests, errors)) as port:
-        env = dict(os.environ, BIGIP_REST_FIXTURE_PORT=str(port))
-        try:
-            result = subprocess.run(command, env=env, input="\n".join(line for line, _ in exchanges) + "\n",
-                                    encoding="utf-8", capture_output=True, timeout=600, check=False)
-        except subprocess.TimeoutExpired as error:
-            completed = len((error.stdout or b"").splitlines())
-            raise SystemExit(f"catalogue HTTPS client timed out after {completed} of {len(entries)} requests") from error
+    handler = partial(CatalogueHandler, {exchange for _, exchange in exchanges}, requests, errors)
+    with TemporaryDirectory() as work:
+        folder = Path(work)
+        issuer = authority(folder, "REST catalogue test CA")
+        with serve(folder, issuer, handler) as port:
+            env = dict(os.environ, BIGIP_REST_FIXTURE_PORT=str(port), BIGIP_REST_FIXTURE_CA=str(issuer[0]))
+            if empty_path:
+                env["PATH"] = ""
+            try:
+                result = subprocess.run(command, env=env, input="\n".join(line for line, _ in exchanges) + "\n",
+                                        encoding="utf-8", capture_output=True, timeout=600, check=False)
+            except subprocess.TimeoutExpired as error:
+                completed = len((error.stdout or b"").splitlines())
+                raise SystemExit(f"catalogue HTTPS client timed out after {completed} of {len(entries)} requests") from error
     if errors:
         raise SystemExit(f"unexpected catalogue request: {errors[0]}")
     if result.returncode:
@@ -120,12 +128,13 @@ def verify(command, entries):
     return sorted(entry.key for entry in entries)
 
 
-def verify_concurrent(command, entries, jobs):
+def verify_concurrent(command, entries, jobs, *, empty_path=False):
+    check = partial(verify, command, empty_path=empty_path)
     if jobs == 1:
-        return verify(command, entries)
+        return check(entries)
     batches = [entries[offset::jobs] for offset in range(jobs)]
     with ThreadPoolExecutor(max_workers=jobs) as pool:
-        reports = list(pool.map(partial(verify, command), batches))
+        reports = list(pool.map(check, batches))
     return sorted(item for report in reports for item in report)
 
 
@@ -133,6 +142,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, help="write the verified inventory keys as JSON")
     parser.add_argument("--jobs", type=int, default=1, help="run independent fixture clients on separate loopback ports")
+    parser.add_argument("--empty-path", action="store_true", help="run the client with an empty PATH")
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     command = args.command[1:] if args.command[:1] == ["--"] else args.command
@@ -143,7 +153,7 @@ def main():
         raise SystemExit("the v21 catalogue has no read methods")
     if not 1 <= args.jobs <= len(entries):
         parser.error("--jobs must be positive and no larger than the catalogue")
-    checked = verify_concurrent(command, entries, args.jobs)
+    checked = verify_concurrent(command, entries, args.jobs, empty_path=args.empty_path)
     if args.out:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(json.dumps(checked, indent=2) + "\n", encoding="utf-8")

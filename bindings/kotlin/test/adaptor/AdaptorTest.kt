@@ -5,17 +5,30 @@
 // and a cancellation of a coroutine, which ends the request before the admission and stops only the
 // wait after it, and a prepared transaction. Run it with -ea and -Xcheck:jni.
 
+import io.github.bitwisecook.bigip.Json
 import io.github.bitwisecook.bigip.adaptor.Desired
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
 import io.github.bitwisecook.bigip.adaptor.Presence
 import io.github.bitwisecook.bigip.adaptor.Value
 import io.github.bitwisecook.bigip.driver.ArchiveFormat
+import io.github.bitwisecook.bigip.driver.RestMethod
 import io.github.bitwisecook.bigip.errors.BigipException
 import io.github.bitwisecook.bigip.errors.ConflictException
 import io.github.bitwisecook.bigip.errors.NotFoundException
 import io.github.bitwisecook.bigip.errors.StaleException
 import io.github.bitwisecook.bigip.errors.InvalidException
+import io.github.bitwisecook.bigip.errors.IntegrityException
 import io.github.bitwisecook.bigip.kotlin.adaptor.Adaptor
+import io.github.bitwisecook.bigip.kotlin.adaptor.LogKind
+import io.github.bitwisecook.bigip.kotlin.adaptor.LogOrigin
+import io.github.bitwisecook.bigip.kotlin.adaptor.LogReader
+import io.github.bitwisecook.bigip.kotlin.adaptor.LogSource
+import io.github.bitwisecook.bigip.kotlin.adaptor.PersistenceQuery
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryQuery
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryScope
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventoryLink
+import io.github.bitwisecook.bigip.kotlin.adaptor.InventorySearch
+import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.kotlin.adaptor.Providers
 import io.github.bitwisecook.bigip.kotlin.adaptor.Run
 import io.github.bitwisecook.bigip.kotlin.adaptor.Transaction
@@ -23,22 +36,35 @@ import io.github.bitwisecook.bigip.kotlin.driver.ArchiveDriver
 import io.github.bitwisecook.bigip.kotlin.driver.Driver
 import io.github.bitwisecook.bigip.kotlin.driver.InventoryRequest
 import io.github.bitwisecook.bigip.kotlin.driver.RestDriver
+import io.github.bitwisecook.bigip.kotlin.driver.RrdDataset
+import io.github.bitwisecook.bigip.kotlin.driver.RrdQuery
 import io.github.bitwisecook.bigip.kotlin.driver.TmctlDriver
 import io.github.bitwisecook.bigip.kotlin.driver.TmshDriver
+import io.github.bitwisecook.bigip.kotlin.profile.ConnectionEnd
+import io.github.bitwisecook.bigip.kotlin.profile.ConnectionLookup
+import io.github.bitwisecook.bigip.kotlin.profile.EndpointMatch
 import io.github.bitwisecook.bigip.kotlin.transport.Connection
 import io.github.bitwisecook.bigip.kotlin.transport.Exchange
+import io.github.bitwisecook.bigip.model.Address
 import io.github.bitwisecook.bigip.secret.SecretToken
 import io.github.bitwisecook.bigip.secret.SecretValue
 import io.github.bitwisecook.bigip.transport.CaCertificates
 import io.github.bitwisecook.bigip.transport.FixtureDevice
+import io.github.bitwisecook.bigip.transport.RestRequest
 import io.github.bitwisecook.bigip.transport.RestResponse
+import java.net.Inet6Address
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Instant
 import java.util.Optional
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -577,10 +603,38 @@ suspend fun aComposedDriverKeepsEarlierReadsOnlyWhenAsked() {
     }
 }
 
+suspend fun cancellingInspectionStopsTheWait() = coroutineScope {
+    val sent = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+    val calls = AtomicInteger()
+    val driver = RestDriver(Connection.exchange(Exchange {
+        calls.incrementAndGet()
+        sent.complete(Unit)
+        release.await()
+        RestResponse.of(200, emptyMap(), byteArrayOf())
+    }))
+    val job = launch { driver.inspect(RestMethod.GET, "/mgmt/tm/ltm/pool") }
+    try {
+        withTimeout(5_000) {
+            sent.await()
+            job.cancelAndJoin()
+            check(job.isCancelled && calls.get() == 1)
+        }
+    } finally {
+        release.complete(Unit)
+    }
+}
+
 suspend fun aRestDriverProjectsRunningInventory() {
-    val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" +
-        "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    val page = "&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"
+    val target = "/mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition" + page
+    val poolTarget = "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition" + page
+    val virtualTarget = "/mgmt/tm/ltm/virtual?%24select=fullPath%2Cgeneration%2Cname%2Cpartition%2Cpool" + page
+    val calls = AtomicInteger()
+    val generation = AtomicInteger(12)
+    val collectionReads = AtomicInteger()
     val driver = RestDriver(Connection.exchange(Exchange { request ->
+        calls.incrementAndGet()
         check(request.method() == "GET")
         val body = when (request.target()) {
             "/mgmt/tm/sys/version" -> """
@@ -588,21 +642,169 @@ suspend fun aRestDriverProjectsRunningInventory() {
                     "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
             """.trimIndent()
             "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
-            target -> """
-                {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
-                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":12,"interval":5}]}
+            target -> {
+                collectionReads.incrementAndGet()
+                """
+                {"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":2,"items":[
+                    {"name":"probe","partition":"Common","fullPath":"/Common/probe","generation":${generation.get()},"interval":5},
+                    {"name":"probe-b","partition":"Common","fullPath":"/Common/probe-b","generation":13,"interval":6}]}
+                """.trimIndent()
+            }
+            poolTarget -> """
+                {"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
+                    {"name":"back","partition":"Common","fullPath":"/Common/back","generation":42}]}
+            """.trimIndent()
+            virtualTarget -> """
+                {"kind":"tm:ltm:virtual:virtualcollectionstate","totalItems":2,"items":[
+                    {"name":"front","partition":"Common","fullPath":"/Common/front","generation":1,"pool":"/Common/back"},
+                    {"name":"pending","partition":"Common","fullPath":"/Common/pending","generation":2,"pool":"/Common/unobserved"}]}
             """.trimIndent()
             else -> error("Unexpected route ${request.target()}")
         }
         RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
     }))
-    val inventory = driver.inventory(InventoryRequest("site", "ltm/monitor/http", "Common", listOf("interval"), 2, 2))
+    val pool = InventoryRequest("site", "ltm/pool", "Common", emptyList(), 2, 2)
+    val virtual = InventoryRequest("site", "ltm/virtual", "Common", listOf("default-pool"), 2, 2)
+    driver.inventorySnapshot(listOf(pool, virtual)).use { snapshot ->
+        val before = calls.get()
+        val resolved = snapshot.link(Key("ltm/virtual", "/Common/front"), "default-pool")
+        check(resolved.state == InventoryLink.State.RESOLVED)
+        check(resolved.target?.key() == Key("ltm/pool", "/Common/back"))
+        val pending = snapshot.link(Key("ltm/virtual", "/Common/pending"), "default-pool")
+        check(pending.state == InventoryLink.State.NOT_LOADED && pending.target == null)
+        check(calls.get() == before)
+    }
+    val request = InventoryRequest("site", "ltm/monitor/http", "Common", listOf("interval"), 2, 2)
+    val inventory = driver.inventory(request)
     check(inventory.authority() == "site" && inventory.member() == "machineId:lab")
     check(inventory.version() == "21.1.0.1" && inventory.build() == "0.0.26" && inventory.readAt().toEpochMilli() > 0)
-    val row = inventory.observations().single()
+    check(inventory.observations().size == 2)
+    val row = inventory.observations().first()
     check(row.key().name() == "/Common/probe" && row.revision().orElseThrow() == 12L)
     check(row.fields().size == 1 &&
         row.value("interval").orElseThrow() == Value.Number(5))
+
+    val (scan, sibling) = driver.inventorySnapshot(listOf(request)).use { snapshot ->
+        check(snapshot.member == "machineId:lab")
+        check(snapshot.observation(Key("ltm/monitor/http", "/Common/probe"))?.revision()?.orElseThrow() == 12L)
+        val beforeSearch = calls.get()
+        snapshot.search(InventorySearch(listOf(
+            InventorySearch.Criterion.Name("prbe", 1u),
+            InventorySearch.Criterion.Equals("interval", Value.Number(5)),
+        ), kind = "ltm/monitor/http")).use { matched ->
+            matched.page(2).use { page ->
+                check(page.rows.single().key().name() == "/Common/probe" && page.next == null)
+            }
+        }
+        check(calls.get() == beforeSearch)
+        snapshot.search(InventorySearch(listOf(InventorySearch.Criterion.Name("probe")),
+            kind = "ltm/monitor/http", fields = emptyList())) to snapshot.scan(InventoryQuery("ltm/monitor/http"))
+    }
+    val before = calls.get()
+    scan.use {
+        sibling.use {
+            check(scan.sharesRevision(sibling) && !scan.hasCoverage)
+            scan.page(1).use { first ->
+                val cursor = checkNotNull(first.next)
+                check(first.rows.single().fields().isEmpty())
+                try {
+                    sibling.page(1, cursor).close()
+                    error("A different scan accepted the cursor")
+                } catch (error: BigipException) {
+                    check(error.code() == "bigip.inventory.continuation")
+                }
+                coroutineScope {
+                    val cancelled = launch(start = CoroutineStart.UNDISPATCHED) {
+                        cancel()
+                        scan.page(1, cursor).close()
+                        error("Cancelled page was delivered")
+                    }
+                    cancelled.join()
+                    check(cancelled.isCancelled)
+                }
+                scan.page(1, cursor).use { second ->
+                    check(second.rows.single().key().name() == "/Common/probe-b" && second.next == null)
+                }
+            }
+        }
+    }
+    check(calls.get() == before)
+
+    val scope = InventoryScope(request.kind, request.partition)
+    val query = InventoryQuery(scope.kind, scope.partition)
+    val (oldScan, refreshedScan) = driver.inventorySet(listOf(request)).use { set ->
+        val original = set.snapshot().use { snapshot ->
+            check(snapshot.readAt == set.projection(scope).readAt())
+            snapshot.scan(query)
+        }
+        val count = collectionReads.get()
+        set.refresh(emptyList())
+        check(collectionReads.get() == count)
+        generation.incrementAndGet()
+        set.refresh(listOf(scope, scope))
+        check(collectionReads.get() == count + 1)
+        original to set.snapshot().use { it.scan(query) }
+    }
+    oldScan.use { old ->
+        refreshedScan.use { refreshed ->
+            check(!old.sharesRevision(refreshed))
+            old.page(2).use { check(it.rows.first().revision().orElseThrow() == 12L) }
+            refreshed.page(2).use { check(it.rows.first().revision().orElseThrow() == 13L) }
+        }
+    }
+}
+
+/** The Kotlin values are owned, and cancellation reaches the native wait. */
+private suspend fun aRestDriverReadsRrdHistory() = coroutineScope {
+    val started = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+    val reads = AtomicInteger()
+    val hold = AtomicBoolean()
+    val driver = RestDriver(Connection.exchange(Exchange { request ->
+        val body = when (request.target()) {
+            "/mgmt/tm/sys/version" -> """
+                {"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}
+            """.trimIndent()
+            "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
+            "/mgmt/tm/util/bash" -> {
+                check(request.method() == "POST")
+                check(request.body().decodeToString().contains(
+                    "rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110"))
+                reads.incrementAndGet()
+                if (hold.get()) {
+                    started.complete(Unit)
+                    release.await()
+                }
+                """{"kind":"tm:util:bash:runstate","commandResult":"Rtmmused Rtmmmemory\n1700000040: NaN 0\n1700000100: 25.25 90\n\n__bigip_shell_status=0\n"}"""
+            }
+            else -> error("Unexpected route " + request.target())
+        }
+        RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), body.toByteArray())
+    }, verifiesTls = true))
+    val query = RrdQuery(RrdDataset.MEMORY, Instant.ofEpochSecond(1_700_000_000),
+        Instant.ofEpochSecond(1_700_000_110), 30)
+    val sample = driver.rrdHistory(query)
+    check(sample.member == "machineId:lab" && sample.version == "21.1.0.1" && sample.build == "0.0.26")
+    check(sample.query == query && sample.readStartedAt.toEpochMilli() > 0)
+    check(sample.columns == listOf("Rtmmmemory", "Rtmmused") && sample.observedStepSeconds == 60L)
+    check(sample.rows.map { it.time } == listOf(Instant.ofEpochSecond(1_700_000_040), Instant.ofEpochSecond(1_700_000_100)))
+    check(sample.rows.map { it.first to it.second } == listOf(0.0 to null, 90.0 to 25.25))
+    check(reads.get() == 1)
+    hold.set(true)
+    val reading = launch {
+        driver.rrdHistory(query)
+        error("Cancelled RRD request returned a result")
+    }
+    try {
+        withTimeout(5_000) {
+            started.await()
+            reading.cancelAndJoin()
+        }
+        check(reading.isCancelled && reads.get() == 2)
+    } finally {
+        release.complete(Unit)
+    }
 }
 
 private fun tmshOverBashRequiresNativeSsh() {
@@ -612,10 +814,146 @@ private fun tmshOverBashRequiresNativeSsh() {
     check(refused.code() == "bigip.connection.carrier") { refused.code() }
 }
 
+private fun provisionedLogsKeepTypedEvidence() {
+    val origin = LogOrigin(LogSource.LTM, "site", "machineId:lab", "21.1.0.4", "0.0.3")
+    val at = Instant.ofEpochMilli(1766895270123)
+    val line = "Dec 24 03:55:37 foreign-host notice mcpd[4]: 01070638:5: " +
+        "Pool /Common/backend member 192.0.2.20:443 monitor status down.\n"
+    val bytes = line.toByteArray()
+    val split = line.indexOf("01070638")
+    val batch = LogReader(origin).use { logs ->
+        check(logs.push(bytes.copyOfRange(0, split), at).evidence.isEmpty())
+        val gap = logs.interrupted(at).evidence.single()
+        check(gap.kind == LogKind.INTERRUPTED && gap.code == null && gap.pool == null && gap.member == null)
+        check(logs.push(bytes.copyOfRange(split, bytes.size), at).evidence.isEmpty())
+        logs.push(bytes, at)
+    }
+    check(batch.origin == origin && batch.receivedAt == at)
+    val report = batch.evidence.single()
+    check(report.kind == LogKind.MONITOR_DOWN && report.code == "01070638")
+    check(report.pool == "/Common/backend" && report.member == "192.0.2.20:443")
+}
+
+private suspend fun filteredConnectionsUseNativeRest() = coroutineScope {
+    val target = "/mgmt/tm/sys/connection?options=" +
+        "cs-client-addr,2001:db8::80%257,cs-client-port,4321,ss-server-port,8443,all-properties"
+    val origin = AtomicInteger(8443)
+    val requests = AtomicInteger()
+    val hold = AtomicBoolean()
+    val entered = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+    val device = Connection.exchange(object : Exchange {
+        override suspend fun send(request: RestRequest): RestResponse {
+            check(request.method() == "GET")
+            val body = when (request.target()) {
+                "/mgmt/tm/sys/version" -> """{"entries":{"version":{"nestedStats":{"entries":{
+                    "Version":{"description":"21.1.0.1"},"Build":{"description":"0.0.26"}}}}}}"""
+                "/mgmt/tm/cm/device" -> """{"items":[{"selfDevice":true,"machineId":"lab"}]}"""
+                target -> {
+                    requests.incrementAndGet()
+                    if (hold.get()) {
+                        entered.complete(Unit)
+                        release.await()
+                    }
+                    """{"kind":"tm:sys:connection:connectionstats","selfLink":"https://localhost$target&ver=21.1.0.1",
+                       "entries":{"row":{"nestedStats":{"entries":{
+                           "csClientAddr":{"description":"2001:db8::80%7"},"csClientPort":{"value":4321},
+                           "csServerAddr":{"description":"192.0.2.9"},"csServerPort":{"value":443},
+                           "ssClientAddr":{"description":"192.0.2.10"},"ssClientPort":{"value":3210},
+                           "ssServerAddr":{"description":"198.51.100.10"},"ssServerPort":{"value":${origin.get()}},
+                           "csBytesIn":{"value":18446744073709551615},"protocol":{"value":6}
+                       }}}}}"""
+                }
+                else -> error("Unexpected target ${request.target()}")
+            }
+            return RestResponse.of(200, mapOf("X-F5-API-Status" to listOf("sampled")), body.encodeToByteArray())
+        }
+    })
+    val driver = RestDriver(device)
+    val address = Inet6Address.getByAddress(null,
+        byteArrayOf(0x20, 1, 0x0d, 0xb8.toByte(), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x80.toByte()), -1)
+    val query = ConnectionLookup(mapOf(
+        ConnectionEnd.CLIENT to EndpointMatch(address, 7u, 4321u),
+        ConnectionEnd.ORIGIN to EndpointMatch(port = 8443u),
+    ), maxRows = 10)
+    val sample = driver.lookupConnections(query)
+    val row = sample.connections.single()
+    check(sample.device.member == "machineId:lab" && sample.query == query && sample.readStartedAt != null)
+    check(sample.warning == "sampled" && row.client.routeDomain == 7u && row.origin?.port == 8443.toUShort())
+    check(row.clientLeg.bytesReceived == ULong.MAX_VALUE && row.originLeg.bytesReceived == null && row.ipProtocol == 6.toUByte())
+
+    origin.set(8444)
+    check(expect<IntegrityException> { driver.lookupConnections(query) }.code() == "bigip.rest.reply")
+    check(requests.get() == 2)
+    hold.set(true)
+    val lookup = async { driver.lookupConnections(query) }
+    try {
+        withTimeout(5000) { entered.await() }
+        withTimeout(5000) { lookup.cancelAndJoin() }
+        check(lookup.isCancelled && requests.get() == 3)
+    } finally {
+        release.complete(Unit)
+    }
+}
+
+private suspend fun scopedPersistenceUsesTheProtectedDriver() = coroutineScope {
+    val reads = AtomicInteger()
+    val hold = AtomicBoolean()
+    val entered = CompletableDeferred<Unit>()
+    val release = CompletableDeferred<Unit>()
+    val exchange = Exchange { request ->
+        check(request.method() == "POST" && request.target() == "/mgmt/tm/util/bash")
+        val command = (Json.read(request.body().decodeToString()) as Map<*, *>)["utilCmdArgs"] as String
+        val output = when {
+            "show sys version" in command ->
+                "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n"
+            "list /cm device recursive self-device base-mac" in command ->
+                "cm device /Common/a {\n self-device true\n base-mac 02:00:00:00:00:01\n}\n"
+            else -> {
+                check("show ltm persistence persist-records pool /Tenant/App/web node-addr 2001:db8::1%0 node-port 8443" in command)
+                val read = reads.incrementAndGet()
+                if (hold.get()) {
+                    entered.complete(Unit)
+                    release.await()
+                }
+                "Sys::Persistent Connections\nTotal records returned: ${if (read == 2) 1 else 0}\n"
+            }
+        }
+        RestResponse.of(200, mapOf("Content-Type" to listOf("application/json")), Json.write(mapOf(
+            "kind" to "tm:util:bash:runstate", "commandResult" to (output + "\n__bigip_shell_status=0\n"),
+        )).encodeToByteArray())
+    }
+    val connection = Connection.shellOverRest(Connection.exchange(exchange, verifiesTls = true))
+    Adaptor.open(mapOf("east-a" to TmshDriver(connection))).use { adaptor ->
+        val device = adaptor.device("east-a")
+        val query = PersistenceQuery.PoolMember("/Tenant/App/web", Address.parse("2001:db8::1%0"), 8443u)
+        val start = Instant.now()
+        val count = device.persistenceCount(query)
+        check(count.query == query && count.records == 0uL)
+        check(count.device.member == "baseMac:02:00:00:00:00:01" && count.device.version == "21.1.0.4")
+        check(!count.readStartedAt.isBefore(start) && !count.readStartedAt.isAfter(Instant.now()))
+        check(expect<IntegrityException> { device.persistenceCount(query) }.code() == "bigip.persistence.reply")
+        hold.set(true)
+        val reading = async { device.persistenceCount(query) }
+        try {
+            withTimeout(5000) { entered.await() }
+            withTimeout(5000) { reading.cancelAndJoin() }
+            check(reading.isCancelled && reads.get() == 3)
+        } finally {
+            release.complete(Unit)
+        }
+    }
+}
+
 fun main() = runBlocking {
+    provisionedLogsKeepTypedEvidence()
     anAs3DraftIsLocalAndComparisonNeedsAnAs3Route()
     aRestDriverProjectsRunningInventory()
+    cancellingInspectionStopsTheWait()
+    aRestDriverReadsRrdHistory()
     tmshOverBashRequiresNativeSsh()
+    filteredConnectionsUseNativeRest()
+    scopedPersistenceUsesTheProtectedDriver()
     aLoadAndATransactionBlock()
     aNamedEntryIsAddedOrDeleted()
     anAdoptionClaimsAndBlocksAnotherOwner()

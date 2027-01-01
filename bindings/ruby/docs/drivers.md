@@ -51,6 +51,7 @@ no credentials function.
 | `BigIP::RestRoute.request_target(template, *parameters, query: {})` | The encoded target. No I/O. |
 | `driver.sample_rule_timing(path, providers: nil, timeout: nil)` | A `TimingSample` |
 | `driver.sample_connections(listener_port, providers: nil, timeout: nil)` | A `ConnectionSample` |
+| `driver.lookup_connections(endpoints, max_rows:, providers: nil, timeout: nil)` | A scoped `ConnectionLookupSample` |
 | `driver.declared_applications(providers: nil, timeout: nil)` | The `DeclaredApplications` of the device |
 | `driver.declared_application(application, providers: nil, timeout: nil)` | A `DeclaredApplicationRead` |
 | `driver.check_declared(plan, providers: nil, timeout: nil)` | A `DeclaredCheck`: what prevents the plan. Changes nothing. |
@@ -93,3 +94,62 @@ The result holds immutable observations and a UTC capture time, physical
 member, version and build. An over-budget collection raises an SDK error.
 Use the rows for discovery and load fresh adaptor evidence for checked
 changes.
+
+## Read RRD history
+
+Pass a BigIP::RrdQuery to BigIP::RestDriver#rrd_history. Choose :cpu, :memory,
+:throughput or :connections and specify whole-second Time values and a
+positive resolution in seconds. Start is exclusive and finish is inclusive.
+The login needs access to the REST shell utility.
+
+The returned BigIP::RrdSample contains the verified appliance, UTC read start,
+columns and frozen timestamped rows. Unknown readings are nil. The archive's
+observed cadence can differ from the requested resolution.
+
+
+## Page a captured inventory
+
+Capture related collections with `inventory_snapshot`. Captures agree on
+authority, physical member, software version and build. Duplicate object keys
+raise an SDK error. Observation and link lookups use the captured evidence.
+
+```ruby
+snapshot = driver.inventory_snapshot([
+  BigIP::InventoryRequest.new(authority: "site", kind: "ltm/virtual", partition: "Common",
+                             fields: ["default-pool"]),
+  BigIP::InventoryRequest.new(authority: "site", kind: "ltm/pool", partition: "Common")
+])
+scan = snapshot.scan("ltm/virtual", fields: ["default-pool"])
+page = scan.page(100)
+page.rows.each { |row| puts row.key.name }
+if page.next_cursor
+  following = scan.page(100, after: page.next_cursor)
+end
+```
+
+A scan can outlive its snapshot. A nil field selection keeps all observed
+fields. An empty array keeps identity and provenance. Paging sends no device
+requests. A cursor resumes only its original scan, and a failed page leaves
+the cursor usable. A nil next cursor marks exhaustion. Check `scan.coverage?`
+separately for source coverage.
+
+## Refresh selected inventory collections
+
+Use `driver.inventory_set` to capture a fixed plan on one verified REST
+member. Pass the affected collection scopes to `refresh`. A successful
+refresh publishes one revision. A failed or timed-out refresh leaves the
+previous revision available.
+
+```ruby
+request = BigIP::InventoryRequest.new(
+  authority: "site", kind: "ltm/pool", partition: "Common", fields: ["description"]
+)
+set = driver.inventory_set([request])
+scope = BigIP::InventoryScope.new(kind: "ltm/pool", partition: "Common")
+set.refresh([scope], timeout: 3)
+pinned = set.snapshot
+capture = set.projection(scope)
+```
+
+A snapshot supports local scans and links. A projection gives the retained
+observations and capture time of one collection. Both can outlive the set.

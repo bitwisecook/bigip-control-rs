@@ -602,6 +602,71 @@ native_invoke(VALUE module, VALUE driver_spec, VALUE providers_spec, VALUE reque
     return result;
 }
 
+static VALUE
+inventory_capture(VALUE driver_spec, VALUE providers_spec, VALUE projections, VALUE limit, int op)
+{
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    Check_Type(projections, T_ARRAY);
+    const long length = RARRAY_LEN(projections);
+    if (length == 0) rb_raise(rb_eArgError, "an inventory snapshot needs a capture");
+    bigip_rest_inventory_request *requests = arena_alloc(memory, (size_t)length * sizeof *requests);
+    for (long i = 0; i < length; ++i) {
+        VALUE row = rb_ary_entry(projections, i);
+        Check_Type(row, T_ARRAY);
+        if (RARRAY_LEN(row) != 6) rb_raise(rb_eArgError, "invalid inventory projection");
+        bigip_rest_inventory_request request = {
+            .authority = arena_text(memory, rb_ary_entry(row, 0), "inventory authority"),
+            .kind = arena_text(memory, rb_ary_entry(row, 1), "inventory kind"),
+            .partition = arena_text(memory, rb_ary_entry(row, 2), "inventory partition"),
+            .page_size = NUM2SIZET(rb_ary_entry(row, 4)),
+            .max_rows = NUM2SIZET(rb_ary_entry(row, 5)),
+        };
+        VALUE fields = rb_ary_entry(row, 3);
+        Check_Type(fields, T_ARRAY);
+        if (RARRAY_LEN(fields) != 0) request.fields = arena_path(memory, fields, &request.field_count);
+        requests[i] = request;
+    }
+    check_driver(memory, driver_spec);
+    check_providers(memory, providers_spec);
+    uint32_t milliseconds = limit_ms(limit);
+    group *waits;
+    VALUE waits_holder = group_new(&waits);
+    ensure_dispatcher();
+    bigip_error *error = NULL;
+    VALUE message = Qnil;
+    bigip_driver *driver = make_driver(memory, driver_spec, waits, &error, &message);
+    if (driver == NULL) refuse(error, message);
+    bigip_providers *providers = NULL;
+    if (!make_providers(memory, providers_spec, waits, &providers, &error, &message)) {
+        bigip_driver_free(driver);
+        refuse(error, message);
+    }
+    inventory_input input = {requests, (size_t)length};
+    wait_call call = {.op = op, .a = driver, .b = providers, .subject = &input,
+                      .limit = milliseconds, .group = waits, .cause = Qnil};
+    void *captured = wait_for(&call, Qnil);
+    VALUE result = op == OP_INVENTORY_SET ? inventory_set_value(captured, waits_holder, waits)
+                                          : inventory_snapshot_value(captured);
+    RB_GC_GUARD(holder);
+    RB_GC_GUARD(waits_holder);
+    return result;
+}
+
+static VALUE
+native_inventory_snapshot(VALUE module, VALUE driver, VALUE providers, VALUE projections, VALUE limit)
+{
+    (void)module;
+    return inventory_capture(driver, providers, projections, limit, OP_INVENTORY_SNAPSHOT);
+}
+
+static VALUE
+native_inventory_set(VALUE module, VALUE driver, VALUE providers, VALUE projections, VALUE limit)
+{
+    (void)module;
+    return inventory_capture(driver, providers, projections, limit, OP_INVENTORY_SET);
+}
+
 /* A connected estate preview uses borrowed Ruby driver specifications and owns
  * its native driver set only for this wait. */
 static VALUE
@@ -733,17 +798,25 @@ bigip_adaptor_init(void)
     rb_define_module_function(mAdaptorNative, "native_check", native_check, 2);
     rb_define_module_function(mAdaptorNative, "native_invoke", native_invoke, 4);
     rb_define_module_function(mAdaptorNative, "native_invoke_drivers", native_invoke_drivers, 4);
+    rb_define_module_function(mAdaptorNative, "native_inventory_snapshot", native_inventory_snapshot, 4);
+    rb_define_module_function(mAdaptorNative, "native_inventory_set", native_inventory_set, 4);
     rb_define_private_method(rb_singleton_class(cAdaptor), "native_open", adaptor_open, 2);
     rb_define_private_method(cAdaptor, "native_device", adaptor_device, 1);
+    rb_define_private_method(cAdaptor, "native_workload_associations", adaptor_workload_associations, 3);
     rb_define_private_method(cAdaptor, "native_run", adaptor_run, 1);
     rb_define_private_method(cAdaptor, "native_recover", adaptor_recover, 0);
 
     define_key_methods();
     define_view_methods();
+    define_inventory_methods();
+    define_tls_rollout_methods();
+    define_tls_handshake_methods();
+    define_http_probe_methods();
     define_device_methods();
     define_transaction_methods();
     define_run_methods();
     define_fixture_methods();
     define_catalogue_methods();
     define_error_methods();
+    define_log_methods();
 }

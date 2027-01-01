@@ -3,7 +3,10 @@
 
 require "json"
 require_relative "native"
+require_relative "persistence"
 require_relative "../profile/timing"
+require_relative "rrd_archive"
+require_relative "encrypted_ucs"
 
 module BigIP
   # What the account of a connection can see. Device#access gives it.
@@ -57,6 +60,29 @@ module BigIP
   #   :include: adaptor/archive_evidence.rb
   class Device
     attr_reader :authority
+
+    # Copies one original RRD image using a caller-qualified snapshot provider.
+    # The provider implements +origin+ and +open(expected, dataset, max_bytes)+.
+    # Its snapshot implements +read(limit)+ (binary String or nil at EOF), +receipt+ and +close+.
+    # A finite provider deadline lets a cancelled copy close its snapshot when the callback returns.
+    def rrd_archive(origin, dataset:, max_bytes:, provider:, timeout: nil)
+      bytes, receipt = native_rrd_archive(origin, dataset, max_bytes, provider, AdaptorNative.milliseconds(timeout))
+      RrdArchive.new(bytes, receipt)
+    end
+
+    # Streams an acknowledged encrypted UCS into private binary staging.
+    # Publish it after the receipt is returned and the staging file is closed.
+    def download_encrypted_ucs(request, staging, max_bytes:, timeout: nil)
+      unless request.is_a?(EncryptedUCSRequest)
+        raise TypeError, "request must be an EncryptedUCSRequest"
+      end
+      unless staging.respond_to?(:write) && staging.respond_to?(:flush)
+        raise TypeError, "staging must respond to write and flush"
+      end
+      fields = [request.member, request.version, request.build, request.name, request.size, request.sha256]
+      receipt = native_download_encrypted_ucs(fields, staging, max_bytes, AdaptorNative.milliseconds(timeout))
+      EncryptedUCSReceipt.new(*receipt)
+    end
 
     # The Key of an object, from its kind or its class and its full name. No I/O. Raises
     # InvalidError for a kind that the catalogue does not have.
@@ -120,6 +146,15 @@ module BigIP
       JSON.parse(native_statistics(view.native_handle, kind.is_a?(Class) ? kind::KIND : kind, AdaptorNative.milliseconds(timeout)))
     end
 
+    # Counts scoped records through a protected tmsh driver. Returns a
+    # PersistenceCount with verified device identity and no raw keys or records.
+    def persistence_count(query, timeout: nil)
+      raise TypeError, "expected a BigIP::PersistenceQuery" unless query.is_a?(PersistenceQuery)
+
+      limit = AdaptorNative.milliseconds(timeout)
+      PersistenceCount.new(JSON.parse(native_persistence_count(JSON.generate(query.native), limit)))
+    end
+
     # A Transaction on this device. No I/O. The request ID finds the same run again. With an
     # +owner+, it changes objects for that owner: a claim of another owner is a blocker. Without
     # one, it changes only unclaimed objects.
@@ -161,6 +196,11 @@ module BigIP
     # Drafts a Declarative API workload from JSON. No I/O.
     def declared_workload(document, owner:, request_id: nil)
       native_declared_workload(document, owner, request_id)
+    end
+
+    # Drafts deployment for one AS3 tenant. The declaration owns the entire tenant partition. No I/O.
+    def as3_workload(document, tenant:, owner:, request_id: nil)
+      native_as3_workload(document, tenant, owner, request_id)
     end
 
     # A Transaction from the stored form of a preview: a Hash, or its JSON text. Qualify reads

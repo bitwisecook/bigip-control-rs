@@ -3,6 +3,7 @@
 
 package io.github.bitwisecook.bigip.adaptor;
 
+import java.io.OutputStream;
 import io.github.bitwisecook.bigip.NativeLibrary;
 import io.github.bitwisecook.bigip.errors.BigipException;
 
@@ -16,8 +17,14 @@ final class Native {
     private static RuntimeException error(byte[] record) { return BigipException.of(FromNative.details(record)); }
 
     static native long callNew();
+    static native long callNewFor(long timeoutMillis);
     static native void callCancel(long call);
     static native void callFree(long call);
+
+    static native long logOpen(int source, byte[] authority, byte[] member, byte[] version, byte[] build);
+    static native void logFree(long reader);
+    static native Object[] logPush(long reader, byte[] bytes, long receivedAtMs);
+    static native Object[] logInterrupted(long reader, long receivedAtMs);
 
     static native long driversNew();
     static native void driversAdd(long drivers, byte[] authority, long driver);
@@ -35,6 +42,10 @@ final class Native {
     static native Object[] adaptorRecover(long adaptor, long call);
 
     static native long estateOpen(long adaptor);
+    static native Object[] estateWorkloadAssociations(long estate, byte[][] selector, byte[][] key,
+        WorkloadAssociations.Bridge resolver, long call);
+    static native boolean associationActive(long answer);
+    static native boolean associationAdd(long answer, byte[][] evidence, Object[][] rows);
     static native void estateFree(long estate);
     static native long estateStage(long estate, byte[] release, byte[] name, byte[][] authorities, byte[] policy);
     static native void estateStageFree(long stage);
@@ -55,8 +66,18 @@ final class Native {
     static native Object[] deviceLoadKept(long device, byte[][] kinds, byte[][][] keys, byte[][] follow,
                                           boolean whole, boolean partial, long maxAgeMillis, long call);
     static native byte[] deviceIdentity(long device, long call);
+    static native Object[] deviceDownloadEncryptedUcs(long device, byte[][] request, long size,
+                                                      long maxBytes, OutputStream staging, long call);
     static native byte[] deviceAccess(long device, long call);
+    static native Object[] deviceRrdArchive(long device, byte[][] origin, int dataset, int maxBytes,
+        RrdArchive.Bridge provider, long call);
+    static native boolean rrdTransferActive(long transfer);
+    static native boolean rrdTransferWrite(long transfer, byte[] bytes, int count);
+    static native boolean rrdTransferFinish(long transfer, byte[][] origin, int dataset, int consistency,
+        long length, byte[] digest);
+
     static native byte[] deviceStatistics(long device, long view, byte[] kind, long call);
+    static native byte[] devicePersistenceCount(long device, byte[] query, long call);
     static native long deviceTransaction(long device, byte[] requestId);
     static native byte[] deviceOnboardingExtension(long device, long call);
     static native byte[] deviceOnboardingPreview(long device, byte[] document, long call);
@@ -83,6 +104,13 @@ final class Native {
     static native boolean viewIsPair(long view, byte[][] certificate, long keyView, byte[][] key);
     static native Object[] viewVariable(long view, byte[][] key, int part);
     static native Object[] viewRefused(long view);
+    static native Object[] viewCertificateExpiry(long view);
+    static native Object[] viewCertificateFindings(long view);
+    static native Object[] viewSslProfileFindings(long view);
+    static native Object[] verifyTlsRollout(byte[][] request, long notBefore, long expires, long maxAge,
+                                           byte[][][] required, byte[] scope, boolean complete,
+                                           byte[][][] configured, long[] configuredTimes,
+                                           byte[][][] proofs, long[] proofTimes, long now);
 
     static native void transactionFree(long tx);
     static native byte[] transactionRequestId(long tx);

@@ -103,6 +103,20 @@ device_statistics(VALUE self, VALUE view, VALUE kind, VALUE timeout)
     return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
 }
 
+static VALUE
+device_persistence_count(VALUE self, VALUE query, VALUE timeout)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *scope = arena_text(memory, query, "the persistence query");
+    wait_call call = {.op = OP_PERSISTENCE_COUNT, .a = device->pointer, .b = scope, .limit = limit_ms(timeout)};
+    char *json = wait_for(&call, device->adaptor);
+    RB_GC_GUARD(self);
+    RB_GC_GUARD(holder);
+    return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
+}
+
 /* One small read that gives JSON. */
 static VALUE
 device_read(VALUE self, int op, VALUE timeout)
@@ -256,6 +270,25 @@ device_declared_workload(VALUE self, VALUE document, VALUE owner, VALUE request_
 }
 
 static VALUE
+device_as3_workload(VALUE self, VALUE document, VALUE tenant, VALUE owner, VALUE request_id)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *text = arena_text(memory, document, "the declaration");
+    const char *scope = arena_text(memory, tenant, "the AS3 tenant");
+    const char *name = arena_text(memory, owner, "the workload owner");
+    const char *id = arena_optional_text(memory, request_id, "the request ID");
+    bigip_transaction *transaction = NULL;
+    bigip_error *error = NULL;
+    if (bigip_device_as3_workload(device->pointer, text, scope, name, id, &transaction, &error) != BIGIP_SUCCEEDED) {
+        raise_error(error, device->adaptor, Qnil);
+    }
+    RB_GC_GUARD(holder);
+    return transaction_value(transaction, device->adaptor);
+}
+
+static VALUE
 device_restore(VALUE self, VALUE stored)
 {
     handle *device = DEVICE(self);
@@ -278,9 +311,13 @@ define_device_methods(void)
     rb_define_private_method(cDevice, "native_load", device_load, 7);
     rb_define_private_method(cDevice, "native_identity", device_identity, 1);
     rb_define_private_method(cDevice, "native_access", device_access, 1);
+    rb_define_private_method(cDevice, "native_rrd_archive", device_rrd_archive, 5);
+    rb_define_private_method(cDevice, "native_download_encrypted_ucs", device_download_encrypted_ucs, 4);
     rb_define_private_method(cDevice, "native_statistics", device_statistics, 3);
+    rb_define_private_method(cDevice, "native_persistence_count", device_persistence_count, 2);
     rb_define_private_method(cDevice, "native_transaction", device_transaction, 1);
     rb_define_private_method(cDevice, "native_declared_workload", device_declared_workload, 3);
+    rb_define_private_method(cDevice, "native_as3_workload", device_as3_workload, 4);
     rb_define_private_method(cDevice, "native_restore", device_restore, 1);
     rb_define_private_method(cDevice, "native_adopt", device_adopt, 7);
     rb_define_private_method(cDevice, "native_claims", device_claims, 1);

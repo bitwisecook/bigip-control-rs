@@ -8,6 +8,7 @@
 #include "internal.h"
 
 #include "../../c/bigip/model/kinds.h"
+#include "../../c/bigip/tls.h"
 
 static int
 got(Tcl_Interp *interp, State *state, bigip_got found, bigip_error *error)
@@ -60,6 +61,221 @@ cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
         bigip_error_free(error);
     }
     Tcl_SetObjResult(interp, kinds);
+    return TCL_OK;
+}
+
+Tcl_Obj *
+certificate_time(bigip_certificate_timestamp time)
+{
+    Tcl_Obj *result = Tcl_NewDictObj();
+    put(result, "seconds", Tcl_NewWideIntObj((Tcl_WideInt) time.seconds));
+    put(result, "nanoseconds", Tcl_NewWideIntObj((Tcl_WideInt) time.nanoseconds));
+    return result;
+}
+
+static Tcl_Obj *
+certificate_refusal(State *state, const bigip_certificate_expiry *report)
+{
+    bigip_certificate_expiry_refusal_record refusal;
+    Tcl_Obj *value = Tcl_NewDictObj();
+    if (bigip_certificate_expiry_refusal(report, &refusal)) {
+        put(value, "class", new_text(state, refusal.class_name));
+        put(value, "code", new_text(state, refusal.code));
+        put(value, "message", new_text(state, refusal.message));
+    }
+    return value;
+}
+
+static Tcl_Obj *
+certificate_file(State *state, const bigip_certificate_expiry_row *row)
+{
+    static const char *states[] = {
+        [BIGIP_CERTIFICATE_EXPIRES] = "expires",
+        [BIGIP_CERTIFICATE_PRESENCE_UNKNOWN] = "presence-unknown",
+        [BIGIP_CERTIFICATE_EXPIRY_UNREAD] = "unread",
+        [BIGIP_CERTIFICATE_EXPIRY_MISSING] = "missing",
+        [BIGIP_CERTIFICATE_EXPIRY_INVALID] = "invalid",
+        [BIGIP_CERTIFICATE_EXPIRY_OUT_OF_RANGE] = "out-of-range",
+        [BIGIP_CERTIFICATE_EXPIRY_UNAVAILABLE] = "unavailable",
+    };
+    static const char *reasons[] = {
+        [BIGIP_CERTIFICATE_NOT_REQUESTED] = "not-requested",
+        [BIGIP_CERTIFICATE_NOT_VISIBLE] = "not-visible",
+        [BIGIP_CERTIFICATE_TRUNCATED] = "truncated",
+        [BIGIP_CERTIFICATE_UNSUPPORTED] = "unsupported",
+        [BIGIP_CERTIFICATE_READ_FAILED] = "failed",
+    };
+    const char *availability = row->state < sizeof states / sizeof *states ? states[row->state] : NULL;
+    const char *reason = row->unread_reason < sizeof reasons / sizeof *reasons ? reasons[row->unread_reason] : NULL;
+    Tcl_Obj *file = Tcl_NewDictObj();
+    put(file, "ref", key_out(state, row->key));
+    put(file, "state", new_text(state, availability == NULL ? "unavailable" : availability));
+    if (row->state == BIGIP_CERTIFICATE_EXPIRES) put(file, "expires", certificate_time(row->expires));
+    if (reason != NULL) put(file, "unread_reason", new_text(state, reason));
+    if (row->reason_detail != NULL) put(file, "detail", new_text(state, row->reason_detail));
+    return file;
+}
+
+/* Certificate file inventory from a loaded view. No I/O. */
+int
+cmd_view_certificate_expiry(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    if (view == NULL) return TCL_ERROR;
+    bigip_certificate_expiry *report = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_certificate_expiry(view->pointer, &report, &error) != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+    Tcl_Obj *files = Tcl_NewListObj(0, NULL);
+    Tcl_IncrRefCount(files);
+    size_t count = bigip_certificate_expiry_count(report);
+    for (size_t i = 0; i < count; ++i) {
+        bigip_certificate_expiry_row row;
+        if (!bigip_certificate_expiry_at(report, i, &row) || row.key == NULL) {
+            Tcl_DecrRefCount(files);
+            bigip_certificate_expiry_free(report);
+            return invalid(interp, "invalid native certificate expiry row");
+        }
+        Tcl_ListObjAppendElement(NULL, files, certificate_file(state, &row));
+    }
+    Tcl_Obj *result = Tcl_NewDictObj();
+    bigip_certificate_timestamp read_at;
+    put(result, "authority", new_text(state, bigip_certificate_expiry_authority(report)));
+    put(result, "read_at", bigip_certificate_expiry_read_at(report, &read_at)
+        ? certificate_time(read_at) : Tcl_NewDictObj());
+    put(result, "complete", Tcl_NewBooleanObj(bigip_certificate_expiry_complete(report)));
+    put(result, "refusal", certificate_refusal(state, report));
+    put(result, "files", files);
+    Tcl_DecrRefCount(files);
+    bigip_certificate_expiry_free(report);
+    Tcl_SetObjResult(interp, result);
+    return TCL_OK;
+}
+
+int
+cmd_view_certificate_findings(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    if (view == NULL) return TCL_ERROR;
+    bigip_certificate_findings *report = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_certificate_findings(view->pointer, &report, &error) != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+
+    Tcl_Obj *certificates = Tcl_NewListObj(0, NULL);
+    Tcl_Obj *unread = Tcl_NewListObj(0, NULL);
+    Tcl_IncrRefCount(certificates);
+    Tcl_IncrRefCount(unread);
+    size_t count = bigip_certificate_findings_count(report);
+    for (size_t i = 0; i < count; ++i) {
+        bigip_certificate_finding row;
+        if (!bigip_certificate_findings_at(report, i, &row)) goto invalid_row;
+
+        Tcl_Obj *key = Tcl_NewDictObj();
+        put(key, "algorithm", new_text(state, row.key_algorithm));
+        put(key, "bits", Tcl_NewWideIntObj((Tcl_WideInt) row.key_bits));
+        if (row.key_curve != NULL) put(key, "curve", new_text(state, row.key_curve));
+
+        Tcl_Obj *certificate = Tcl_NewDictObj();
+        put(certificate, "path", new_text(state, row.path));
+        put(certificate, "position", Tcl_NewWideIntObj((Tcl_WideInt) row.position));
+        put(certificate, "subject", new_text(state, row.subject));
+        put(certificate, "issuer", new_text(state, row.issuer));
+        put(certificate, "expires", certificate_time(row.expires));
+        put(certificate, "key", key);
+        Tcl_ListObjAppendElement(NULL, certificates, certificate);
+    }
+
+    size_t unread_count = bigip_certificate_findings_unread_count(report);
+    for (size_t i = 0; i < unread_count; ++i) {
+        bigip_certificate_unread row;
+        if (!bigip_certificate_findings_unread_at(report, i, &row)) goto invalid_row;
+
+        Tcl_Obj *file = Tcl_NewDictObj();
+        put(file, "path", new_text(state, row.path));
+        put(file, "reason", new_text(state, row.reason));
+        Tcl_ListObjAppendElement(NULL, unread, file);
+    }
+
+    Tcl_Obj *result = Tcl_NewDictObj();
+    put(result, "certificates", certificates);
+    put(result, "unread", unread);
+    Tcl_SetObjResult(interp, result);
+
+    Tcl_DecrRefCount(unread);
+    Tcl_DecrRefCount(certificates);
+    bigip_certificate_findings_free(report);
+    return TCL_OK;
+
+invalid_row:
+    Tcl_DecrRefCount(unread);
+    Tcl_DecrRefCount(certificates);
+    bigip_certificate_findings_free(report);
+    return invalid(interp, "invalid native certificate finding");
+}
+
+static Tcl_Obj *
+profile_finding(State *state, const bigip_ssl_profile_findings *report, size_t index)
+{
+    bigip_ssl_profile_finding row;
+    if (!bigip_ssl_profile_findings_at(report, index, &row)) return NULL;
+
+    Tcl_Obj *groups = NULL;
+    if (row.post_quantum_known) {
+        groups = Tcl_NewListObj(0, NULL);
+        Tcl_IncrRefCount(groups);
+        for (size_t i = 0; i < row.post_quantum_count; ++i) {
+            const char *name = bigip_ssl_profile_findings_group(report, index, i);
+            if (name == NULL) {
+                Tcl_DecrRefCount(groups);
+                return NULL;
+            }
+            Tcl_ListObjAppendElement(NULL, groups, new_text(state, name));
+        }
+    }
+
+    Tcl_Obj *profile = Tcl_NewDictObj();
+    put(profile, "path", new_text(state, row.path));
+    put(profile, "side", new_text(state, row.side == BIGIP_SSL_SERVERSIDE ? "serverside" : "clientside"));
+    if (row.cipher_kind != BIGIP_SSL_CIPHERS_UNKNOWN) {
+        put(profile, "cipher_kind", new_text(state, row.cipher_kind == BIGIP_SSL_CIPHER_GROUP ? "group" : "suites"));
+        put(profile, "ciphers", new_text(state, row.ciphers));
+    }
+    if (groups != NULL) {
+        put(profile, "post_quantum_groups", groups);
+        Tcl_DecrRefCount(groups);
+    }
+    return profile;
+}
+
+int
+cmd_view_ssl_profile_findings(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
+{
+    Handle *view = get_handle(interp, state, objv[0], VIEW);
+    if (view == NULL) return TCL_ERROR;
+    bigip_ssl_profile_findings *report = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_ssl_profile_findings(view->pointer, &report, &error) != BIGIP_SUCCEEDED) {
+        return fail(interp, state, error);
+    }
+
+    Tcl_Obj *profiles = Tcl_NewListObj(0, NULL);
+    Tcl_IncrRefCount(profiles);
+    size_t count = bigip_ssl_profile_findings_count(report);
+    for (size_t i = 0; i < count; ++i) {
+        Tcl_Obj *profile = profile_finding(state, report, i);
+        if (profile == NULL) {
+            Tcl_DecrRefCount(profiles);
+            bigip_ssl_profile_findings_free(report);
+            return invalid(interp, "invalid native SSL profile finding");
+        }
+        Tcl_ListObjAppendElement(NULL, profiles, profile);
+    }
+    Tcl_SetObjResult(interp, profiles);
+    Tcl_DecrRefCount(profiles);
+    bigip_ssl_profile_findings_free(report);
     return TCL_OK;
 }
 

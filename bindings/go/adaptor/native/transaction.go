@@ -356,6 +356,15 @@ func (tx *Transaction) Load(ctx context.Context) error {
 	return err
 }
 
+// Compare runs AS3 comparison and loads the baseline. AS3 can record state on
+// the device, so the caller needs write permission.
+func (tx *Transaction) Compare(ctx context.Context) error {
+	_, err := tx.wait(ctx, func(ptr *C.bigip_transaction, call *C.bigip_call, _ *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+		return C.bigip_transaction_compare(ptr, call, problem)
+	})
+	return err
+}
+
 // Qualify reads the footprint again and checks it. It has no effect.
 func (tx *Transaction) Qualify(ctx context.Context) (*Preview, error) {
 	found, err := tx.wait(ctx,

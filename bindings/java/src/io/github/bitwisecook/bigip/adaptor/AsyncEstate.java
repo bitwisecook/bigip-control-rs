@@ -75,6 +75,21 @@ public final class AsyncEstate implements AutoCloseable {
             EstateStageStatus.decodeMany(NativeText.decode(Native.estateRecover(pointer, call)))));
     }
 
+    /**
+     * Resolves read-only relationships across the registered authorities. Use the original
+     * future to cancel or time out the lookup and its pending resolver.
+     * @param lookup a workload or an authority-qualified object
+     * @param resolver the provider of source observations
+     * @return the validated report
+     */
+    public BigipFuture<WorkloadAssociations.Report> workloadAssociations(
+        WorkloadAssociations.Lookup lookup, WorkloadAssociations.AsyncResolver resolver) {
+        Objects.requireNonNull(lookup, "lookup");
+        Objects.requireNonNull(resolver, "resolver");
+        return NativeCall.start(executor, call -> handle.use(estate ->
+            WorkloadAssociations.lookup(estate, lookup, resolver, call)));
+    }
+
     /** Releases this estate handle. Stage handles retain their native state. */
     @Override public void close() { cleanable.clean(); }
 

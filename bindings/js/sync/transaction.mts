@@ -95,6 +95,11 @@ export class Draft extends DraftFacts implements Disposable {
     block(options, (sync, call) => native().txLoad(sync, call, this.#handle), nothing);
   }
 
+  /** Runs AS3 comparison and loads the baseline. AS3 can record state on the device. Requires write permission. */
+  compare(options?: SyncOptions): void {
+    block(options, (sync, call) => native().txCompare(sync, call, this.#handle), nothing);
+  }
+
   /** Reads the footprint again and checks it. No effect. */
   qualify(options?: SyncOptions): Preview {
     return block(options, (sync, call) => native().txQualify(sync, call, this.#handle), previewOf);

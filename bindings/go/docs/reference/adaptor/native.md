@@ -217,6 +217,33 @@ stable request ID. Reuse that request after an uncertain result to recover
 by readback. `ConfigSyncStatus` reads the persisted record. The operation
 requires a durable journal and a qualified shared software build.
 
+### Find workload associations
+
+Use `Estate.WorkloadAssociations` with `native.LookupWorkload` to find
+objects linked to a provider-qualified workload, or `native.LookupObject`
+to find workloads linked to a native key on one estate authority. Use a
+part key to retain the parent when looking up a pool member.
+
+```go
+lookup := native.LookupWorkload(native.WorkloadID{
+    Provider: "registry",
+    Name:     "checkout",
+})
+report, err := site.WorkloadAssociations(ctx, lookup, observeRegistry)
+```
+
+Supply an `AssociationResolver` such as `observeRegistry` to read your
+registry, naming rules, or observed object descriptions. It receives the
+exact lookup and the caller's context. Honour the context to stop provider
+I/O. Cancellation releases the SDK wait even if a resolver returns later.
+Resolver failures retain their cause for `errors.Is` and `errors.As`.
+
+The report owns the original selector and source observations. Each source
+has its own revision and optional partial-coverage reason. A partial source
+with no rows may lack a revision. Each row has an optional ambiguity
+reason. Multiple definite matches are possible. Association evidence gives
+navigation context without granting write authority.
+
 ### Review and commit an estate stage
 
 `estate.Stage(options)` creates a stage for existing transaction drafts.
@@ -343,6 +370,24 @@ Each method returns a draft without I/O. Load and preview it before qualifying
 or submitting through the transaction methods below.
 `adaptor.RunForRequest(ctx, requestID)` finds the admitted run by its request ID after a restart.
 
+
+### Review an AS3 tenant
+
+The declaration owns the entire named tenant partition. Drafting performs no
+device I/O. Comparison requires write permission because AS3 can record its
+comparison state on the device. Review the preview before admitting a run.
+
+```go
+draft, err := device.AS3Workload(document, "Shop", "payments", requestID)
+if err != nil {
+    return err
+}
+defer draft.Close()
+if err := draft.Compare(ctx); err != nil {
+    return err
+}
+preview, err := draft.Preview()
+```
 
 ## Change a device
 
@@ -593,9 +638,95 @@ retains its parent when it has one. Values use the same integer and text
 types as observations. `TimeUnixNS` and `Epoch` are nil when unknown.
 A `TmctlDriver` can participate in the driver order alongside REST or tmsh.
 
+## Read RRD history
+
+Use `RestDriver.RRDHistory(ctx, providers, query)` to sample device-wide
+CPU, TMM memory, throughput, or connections. Set `profile.RRDQuery.Start`
+and `End` to an absolute, whole-second window, with the start exclusive and
+the end inclusive. `ResolutionSeconds` requests an archive resolution.
+The result includes the observed interval when the returned rows establish
+one, the verified physical member and build, and the UTC read start time.
+
+The device login needs access to its REST shell utility. The context
+controls the wait. The result owns its rows and remains valid after the
+connection closes. A nil cell represents an unknown consolidated value.
+An observed zero has a non-nil cell with the value zero.
+
 ## Drafts of a typed model
 
 `View.Model` gives the typed objects of a view, with their links.
 `model.Draft.ResultView` gives the projected view, including edits that fail
 validation. `model.Draft.Preview` gives ordered steps or the reason they are
 blocked. Both work offline with an archive-backed view.
+
+## Read audit and LTM log evidence
+
+Use `native.NewLogReader` with the verified origin of the native file the host
+follows. Feed chunks of at most 16 KiB. The result owns its origin, receipt
+time and evidence, so it remains valid after `Close`.
+
+```go
+logs, err := native.NewLogReader(native.LogOrigin{
+    Source: native.LogAudit, Authority: "site", Member: "machineId:lab",
+    Version: "21.1.0.4", Build: "0.0.3",
+})
+if err != nil {
+    return err
+}
+defer logs.Close()
+batch, err := logs.Push(chunk, time.Now())
+```
+
+Use a fresh device read to establish state. After a disconnect, use
+`logs.Interrupted` to discard the partial record and obtain a gap. Reconcile
+the affected source before resuming at the beginning of a record. Receipt
+times are reported in UTC at millisecond precision.
+
+## Export original RRD files
+
+Call `Device.RRDArchive` with a `profile.RRDOrigin` containing the configured
+authority, appliance member, version, build and boot identifier. A
+`profile.RRDArchiveRequest` selects the dataset and maximum byte count.
+Implement `native.RRDArchiveProvider` with one qualified appliance connection.
+`Origin` observes that connection, and `Copy` writes the original file in
+bounded chunks and returns its consistency evidence and SHA-256 digest.
+
+The export returns owned bytes and a checked receipt. The wait honours
+context cancellation and closes the writer against late writes. The
+provider receives the context to stop its own I/O. It must open the
+canonical source, confirm stable snapshot semantics on the appliance, and
+stop on a write error. Use the REST history sampler for consolidated rows.
+
+## Refresh selected inventory collections
+
+Capture a fixed plan with `native.RestDriver.InventorySet`. A set keeps its
+connection to the verified member. Pass the affected collection scopes to
+`Refresh`, for example after an audit event. The set rereads those projections
+with their original row budgets and publishes one revision after they all
+succeed. A failed or cancelled refresh leaves the previous revision available.
+
+```go
+set, err := driver.InventorySet(ctx, providers, native.InventoryRequest{
+    Authority: "east-a", Kind: "ltm/pool", Partition: "Common",
+    Fields: []string{"description"}, PageSize: 100, MaxRows: 1000,
+})
+if err != nil {
+    return err
+}
+defer set.Close()
+
+scope := native.InventoryScope{Kind: "ltm/pool", Partition: "Common"}
+if err := set.Refresh(ctx, scope); err != nil {
+    return err
+}
+snapshot, err := set.Snapshot(ctx)
+if err != nil {
+    return err
+}
+defer snapshot.Close()
+```
+
+Use `Snapshot` to scan or follow links in a pinned view, and `Projection` to
+inspect a single collection and its capture time. Both are local. A snapshot
+and its scans can outlive the set. Each continuation belongs to its original
+scan. Check coverage separately before inferring absence.

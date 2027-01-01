@@ -5,6 +5,7 @@
 
 #[cfg(feature = "document-types")]
 pub mod as3;
+pub mod association;
 pub mod declared;
 pub mod document;
 #[cfg(feature = "document-types")]

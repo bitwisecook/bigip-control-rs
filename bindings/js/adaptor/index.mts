@@ -5,10 +5,26 @@ import "./native.mjs";
 
 export { Adaptor } from "./adaptor.mjs";
 export type { AdaptorOptions } from "./adaptor.mjs";
+export { certificateExpiryInventory } from "./certificate-expiry.mjs";
+export { certificateFindings, sslProfileFindings } from "./tls-findings.mjs";
+export type {
+  CertificateFinding, CertificateFindings, SslCipherSetting, SslProfileFinding, UnreadCertificateFile,
+} from "./tls-findings-types.mjs";
+export type {
+  CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry, CertificateInventoryRefusal,
+  CertificateUnreadReason,
+} from "./certificate-expiry.mjs";
+export { verifyTLSRollout } from "./tls-rollout.mjs";
+export type {
+  TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,
+  TLSRollout, TLSRolloutVerification, TLSScopeHold, TLSSelectionStatus, TLSSelectionVerification, TLSSelector,
+  TLSServingPath,
+} from "./tls-rollout.mjs";
 export { Claim } from "./claim.mjs";
 export type { AdoptOptions, RelinquishOptions } from "./claim.mjs";
 export { Device } from "./device.mjs";
 export type { KeptLoadOptions, LoadOptions, LoadScope } from "./device.mjs";
+export type { PersistenceCount, PersistenceQuery } from "./persistence.mjs";
 export type { AdaptorDriver, Credential, CredentialsFunction, Drivers, DriverSettings } from "./drivers.mjs";
 export {
   BigipError, CancelledError, ConflictError, DeadlineError, DeniedError, ExhaustedError, InDoubtError,
@@ -38,7 +54,21 @@ export { Draft, Pending, Prepared, Transaction } from "./transaction.mjs";
 export type {
   Activation, ConvergeOptions, Edits, FieldInput, FieldPath, RequestIdentity, Scalar, TransactionOptions,
 } from "./transaction.mjs";
+export type { EncryptedUCSOptions, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "./ucs-download.mjs";
 export { ObservedObject, View } from "./view.mjs";
 export type {
-  Field, FieldRecord, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, ViewRecord,
+  Field, FieldRecord, ObjectClassification, ObservedObjectRecord, SourceDifference, SourceValue, Value, ValueRecord, ViewRecord,
 } from "./view.mjs";
+
+export { openLogReader } from "./node-logs.mjs";
+export { logKinds } from "./logs.mjs";
+export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "./logs.mjs";
+
+export { observeTLSServing, tlsServingTrustRevision } from "./tls-serving.mjs";
+export type { TLSServingAttribution, TLSServingOptions } from "./tls-serving.mjs";
+
+export { ConnectedEstate } from "./association.mjs";
+export type {
+  AssociationLookup, AssociationObject, AssociationReport, AssociationResolver,
+  AssociationSource, WorkloadAssociation, WorkloadId,
+} from "./association.mjs";
