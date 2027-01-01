@@ -128,6 +128,12 @@ mod tests {
         let result = invoke_value_over("rest_inventory", input.clone(), Device::default()).unwrap();
         let imported = crate::projected_inventory::read_document(&result.to_string()).unwrap();
         assert_eq!(crate::projected_inventory::document(&imported), result);
+        let mut older = result.clone();
+        older["observations"][0]
+            .as_object_mut()
+            .unwrap()
+            .remove("blocks");
+        assert!(crate::projected_inventory::read_document(&older.to_string()).is_ok());
         assert!(!imported.observations[0].provenance.complete);
         assert_eq!(result["member"], "machineId:lab");
         assert_eq!(result["observations"][0]["revision"], "9007199254740993");

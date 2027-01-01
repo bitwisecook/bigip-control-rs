@@ -55,6 +55,9 @@ struct Row {
     _classification: Option<serde::de::IgnoredAny>,
     fields: BTreeMap<Box<str>, Slot>,
     parts: Vec<Json>,
+    // A document from before the nested blocks does not have this member.
+    #[serde(default)]
+    blocks: Vec<Json>,
 }
 
 #[derive(Deserialize)]
@@ -141,6 +144,7 @@ impl Row {
         if self.source != "rest"
             || self.presence != "present"
             || !self.parts.is_empty()
+            || !self.blocks.is_empty()
             || !id.is_qualified()
             || id.name().chars().any(char::is_control)
             || id.kind().path() != self.key.kind
@@ -148,7 +152,7 @@ impl Row {
             || id.kind().as_str().contains('*')
         {
             return Err(invalid(
-                "a projected inventory row needs a named, present REST object without parts",
+                "a projected inventory row needs a named, present REST object without parts or blocks",
             ));
         }
         let revision = self
