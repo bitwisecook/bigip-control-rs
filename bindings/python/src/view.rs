@@ -31,6 +31,21 @@ impl PyView {
         self.0.read_at()
     }
 
+    #[pyo3(name = "_certificate_expiry")]
+    fn certificate_expiry(&self) -> crate::tls::Inventory {
+        crate::tls::certificate_expiry_inventory(&self.0)
+    }
+
+    #[pyo3(name = "_certificate_findings")]
+    fn certificate_findings(&self) -> crate::tls::Findings {
+        crate::tls::certificate_findings(&self.0)
+    }
+
+    #[pyo3(name = "_ssl_profile_findings")]
+    fn ssl_profile_findings(&self, py: Python<'_>) -> PyResult<Vec<crate::tls::Profile>> {
+        core(py, crate::tls::ssl_profile_findings(&self.0))
+    }
+
     /// Each object of a kind, by its full path. It is empty only if the load
     /// read the kind and the source has no such object.
     fn all<'py>(&self, py: Python<'py>, kind: &Bound<'py, PyAny>) -> PyResult<Bound<'py, PyDict>> {
@@ -90,7 +105,7 @@ impl PyView {
     /// The facts of the load about a key, or `None`.
     #[expect(clippy::needless_pass_by_value, reason = "a key arrives by value")]
     fn observation(&self, key: PyKey) -> Option<PyObservation> {
-        self.0.observation(&key.0).cloned().map(PyObservation)
+        self.0.observation(&key.0).cloned().map(PyObservation::from)
     }
 
     /// Every key that the load asked for or found.

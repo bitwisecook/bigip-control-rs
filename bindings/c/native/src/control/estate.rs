@@ -97,6 +97,12 @@ pub struct EstateHandle {
     caller_rules: bool,
 }
 
+impl EstateHandle {
+    pub(super) const fn estate(&self) -> &blocking::Estate {
+        &self.estate
+    }
+}
+
 /// The result of a load for each device of an estate.
 pub struct EstateViews(Vec<DeviceResult>);
 

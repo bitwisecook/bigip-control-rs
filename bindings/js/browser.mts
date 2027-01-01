@@ -3,7 +3,13 @@
 
 // The browser package: what needs no device, over the WebAssembly module.
 
+import { bindWorkloadAssociations } from "./browser-association.mjs";
+import type { WorkloadAssociationBinding } from "./browser-association.mjs";
+import { bindRrdArchiveVerifier } from "./browser-rrd-archive.mjs";
+import type { RrdArchiveVerifier } from "./browser-rrd-archive.mjs";
 import { bindWebAssembly } from "./adaptor/call.mjs";
+import { bindLogReader } from "./adaptor/logs.mjs";
+import type { LogOrigin, LogReader } from "./adaptor/logs.mjs";
 import { argumentError } from "./adaptor/errors.mjs";
 import { observation } from "./adaptor/wire-observation.mjs";
 import type { WireObject } from "./adaptor/wire-observation.mjs";
@@ -11,30 +17,99 @@ import { keyFrom } from "./adaptor/key.mjs";
 import type { Key, KeyRecord } from "./adaptor/key.mjs";
 import { statisticsFacet } from "./adaptor/statistics.mjs";
 import type { Statistics } from "./adaptor/statistics.mjs";
-import { viewOf } from "./adaptor/view.mjs";
-import type { View } from "./adaptor/view.mjs";
+import { inventorySearchDocument } from "./driver/inventory-search.mjs";
+import type { InventorySearchQuery } from "./driver/inventory-search.mjs";
+import type { InventoryLink } from "./driver/inventory.mjs";
+import { copiedObservation, viewOf } from "./adaptor/view.mjs";
+import type { ObservedObject, View } from "./adaptor/view.mjs";
 
+export { certificateExpiryInventory } from "./browser-certificate-expiry.mjs";
+export { certificateFindings, sslProfileFindings } from "./browser-tls-findings.mjs";
+export type {
+  CertificateFinding, CertificateFindings, SslCipherSetting, SslProfileFinding, UnreadCertificateFile,
+} from "./adaptor/tls-findings-types.mjs";
+export type {
+  CertificateExpiryInventory, CertificateExpiryState, CertificateFileExpiry,
+  CertificateInventoryRefusal, CertificateUnreadReason,
+} from "./adaptor/certificate-expiry.mjs";
+export { importHTTPProbeEvidence, readHostedHTTPProbe } from "./browser-http-probe.mjs";
+export type { HostedHTTPProbe, HTTPProbeSelection, HTTPProbeTrustPolicy } from "./browser-http-probe.mjs";
+export type { HTTPProbeReceipt, HTTPProbeTarget } from "./transport/http-probe-receipt.mjs";
+export type { HTTPProbeEvidence, HTTPProbeMethod, HTTPProbeProtocol, HTTPProbeVerifiedTrust }
+  from "./transport/http-probe.mjs";
+export { verifyTLSRollout } from "./browser-tls-rollout.mjs";
+export type {
+  TLSConfiguredInventory, TLSConfiguredSelection, TLSHandshakeProof, TLSLeafIdentity, TLSRequiredSelection,
+  TLSRollout, TLSRolloutVerification, TLSScopeHold, TLSSelectionStatus, TLSSelectionVerification, TLSSelector,
+  TLSServingPath,
+} from "./adaptor/tls-rollout.mjs";
+export { BrowserRestDriver } from "./browser-rest.mjs";
+export type {
+  BrowserConnectionReader, BrowserLookupOptions, BrowserPersistenceExchange, BrowserPersistenceReader,
+} from "./browser-rest.mjs";
+export type { PersistenceCount, PersistenceQuery } from "./adaptor/persistence.mjs";
+export type {
+  ConnectionEnd, ConnectionEndpoint, ConnectionLookup, ConnectionLookupSample, ConnectionReadTime, ConnectionRow,
+  DeviceIdentity, EndpointMatch, LegCounters,
+} from "./profile/profile.mjs";
+
+export { AssociationEstate } from "./browser-association.mjs";
+export type { WorkloadAssociationBinding, WorkloadAssociationIndex } from "./browser-association.mjs";
+export type {
+  AssociationLookup, AssociationObject, AssociationReport, AssociationResolver,
+  AssociationSource, WorkloadAssociation, WorkloadId,
+} from "./adaptor/association.mjs";
+export { importRrdArchive, readHostedRrdArchive } from "./browser-rrd-archive.mjs";
+export type { HostedRrdArchiveReader, RrdArchiveCapture, RrdArchiveVerifier } from "./browser-rrd-archive.mjs";
+export type { RrdArchive, RrdArchiveConsistency, RrdArchiveOrigin, RrdArchiveReceipt, RrdArchiveRequest }
+  from "./profile/rrd-archive.mjs";
+export { decodeRrdHistory, readHostedRrdHistory } from "./browser-rrd.mjs";
+export type { HostedRrdReader } from "./browser-rrd.mjs";
+export type { RrdDataset, RrdHistory, RrdQuery, RrdRow, RrdSample } from "./driver/rrd.mjs";
+export { BrowserInventorySet } from "./browser-inventory.mjs";
+export type {
+  BrowserInventoryExchange, BrowserInventoryIdentity, BrowserInventoryModule, BrowserInventoryNative,
+  BrowserInventoryOptions as BrowserInventorySetOptions,
+} from "./browser-inventory.mjs";
+export type { InventoryRequest, InventoryScope, RestInventory } from "./driver/inventory.mjs";
 export { planRelease } from "./application/application.mjs";
 export { Declaration, DeclaredPlan } from "./driver/declared.mjs";
 export { Route } from "./driver/rest.mjs";
-export { BigipError, isBigipError } from "./adaptor/errors.mjs";
+export { readProjectedInventory } from "./driver/browser-inventory.mjs";
+export type { BrowserInventoryOptions, InventoryAppliance, InventoryExchange, WasmInventoryModule } from "./driver/browser-inventory.mjs";
+export { BigipError, InvalidError, InvalidRangeError, isBigipError } from "./adaptor/errors.mjs";
+export { importEncryptedUCSReceipt, readHostedEncryptedUCS } from "./browser-ucs.mjs";
+export type { EncryptedUCSReceipt, EncryptedUCSRequest } from "./adaptor/ucs-download.mjs";
+export type {
+  EncryptedUCSEvidence, EncryptedUCSReview, HostedEncryptedUCSReader, HostedEncryptedUCSReceipt, HostedEncryptedUCSRequest,
+} from "./browser-ucs.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
 export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
 export { SecretMap, SecretToken } from "./secret/secret.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/statistics.mjs";
+export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchValue } from "./driver/inventory-search.mjs";
+export type { InventoryLink, InventoryLinkReason } from "./driver/inventory.mjs";
 export type { Key, KeyRecord } from "./adaptor/key.mjs";
 export type {
-  Field, FieldRecord, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord,
+  Field, FieldRecord, ObjectClassification, ObservedObject, ObservedObjectRecord, Value, ValueRecord, View, ViewRecord,
 } from "./adaptor/view.mjs";
 
 /** Management drivers that the browser package has. */
 export const driverCapabilities = Object.freeze({
   /** Reads the bytes of an SCF, a decrypted UCS or a QKView. */
   archive: "read-only",
-  /** iControl REST connections are possible only from a native host. */
+  /** The general iControl REST driver requires a native host. */
   rest: "native-host-required",
-  /** Remote tmsh commands are possible only from a native host. */
+  /** Reads one scoped REST collection through a caller-supplied browser exchange. */
+  projectedInventory: "host-exchange",
+  /** Scoped connection reads over Fetch on a configured HTTPS origin. */
+  connectionLookup: "read-only",
+  /** Scoped persistence counts projected on the configured HTTPS appliance. */
+  persistenceCount: "read-only",
+  /** Bounded projected inventory through an explicitly configured browser HTTPS origin. */
+  inventory: "read-only",
+  /** General remote tmsh commands require a native host. */
   tmsh: "native-host-required",
 } as const);
 
@@ -45,7 +120,8 @@ export const driverCapabilities = Object.freeze({
  * Await initialisation of the Wasm module first. Then call this function once for that
  * instance with its `invoke` export. Registration is synchronous and changes the
  * helper's binding in the current JavaScript module. The typed parsing and planning
- * calls that use this function operate on the supplied data.
+ * calls that use this function operate on the supplied data. Supply the initialized
+ * module’s `verifyRrdArchive` export in options to enable binary RRD imports.
  *
  * <a id="browser-module-protocol-diagram"></a>
  *
@@ -66,9 +142,20 @@ export const driverCapabilities = Object.freeze({
  *
  * {@includeCode ../wasm/examples/model/endpoint.mjs}
  */
-export function useModule(invoke: (request: string) => string): void {
+export function useModule(
+  invoke: (request: string) => string, options?: {
+    readonly verifyRrdArchive?: RrdArchiveVerifier;
+    readonly workloadAssociations?: WorkloadAssociationBinding;
+  },
+): void {
   if (typeof invoke !== "function") throw argumentError("expected the invoke export of the WebAssembly module");
+  const verify = options?.verifyRrdArchive;
+  if (verify !== undefined && typeof verify !== "function") {
+    throw argumentError("expected the verifyRrdArchive export of the WebAssembly module");
+  }
+  bindWorkloadAssociations(options?.workloadAssociations);
   bindWebAssembly(invoke);
+  bindRrdArchiveVerifier(verify);
 }
 
 /**
@@ -156,9 +243,82 @@ export function loadedView(view: { document(): string }): View {
   return viewOf({ authority, observations: objects.map(observation) });
 }
 
+/**
+ * Copy the tagged rows of a WebAssembly inventory page into immutable observations.
+ * The copy stays usable after the page, scan and original view are freed.
+ */
+export function inventoryRows(page: { document(): string }): readonly ObservedObject[] {
+  const rows = JSON.parse(page.document()) as readonly WireObject[];
+  return Object.freeze(rows.map(row => copiedObservation(observation(row))));
+}
+
+/** Start a paged local search from a retained view or an imported snapshot. */
+export function searchInventory<Scan>(
+  snapshot: { search(query: string): Scan }, query: InventorySearchQuery,
+): Scan {
+  return snapshot.search(inventorySearchDocument(query));
+}
+
+/** Resolve a direct link in an imported inventory snapshot. */
+export function inventoryLink(
+  snapshot: { link(kind: string, name: string, field: string): string }, key: Key, field: string,
+): InventoryLink {
+  if (key.parent !== null) throw argumentError("projected inventory links require a top-level key");
+  const link = JSON.parse(snapshot.link(key.kind, key.name, field)) as
+    | { reason: "resolved"; observation: WireObject }
+    | { reason: "not-configured" | "not-found" | "not-loaded"; observation: null };
+  return link.reason === "resolved"
+    ? { reason: link.reason, observation: copiedObservation(observation(link.observation)) }
+    : link;
+}
+
 /** Joins saved tmstat segments to a retained configuration view from the WebAssembly module. */
 export function readSavedStatistics<Segments>(
   view: { statistics(kind: string, segments: Segments): string }, kind: string, segments: Segments,
 ): Statistics {
   return statisticsFacet(view.statistics(kind, segments));
 }
+
+export { logKinds } from "./adaptor/logs.mjs";
+export type { LogBatch, LogEvidence, LogKind, LogOrigin, LogReader } from "./adaptor/logs.mjs";
+
+/** The initialized Wasm module exposing the log reader. */
+export interface WasmLogModule {
+  readonly NativeLogReader: new (
+    source: string, authority: string, member: string, version: string, build: string,
+  ) => {
+    push(bytes: Uint8Array, receivedAtMs: bigint): string;
+    interrupted(receivedAtMs: bigint): string;
+    free(): void;
+  };
+}
+
+/** Decode log bytes from a trusted host using an explicitly supplied Wasm module. */
+export function openLogReader(origin: LogOrigin, module: WasmLogModule): LogReader {
+  return bindLogReader(origin, ({ source, authority, member, version, build }) => {
+    const reader = new module.NativeLogReader(source, authority, member, version, build);
+    return {
+      push: (bytes, receivedAtMs) => JSON.parse(reader.push(bytes, BigInt(receivedAtMs))),
+      interrupted: receivedAtMs => JSON.parse(reader.interrupted(BigInt(receivedAtMs))),
+      close: () => reader.free(),
+    };
+  });
+}
+
+export { reviewTCPConnection } from "./driver/tcp-receipt.mjs";
+export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCPConnectionSelection } from "./driver/tcp-receipt.mjs";
+export { importTCPConnectionEvidence, readHostedTCPConnection } from "./browser-tcp-evidence.mjs";
+export type { HostedTCPConnection, TCPConnectionEvidence } from "./browser-tcp-evidence.mjs";
+export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "./driver/tcp.mjs";
+
+export { importTLSHandshakeEvidence, readHostedTLSHandshake } from "./browser-tls-handshake.mjs";
+export type { HostedTLSHandshake, TLSHandshakeEvidence } from "./browser-tls-handshake.mjs";
+export { reviewTLSHandshake } from "./transport/tls-handshake-receipt.mjs";
+export type { TLSSNIMode } from "./transport/tls-handshake.mjs";
+export type { TLSHandshakeReceipt, TLSHandshakeReview, TLSHandshakeSelection, TLSHandshakeTarget }
+  from "./transport/tls-handshake-receipt.mjs";
+
+export { reviewTLSListener } from "./driver/tls-listener-receipt.mjs";
+export type { TLSListenerBinding, TLSListenerReceipt, TLSListenerReview, TLSListenerSelection } from "./driver/tls-listener-receipt.mjs";
+export { importTLSListenerEvidence, readHostedTLSListener } from "./browser-tls-listener.mjs";
+export type { HostedTLSListener, TLSListenerEvidence } from "./browser-tls-listener.mjs";

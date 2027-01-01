@@ -10,6 +10,7 @@
 #include "model.hpp"
 #include "../../c/bigip/control.h"
 
+#include <algorithm>
 #include <chrono>
 #include <cstddef>
 #include <cstdint>
@@ -22,6 +23,7 @@
 #include <memory>
 #include <new>
 #include <optional>
+#include <ostream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -55,6 +57,11 @@
  */
 
 namespace bigip {
+
+struct RrdArchiveOrigin;
+struct RrdArchiveRequest;
+struct RrdArchive;
+class RrdArchiveProvider;
 
 // ---------------------------------------------------------------------------------------------
 // Errors
@@ -824,6 +831,7 @@ public:
 private:
     friend class KeyView;
     friend class Device;
+    friend struct detail::Handles;
     explicit Key(bigip_key *key) : key_(key, bigip_key_free) {}
     std::shared_ptr<const bigip_key> key_;
 };
@@ -878,6 +886,21 @@ enum class Presence : std::int32_t {
     unknown = -1 /**< No source can tell. */
 };
 
+/** Object classification from observed evidence. */
+enum class ClassificationKind : std::uint32_t {
+    unknown = BIGIP_CLASSIFICATION_UNKNOWN,
+    system = BIGIP_CLASSIFICATION_SYSTEM,
+    user = BIGIP_CLASSIFICATION_USER
+};
+
+/** Classification and marker provenance. The strings borrow the observation. */
+struct Classification {
+    ClassificationKind kind = ClassificationKind::unknown;
+    std::string_view field;
+    std::string_view source;
+    std::optional<std::uint64_t> revision;
+};
+
 /** The facts about one object from one source. Valid while the owning View or RestInventory lives. */
 class Observation {
 public:
@@ -916,6 +939,13 @@ public:
         std::uint64_t revision = 0;
         if (!bigip_observation_revision(observation_, &revision)) return std::nullopt;
         return revision;
+    }
+    /** Returns the observed classification and its source without I/O. */
+    Classification classification() const noexcept {
+        const auto evidence = bigip_observation_classification(observation_);
+        if (!evidence.field) return {};
+        return {static_cast<ClassificationKind>(evidence.kind), evidence.field, evidence.source,
+                evidence.has_revision ? std::optional<std::uint64_t>(evidence.revision) : std::nullopt};
     }
     /** Each field, in name order. */
     std::vector<Field> fields() const {
@@ -970,6 +1000,8 @@ public:
 private:
     friend class View;
     friend class RestInventory;
+    friend class InventorySnapshot;
+    friend class InventoryPage;
     friend struct detail::Handles;
     Observation(const bigip_observation *observation, const bigip_view *view) noexcept
         : observation_(observation), view_(view) {}
@@ -1120,6 +1152,7 @@ struct Handles {
     static const bigip_view *of(const View &view) noexcept { return view.view_.get(); }
     static const bigip_key *of(KeyView key) noexcept { return key.key_; }
     static KeyView key(const bigip_key *key) noexcept { return KeyView(key); }
+    static Key copy_key(const bigip_key *key) { return Key(bigip_key_copy(key)); }
     /** A view that something else owns. */
     static View view(std::shared_ptr<const bigip_view> view) { return View(std::move(view)); }
     /** The observation of an object or a part. */
@@ -1656,11 +1689,10 @@ public:
     void load(const Call &call = Call::none()) {
         detail::control_call([&](bigip_error **error) { return bigip_transaction_load(tx_.get(), call.native(), error); });
     }
-    /**
-     * Compares each AS3 tenant with the device, and reads the baselines as load() does. AS3 makes and
-     * removes objects of its own, so the account needs permission to change the device. Include as3.hpp.
-     */
-    void compare(const Call &call = Call::none());
+    /** Runs AS3 comparison and loads the baseline. AS3 can record state on the device. Requires write permission. */
+    void compare(const Call &call = Call::none()) {
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_compare(tx_.get(), call.native(), error); });
+    }
     /** What the last compare() found for each AS3 tenant. No I/O. Include as3.hpp. */
     std::vector<TenantReview> tenant_reviews() const;
     /**
@@ -1875,6 +1907,29 @@ struct OnboardingTask {
     std::optional<std::string> message_id; /**< Native message identifier, if reported. */
 };
 
+/** Matches persistence records associated with one client address. */
+struct PersistenceClient { Address address; };
+
+/** Matches persistence records associated with one node address. */
+struct PersistenceNode { Address address; };
+
+/** Matches persistence records associated with an exact pool member. */
+struct PersistencePoolMember {
+    std::string pool; /**< Fully qualified pool path. */
+    Address address;
+    std::uint16_t port; /**< Nonzero member port. */
+};
+
+using PersistenceQuery = std::variant<PersistenceClient, PersistenceNode, PersistencePoolMember>;
+
+/** A complete scoped persistence count attributed to one physical member. */
+struct PersistenceCount {
+    DeviceIdentity device;
+    PersistenceQuery query;
+    std::chrono::time_point<std::chrono::system_clock, std::chrono::nanoseconds> read_started_at;
+    std::uint64_t records;
+};
+
 /** What an adoption records. */
 struct Adoption {
     std::string_view owner = {}; /**< The owner, such as an application. */
@@ -1883,6 +1938,21 @@ struct Adoption {
     std::string_view approval = {}; /**< The approval, such as a change ticket. */
     const View *expected = nullptr; /**< The view of the review, or nullptr. Each object must be as it read it. */
     const Call *call = nullptr; /**< The call of the wait, or nullptr for none. */
+};
+
+/** The reviewed member and the encrypted UCS to stream from it. */
+struct EncryptedUcsRequest {
+    DeviceIdentity device;
+    std::string name;
+    std::string sha256;
+    std::uint64_t size;
+};
+
+/** The verified member, streamed byte count and SHA-256 digest. */
+struct EncryptedUcsReceipt {
+    DeviceIdentity device;
+    std::uint64_t size;
+    std::string sha256;
 };
 
 /**
@@ -1908,6 +1978,63 @@ struct Adoption {
  */
 class Device {
 public:
+    /** Reads one original, verified RRD image through a qualified synchronous provider. */
+    RrdArchive rrd_archive(const RrdArchiveOrigin &expected, const RrdArchiveRequest &request,
+                           RrdArchiveProvider &provider, const Call &call = Call::none()) const;
+
+    /**
+     * Streams an acknowledged encrypted UCS into a private staged stream.
+     * Publish it only after this call returns a receipt. The stream can hold
+     * unverified or partial bytes if an exception is thrown.
+     */
+    EncryptedUcsReceipt download_encrypted_ucs(const EncryptedUcsRequest &request,
+                                                std::uint64_t max_bytes, std::ostream &staged,
+                                                const Call &call = Call::none()) const {
+        const auto span = [](std::string_view text) -> bigip_bytes {
+            return {reinterpret_cast<const std::uint8_t *>(text.data()), text.size()};
+        };
+        const auto name = detail::c_text(request.name);
+        const auto sha256 = detail::c_text(request.sha256);
+        const bigip_encrypted_ucs_request native{
+            {span(request.device.member), span(request.device.version), span(request.device.build)},
+            name.c_str(), sha256.c_str(), request.size,
+        };
+        const bigip_ucs_writer writer{
+            &staged,
+            [](void *context, bigip_bytes part) noexcept {
+                try {
+                    // The native download gives at most one REST part at once.
+                    auto &stream = *static_cast<std::ostream *>(context);
+                    stream.write(reinterpret_cast<const char *>(part.data), static_cast<std::streamsize>(part.length));
+                    return static_cast<bool>(stream);
+                } catch (...) {
+                    detail::callback_exception() = std::current_exception();
+                    return false;
+                }
+            },
+            [](void *context) noexcept {
+                try {
+                    auto &stream = *static_cast<std::ostream *>(context);
+                    return static_cast<bool>(stream.flush());
+                } catch (...) {
+                    detail::callback_exception() = std::current_exception();
+                    return false;
+                }
+            },
+        };
+        bigip_ucs_receipt *handle = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_download_encrypted_ucs(device_.get(), &native, max_bytes, &writer,
+                                                       call.native(), &handle, error);
+        });
+        const detail::Owned<bigip_ucs_receipt, bigip_ucs_receipt_free> owned(handle);
+        bigip_ucs_receipt_info receipt{};
+        if (!bigip_ucs_receipt_get_info(owned.get(), &receipt))
+            throw internal_error(detail::argument_record("The C library did not supply a UCS receipt"));
+        return {{detail::read_text(receipt.device.member), detail::read_text(receipt.device.version),
+                 detail::read_text(receipt.device.build)}, receipt.size, detail::read_text(receipt.sha256)};
+    }
+
     std::string_view authority() const noexcept { return bigip_device_authority(device_.get()); }
     /** The key of an object of a catalogue kind, such as `ltm/pool`. No I/O. */
     Key key(std::string_view kind, std::string_view path) const {
@@ -2047,6 +2174,50 @@ public:
         });
     }
 
+    /** Counts scoped records through a protected tmsh driver. Returns no persistence keys or rows. */
+    PersistenceCount persistence_count(const PersistenceQuery &query, const Call &call = Call::none()) const {
+        bigip_persistence_query request{};
+        std::string pool;
+        std::visit([&](const auto &scope) {
+            using Scope = std::decay_t<decltype(scope)>;
+            if constexpr (std::is_same_v<Scope, PersistencePoolMember>) {
+                pool = detail::c_text(scope.pool);
+                request.pool = pool.c_str();
+                request.port = scope.port;
+                request.by = BIGIP_PERSISTENCE_POOL_MEMBER;
+            } else {
+                request.by = std::is_same_v<Scope, PersistenceClient>
+                    ? BIGIP_PERSISTENCE_CLIENT : BIGIP_PERSISTENCE_NODE;
+            }
+            request.has_route_domain = scope.address.route_domain.has_value();
+            request.route_domain = scope.address.route_domain.value_or(0);
+            std::visit([&](const auto &ip) {
+                request.family = ip.size() == 4 ? 4 : 6;
+                std::copy(ip.begin(), ip.end(), request.ip_bytes);
+            }, scope.address.ip);
+        }, query);
+
+        bigip_persistence_count *result = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_read_persistence_count(device_.get(), &request, call.native(), &result, error);
+        });
+        const detail::Owned<bigip_persistence_count, bigip_persistence_count_free> owned(result);
+        bigip_persistence_info info{};
+        if (!bigip_persistence_count_info(owned.get(), &info))
+            throw std::logic_error("Missing BIG-IP persistence count");
+
+        using namespace std::chrono;
+        const auto fraction = nanoseconds{info.read_started_nanoseconds};
+        const auto maximum = duration_cast<seconds>(nanoseconds::max() - fraction).count();
+        if (info.read_started_seconds > static_cast<std::uint64_t>(maximum))
+            throw std::overflow_error("The BIG-IP persistence read time is not representable");
+        const auto time = time_point<system_clock, nanoseconds>{
+            seconds{static_cast<seconds::rep>(info.read_started_seconds)} + fraction
+        };
+        return {{detail::read_text(info.device.member), detail::read_text(info.device.version),
+                 detail::read_text(info.device.build)}, query, time, info.records};
+    }
+
     /**
      * Reads the installed Declarative Onboarding extension and supported schema range.
      * @throws not_found_error If the device has no DO extension.
@@ -2180,13 +2351,20 @@ public:
         });
         return Transaction(tx);
     }
-    /**
-     * Plans the deployment of one tenant of an AS3 declaration in JSON. AS3 owns the full partition of
-     * the tenant. Call Transaction::compare() before the preview or the commit. Include as3.hpp for
-     * this function and the next four. No I/O.
-     */
-    Transaction as3_workload(std::string_view declaration, std::string_view tenant, std::string_view owner,
-                             std::optional<std::string_view> request_id = std::nullopt) const;
+    /** Drafts deployment for one AS3 tenant from JSON. The declaration owns the entire tenant partition. No I/O. */
+    Transaction as3_workload(std::string_view document, std::string_view tenant, std::string_view owner,
+                             std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto text = detail::c_text(document);
+        const auto scope = detail::c_text(tenant);
+        const auto name = detail::c_text(owner);
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_as3_workload(device_.get(), text.c_str(), scope.c_str(), name.c_str(),
+                                            request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
     /** Plans the removal of an AS3 tenant with each object in its partition. No I/O. */
     Transaction as3_retirement(std::string_view tenant, std::string_view owner,
                                std::optional<std::string_view> request_id = std::nullopt) const;
@@ -2200,7 +2378,6 @@ public:
     /** Plans the removal of one application of FAST. The others of the tenant stay. No I/O. */
     Transaction fast_retirement(std::string_view tenant, std::string_view application, std::string_view owner,
                                 std::optional<std::string_view> request_id = std::nullopt) const;
-
     /** Drafts the retirement of a Declarative API application. No I/O. */
     Transaction declared_retirement(std::string_view path, std::string_view owner,
                                     std::optional<std::string_view> request_id = std::nullopt) const {
@@ -2385,6 +2562,7 @@ private:
 };
 
 class Driver;
+namespace stats { class TcpSampler; }
 namespace transport {
 class Connection;
 }
@@ -2660,6 +2838,7 @@ public:
 
 private:
     friend class ::bigip::Driver;
+    friend class ::bigip::stats::TcpSampler;
     static Connection https(std::string_view authority, std::string_view account, const bigip_tls_options &tls) {
         const auto authority_text = detail::c_text(authority);
         const auto account_text = detail::c_text(account);
@@ -2692,9 +2871,14 @@ class DeclaredPlan;
 class RestResponse;
 struct InventoryRequest;
 class RestInventory;
+class InventorySet;
 class TmshQuery;
 class TmshWriter;
 struct ConnectionSample;
+struct ConnectionLookup;
+struct ConnectionLookupSample;
+struct RrdQuery;
+struct RrdSample;
 struct DeclaredApplicationRead;
 struct DeclaredApplications;
 struct DeclaredCheck;
@@ -2850,6 +3034,9 @@ public:
                          const Query &query = {}, const RequestOptions &options = {}) const;
     /** Reads selected running fields from one REST collection within a row budget. */
     RestInventory inventory(const InventoryRequest &request, const RequestOptions &options = {}) const;
+    /** Captures a fixed plan on this REST connection for scoped refresh. */
+    InventorySet inventory_set(const std::vector<InventoryRequest> &requests,
+                               const RequestOptions &options = {}) const;
     /**
      * Reads the timing counters of an iRule through iControl REST. If the device changes during the
      * read, it throws integrity_error. See @ref cpp_sample_timing_example.
@@ -2860,6 +3047,10 @@ public:
      * the read, it throws integrity_error. See @ref cpp_sample_connections_example.
      */
     ConnectionSample sample_connections(std::uint16_t listener_port, const RequestOptions &options = {}) const;
+    /** Reads a bounded table matching endpoint selectors on either connection leg. */
+    ConnectionLookupSample lookup_connections(const ConnectionLookup &query, const RequestOptions &options = {}) const;
+    /** Reads one bounded RRD window from this REST connection's verified member. */
+    RrdSample rrd_history(const RrdQuery &query, const RequestOptions &options = {}) const;
     /**
      * Reads the path of each application of the Declarative API through iControl REST. See
      * @ref cpp_declared_example.
@@ -3114,8 +3305,15 @@ private:
 
 /** The handles owned by the adaptor layer. The root names denote the same types. */
 namespace adaptor {
+using ::bigip::EncryptedUcsReceipt;
+using ::bigip::EncryptedUcsRequest;
 using Adaptor = ::bigip::Adaptor;
 using Device = ::bigip::Device;
+using PersistenceClient = ::bigip::PersistenceClient;
+using PersistenceNode = ::bigip::PersistenceNode;
+using PersistencePoolMember = ::bigip::PersistencePoolMember;
+using PersistenceQuery = ::bigip::PersistenceQuery;
+using PersistenceCount = ::bigip::PersistenceCount;
 using Transaction = ::bigip::Transaction;
 using View = ::bigip::View;
 using Run = ::bigip::Run;

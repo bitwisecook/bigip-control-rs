@@ -1,0 +1,44 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+module BigIP
+  class Adaptor
+    class LogReader
+      type source = :audit | :ltm
+      type kind = :created | :modified | :deleted | :renamed |
+        :monitor_up | :monitor_down | :monitor_checking | :monitor_unknown |
+        :session_enabled | :session_disabled | :session_unknown | :interrupted | :oversize_frame
+
+      class Origin
+        attr_reader source: source
+        attr_reader authority: String
+        attr_reader member: String
+        attr_reader version: String
+        attr_reader build: String
+
+        def initialize: (source: source, authority: String, member: String, version: String, build: String) -> void
+      end
+
+      class Evidence < Struct[untyped]
+        attr_reader kind: kind
+        attr_reader code: String?
+        attr_reader pool: String?
+        attr_reader member: String?
+      end
+
+      class Batch < Struct[untyped]
+        attr_reader origin: Origin
+        attr_reader received_at: Time
+        attr_reader evidence: Array[Evidence]
+      end
+
+      attr_reader origin: Origin
+
+      def self.open: (Origin origin) -> LogReader
+                   | [T] (Origin origin) { (LogReader reader) -> T } -> T
+      def push: (String bytes, received_at: Time) -> Batch
+      def interrupted: (received_at: Time) -> Batch
+      def close: () -> nil
+    end
+  end
+end

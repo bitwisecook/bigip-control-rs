@@ -29,7 +29,8 @@ mod reply;
 
 pub use cycle::{ACCESS_APPLY_ROUTE, WAF_BULK_ROUTE, access_apply_unit, waf_bulk_unit};
 pub use managed::ManagedReads;
-pub use managed_inventory::{InventoryRequest, ProjectedInventory};
+pub(crate) use managed_inventory::inventory_over;
+pub use managed_inventory::{InventoryPages, InventoryRequest, ProjectedInventory};
 pub use parts::{PART_ROUTE, is_subcollection};
 pub use reply::{ReplyError, read_object};
 pub(crate) use reply::{link_name, unfit, unfit_as_text};

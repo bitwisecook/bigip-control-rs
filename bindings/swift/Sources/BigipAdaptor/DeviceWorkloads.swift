@@ -8,6 +8,7 @@ import CBigip
 import Foundation
 
 extension Device {
+
     /// Compiles a native YAML or JSON workload for this device. The placement
     /// maps workload roles to authority names. Drafting makes no device request.
     public func workload(

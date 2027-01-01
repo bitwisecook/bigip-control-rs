@@ -10,8 +10,9 @@
 //! JSON record of the taxonomy, thrown as a string.
 
 use std::collections::BTreeMap;
+use std::num::NonZeroUsize;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError, TryLockError};
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 
 use bigip_control::blocking::{self, CacheOptions, Driver, ListDriver, ListRule, Providers};
 use bigip_control::driver::{
@@ -19,10 +20,16 @@ use bigip_control::driver::{
     rest::RestDriver,
     tmstat,
 };
+use bigip_control::inventory::{
+    Continuation, Inventory, LinkReason, OwnedSnapshot, ProjectedSnapshot, Query, Snapshot,
+};
 use bigip_control::stats::{Facet, Reading, SourceId};
 use bigip_control::transport::{Connection, file::Bytes};
 use bigip_control::{Call, Class, Desired, Error, Kind, ObjectRef, Problem, Read, Value, View};
-use bigip_control_protocol::observation::observation_out;
+use bigip_control_protocol::{
+    observation::{observation_out, observation_with_classification},
+    projected_inventory::read_document,
+};
 use serde_json::{Value as Json, json};
 use wasm_bindgen::prelude::*;
 
@@ -397,18 +404,60 @@ impl SavedTmstat {
 /// A configuration view retained in the browser for offline analysis.
 #[wasm_bindgen]
 #[derive(Debug)]
-pub struct NativeView(View);
+pub struct NativeView(OwnedSnapshot);
 
 #[wasm_bindgen]
 impl NativeView {
     /// The configuration, with its authority and observed objects, as JSON.
     #[must_use]
     pub fn document(&self) -> String {
-        json!({
-            "authority": self.0.authority(),
-            "objects": self.0.observations().values().map(observation_out).collect::<Vec<_>>(),
-        })
-        .to_string()
+        view_document(self.0.view())
+    }
+
+    /// Indexes a local query and keeps its source view alive independently.
+    /// Omit fields to keep every observed field. Supply `[]` to keep identity and provenance only.
+    ///
+    /// # Errors
+    /// The record of an invalid field projection, kind or exact partition.
+    pub fn scan(
+        &self,
+        kind: &str,
+        partition: Option<String>,
+        fields: Option<String>,
+    ) -> Result<NativeInventoryScan, JsValue> {
+        scan_view(&self.0.snapshot(), kind, partition, fields)
+    }
+
+    /// Searches only observations pinned to this view.
+    ///
+    /// # Errors
+    /// Malformed criteria, conflicting evidence or an ended call.
+    pub fn search(&self, query: &str) -> Result<NativeInventoryScan, JsValue> {
+        search_view(&self.0.snapshot(), query)
+    }
+
+    /// Projects configured certificate file expiry from this view, with exact
+    /// timestamps as signed decimal Unix nanoseconds. No I/O.
+    #[wasm_bindgen(js_name = certificateExpiryInventory)]
+    #[must_use]
+    pub fn certificate_expiry_inventory(&self) -> String {
+        crate::certificate_expiry::inventory(self.0.view())
+    }
+
+    /// Projects configured certificate facts and unread files without I/O.
+    #[wasm_bindgen(js_name = certificateFindings)]
+    #[must_use]
+    pub fn certificate_findings(&self) -> String {
+        crate::tls_findings::certificates(self.0.view())
+    }
+
+    /// Resolves SSL profile ciphers and post-quantum group settings from the retained data.
+    ///
+    /// # Errors
+    /// The view contains an invalid profile or cipher group path.
+    #[wasm_bindgen(js_name = sslProfileFindings)]
+    pub fn ssl_profile_findings(&self) -> Result<String, JsValue> {
+        js(crate::tls_findings::ssl_profiles(self.0.view()).map_err(invalid))
     }
 
     /// Joins the saved segments' statistics for one catalogue kind to this view.
@@ -423,10 +472,274 @@ impl NativeView {
             epoch: None,
         };
         let facet = js(
-            Facet::from_tmstat(&segments.0, &self.0, &Kind::new(kind), &reading)
+            Facet::from_tmstat(&segments.0, self.0.view(), &Kind::new(kind), &reading)
                 .map_err(Error::from),
         )?;
         Ok(bigip_control_protocol::statistics::snapshot_tagged(&facet).to_string())
+    }
+}
+
+fn view_document(view: &View) -> String {
+    json!({
+        "authority": view.authority(),
+        "objects": view.observations().values().map(observation_out).collect::<Vec<_>>(),
+    })
+    .to_string()
+}
+
+fn scan_view(
+    snapshot: &Snapshot<'_>,
+    kind: &str,
+    partition: Option<String>,
+    fields: Option<String>,
+) -> Result<NativeInventoryScan, JsValue> {
+    let fields = js(fields
+        .map(|fields| {
+            let fields = parse(&fields, "inventory fields")?;
+            if !fields.is_array() {
+                return Err(invalid("inventory fields must be a JSON array"));
+            }
+            Ok(texts(&fields, "inventory fields")?.into_iter().collect())
+        })
+        .transpose())?;
+    let query = Query {
+        kind: Kind::new(kind),
+        partition,
+        fields,
+    };
+    js(snapshot.scan(&Call::new(), query).map_err(Error::from))
+        .map(|scan| NativeInventoryScan(scan.into_owned()))
+}
+
+fn search_view(snapshot: &Snapshot<'_>, query: &str) -> Result<NativeInventoryScan, JsValue> {
+    let query = js(bigip_control_protocol::inventory_search::query(query).map_err(Error::from))?;
+    js(snapshot.search(&Call::new(), query).map_err(Error::from))
+        .map(|scan| NativeInventoryScan(scan.into_owned()))
+}
+
+/// One offline SDK snapshot assembled from native REST discovery documents.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeProjectedSnapshot(pub(crate) Arc<ProjectedSnapshot>);
+
+#[wasm_bindgen]
+impl NativeProjectedSnapshot {
+    /// Assemble discovery documents from one authority, physical member and build.
+    ///
+    /// # Errors
+    /// Malformed evidence, mixed identities or duplicate object keys.
+    #[wasm_bindgen(js_name = fromDocuments)]
+    pub fn from_documents(documents: Vec<String>) -> Result<NativeProjectedSnapshot, JsValue> {
+        let captures = js(documents
+            .into_iter()
+            .map(|text| read_document(&text).map_err(Error::from))
+            .collect::<Outcome<Vec<_>>>())?;
+        js(ProjectedSnapshot::new(&Call::new(), captures).map_err(Error::from))
+            .map(|snapshot| Self(Arc::new(snapshot)))
+    }
+
+    /// The physical member recorded by the host.
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn member(&self) -> String {
+        self.0.identity().member.clone()
+    }
+
+    /// The software version recorded by the host.
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn version(&self) -> String {
+        self.0.identity().version.clone()
+    }
+
+    /// The software build recorded by the host.
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn build(&self) -> String {
+        self.0.identity().build.clone()
+    }
+
+    /// The oldest capture time, in Unix milliseconds.
+    #[wasm_bindgen(getter, js_name = readAtMilliseconds)]
+    #[must_use]
+    pub fn read_at_milliseconds(&self) -> u64 {
+        self.0
+            .snapshot()
+            .view()
+            .read_at()
+            .and_then(|time| time.duration_since(SystemTime::UNIX_EPOCH).ok())
+            .and_then(|time| u64::try_from(time.as_millis()).ok())
+            .unwrap_or_default()
+    }
+
+    /// The authority and tagged observations as JSON.
+    #[must_use]
+    pub fn document(&self) -> String {
+        view_document(self.0.snapshot().view())
+    }
+
+    /// Index one local query over the same immutable snapshot.
+    ///
+    /// # Errors
+    /// The record of an invalid field projection, kind or exact partition.
+    pub fn scan(
+        &self,
+        kind: &str,
+        partition: Option<String>,
+        fields: Option<String>,
+    ) -> Result<NativeInventoryScan, JsValue> {
+        scan_view(&self.0.snapshot(), kind, partition, fields)
+    }
+
+    /// Searches only observations pinned to this snapshot.
+    ///
+    /// # Errors
+    /// Malformed criteria, conflicting evidence or an ended call.
+    pub fn search(&self, query: &str) -> Result<NativeInventoryScan, JsValue> {
+        search_view(&self.0.snapshot(), query)
+    }
+
+    /// Projects configured certificate file expiry from the retained REST observations.
+    #[wasm_bindgen(js_name = certificateExpiryInventory)]
+    #[must_use]
+    pub fn certificate_expiry_inventory(&self) -> String {
+        crate::certificate_expiry::inventory(self.0.snapshot().view())
+    }
+
+    /// Projects configured certificate facts and unread files without I/O.
+    #[wasm_bindgen(js_name = certificateFindings)]
+    #[must_use]
+    pub fn certificate_findings(&self) -> String {
+        crate::tls_findings::certificates(self.0.snapshot().view())
+    }
+
+    /// Resolves SSL profile ciphers and post-quantum group settings from the retained data.
+    ///
+    /// # Errors
+    /// The view contains an invalid profile or cipher group path.
+    #[wasm_bindgen(js_name = sslProfileFindings)]
+    pub fn ssl_profile_findings(&self) -> Result<String, JsValue> {
+        js(crate::tls_findings::ssl_profiles(self.0.snapshot().view()).map_err(invalid))
+    }
+
+    /// Resolve a direct catalogue link and return tagged local evidence as JSON.
+    /// Missing scope stays unresolved.
+    ///
+    /// # Errors
+    /// A resolved target is missing from the snapshot's observations.
+    pub fn link(&self, kind: &str, name: &str, field: &str) -> Result<String, JsValue> {
+        let snapshot = self.0.snapshot();
+        let key = ObjectRef::new(kind, name);
+        let result = match snapshot.link(&key, field) {
+            Ok(object) => {
+                let row = snapshot
+                    .view()
+                    .observation(object.reference())
+                    .ok_or_else(|| thrown(&invalid("inventory link target has no observation")))?;
+                json!({ "reason": "resolved", "observation": observation_out(row) })
+            }
+            Err(error) => {
+                let reason = match error.reason {
+                    LinkReason::NotConfigured => "not-configured",
+                    LinkReason::NotFound => "not-found",
+                    LinkReason::NotLoaded => "not-loaded",
+                };
+                json!({ "reason": reason, "observation": null })
+            }
+        };
+        Ok(result.to_string())
+    }
+}
+
+/// One immutable query over a retained configuration view.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeInventoryScan(Inventory<'static>);
+
+/// A continuation that belongs to the scan that produced it.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeInventoryCursor(Continuation);
+
+/// Copied observations and an optional continuation.
+#[wasm_bindgen]
+#[derive(Debug)]
+pub struct NativeInventoryPage {
+    rows: String,
+    next: Option<Continuation>,
+}
+
+#[wasm_bindgen]
+impl NativeInventoryPage {
+    /// The tagged observation rows as JSON. Integer values and generations use decimal text.
+    #[must_use]
+    pub fn document(&self) -> String {
+        self.rows.clone()
+    }
+
+    /// An independent continuation, or undefined when the observed rows are exhausted.
+    #[must_use]
+    pub fn next(&self) -> Option<NativeInventoryCursor> {
+        self.next.clone().map(NativeInventoryCursor)
+    }
+}
+
+#[wasm_bindgen]
+impl NativeInventoryScan {
+    /// Whether the source proved coverage for the queried collection.
+    #[wasm_bindgen(getter, js_name = hasCoverage)]
+    #[must_use]
+    pub fn has_coverage(&self) -> bool {
+        self.0.is_complete()
+    }
+
+    /// Whether another scan uses the same pinned revision.
+    #[wasm_bindgen(js_name = sharesRevision)]
+    #[must_use]
+    pub fn shares_revision(&self, other: &NativeInventoryScan) -> bool {
+        self.0.revision() == other.0.revision()
+    }
+
+    /// Read the first page without contacting a source.
+    ///
+    /// # Errors
+    /// The record of an invalid page limit.
+    pub fn page(&self, limit: u32) -> Result<NativeInventoryPage, JsValue> {
+        self.read_page(limit, None)
+    }
+
+    /// Continue with a cursor from this exact scan.
+    ///
+    /// # Errors
+    /// The record of an invalid limit or a cursor belonging to another scan.
+    #[wasm_bindgen(js_name = continuePage)]
+    pub fn continue_page(
+        &self,
+        limit: u32,
+        after: &NativeInventoryCursor,
+    ) -> Result<NativeInventoryPage, JsValue> {
+        self.read_page(limit, Some(&after.0))
+    }
+}
+
+impl NativeInventoryScan {
+    fn read_page(
+        &self,
+        limit: u32,
+        after: Option<&Continuation>,
+    ) -> Result<NativeInventoryPage, JsValue> {
+        let limit = NonZeroUsize::new(limit as usize)
+            .ok_or_else(|| thrown(&invalid("inventory page size must be positive")))?;
+        let page = js(self.0.page(&Call::new(), limit, after).map_err(Error::from))?;
+        let rows: Vec<_> = page
+            .rows
+            .iter()
+            .map(|row| observation_with_classification(&row.to_observation(), row.classification()))
+            .collect();
+        Ok(NativeInventoryPage {
+            rows: Json::Array(rows).to_string(),
+            next: page.next,
+        })
     }
 }
 
@@ -478,7 +791,7 @@ impl NativeDevice {
         follow: &str,
         whole: bool,
     ) -> Result<String, JsValue> {
-        Ok(self.load_view(kind, keys, follow, whole)?.document())
+        Ok(self.load_view(kind, keys, follow, whole, None)?.document())
     }
 
     /// Loads and retains the view for offline analysis. `document()` gives the configuration JSON.
@@ -492,8 +805,9 @@ impl NativeDevice {
         keys: Vec<NativeKey>,
         follow: &str,
         whole: bool,
+        partial: Option<bool>,
     ) -> Result<NativeView, JsValue> {
-        self.load_view_kept(kind, keys, follow, whole, 0)
+        self.load_view_kept(kind, keys, follow, whole, 0, partial)
     }
 
     /// Reads a view and permits retained answers younger than the caller and
@@ -509,12 +823,14 @@ impl NativeDevice {
         follow: &str,
         whole: bool,
         max_age_ms: u32,
+        partial: Option<bool>,
     ) -> Result<NativeView, JsValue> {
         let follow = js(parse(follow, "follow").and_then(|f| texts(&f, "follow")))?;
         let mut read = Read {
             names: keys.into_iter().map(|k| k.0).collect(),
             follow,
             whole,
+            partial: partial.unwrap_or_default(),
             ..Read::default()
         };
         if let Some(kind) = kind {
@@ -529,7 +845,7 @@ impl NativeDevice {
                 read,
                 Duration::from_millis(u64::from(max_age_ms)),
             )
-            .map(NativeView))
+            .map(|view| NativeView(OwnedSnapshot::new(view))))
     }
 
     /// A transaction. No I/O.
@@ -540,6 +856,39 @@ impl NativeDevice {
     )]
     pub fn transaction(&self, request_id: Option<String>) -> NativeTransaction {
         NativeTransaction::new(self.0.transaction(request_id.as_deref()))
+    }
+
+    /// Drafts deployment for one AS3 tenant. No device I/O.
+    ///
+    /// The resulting transaction still needs an AS3 comparison before it can
+    /// be qualified for execution.
+    ///
+    /// # Errors
+    /// A record for an invalid declaration, tenant, or owner.
+    #[wasm_bindgen(js_name = as3Workload)]
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "wasm-bindgen gives an owned optional text"
+    )]
+    pub fn as3_workload(
+        &self,
+        document: &str,
+        tenant: &str,
+        owner: &str,
+        request_id: Option<String>,
+    ) -> Result<NativeTransaction, JsValue> {
+        use bigip_control::application::as3::Declaration;
+
+        if document.len() > bigip_control_protocol::MAX_REQUEST_BYTES {
+            return Err(thrown(&invalid("AS3 declaration exceeds the input limit")));
+        }
+        let document = js(parse(document, "AS3 declaration").and_then(|json| {
+            Declaration::from_json(json).map_err(|_| invalid("invalid AS3 declaration"))
+        }))?;
+        js(self
+            .0
+            .as3_workload(&document, tenant, owner, request_id.as_deref())
+            .map(NativeTransaction::new))
     }
 
     /// A transaction from the stored form of a preview.

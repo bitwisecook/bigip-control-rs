@@ -16,24 +16,6 @@ import (
 	"unsafe"
 )
 
-// AS3Workload plans the deployment of one tenant of an AS3 declaration in JSON.
-// AS3 owns the full partition of the tenant, and deletes each object that is
-// there and not in the declaration. A document has a token in place of each
-// secret, such as {"secret": "probe", "version": "1"}. Call
-// [Transaction.Compare] before the preview or the commit. No I/O.
-func (device *Device) AS3Workload(declaration []byte, tenant, owner, requestID string) (*Transaction, error) {
-	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
-		document := args.text(string(declaration), "AS3 declaration")
-		name := args.text(tenant, "tenant")
-		ownerText := args.text(owner, "owner")
-		id := args.optional(requestID, "request ID")
-		if args.err != nil {
-			return C.BIGIP_FAILED
-		}
-		return C.bigip_device_as3_workload(ptr, document, name, ownerText, id, made, problem)
-	})
-}
-
 // AS3Retirement plans the removal of an AS3 tenant with each object in its
 // partition. No I/O.
 func (device *Device) AS3Retirement(tenant, owner, requestID string) (*Transaction, error) {
@@ -136,17 +118,6 @@ func (device *Device) FastRetirement(tenant, application, owner, requestID strin
 		}
 		return C.bigip_device_fast_retirement(ptr, tenantText, name, ownerText, id, made, problem)
 	})
-}
-
-// Compare compares each AS3 tenant with the device, and reads the baselines as
-// [Transaction.Load] does. AS3 makes and removes objects of its own for a
-// comparison, and a protected input goes to the device. So the account needs
-// permission to change it.
-func (tx *Transaction) Compare(ctx context.Context) error {
-	_, err := tx.wait(ctx, func(ptr *C.bigip_transaction, call *C.bigip_call, _ *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
-		return C.bigip_transaction_compare(ptr, call, problem)
-	})
-	return err
 }
 
 // TenantReviews returns what the last [Transaction.Compare] found for each AS3

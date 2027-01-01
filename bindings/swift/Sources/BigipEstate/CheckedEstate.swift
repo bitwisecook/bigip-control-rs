@@ -113,6 +113,18 @@ public final class CheckedEstate: Sendable {
             try stageJSON { bigip_estate_recover(self.handle.pointer, call, $0, $1) }
         }
     }
+
+    /// Reads workload relationships scoped to the adaptor's registered authorities.
+    ///
+    /// The resolver returns independent source observations. An empty array indicates
+    /// no source coverage. Cancelling the Swift wait requests cancellation of the
+    /// resolver task. Only the SDK may publish the report, and association evidence
+    /// grants no write authority.
+    public func workloadAssociations(
+        _ lookup: WorkloadAssociations.Lookup, resolver: @escaping WorkloadAssociations.Resolver
+    ) async throws -> WorkloadAssociations.Report {
+        try await resolveWorkloadAssociations(handle, lookup, resolver)
+    }
 }
 
 /// The draft of a single multi-device change. Save its ID before preparation.

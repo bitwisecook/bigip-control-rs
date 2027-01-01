@@ -37,14 +37,24 @@ pub mod adaptor;
 pub mod as3;
 mod document;
 pub mod driver;
+mod http_probe;
+pub mod inventory_search;
+pub mod logs;
 pub mod model;
 pub mod observation;
 pub mod onboarding;
+pub mod projected_inventory;
 mod read_error;
+mod receipt;
+mod rrd;
+mod tcp_evidence;
 pub use read_error::ReadError;
 pub mod run_review;
 pub mod secret;
 pub mod statistics;
+mod tls_attribution;
+mod tls_handshake;
+mod tls_rollout;
 pub mod workload_status;
 
 #[cfg(not(target_family = "wasm"))]
@@ -353,15 +363,30 @@ pub fn invoke_over_driver(
 ) -> serde_json::Result<String> {
     use adaptor::raw::Wire;
 
-    let transport = match Wire::of(driver, providers, gate) {
-        Err(failure) => return reply(request, |_, _| Err(failure)),
-        Ok(Wire::Ssh(ssh, gate)) => {
-            return invoke_tmsh_over_ssh(request, &driver::tmsh::SshWriter::new(ssh, gate));
-        }
-        Ok(Wire::Rest(transport) | Wire::ShellOverRest(transport)) => transport,
-    };
-    let tmsh = matches!(driver, ConnectedDriver::Tmsh(_));
     reply(request, |operation, input| {
+        if matches!(operation, "tmsh_tcp_connection" | "tmsh_tcp_receipt") {
+            return adaptor::tcp::read(
+                input,
+                driver,
+                providers,
+                gate.read_call(),
+                operation == "tmsh_tcp_receipt",
+            );
+        }
+        if operation == "tmsh_tls_listener_receipt" {
+            return tls_attribution::capture(input, driver, providers, gate.read_call());
+        }
+        let transport = match Wire::of(driver, providers, gate)? {
+            Wire::Ssh(ssh, gate) => {
+                return driver::tmsh::over_ssh(
+                    operation,
+                    input,
+                    &driver::tmsh::SshWriter::new(ssh, gate),
+                );
+            }
+            Wire::Rest(transport) | Wire::ShellOverRest(transport) => transport,
+        };
+        let tmsh = matches!(driver, ConnectedDriver::Tmsh(_));
         if tmsh && !matches!(operation, "tmsh_read" | "tmsh_change") {
             return Err(Failure::invalid(format!(
                 "{operation} is not a raw tmsh operation"
@@ -443,6 +468,17 @@ pub fn invoke_value_over(
 pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
     match operation {
         "endpoint_parse" => endpoint_projection(input),
+        "tls_verify_rollout" => tls_rollout::verify(input),
+        "tls_listener_review" => tls_attribution::review(input),
+        "tls_listener_verify" => tls_attribution::verify(input),
+        "tls_handshake_review" => tls_handshake::review(input),
+        "tls_handshake_verify" => tls_handshake::verify(input),
+        #[cfg(not(target_family = "wasm"))]
+        "tls_handshake_prepare" => tls_handshake::prepare(input),
+        "http_probe_review" => http_probe::review(input),
+        "http_probe_verify" => http_probe::verify(input),
+        "tcp_evidence_review" => tcp_evidence::review(input),
+        "tcp_evidence_verify" => tcp_evidence::verify(input),
         "document_read" => document::read(input),
         "application_plan" => {
             application_preview(serde_json::from_value(input)?).map_err(refused_input)
@@ -501,6 +537,7 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
             let timing = parse_rule_timing(&input.rule, &input.document).map_err(refused_input)?;
             Ok(serde_json::to_value(timing)?)
         }
+        "rrd_history_decode" => rrd::decode(input),
         "declared_plan" => Ok(serde_json::to_value(declared::plan(input)?)?),
         "declared_compare" => Ok(serde_json::to_value(declared::compare(input)?)?),
         #[cfg(not(target_family = "wasm"))]
@@ -510,10 +547,15 @@ pub fn invoke_value(operation: &str, input: Value) -> Result<Value, Failure> {
         | "rest_inventory"
         | "profile_timing_sample"
         | "connection_sample"
+        | "connection_lookup"
+        | "rrd_history"
         | "declared_applications"
         | "declared_application"
         | "declared_check"
         | "tmsh_read"
+        | "tmsh_tcp_connection"
+        | "tmsh_tcp_receipt"
+        | "tmsh_tls_listener_receipt"
         | "tmsh_change" => Err(Failure::invalid(format!("{operation} needs a driver"))),
         _ => Err(Failure::new(
             Code::UnknownOperation,

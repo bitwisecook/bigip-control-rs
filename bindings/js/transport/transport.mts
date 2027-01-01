@@ -3,12 +3,14 @@
 
 // The drivers over a connection. RestDriver and TmshDriver also have the raw operations, which need no adaptor.
 
-import { waitDriver } from "../adaptor/drivers.mjs";
+import { wait } from "../adaptor/call.mjs";
+import { overInventory, overInventorySet, SETTINGS, waitDriver, waitRrdHistory } from "../adaptor/drivers.mjs";
 import type { DriverSettings } from "../adaptor/drivers.mjs";
 import { rangeError } from "../adaptor/errors.mjs";
 import type { DriverOptions } from "../adaptor/run.mjs";
-import { inventoryOf, inventorySelection } from "../driver/inventory.mjs";
-import type { InventoryRequest, RestInventory } from "../driver/inventory.mjs";
+import { inventoryCaptures, inventoryDocument, inventoryOf, inventorySelection, inventorySnapshotOf, inventorySetOf } from "../driver/inventory.mjs";
+import type { InventoryRequest, InventorySet, InventorySnapshot, RestInventory } from "../driver/inventory.mjs";
+import type { RrdQuery, RrdSample } from "../driver/rrd.mjs";
 import { applicationsOf, checkOf, declaredPath, readOf } from "../driver/declared.mjs";
 import type {
   DeclaredApplicationRead, DeclaredApplications, DeclaredCheck, DeclaredPlan,
@@ -17,10 +19,17 @@ import { routeOf } from "../driver/rest.mjs";
 import type { Route } from "../driver/rest.mjs";
 import { tmshQuery, writerOf } from "../driver/tmsh.mjs";
 import type { TmshOutput, TmshQuery, TmshWriter, WriterOptions } from "../driver/tmsh.mjs";
+import { tlsListenerRequest } from "../driver/tls-listener-receipt.mjs";
+import type { TLSListenerReceipt, TLSListenerReview } from "../driver/tls-listener-receipt.mjs";
+import { captureTCPReceipt, checkedTCPReview } from "../driver/tcp-receipt.mjs";
+import type { TCPConnectionReceipt, TCPConnectionReview } from "../driver/tcp-receipt.mjs";
+import type { RawTCPSample } from "../driver/tcp.mjs";
+import { tcpListenerScope, tcpOwnerScope, tcpRequest, tcpSampleOf } from "../driver/tcp.mjs";
+import type { TCPListenerScope, TCPOwnerScope, TCPSample, TCPTuple } from "../driver/tcp.mjs";
 import { frozen, optionsOf } from "../internal.mjs";
 import type { ObjectPath } from "../model/index.mjs";
-import { connectionSampleOf, timingSampleOf } from "../profile/profile.mjs";
-import type { ConnectionSample, TimingSample } from "../profile/profile.mjs";
+import { connectionLookupOf, connectionSampleOf, lookupInput, timingSampleOf } from "../profile/profile.mjs";
+import type { ConnectionLookup, ConnectionLookupSample, ConnectionSample, DeviceIdentity, TimingSample } from "../profile/profile.mjs";
 import type { SecretToken } from "../secret/index.mjs";
 import type { Connection } from "./connection.mjs";
 import { ConnectedDriver } from "./options.mjs";
@@ -97,9 +106,37 @@ export class RestDriver extends ConnectedDriver {
     return waitDriver(this, "connection_sample", { listener_port: portOf(listenerPort) }, options, connectionSampleOf);
   }
 
+  /**
+   * Read a bounded live connection table across both legs. Every row must match each selector.
+   * An out-of-scope reply throws `IntegrityError`. Pass `options.signal` to cancel the read.
+   */
+  async lookupConnections(query: ConnectionLookup, options?: DriverOptions): Promise<ConnectionLookupSample> {
+    return waitDriver(this, "connection_lookup", lookupInput(query), options, connectionLookupOf);
+  }
+
+  /** Read one projection as a portable document for an offline SDK consumer. */
+  async inventoryDocument(request: InventoryRequest, options?: DriverOptions): Promise<string> {
+    return waitDriver(this, "rest_inventory", inventorySelection(request), options, inventoryDocument);
+  }
+
+  /** Capture a retained inventory set in one cancellable native wait. */
+  async inventorySet(requests: readonly InventoryRequest[], options?: DriverOptions): Promise<InventorySet> {
+    return wait(options, overInventorySet(this, inventoryCaptures(requests), options), inventorySetOf, SETTINGS);
+  }
+
+  /** Capture immutable projected inventory for a single revision. */
+  async inventorySnapshot(requests: readonly InventoryRequest[], options?: DriverOptions): Promise<InventorySnapshot> {
+    return wait(options, overInventory(this, inventoryCaptures(requests), options), inventorySnapshotOf, SETTINGS);
+  }
+
   /** Read selected configuration fields and generations for discovery. */
   async inventory(request: InventoryRequest, options?: DriverOptions): Promise<RestInventory> {
     return waitDriver(this, "rest_inventory", inventorySelection(request), options, inventoryOf);
+  }
+
+  /** Reads owned RRD history from a verified member over trusted REST shell access. */
+  async rrdHistory(query: RrdQuery, options?: DriverOptions): Promise<RrdSample> {
+    return waitRrdHistory(this, query, options);
   }
 
   /** Read the path of each application of the Declarative API. */
@@ -135,6 +172,33 @@ export class TmshDriver extends ConnectedDriver {
    */
   async read(query: TmshQuery, options?: DriverOptions): Promise<TmshOutput> {
     return waitDriver(this, "tmsh_read", { query: tmshQuery(query) }, options, frozen<TmshOutput>);
+  }
+
+  /** Inspect one verified TLS socket and attribute its live tuple over protected tmsh. */
+  async captureTLSListener(review: TLSListenerReview, caPem: string, options?: DriverOptions): Promise<TLSListenerReceipt> {
+    return waitDriver(this, "tmsh_tls_listener_receipt", tlsListenerRequest(review, caPem), options, frozen<TLSListenerReceipt>);
+  }
+
+  /** Run the exact reviewed native read and return its portable evidence. */
+  async captureTCPConnection(review: TCPConnectionReview, options?: DriverOptions): Promise<TCPConnectionReceipt> {
+    const approved = checkedTCPReview(review);
+    return waitDriver(this, "tmsh_tcp_receipt", approved.request, options,
+      (sample: RawTCPSample) => captureTCPReceipt(approved, sample));
+  }
+
+  /** Read an exact tuple and verify the physical member and running build. */
+  async exactTCPConnection(expected: DeviceIdentity, query: TCPTuple, options?: DriverOptions): Promise<TCPSample> {
+    return waitDriver(this, "tmsh_tcp_connection", tcpRequest(expected, query, { kind: "exact" }), options, tcpSampleOf);
+  }
+
+  /** Also verify the reviewed floating group on a protected management carrier. */
+  async ownedTCPConnection(expected: DeviceIdentity, query: TCPTuple, scope: TCPOwnerScope, options?: DriverOptions): Promise<TCPSample> {
+    return waitDriver(this, "tmsh_tcp_connection", tcpRequest(expected, query, tcpOwnerScope(scope)), options, tcpSampleOf);
+  }
+
+  /** Verify the named virtual and address binding and the local-only or floating ownership. */
+  async listenerTCPConnection(expected: DeviceIdentity, query: TCPTuple, scope: TCPListenerScope, options?: DriverOptions): Promise<TCPSample> {
+    return waitDriver(this, "tmsh_tcp_connection", tcpRequest(expected, query, tcpListenerScope(scope)), options, tcpSampleOf);
   }
 
   /**

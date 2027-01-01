@@ -1,0 +1,19 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+[package]
+name = "bigip-log-evidence"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+description = "Bounded native BIG-IP audit and LTM log decoding"
+license = "MIT"
+repository = "https://github.com/bitwisecook/bigip-control-rs"
+publish = false
+
+[lints.rust]
+unsafe_code = "forbid"
+missing_docs = "warn"
+
+[lints.clippy]
+pedantic = "warn"

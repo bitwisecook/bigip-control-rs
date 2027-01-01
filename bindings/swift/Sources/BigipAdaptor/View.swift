@@ -59,7 +59,12 @@ public struct View: Sendable, Hashable, RandomAccessCollection {
     let native: RetainedView
 
     package init(taking view: OpaquePointer) {
-        native = RetainedView(handle: Handle(view, free: bigip_view_free))
+        self.init(handle: Handle(view, free: bigip_view_free))
+    }
+
+    init(handle: Handle) {
+        native = RetainedView(handle: handle)
+        let view = handle.pointer
         authority = text(bigip_view_authority(view)) ?? ""
         // The library gives one entry for each other driver of each field, in order: join the
         // entries of a field.

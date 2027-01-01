@@ -246,6 +246,8 @@ Compare managed fields only. Report changes to [operational fields](application-
 
 ## External controller integration
 
+See [external workload backends](external-backends.md) for provider observations, pool membership and external lifecycle actions.
+
 Kubernetes controllers, OpenTofu or Terraform providers, Ansible modules and custom platforms are in their own projects. They use the same public contracts, in process or behind a service that the host operates. The library does not own a watch, a provider lifecycle, a playbook scheduler or an external broker. A protocol for a remote host must have its own version and its own negotiation of capabilities.
 
 | Host | How it maps to the public API |

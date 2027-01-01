@@ -135,7 +135,7 @@ module BigIP
     # A declaration has a token in place of each secret, such as
     # <tt>{"secret": "probe", "version": "1"}</tt>. Call Transaction#compare before the preview or
     # the commit. No I/O.
-    def as3_workload(declaration, tenant, owner:, request_id: nil)
+    def as3_workload(declaration, tenant:, owner:, request_id: nil)
       native_as3_workload(json_text(declaration), tenant, owner, request_id)
     end
 
@@ -171,12 +171,6 @@ module BigIP
   end
 
   class Transaction
-    # Compares each AS3 tenant with the device, and reads the baselines as #load does. AS3 makes and
-    # removes objects of its own for a comparison, and a protected input goes to the device. So the
-    # account needs permission to change it.
-    def compare(timeout: nil)
-      native_compare(AdaptorNative.milliseconds(timeout))
-    end
 
     # The TenantReview of each AS3 tenant, from the last #compare. No I/O.
     def tenant_reviews

@@ -37,12 +37,23 @@ export type FieldRecord =
   | { readonly name: string; readonly state: "null" | "unset" | "unread" }
   | { readonly name: string; readonly state: "opaque"; readonly text: string | null };
 
+/** Object classification and any marker evidence from the source. */
+export type ObjectClassification<Revision = bigint> =
+  | { readonly kind: "unknown" }
+  | {
+    readonly kind: "system" | "user";
+    readonly field: string;
+    readonly source: string;
+    readonly revision: Revision | null;
+  };
+
 /** An observed object as JSON. */
 export interface ObservedObjectRecord {
   readonly key: KeyRecord;
   readonly source: string;
   readonly presence: "present" | "absent" | "unknown";
   readonly revision: string | null;
+  readonly classification: ObjectClassification<string>;
   readonly fields: Readonly<Record<string, FieldRecord>>;
   readonly parts: Readonly<Record<string, ObservedObjectRecord>>;
   readonly sources: Readonly<Record<string, string>>;
@@ -121,6 +132,8 @@ export class ObservedObject {
   readonly presence: "present" | "absent" | "unknown";
   /** Revision of the object, or null. */
   readonly revision: bigint | null;
+  /** Classification from the pinned observation, also on projected inventory rows. */
+  readonly classification: ObjectClassification;
   /** Each field that the source gave, by catalogue name. */
   readonly fields: ReadonlyMap<string, Field>;
   /** Parts, such as the members of a pool, by name. */
@@ -147,6 +160,7 @@ export class ObservedObject {
     this.source = raw.source;
     this.presence = raw.presence;
     this.revision = raw.revision;
+    this.classification = frozen(raw.classification ?? { kind: "unknown" });
     this.fields = new FixedMap(raw.fields.map(field => [field.name, frozen(field)]));
     this.parts = new FixedMap(raw.parts.map(([name, part], index) => [name, new ObservedObject(part, differences,
       place && { ...place, index: [...place.index, index], parent: this })]));

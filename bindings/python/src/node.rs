@@ -58,7 +58,7 @@ impl PyNode {
 
     #[getter]
     fn observation(&self) -> Option<PyObservation> {
-        self.get().observation().cloned().map(PyObservation)
+        self.get().observation().cloned().map(PyObservation::from)
     }
 
     /// The value of a field, or `None` for a field that is not set.

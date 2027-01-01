@@ -66,10 +66,6 @@ oo::define ::bigip::adaptor::Device {
 }
 
 oo::define ::bigip::adaptor::Transaction {
-    # Compares each AS3 tenant with the device, and reads the baselines as load does. AS3 makes and
-    # removes objects of its own for a comparison, and a protected input goes to the device. So the
-    # account needs permission to change it.
-    method compare {args} {my Native compare [my Timeout $args]}
 
     # What the last compare found for each AS3 tenant: a list of dictionaries with the tenant, the
     # version of AS3, the lock_key of the stored declaration if there is one, the changes of the

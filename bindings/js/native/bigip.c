@@ -2,11 +2,15 @@
  * SPDX-License-Identifier: MIT
  */
 
+#if !defined(__APPLE__) && !defined(_POSIX_C_SOURCE)
+#define _POSIX_C_SOURCE 200809L
+#endif
 #define NAPI_VERSION 8
 #include <node_api.h>
 #include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 #include "bigip.h"
 
 enum { STACK_SIZE = 4 * 1024 * 1024 }; /* some systems give a thread less than 1 MiB */
@@ -73,10 +77,13 @@ static char *utf8(napi_env env, napi_value value) {
 #include "handle.c"
 #include "value.c"
 #include "callback.c"
+#include "archive.c"
+#include "association.c"
 #include "job.c"
 #include "drivers.c"
 #include "adaptor.c"
 #include "device.c"
+#include "inventory.c"
 #include "claim.c"
 #include "transaction.c"
 #include "run.c"
@@ -84,6 +91,12 @@ static char *utf8(napi_env env, napi_value value) {
 #include "fixture.c"
 #include "model.c"
 #include "error.c"
+#include "logs.c"
+#include "tls_rollout.c"
+#include "tls_handshake.c"
+#include "http_probe.c"
+#include "tls_inspection.c"
+#include "tls_serving.c"
 #include "exports.c"
 
 NAPI_MODULE_INIT() { return adaptor_init(env, exports) ? exports : NULL; }

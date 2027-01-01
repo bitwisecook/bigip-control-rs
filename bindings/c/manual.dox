@@ -27,14 +27,24 @@
  * For checked changes, see <a href="../bindings/c/docs/errors-and-recovery.html">
  * errors and recovery</a>, @ref c_checked_run_example and @ref c_estate_example.
  *
+ * For configured certificate metadata, see @ref bigip_view_certificate_expiry.
+ *
  * For the typed API, see @ref c_endpoint_example,
  * @ref c_archive_example and @ref c_tmsh_example. For iControl REST, see
  * @ref c_rest_example and @ref c_rest_target_example.
  *
  * bigip.h includes all the headers of the typed API. Each layer has its own header in the
- * folder bigip: model.h, secret.h, transport.h, driver.h, control.h, profile.h,
+ * folder bigip: model.h, secret.h, transport.h, driver.h, control.h, tls.h, profile.h,
  * application.h and estate.h. call.h has the types that all the layers use. The examples
  * are in folders with the same names as the layers.
+ *
+ * @section c_workload_associations Find workload associations
+ *
+ * @ref bigip_estate_workload_associations looks up a provider-qualified workload or an
+ * authority-qualified object. The caller's resolver adds one observation per source.
+ * Use @ref bigip_association_answer_active to check its deadline and cancellation.
+ * The report lends source revisions, partial coverage and reasons for ambiguous matches.
+ * Free it with @ref bigip_association_report_free. The lookup grants no write authority.
  *
  * @section c_compose_drivers Compose drivers for one authority
  *

@@ -738,6 +738,7 @@ gives a Promise, takes `{ ...settings, signal }` and only reads, but for the
 | `rest.route(template, ...keys)` | A `Route` with `get`, `head` and `options` |
 | `rest.sampleRuleTiming(rule)` | Event counters of one iRule |
 | `rest.sampleConnections(port)` | The connection table of one listener port |
+| `rest.lookupConnections(query)` | A scoped connection observation matched across both traffic legs |
 | `rest.declaredApplications()`, `rest.declaredApplication(path)` | Applications of the Declarative API |
 | `rest.checkDeclared(plan)` | What prevents a plan |
 | `tmsh.read(query)` | A `TmshOutput` |
@@ -746,6 +747,157 @@ gives a Promise, takes `{ ...settings, signal }` and only reads, but for the
 An error has the same classes as an [error of the front door](#errors). If your
 exchange failed, its error is the `cause`. The sync entry has the same operations with
 `{ ...settings, timeout }`.
+
+#### Look up connections across both legs
+
+```ts
+const sample = await rest.lookupConnections({
+  endpoints: { client: { ip: "2001:db8::80", routeDomain: 7 }, origin: { port: 8443 } },
+  maxRows: 100,
+});
+for (const row of sample.connections) {
+  console.log(sample.device.member, row.listener, row.appliance, row.origin);
+}
+```
+
+Selectors for `client`, `listener`, `translatedSource` and `origin` are combined
+with AND. Each selector takes an IP address, a port, or both. The result carries
+the physical member, applied query, host read time, and exact `bigint` counters.
+The driver fails if the reply exceeds the row budget or fails scope verification.
+This live operation uses the native Node driver.
+
+### Count scoped persistence records
+
+Call `device.persistenceCount` on an adaptor device with a protected tmsh
+driver. Select a client, a node or an exact member of a fully qualified pool.
+Pass the BIG-IP route domain separately, including zero when it is explicit.
+
+```js
+const count = await device.persistenceCount({
+  by: "poolMember", pool: "/Tenant/App/web", ip: "2001:db8::1", routeDomain: 0, port: 8443,
+}, { signal });
+console.log(count.device.member, count.records);
+```
+
+The result has a `bigint` count, physical member, running build, query and host
+read time. Incomplete replies raise `IntegrityError`. The sync entry takes
+`{ timeout }` and returns the same observation directly.
+[Shared persistence contract](../protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
+### Export original RRD files
+
+Use `device.rrdArchive(request, expected, provider, { signal })` with a
+qualified host provider. The result owns the original file bytes and a
+verified snapshot receipt. The sync entry uses synchronous provider methods
+and accepts a timeout in milliseconds. See the [provider contract and TypeScript
+example](typescript.md#export-original-rrd-files).
+
+### Page through projected inventory
+
+Use a connected `RestDriver` to capture related collections from one member and
+build. Each request selects catalogue fields from one partition. A scan reads
+the captured evidence locally.
+
+```javascript
+const snapshot = await driver.inventorySnapshot([
+  { authority: "site", kind: "ltm/virtual", partition: "Common", fields: ["default-pool"] },
+  { authority: "site", kind: "ltm/pool", partition: "Common", fields: ["description"] },
+]);
+try {
+  const scan = snapshot.scan({ kind: "ltm/virtual", fields: ["default-pool"] });
+  try {
+    let after = null;
+    do {
+      const page = scan.page(50, after);
+      for (const listener of page.rows) {
+        const link = snapshot.link(listener.key, "default-pool");
+        if (link.reason === "resolved") console.log(listener.key.name, link.observation.key.name);
+      }
+      after = page.next;
+    } while (after !== null);
+  } finally {
+    scan.close();
+  }
+} finally {
+  snapshot.close();
+}
+```
+
+A continuation belongs to the scan that produced it. A scan can outlive its
+snapshot, and copied rows remain usable after the scan closes. Omit the scan's
+`fields` to retain all captured fields, or use `[]` for identity and provenance.
+A null continuation means the observed rows are exhausted. Read
+`scan.hasCoverage` separately to see whether the source proved completeness.
+Projected REST captures leave coverage unproved. The sync entry exposes the same
+snapshot and scan types and acquires the snapshot without a Promise.
+
+Use `rest.inventoryDocument(request)` to export one projected read as tagged
+JSON with its original generation numbers. The browser WASM SDK can combine
+documents from one authority and member using
+[the offline snapshot API](../wasm/docs/archive-observation.md#join-projected-rest-evidence-from-a-native-host).
+
+### Refresh selected inventory collections
+
+Keep an inventory set when audit events or another caller identify which
+collections changed. Capture the initial plan once, then refresh by kind and
+partition. The set reuses the original connection, field selection and row
+budget.
+
+```javascript
+const pools = { kind: "ltm/pool", partition: "Common" };
+const listeners = { kind: "ltm/virtual", partition: "Common" };
+const set = await driver.inventorySet([
+  { authority: "site", ...pools, fields: ["description"] },
+  { authority: "site", ...listeners, fields: ["default-pool"] },
+], { signal });
+try {
+  const before = set.snapshot();
+  try {
+    await set.refresh([pools], { signal });
+    const after = set.snapshot();
+    try {
+      console.log(after.view().size, set.projection(listeners).readAtMilliseconds);
+    } finally {
+      after.close();
+    }
+  } finally {
+    before.close();
+  }
+} finally {
+  set.close();
+}
+```
+
+A batch advances the revision only after every selected collection succeeds.
+Duplicate scopes are read once, and an empty batch makes no device request.
+Failed or cancelled refreshes preserve the previous revision. Wait for refresh
+to settle before opening a new snapshot or projection. A snapshot already in
+use retains its original observations, and a copied projection retains its
+capture time. The sync entry takes `{ timeout }` in milliseconds in place of
+`{ signal }` and returns directly. Both entries use the Node-API extension.
+
+### Search without refreshing the snapshot
+
+Use `snapshot.search(query)` to page through fuzzy names, typed field values or
+IP matches on the snapshot's existing revision. For example, an IP search can
+select a single written route domain without collapsing distinct object names.
+
+```javascript
+const search = snapshot.search({
+  kind: "ltm/virtual",
+  partition: "Common",
+  criteria: [{ type: "address", ip: "192.0.2.1", routeDomain: { mode: "exact", id: 42 } }],
+});
+try {
+  const page = search.page(50);
+  for (const listener of page.rows) console.log(listener.key.name);
+} finally {
+  search.close();
+}
+```
+
+See the [shared search semantics](../wasm/docs/archive-observation.md#search-the-pinned-observations)
+for field comparisons, route domains and coverage.
 
 ### Compose drivers and choose read freshness
 
@@ -1201,6 +1353,35 @@ revision. To use tmsh over HTTPS, add `--tmsh`.
 
 <!-- example: source bindings/js/examples/adaptor/virtual_configuration.mjs -->
 
+## Stream a verified encrypted UCS
+
+Pass the reviewed member identity, archive basename, byte count and SHA-256 to
+`device.downloadEncryptedUCS`. The adaptor verifies the physical REST member
+before and after the read and streams each part into private staging. Set an
+independent `maxBytes` limit. Each staging write accepts the whole part or
+throws. After verification, the adaptor flushes staging and returns an
+immutable receipt with the exact byte count as a `bigint`.
+
+```js
+import { open } from "node:fs/promises";
+
+const output = await open(privateStagingPath, "wx", 0o600);
+let receipt;
+try {
+  receipt = await device.downloadEncryptedUCS(reviewed, {
+    async write(bytes) { await output.writeFile(bytes); },
+    async flush() { await output.sync(); },
+  }, { maxBytes: archiveBudget, signal });
+} finally {
+  await output.close();
+}
+```
+
+Publish the staging file after the call returns a receipt and the file closes.
+Discard it if either operation fails. Aborting waits for an active write or
+flush to settle so the caller can then close staging. The sync entry takes
+synchronous `write` and `flush` methods and an optional millisecond `timeout`.
+
 ## Inspect a catalogue route
 
 [Browse iControl REST routes and their methods](../../reference/javascript/rest/index.html).
@@ -1217,3 +1398,279 @@ To add query arguments, put `NAME=VALUE` pairs after `--`. The program prints
 the HTTP status, the repeated headers and the exact bytes of the response.
 
 <!-- example: source bindings/js/examples/driver/inspect_rest.mjs -->
+
+## Inspect configured TLS findings
+
+Use the loaded view for certificate details and cipher settings. The results
+own their data and neither projection makes a device request.
+
+```javascript
+import { certificateFindings, sslProfileFindings } from "bigip-control";
+
+const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
+const { certificates, unread } = certificateFindings(view);
+const profiles = await device.load({ keys: [
+  device.key("ltm/profile/client-ssl", "/Common/front"),
+  device.key("ltm/profile/client-ssl", "/Common/clientssl"),
+  device.key("ltm/cipher/group", "/Common/browser-ciphers"),
+  device.key("ltm/cipher/rule", "/Common/browser-ciphers"),
+] });
+const settings = sslProfileFindings(profiles);
+```
+
+Include the actual parent profiles and custom cipher groups and rules in the
+profile view. Bundle positions start at one and expiry uses signed Unix
+nanoseconds as `bigint`. A `null` group result means unresolved, while an
+empty list means the profile has no active post-quantum group. Use the same
+functions from `bigip-control/sync` with synchronous loads. Use a fresh
+handshake for the served certificate.
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view and project the file metadata
+without making another device request.
+
+```javascript
+import { certificateExpiryInventory } from "bigip-control";
+
+const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
+const inventory = certificateExpiryInventory(view);
+for (const file of inventory.files) {
+  if (file.state === "expires") console.log(file.key.name, file.expiresUnixNs);
+}
+```
+
+Check the inventory's coverage before interpreting an empty report as absence.
+A refused kind is retained when the load uses the partial option. Each file
+has either an exact signed Unix nanosecond value or a typed unavailable state.
+The sync entry exposes the same projection after a synchronous load.
+
+## Collect a fleet TLS receipt
+
+Use the native Node.js adaptor to collect a verified handshake for one enrolled
+rollout path. Derive the trust revision from the PEM roots when reviewing the
+rollout. The collector uses the path's reviewed verification name and SNI mode.
+
+```js
+import { observeTLSServing, tlsServingTrustRevision } from "bigip-control/adaptor";
+
+const trustRevision = tlsServingTrustRevision(caPem);
+// Use trustRevision in rollout.required when reviewing the rollout.
+const proof = await observeTLSServing(rollout, path, {
+  endpoint: "192.0.2.10:443",
+  caPem,
+  timeoutMs: 2000,
+}, async connection => {
+  const budgetMs = await connection.remainingMs();
+  // Correlate this live flow and read the actual selector on the appliance.
+  return readServingAttribution(connection.local, connection.peer, budgetMs);
+});
+```
+
+Return an empty attribution object if the physical owner and selector cannot be
+determined. The resulting receipt keeps those fields unknown. Its observation
+time uses whole Unix seconds as `bigint`, and the receipt can be passed directly
+to `verifyTLSRollout`. The socket is available only within the callback.
+Import the same functions from `bigip-control/sync` for a synchronous callback.
+
+## Verify a fleet TLS rollout
+
+Use the approved rollout, the observed configuration inventory and independent
+handshake proofs. Each proof identifies the physical serving member and reports
+the observed selector, leaf, verified name and trust revision. Pass an absent
+server name for a default-profile path with no SNI. Use `bigint` Unix seconds
+for observation times and the evaluation time.
+
+```js
+import { verifyTLSRollout } from "bigip-control";
+
+const result = verifyTLSRollout(rollout, inventory, proofs, nowUnixSeconds);
+const heldPaths = result.selections.filter(row => row.status !== "verified");
+```
+
+A held rollout returns `complete: false`, with fleet-wide reasons in
+`scopeHolds` and evidence status for each approved path. A matching configured
+leaf can still produce `wrong-served-leaf` when the listener serves an older
+certificate. The function is synchronous in both Node.js entry points and
+verifies the supplied evidence without contacting the appliance.
+
+## Read an exact TCP connection
+
+Use a native `TmshDriver` and the enrolled physical member, TMOS version
+and build. Supply both literal endpoints as `Endpoint` values with ports
+and explicit route domains, including zero.
+
+```ts
+const query = {
+  client: Endpoint.parse("192.0.2.1%0:51000"),
+  listener: Endpoint.parse("192.0.2.2%0:443"),
+};
+const sample = await driver.listenerTCPConnection(enrolled, query, {
+  virtualServer: "/Common/checkout",
+  virtualAddress: "/Common/192.0.2.2",
+}, { credentials, signal });
+if (sample.result.match === "unique") {
+  const { translatedSource, origin } = sample.result.connection;
+  // Either server-side endpoint can be absent.
+}
+```
+
+`exactTCPConnection` verifies the physical member around the read.
+`ownedTCPConnection` also verifies the reviewed floating group.
+`listenerTCPConnection` verifies the named virtual and virtual-address
+binding around the tuple query. Supply `owner` with the full floating
+group path, local CM name and complete peer set. An omitted owner selects
+the system local-only group. Ownership reads require protected management
+replies. Selector evidence is separate when virtuals share an endpoint.
+
+The sample owns its endpoints and includes exact Unix nanoseconds as a
+`bigint`. The async methods accept a signal. Their `bigip-control/sync`
+counterparts return the same values directly and accept a timeout in
+milliseconds. These live reads require the native host package.
+
+[Installed TCP fixture](test/installed/tcp-evidence.mjs) ·
+[Listener binding contract](../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
+### Capture a portable TCP receipt
+
+Use `reviewTCPConnection` to prepare a JSON-safe review before giving it to
+an authorized host. Its `vantage`, `scopeRevision`, time window, scope, physical
+member and query come from your policy. On the host, call
+`driver.captureTCPConnection(review, { credentials, signal })`. The async and
+sync entry points use the same protected-carrier and native read rules. The
+receipt includes the exact operation, including whether it checked a listener
+or a floating owner, and keeps absent and ambiguous results distinct.
+
+[Import TCP evidence in the browser SDK](../wasm/README.md#import-native-tcp-connection-evidence)
+
+### Attribute a live TLS socket to a native listener
+
+Use `reviewTLSListener` with the reviewed handshake, exact member and build,
+route domain and listener binding. The Node.js host calls
+`driver.captureTLSListener(review, caPem, options)` through its protected
+tmsh carrier. Both Node.js entry points keep the same verified socket open
+while the SDK reads the exact tuple and checks the listener before and after
+that read. A floating listener also needs the complete reviewed peer set.
+
+The result includes the handshake and one matching TCP row. Server-side
+endpoints are optional because they may not exist during a handshake-only
+probe. Application-level selector attribution remains separate.
+
+[Admit the receipt in the browser SDK](../wasm/README.md#attribute-a-verified-tls-socket-to-a-listener)
+
+## Probe an application over HTTP
+
+Use `observeHTTP()` with a literal socket address, the application's HTTP
+authority, and a reviewed scope. The authority supplies the TLS verification
+name. HTTP/1.x also accepts a separate Host override.
+
+```js
+import { observeHTTP } from "bigip-control/transport";
+
+const evidence = await observeHTTP({
+  endpoint: "192.0.2.10:443",
+  authority: "checkout.example",
+  vantage: "support-eu1",
+  scopeRevision: "checkout-v2",
+  resource: "/health",
+  protocol: "HTTP/3",
+  timeoutMs: 2000,
+});
+console.log(evidence.status, evidence.peer, evidence.headersElapsedNs);
+```
+
+TLS uses public Web PKI roots by default. Supply
+`trust: { mode: "tls", caPem, leafSHA256 }` for private roots and an optional
+exact leaf fingerprint. The result owns the observed peer, protocol, status
+and retained headers. A response such as HTTP 302 is returned as evidence.
+Transport and verification failures raise typed SDK errors. HTTP/3 failure
+does not open a TCP connection.
+
+The default entry runs the probe in a native job without blocking the event
+loop. The same API in `bigip-control/sync` blocks until the result is available.
+
+To send an observation over an authenticated host channel, pass it to
+`httpProbeReceipt` from `bigip-control/transport` or `bigip-control/sync`.
+The receipt represents timestamps as decimal strings and TLS fingerprints as
+hexadecimal. The [browser verifier](../wasm/README.md#import-native-http-probe-evidence)
+matches it against independently reviewed constraints.
+
+## Probe a serving TLS listener
+
+```js
+import { probeTLSHandshake } from "bigip-control/transport";
+
+const evidence = await probeTLSHandshake(endpoint, {
+  verificationName: "checkout.example",
+  sni: "omit",
+  caPem,
+  timeoutMs: 3000,
+});
+```
+
+Pass a literal socket address with port, the DNS verification name and the
+PEM trust roots. Choose `"send"` for named SNI or `"omit"` for the default
+profile. Both verify the name. The result owns the leaf DER and trust-root-set
+fingerprint, and records the connection start as Unix nanoseconds.
+
+The main entry resolves a Promise. The `bigip-control/sync` entry returns the
+observation directly. Both use the native addon and send no application data.
+A certificate refusal raises `IntegrityError` and an exhausted probe deadline
+raises `DeadlineError`. Establish the physical member independently if the
+listener address is shared. Browser code uses collected evidence through the
+rollout verifier.
+
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+### Capture a portable TLS handshake receipt
+
+Build a JSON-safe `reviewTLSHandshake` from the target endpoint, verification
+name, SNI mode, timeout, approved roots and observation window. The host can
+call `captureTLSHandshake(review, caPem)` in either Node.js entry point.
+The SDK compares the supplied CA bundle to the reviewed root digest before
+dialing. The resulting receipt contains the actual socket endpoints, start
+time, serving leaf and trust digests. Both SNI modes verify the requested DNS
+name. Authenticate the native host before using its receipt.
+
+[Verify host TLS evidence in the browser SDK](../wasm/README.md#import-a-verified-tls-handshake)
+
+## Inspect a verified TLS connection
+
+Use `inspectTLSHandshake` from `bigip-control/transport` to correlate the
+served certificate with an exact TCP flow while the verified socket is still open.
+The callback receives the owned handshake evidence and the actual local and
+peer socket addresses. It can use `read`, `write` and `flush` for explicitly
+approved application data on that connection.
+
+The main entry returns a Promise for `{ handshake, result }`. Await each
+socket operation before starting the next, and bound device lookups using
+`await connection.remainingMs()`. The `bigip-control/sync` entry returns
+the same shape directly and accepts a synchronous callback. Check the
+accepted byte count after each write.
+
+The SDK closes the socket on return and preserves callback errors. Trust
+failure skips the callback, and expiry of the original deadline yields no
+handshake observation. The browser uses evidence collected by an approved
+native vantage.
+
+[Typed inspection example](typescript.md#inspect-a-verified-tls-connection) ·
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Find workload associations
+
+Use `adaptor.estate().workloadAssociations(lookup, resolver)` on a native
+Node.js adaptor. Look up a provider-qualified workload with
+`{ by: "workload", workload: { provider, name } }` or use
+`{ by: "object", object: { authority, key } }` to find workloads related to a
+native key. A part key preserves its parent.
+
+The resolver returns its attributed sources with a revision, any partial
+coverage reason and the association rows. An ambiguous row carries a reason.
+Multiple definite matches can coexist. A partial source with no rows may lack
+a known revision. The immutable report retains the original selector and
+gives navigation evidence without granting write authority.
+
+Pass `{ signal }` to cancel an async lookup. The resolver can observe the
+signal to stop its own I/O. Import `bigip-control/sync` for the synchronous
+API and supply an ordinary resolver. This connected lookup is a native Node
+operation. Browser association support is tracked separately.

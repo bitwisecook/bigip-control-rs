@@ -35,6 +35,7 @@ use crate::port::{
 };
 use crate::{Batch, DeviceIdentity, Native, ReadPlan, Source};
 
+pub(crate) mod connections;
 mod counters;
 mod device_groups;
 pub(crate) mod device_step;
@@ -43,6 +44,7 @@ mod file_objects;
 mod license;
 mod network;
 mod network_objects;
+mod persistence;
 mod services;
 pub(crate) mod software;
 mod software_boot;
@@ -914,6 +916,14 @@ impl<C: TmshCarrier> Source for TmshCodec<C> {
             .map(|setting| tmsh::unquote(setting.value.trim()))
             .filter(|owner| !matches!(*owner, "" | "none"))
             .map(|owner| format!("/{}", owner.trim_start_matches('/')).into()))
+    }
+
+    fn persistence_count(
+        &self,
+        call: &Call,
+        query: &crate::stats::persistence::PersistenceQuery,
+    ) -> Result<Option<crate::stats::persistence::PersistenceCount>, Problem> {
+        self.read_persistence_count(call, query).map(Some)
     }
 
     fn traffic_group(

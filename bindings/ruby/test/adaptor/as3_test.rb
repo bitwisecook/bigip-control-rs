@@ -22,8 +22,8 @@ class As3Test < AdaptorCase
     assert_equal %w[own/pool Shop A1], [application.template, application.tenant, application.name]
     assert_includes application.declaration, '"web"'
     {
-      "deploy@3.56.0-10" => @device.as3_workload(declaration, "Shop", owner: "payments"),
-      "Hash" => @device.as3_workload(JSON.parse(declaration), "Shop", owner: "payments"),
+      "deploy@3.56.0-10" => @device.as3_workload(declaration, tenant: "Shop", owner: "payments"),
+      "Hash" => @device.as3_workload(JSON.parse(declaration), tenant: "Shop", owner: "payments"),
       "deploy-application@3.56.0-10" => @device.fast_workload(application, owner: "payments")
     }.each do |operation, change|
       assert_empty change.tenant_reviews
@@ -44,7 +44,7 @@ class As3Test < AdaptorCase
 
   def test_a_wrong_input_is_refused
     {
-      "bigip.c.argument" => -> { @device.as3_workload('{"a": hidden}', "Shop", owner: "payments") },
+      "bigip.c.argument" => -> { @device.as3_workload('{"a": hidden}', tenant: "Shop", owner: "payments") },
       "bigip.preview.path" => -> { @device.as3_retirement("Common", owner: "payments") },
       "bigip.fast.invalid" => -> { @device.fast_render({ "name" => "own" }) }
     }.each do |code, call|

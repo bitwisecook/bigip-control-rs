@@ -35,7 +35,7 @@ use super::value::text_in;
 /// The transport to one authority. It holds no password.
 pub struct ConnectionHandle(Connection);
 
-fn connection(connection: Option<&ConnectionHandle>) -> Outcome<Connection> {
+pub(super) fn connection(connection: Option<&ConnectionHandle>) -> Outcome<Connection> {
     Ok(connection
         .ok_or_else(|| invalid("missing connection"))?
         .0

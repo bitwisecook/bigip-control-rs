@@ -15,6 +15,7 @@ authors.workspace = true
 [dependencies]
 bigip-call.workspace = true
 http.workspace = true
+rustls-pki-types = "1"
 
 [lints]
 workspace = true

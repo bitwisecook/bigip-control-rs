@@ -152,6 +152,7 @@ program awaits those operations.
    bigip_control.adaptor.Providers
    bigip_control.adaptor.View
    bigip_control.adaptor.Observation
+   bigip_control.adaptor.ObjectClassification
    bigip_control.adaptor.FieldState
    bigip_control.adaptor.Key
    bigip_control.adaptor.Pending
@@ -189,6 +190,7 @@ Adaptor and drivers
    bigip_control.Transaction
    bigip_control.Preview
    bigip_control.Estate
+   bigip_control.AsyncEstate
    bigip_control.EstateTransaction
    bigip_control.Cohort
    bigip_control.ServingPath
@@ -203,6 +205,7 @@ Adaptor and drivers
    bigip_control.View
    bigip_control.SourceDifference
    bigip_control.Observation
+   bigip_control.ObjectClassification
    bigip_control.FieldState
    bigip_control.Key
    bigip_control.Providers
@@ -450,6 +453,59 @@ A :class:`~bigip_control.driver.rest.Route` is a route template of the catalogue
    bigip_control.driver.rest.QueryValue
    bigip_control.driver.rest.Response
 
+Workload associations
+~~~~~~~~~~~~~~~~~~~~~
+
+:class:`~bigip_control.Estate` and :class:`~bigip_control.AsyncEstate` resolve
+a workload or an authority-qualified object through a caller-supplied resolver.
+Read the original lookup, scope and source observations in the typed report.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.application.association.WorkloadId
+   bigip_control.application.association.AssociationObject
+   bigip_control.application.association.WorkloadAssociation
+   bigip_control.application.association.AssociationSource
+   bigip_control.application.association.AssociationReport
+
+Device RRD history
+~~~~~~~~~~~~~~~~~~
+
+Read a bounded AVERAGE history window through a trusted REST connection.
+The result owns its consolidated rows, the verified appliance identity,
+and the observed cadence.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.driver.rest.rrd_history
+   bigip_control.driver.rest.RRDDataset
+   bigip_control.driver.rest.RRDQuery
+   bigip_control.driver.rest.RRDSample
+   bigip_control.driver.rest.RRDRow
+
+Original RRD files
+~~~~~~~~~~~~~~~~~~
+
+Use :meth:`bigip_control.Device.rrd_archive` or
+:meth:`bigip_control.AsyncDevice.rrd_archive` with a qualified host provider.
+The result owns the original bytes and the verified snapshot receipt.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.profile.rrd_archive.RRDArchive
+   bigip_control.profile.rrd_archive.RRDArchiveOrigin
+   bigip_control.profile.rrd_archive.RRDArchiveRequest
+   bigip_control.profile.rrd_archive.RRDArchiveReceipt
+   bigip_control.profile.rrd_archive.RRDConsistency
+   bigip_control.profile.rrd_archive.RRDArchiveProvider
+   bigip_control.profile.rrd_archive.RRDArchiveStream
+
 Custom REST transports
 ~~~~~~~~~~~~~~~~~~~~~~
 
@@ -628,6 +684,30 @@ on a device. The example uses two simulated peers.
    bigip_control.release.FULL
    bigip_control.release.ReleaseRecord
 
+Read audit and LTM log evidence
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use a reader for one provisioned device and log file. The host verifies the
+origin and supplies newline-framed bytes with a timezone-aware receipt time.
+Feed at most 16 KiB per call. Collect typed hints from each batch, then use a
+fresh observation to establish the state of the affected object.
+
+.. code-block:: python
+
+   from datetime import datetime, timezone
+   from bigip_control.adaptor.logs import LogOrigin, LogReader, LogSource
+
+   reader = LogReader(LogOrigin(LogSource.AUDIT, "site", "machineId:lab", "21.1.0.4", "0.0.3"))
+   batch = reader.push(chunk, received_at=datetime.now(timezone.utc))
+
+For transport loss or rotation that interrupts continuity, call
+:meth:`~bigip_control.adaptor.logs.LogReader.interrupted` and reconcile the
+affected source. Resume with bytes at the start of a fresh record. Earlier
+batches retain their origin and receipt time.
+
+.. autoclass:: bigip_control.adaptor.logs.LogReader
+   :members:
+
 iRule profiling
 ~~~~~~~~~~~~~~~
 
@@ -674,6 +754,168 @@ before and after the read, and returns the identity in the sample.
    bigip_control.profile.replay
    bigip_control.profile.disassemble
 
+Configured certificate expiry
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Load the certificate file kind, then use
+:func:`bigip_control.tls.certificate_expiry_inventory` to project file-level
+expiry from the view. This applies to both synchronous and asynchronous loads.
+The report separates an inventory refusal from unavailable expiry on one file.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tls.certificate_expiry_inventory
+   bigip_control.tls.CertificateExpiryInventory
+   bigip_control.tls.CertificateFileExpiry
+   bigip_control.tls.ExpiryUnavailable
+   bigip_control.tls.ExpiryState
+   bigip_control.tls.UnreadReason
+   bigip_control.tls.InventoryRefusal
+
+Configured TLS findings
+~~~~~~~~~~~~~~~~~~~~~~~
+
+Project certificate details with :func:`bigip_control.tls.certificate_findings`,
+and effective SSL profiles with :func:`bigip_control.tls.ssl_profile_findings`.
+Both accept any loaded view. The SDK keeps unread certificate files and
+preserves the distinction between unresolved and known-empty profile groups.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tls.certificate_findings
+   bigip_control.tls.ssl_profile_findings
+   bigip_control.tls.CertificateFindings
+   bigip_control.tls.Certificate
+   bigip_control.tls.CertificatePublicKey
+   bigip_control.tls.UnreadCertificate
+   bigip_control.tls.SslProfile
+   bigip_control.tls.SslSide
+   bigip_control.tls.CipherSuites
+   bigip_control.tls.CipherGroup
+
+Fleet TLS rollout verification
+------------------------------
+
+Use :func:`bigip_control.tls_rollout.verify_rollout` to reconcile independent
+configuration and handshake evidence for the approved fleet scope. It runs
+locally and returns the fleet holds and per-selection outcomes.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.tls_rollout.verify_rollout
+   bigip_control.tls_rollout.observe_serving
+   bigip_control.tls_rollout.serving_trust_revision
+   bigip_control.tls_rollout.Attribution
+   bigip_control.tls_rollout.Rollout
+   bigip_control.tls_rollout.ServingPath
+   bigip_control.tls_rollout.Selector
+   bigip_control.tls_rollout.LeafIdentity
+   bigip_control.tls_rollout.RequiredSelection
+   bigip_control.tls_rollout.ConfiguredSelection
+   bigip_control.tls_rollout.ConfiguredInventory
+   bigip_control.tls_rollout.HandshakeProof
+   bigip_control.tls_rollout.RolloutVerification
+   bigip_control.tls_rollout.SelectionVerification
+   bigip_control.tls_rollout.ScopeHold
+   bigip_control.tls_rollout.SelectionStatus
+
+Application HTTP probes
+-----------------------
+
+Use :func:`bigip_control.transport.http_probe.observe` for a bounded,
+exact-protocol application request on a pinned native socket. The
+request separates the literal network endpoint from the HTTP authority
+and records the observed TLS trust when enabled.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.http_probe.observe
+   bigip_control.transport.http_probe.Request
+   bigip_control.transport.http_probe.Evidence
+   bigip_control.transport.http_probe.Protocol
+   bigip_control.transport.http_probe.Method
+   bigip_control.transport.http_probe.Plain
+   bigip_control.transport.http_probe.TLS
+   bigip_control.transport.http_probe.Verified
+
+Serving TLS probe
+-----------------
+
+Use :func:`bigip_control.transport.tls.probe_handshake` to verify one fresh
+connection to a literal serving address. Supply the DNS verification name,
+explicit PEM roots and a timeout. Both SNI modes verify the name. The
+observation owns the serving certificate and trust-root-set fingerprint.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.tls.probe_handshake
+   bigip_control.transport.tls.HandshakeObservation
+   bigip_control.transport.tls.SniMode
+
+Inspect a verified TLS connection
+---------------------------------
+
+Use :func:`bigip_control.transport.tls.inspect_handshake` to see the actual
+socket addresses alongside the leaf and use the same verified connection for
+reviewed application data. The callback can retain the copied evidence. Use
+the connection only during that callback and use its remaining deadline to
+bound external work.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.transport.tls.inspect_handshake
+   bigip_control.transport.tls.TLSConnection
+   bigip_control.transport.tls.SocketEndpoint
+
+Exact TCP connection evidence
+-----------------------------
+
+Use :func:`bigip_control.adaptor.tcp.listener_tcp_connection` to attribute an
+exact tuple to the reviewed local-only or floating listener binding. The
+result distinguishes absence, one row and ambiguity. Choose
+:func:`bigip_control.adaptor.tcp.owned_tcp_connection` to verify a floating
+group independently, or :func:`bigip_control.adaptor.tcp.exact_tcp_connection`
+to check only the tuple and physical identity.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.adaptor.tcp.exact_tcp_connection
+   bigip_control.adaptor.tcp.owned_tcp_connection
+   bigip_control.adaptor.tcp.listener_tcp_connection
+   bigip_control.adaptor.tcp.TCPTuple
+   bigip_control.adaptor.tcp.TCPOwnerScope
+   bigip_control.adaptor.tcp.TCPListenerScope
+   bigip_control.adaptor.tcp.TCPConnection
+   bigip_control.adaptor.tcp.TCPMatch
+   bigip_control.adaptor.tcp.TCPSample
+
+Associate a verified TLS handshake with the exact TCP row on the same socket
+using :func:`bigip_control.adaptor.tcp.observe_tls_listener`. Supply the
+physical member, reviewed listener, route domain and explicit TLS roots.
+The result holds the actual local and peer socket addresses and the owned
+sample. A single timeout covers the handshake and management evidence.
+
+.. autosummary::
+   :toctree: api
+   :nosignatures:
+
+   bigip_control.adaptor.tcp.observe_tls_listener
+   bigip_control.adaptor.tcp.TLSListenerObservation
+
 Connection table
 ~~~~~~~~~~~~~~~~
 
@@ -695,6 +937,26 @@ counter is relative to the appliance.
    bigip_control.profile.connections.ConnectionTable
    bigip_control.profile.connections.ConnectionSample
    bigip_control.profile.connections.sample_connections
+
+Count scoped persistence records
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Use :class:`bigip_control.PersistenceQuery` with a device whose driver has a
+protected tmsh carrier.
+
+.. code-block:: python
+
+   from bigip_control import PersistenceQuery
+
+   query = PersistenceQuery.pool_member("/Tenant/web", "192.0.2.10", 443, route_domain=0)
+   sample = device.persistence_count(query, timeout=5)
+   print(sample.member, sample.build, sample.read_started_at, sample.records)
+
+Use ``await device.persistence_count(query)`` with the asynchronous adaptor.
+``PersistenceQuery.client`` and ``PersistenceQuery.node`` accept scoped IP
+lookups. Use ``route_domain`` for a BIG-IP route domain. Unavailable or incomplete
+evidence raises an error. Each count carries its query and physical member,
+and contains no persistence keys.
 
 Read an AS3 document
 ~~~~~~~~~~~~~~~~~~~~
@@ -911,6 +1173,16 @@ through the transaction.
    bigip_control.driver.declared.ComparedApplication
    bigip_control.driver.declared.rehearse
    bigip_control.driver.declared.Fault
+
+Review an AS3 tenant
+~~~~~~~~~~~~~~~~~~~~
+
+``Device.as3_workload(document, tenant="Shop", owner="payments")`` drafts
+deployment for the entire named tenant. Drafting makes no device request.
+Call ``transaction.compare()`` to run AS3 comparison and load the baseline,
+then review ``transaction.preview()``. Comparison requires write permission
+because AS3 can record comparison state on the device. It leaves the draft
+unadmitted. The asynchronous adaptor uses ``await transaction.compare()``.
 
 Use any tmsh component
 ~~~~~~~~~~~~~~~~~~~~~~

@@ -251,13 +251,6 @@ extension Device {
 }
 
 extension Transaction {
-    /// Compares each AS3 tenant with the device, and reads the baselines as `load()` does. AS3 makes and
-    /// removes objects of its own for a comparison, and a protected input goes to the device. So the
-    /// account needs permission to change it.
-    public func compare() async throws {
-        let handle = self.handle
-        try await offThePool { call in try attempt { bigip_transaction_compare(handle.pointer, call, $0) } }
-    }
 
     /// What the last comparison found for each AS3 tenant. No I/O.
     public func tenantReviews() throws(BigipError) -> [TenantReview] {

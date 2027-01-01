@@ -127,18 +127,6 @@ cmd_fast_retirement(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
     return planned(interp, state, device, result, tx, error);
 }
 
-int
-cmd_compare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[])
-{
-    Handle *tx = get_handle(interp, state, objv[0], TRANSACTION);
-    uint32_t limit;
-    if (tx == NULL || busy(interp, state) || limit_in(interp, objv[1], &limit) != TCL_OK) {
-        return TCL_ERROR;
-    }
-    Wait wait = {.op = OP_COMPARE, .subject = tx->pointer};
-    return wait_for(interp, state, &wait, limit);
-}
-
 static Tcl_Obj *
 changes_out(State *state, const bigip_tenant_change *changes, size_t count)
 {

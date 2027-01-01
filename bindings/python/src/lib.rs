@@ -7,6 +7,7 @@ mod adaptor;
 mod aio;
 mod as3;
 mod cache;
+mod association;
 mod call;
 mod connection;
 mod device;
@@ -18,18 +19,28 @@ mod error;
 mod estate;
 mod exchange;
 mod fixture;
+mod http_probe;
 mod interface;
 mod key;
 mod logout;
+mod logs;
 mod node;
 mod objects;
 mod observation;
+mod persistence;
 mod preview;
+mod rrd_archive;
 mod run;
 mod secret;
 mod source;
 mod statistics;
+mod tcp;
+mod tls;
+mod tls_handshake;
+mod tls_inspection;
+mod tls_rollout;
 mod transaction;
+mod ucs_download;
 mod value;
 mod view;
 
@@ -51,13 +62,23 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(document::view_named, module)?)?;
     module.add_function(wrap_pyfunction!(driver::invoke_driver, module)?)?;
     module.add_function(wrap_pyfunction!(driver::inventory_rest, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::rrd_history_rest, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::inventory_snapshot_rest, module)?)?;
+    module.add_function(wrap_pyfunction!(driver::inventory_set_rest, module)?)?;
+    module.add_class::<driver::PyProjectedSnapshot>()?;
+    module.add_class::<driver::PyInventorySet>()?;
+    module.add_class::<driver::PyInventoryScan>()?;
+    module.add_class::<driver::PyInventoryPage>()?;
+    module.add_class::<driver::PyInventoryCursor>()?;
     module.add_class::<objects::ObjectView>()?;
     module.add_class::<objects::ObjectDraft>()?;
     module.add_class::<endpoint::Endpoint>()?;
     module.add_function(wrap_pyfunction!(key::pool, module)?)?;
     module.add_class::<key::PyKey>()?;
+    module.add_class::<logs::PyLogReader>()?;
     module.add_class::<observation::PyFieldState>()?;
     module.add_class::<observation::PyObservation>()?;
+    module.add_class::<observation::PyObjectClassification>()?;
     module.add_class::<fixture::PyFixture>()?;
     module.add_class::<connection::PyConnection>()?;
     module.add_class::<connection::PyRestDriver>()?;
@@ -74,9 +95,13 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_class::<adaptor::PyAdaptor>()?;
     module.add_class::<device::PyBaselineReadiness>()?;
     module.add_class::<device::PyDeviceIdentity>()?;
+    module.add_class::<ucs_download::Request>()?;
+    module.add_class::<ucs_download::Receipt>()?;
     module.add_class::<device::PyAccess>()?;
     module.add_class::<device::PyLicenseStatus>()?;
     module.add_class::<device::PyObjectStatus>()?;
+    module.add_class::<persistence::PyPersistenceQuery>()?;
+    module.add_class::<persistence::PyPersistenceCount>()?;
     module.add_class::<device::PyDevice>()?;
     module.add_class::<view::PyView>()?;
     module.add_class::<statistics::PyStatistics>()?;
@@ -97,6 +122,15 @@ fn native(module: &Bound<'_, PyModule>) -> PyResult<()> {
     aio::register(module)?;
     as3::register(module)?;
     estate::register(module)?;
+    module.add_function(wrap_pyfunction!(
+        tls_handshake::probe_tls_handshake,
+        module
+    )?)?;
+    tls_inspection::register(module)?;
+    http_probe::register(module)?;
+    module.add_function(wrap_pyfunction!(tcp::read_tcp_connection, module)?)?;
+    module.add_function(wrap_pyfunction!(tcp::observe_tls_listener, module)?)?;
+    tls_rollout::register(module)?;
     Ok(())
 }
 

@@ -26,7 +26,7 @@ in seconds. `nil` gives no caller wait limit.
   wait with `CancelledError`.
 - The limit or an interrupt ends the wait, never the run. After the admission,
   `tx.run` gives the run, and `run.outcome` waits again.
-- Exchanges, resolvers and credentials functions run in Ruby threads with the name
+- Exchanges, secret resolvers and credentials functions run in Ruby threads with the name
   `bigip-callbacks`, never in the thread that waits. Each call has its own thread, so they must be safe in threads.
   The end of a wait does not stop such a call. A `StandardError` of an
   exchange is the `cause` of the error of the wait. Another exception, or a `throw`, goes on in the thread that waits.
@@ -39,8 +39,38 @@ in seconds. `nil` gives no caller wait limit.
 |---|---|
 | `BigIP::Adaptor.open(drivers, providers: nil)` | An `Adaptor` with one driver per authority. Legacy arrays use the ordered list rule. |
 | `adaptor.device(authority)` | A `Device`. No I/O. |
+| `adaptor.estate` | A `ConnectedEstate` for the adaptor's registered authorities. No I/O. |
 | `adaptor.run(id)` | The `Run` of an ID, from the journal |
 | `adaptor.recover` | An `Array` of `RunStatus`, for each run that the call continued |
+
+## Find workload associations
+
+Use [`adaptor.estate.workload_associations`](../../../ruby-api/BigIP/ConnectedEstate.html#method-i-workload_associations)
+to resolve a workload to device objects or to look up a device object by its
+authority and typed key. Your resolver supplies each source's observed revision,
+matches and coverage. A part key includes the key of its parent.
+
+```ruby
+types = BigIP::WorkloadAssociations
+workload = types::WorkloadId.new(provider: "registry", name: "checkout")
+pool = adaptor.device("east").key("ltm/pool", "/Tenant/checkout")
+object = types::ObjectId.new(authority: "east", key: pool)
+match = types::Match.new(workload: workload, object: object)
+source = types::Source.new(source: "registry", revision: "r7", matches: [match])
+
+report = adaptor.estate.workload_associations(workload, timeout: 1) do |_selected|
+  [source]
+end
+puts report.sources.first.matches.first.object.key.name
+```
+
+For the reverse lookup, pass `object` and return only matches for that object.
+Use `partial_reason:` for an incomplete source and `ambiguity:` for a candidate
+relationship. Return an empty array when you have no source coverage. The SDK
+validates the scopes and freezes the report. Association evidence grants no
+write authority. The block runs on the calling Ruby thread. Bound its I/O
+there. The SDK checks its own deadline before the block and rejects late
+results. A resolver's `StandardError` is available as the SDK error's cause.
 
 ## Connections and drivers
 
@@ -356,3 +386,213 @@ rescue BigIP::Error => error
   raise unless error.retryable?
 end
 ```
+
+## Inspect configured TLS findings
+
+Load the certificate files, SSL profiles and cipher settings into one view.
+Include the parent profiles and any custom cipher groups and rules.
+
+```ruby
+view = device.load("sys/file/ssl-cert", "ltm/profile/client-ssl", "ltm/profile/server-ssl",
+                   "ltm/cipher/group", "ltm/cipher/rule", whole: true, partial: true)
+report = view.certificate_findings
+report.certificates.each { |certificate| puts [certificate.path, certificate.position, certificate.expires_at].join(" ") }
+report.unread.each { |file| warn "#{file.path}: #{file.reason}" }
+view.ssl_profile_findings.each { |profile| puts [profile.path, profile.side, profile.cipher_kind, profile.ciphers].inspect }
+```
+
+Bundle positions start at one. Certificate expiry is a UTC `Time`.
+An unresolved `post_quantum_groups` value is `nil`. A known profile with
+no active post-quantum group returns an empty array. Both methods work from
+the loaded view. Check its coverage before drawing conclusions about the device
+and use a serving handshake to identify the certificate a listener presents.
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view, then read the expiry inventory
+without any further device requests.
+
+```ruby
+view = device.load("sys/file/ssl-cert", whole: true, partial: true)
+inventory = view.certificate_expiry_inventory
+inventory.files.each do |file|
+  puts [file.key.name, file.expires_at || file.unavailable.state].join(" ")
+end
+```
+
+Check `complete?` before treating an empty inventory as absence. A refused kind
+has a source diagnostic when kept in a partial view. Each file has an exact
+UTC `Time` or a typed unavailable reason. The report describes the configured
+file and any file-level expiry for a bundle.
+
+## Collect a fleet TLS receipt
+
+Use `BigIP::TLSRollout.observe_serving` with the reviewed request, one enrolled
+path, a literal listener socket address and PEM trust roots. When reviewing the
+request, compute the trust revision with `BigIP::TLSRollout.serving_trust_revision(ca_pem)`.
+The selected path determines the verification name and SNI.
+
+```ruby
+proof = BigIP::TLSRollout.observe_serving(
+  request, path: path, endpoint: "192.0.2.10:443", ca_pem: ca_pem, timeout: 3
+) do |connection|
+  # Read independent appliance evidence using this live tuple and budget.
+  member, selector = read_serving_attribution(connection.local, connection.peer, connection.remaining)
+  BigIP::TLSRollout::Attribution.new(member: member, selector_digest: selector)
+end
+```
+
+Leave either attribution field unset when it is unknown. The block borrows
+the verified socket on the current Ruby thread. The receipt is frozen, uses
+integer Unix seconds and can be passed directly to `BigIP::TLSRollout.verify`.
+
+## Verify a fleet TLS rollout
+
+Use `BigIP::TLSRollout.verify` with the approved request, observed configuration
+inventory and independent handshakes. Each path names the physical member,
+qualified listener and selection route. For a default-profile path without
+SNI, set `selector: :default_profile` and omit `server_name`. Supply the
+reviewed verification name for each path, including a default-profile path.
+Use whole Unix seconds as integers for observation times and evaluation.
+
+```ruby
+require "bigip"
+
+report = BigIP::TLSRollout.verify(request, inventory: inventory, handshakes: proofs, now: Time.now.to_i)
+held_paths = report.selections.reject { |selection| selection.status == :verified }
+```
+
+A matching configured leaf can still produce `:wrong_served_leaf` when the
+listener serves a fallback. Check `report.complete?` before completing the
+rollout. `scope_holds` contains fleet-wide reasons to hold and `selections`
+reports each path in request order. Verification uses the supplied evidence
+in the native SDK and makes no device requests.
+
+## Attribute a live TLS socket to a native listener
+
+`TmshDriver#observe_tls_listener` runs the TLS handshake and the protected
+management reads in one native call. Give it the enrolled `DeviceIdentity`,
+exact `TcpListenerScope`, route domain and the approved
+`BigIP::TLS::ListenerReview`. The review uses UTC `Time` bounds, explicit
+root-set and optional leaf fingerprints as binary strings, and a timeout in
+seconds. Set the listener owner for a floating scope.
+
+The result owns its verified handshake, actual socket addresses and one TCP
+row. An ambiguous row or failed member, ownership or listener check withholds
+the evidence. Selector verification remains independent.
+
+## Probe a serving TLS listener
+
+```ruby
+require "bigip"
+
+evidence = BigIP::TLS.probe_handshake(
+  endpoint, verification_name: "checkout.example", sni: :omit, ca_pem: ca_pem, timeout: 3
+)
+```
+
+Pass a literal socket address with port and a positive timeout in seconds.
+Use `:send` for named SNI and `:omit` for the default-profile path. Both verify
+the DNS name against the explicit PEM trust roots.
+
+The frozen observation owns the leaf DER, trust-root-set fingerprint and exact
+UTC `Time`. The native call releases Ruby’s VM lock while it waits and sends no
+application data. Certificate refusal raises `BigIP::IntegrityError` and an
+exhausted deadline raises `BigIP::DeadlineError`. Independently attribute the
+physical serving member when the socket address is shared.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Probe an application over HTTP
+
+`BigIP::HTTPProbe.observe` uses this process's network and a literal socket
+address. The HTTP authority is also the TLS verification name. Use
+`http_host:` for an HTTP/1.x Host override when it differs from that authority.
+
+```ruby
+require "bigip"
+
+response = BigIP::HTTPProbe.observe(
+  "192.0.2.42:443", authority: "shop.example", vantage: "edge-west",
+  scope_revision: "shop-v3", resource: "/health", ca_pem: File.read("site-ca.pem")
+)
+puts response.status
+```
+
+Choose `:http10`, `:http11`, `:http2` or `:http3` and `:head` or `:get`.
+The defaults are `:http11`, `:head`, `:tls` and a five-second timeout.
+TLS uses the public root set by default or the supplied PEM root set exclusively.
+An optional `leaf_sha256:` pins the served certificate with 32 binary bytes.
+Choose `trust: :plain` for cleartext HTTP/1.x or prior-knowledge HTTP/2.
+
+The owned, frozen evidence includes the actual peer, local socket when available,
+UTC start time, elapsed seconds as a `Rational`, protocol, status, ordered retained
+headers and any verified TLS fingerprints. The SDK releases the VM lock while
+waiting. It finishes at the headers and makes one attempt with no redirects or
+protocol fallback. Protocol or trust failures raise the shared SDK error types.
+Collect physical-member and selector attribution separately when a listener is shared.
+
+[HTTP evidence contract](../../../docs/design/agent-sdk-acceptance.md#probe-an-exact-application-http-protocol)
+
+## Inspect a verified TLS connection
+
+Use `BigIP::TLS.inspect_handshake` when the leaf and an exact TCP row must
+come from the same socket. The block sees the actual local and peer
+addresses and can exchange reviewed application data before the SDK
+closes the connection.
+
+```ruby
+require "bigip"
+
+exact_endpoint = lambda do |socket_address|
+  host = "#{socket_address.ip}%#{route_domain}"
+  literal = socket_address.ip.include?(":") ? "[#{host}]:#{socket_address.port}" : "#{host}:#{socket_address.port}"
+  BigIP::Endpoint.parse(literal)
+end
+
+inspection = BigIP::TLS.inspect_handshake(
+  endpoint, verification_name: "checkout.example", sni: :send, ca_pem: ca_pem, timeout: 5
+) do |socket|
+  tuple = BigIP::TcpTuple.new(client: exact_endpoint.call(socket.local),
+                              listener: exact_endpoint.call(socket.peer))
+  sample = driver.exact_tcp_connection(expected_member, tuple, providers: providers, timeout: socket.remaining)
+  raise "Expected one flow, got #{sample.match}" unless sample.match == :unique
+
+  sample
+end
+leaf_der = inspection.handshake.leaf_der
+sample = inspection.result
+```
+
+This example requires an independently established physical member and a
+direct path whose client-side tuple agrees with the device's view. A socket's
+IPv6 `scope_id` identifies an interface. Use the device's routing configuration
+to supply `route_domain`.
+
+Call `read`, `write` and `flush` on the Ruby thread that runs the
+block. Check the count after each write and bound management lookups with
+`remaining`. Trust rejection skips the block. A late success raises
+`BigIP::DeadlineError`. The SDK closes the socket before propagating Ruby
+exceptions or nonlocal exits.
+
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Stream a verified encrypted UCS
+
+Construct a `BigIP::EncryptedUCSRequest` with the reviewed physical member
+ID, TMOS version and build, and the acknowledged archive's basename, size
+and SHA-256 digest. Pass private binary staging and a byte ceiling.
+
+```ruby
+receipt = File.open(private_staging, "wb", 0o600) do |output|
+  device.download_encrypted_ucs(request, output, max_bytes: archive_budget)
+end
+# Publish staging after the call and close succeed.
+```
+
+A staging object implements `write(bytes)` and `flush`. Each write must
+consume the entire binary string or raise. Callbacks run on the calling
+Ruby thread. Flush runs after archive and device verification. Close and
+discard staging on failure or interruption. Use the
+[Adaptor transfer contract](../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs)
+for the REST carrier and transfer checks.

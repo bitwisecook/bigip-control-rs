@@ -178,6 +178,12 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
         return RawRequest.start(Objects.requireNonNull(providers, "providers"), usingDriver(work));
     }
 
+    /** Starts a read that gives an owned result. */
+    final <T> CompletableFuture<T> requestAsync(Providers providers, Request<T> work,
+                                                java.util.function.Consumer<T> discard) {
+        return RawRequest.start(Objects.requireNonNull(providers, "providers"), usingDriver(work), discard);
+    }
+
     private <T> RawRequest.Work<T> usingDriver(Request<T> work) {
         return (provided, call) -> {
             long driver = borrow();
@@ -262,6 +268,14 @@ public abstract sealed class Driver implements Iterable<Driver> permits RestDriv
         static native io.github.bitwisecook.bigip.adaptor.RestInventory inventory(
             long driver, long providers, byte[] authority, byte[] kind, byte[] partition,
             byte[][] fields, int pageSize, int maxRows, long call);
+
+        static native Object[] rrdHistory(long driver, long providers, int dataset, long start,
+                                          long end, long resolution, long call);
+        static native io.github.bitwisecook.bigip.adaptor.InventorySnapshot inventorySnapshot(
+            long driver, long providers, byte[][][] projections, int[] limits, long call);
+
+        static native io.github.bitwisecook.bigip.adaptor.InventorySet inventorySet(
+            long driver, long providers, byte[][][] projections, int[] limits, long call);
 
         static native byte[] requestTarget(byte[] route, byte[][] parameters, byte[][] query);
     }

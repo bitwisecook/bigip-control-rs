@@ -572,6 +572,16 @@ impl Source for Ordered {
         self.first_given(call, not_sent, |source| source.traffic_group(call, group))
     }
 
+    fn persistence_count(
+        &self,
+        call: &Call,
+        query: &crate::stats::persistence::PersistenceQuery,
+    ) -> Result<Option<crate::stats::persistence::PersistenceCount>, Problem> {
+        self.first_given(call, not_sent, |source| {
+            source.persistence_count(call, query)
+        })
+    }
+
     fn config_sync_writer(&self) -> Option<&dyn crate::baseline::ha::GroupWriter> {
         self.drivers
             .iter()

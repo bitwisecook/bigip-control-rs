@@ -29,7 +29,8 @@ that you use.
 | [driver](../crates/control/src/lib.rs) | Native REST, tmsh, statistics and archive interfaces | Use the driver coverage table below to find each interface. |
 | [field](../crates/adaptor/src/field.rs) | The value of a field, or the reason that the source gives none | Rust. The native bindings give the same errors. |
 | [files](../crates/adaptor/src/files.rs) | Catalogue file areas and typed artefact operations | Native Rust devices expose the file transfer facet. |
-| [inventory](../crates/adaptor/src/inventory.rs) | Projected pages and continuations over a pinned configuration observation | Rust exposes snapshots and scans. Installed native binding coverage is open. |
+| [inventory](../crates/adaptor/src/inventory.rs) | Projected pages and continuations over a pinned configuration observation | Rust assembles bounded REST captures into a shared snapshot for paged scans and relationship lookups. Native snapshot and continuation wrappers remain open. |
+| [logs](../crates/adaptor/src/logs.rs) | Provisioned audit and LTM hints, bounded native line parsing and explicit stream gaps | Rust, C, C++, Go, Python and Node.js expose the reader. TypeScript declares the shared evidence types. Wasm decodes bytes supplied by a trusted host. |
 | [application::declared](../crates/application/src/declared.rs) | Applications of the BIG-IP 21.1 Declarative API | All bindings can plan a change. All native bindings can also read the applications, check a plan and apply it. A write is possible only on 21.1.0.4, build 0.0.3. |
 | [estate](../crates/orchestrator/src/estate.rs) | Topology, traffic allocation, virtual transactions and the journal interface | Swift, Kotlin and Ruby expose connected manifest previews. The parity inventory reports which bindings expose fixture rehearsal and which workflows have installed evidence. |
 | [Estate transaction](../crates/control/src/blocking/estate.rs) | Durable stage prepare, decision, switch and recovery | Rust, the [C ABI](c/docs/index.md#coordinate-an-estate-stage) and Python expose stage transactions with optional DNS traffic paths. C++ and Go expose checked stages through the C ABI, including serving path definitions. Swift, Java and Kotlin expose checked stages for device participants. Swift also exposes DNS serving path declarations and preview evidence. Consult the parity inventory for runtime evidence and route limits. |
@@ -51,7 +52,7 @@ that you use.
 | [stats](../crates/adaptor/src/stats.rs) | Statistics joined to objects in a configuration view, with diagnostics for rows that could not be joined or decoded | Rust, C, C++, Go, Java, Node.js JavaScript and TypeScript, Kotlin, Python, Ruby, Swift and Tcl expose the device statistics facet. WebAssembly joins saved tmstat segments to an offline view. |
 | [status](../crates/adaptor/src/status.rs) | The state that a device gives for each object of a workload | Rust, C, Go and Python. |
 | [transport::ssh](../crates/transports/ssh/src/lib.rs) | SSH and SFTP carrier | All native bindings can select the SSH carrier for reads. |
-| [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Only in Rust. |
+| [tls](../crates/adaptor/src/tls.rs) | Findings on certificates, SSL profiles and ciphers, from the view of a device or an archive | Rust, C, C++, Go, Python, Swift, Java, Kotlin, Ruby, Tcl, JavaScript, TypeScript and Wasm. |
 | [transport](../crates/transports/core/src/lib.rs) | HTTPS transport, credentials and delivery status | The REST connection options of each native binding select the HTTPS transport. Each native binding also accepts a REST driver that you write. |
 | [variable](../crates/adaptor/src/variable.rs) | A database variable in its own type, with its range, its default and its description | Rust and C. Node.js has `typedValue`, `typedDefault` and `permits` on `sys.Db`. The description is in Rust only. |
 
@@ -126,6 +127,8 @@ have an address that is not resolved.
 
 ## Native binding entry points
 
+The browser binding exposes the offline RRD decoder through `decodeRrdHistory`.
+
 | Versioned operation | Tcl | Go | Python |
 | --- | --- | --- | --- |
 | `endpoint_parse` | `Endpoint` | `model.ParseEndpoint` | `Endpoint.parse` |
@@ -141,7 +144,10 @@ have an address that is not resolved.
 | `profile_disassemble` | `Profiler disassemble` | `profile.DisassembleProfile` | `profile.disassemble` |
 | `profile_timing_decode` | `Profiler parse_timing` | `profile.ParseRuleTiming` | `profile.parse_timing` |
 | `profile_timing_sample` | `RestDriver sample_timing` | `native.RestDriver.SampleRuleTiming` | `profile.sample_timing` |
+| `rrd_history_decode` | — | — | — |
+| `rrd_history` | `RestDriver rrd_history` | `native.RestDriver.RRDHistory` through the C ABI | `rest.rrd_history` through PyO3 |
 | `connection_sample` | `RestDriver sample_connections` | `native.RestDriver.SampleConnections` | `profile.connections.sample_connections` |
+| `connection_lookup` | No typed entry point yet | No typed entry point yet | `profile.connections.lookup_connections` |
 | `declared_plan` | `Application plan_declared` | `declared.PlanDeclared` | `declared.plan` |
 | `declared_applications` | `RestDriver declared_applications` | `native.RestDriver.DeclaredApplications` | `declared.applications` |
 | `declared_application` | `RestDriver declared_application` | `native.RestDriver.DeclaredApplication` | `declared.application` |
@@ -152,11 +158,32 @@ have an address that is not resolved.
 | `secret_map` | `SecretMap` | `secret.ParseSecretMap` | `SecretMap.loads` |
 | `secret_lookup` | `SecretMap lookup` | `SecretMap.Lookup` | `SecretMap.lookup` |
 | `tmsh_read` | `TmshDriver read` | `native.TmshDriver.Read` | `tmsh.read` |
+| `tmsh_tcp_connection` | `TmshDriver tcp_connection` | `native.TmshDriver` exact, owner-checked and listener reads through the C ABI | `adaptor.tcp` through PyO3 |
+| `tmsh_tcp_receipt` | — | — | — |
+| `tmsh_tls_listener_receipt` | `TmshDriver observe_tls_listener` | — | — |
+| `tcp_evidence_review` | — | — | — |
+| `tcp_evidence_verify` | — | — | — |
+| `tls_listener_review` | — | — | — |
+| `tls_listener_verify` | — | — | — |
+| `tls_handshake_prepare` | — | — | — |
+| `tls_handshake_review` | — | — | — |
+| `tls_handshake_verify` | — | — | — |
+| `http_probe_review` | — | — | — |
+| `http_probe_verify` | — | — | — |
+| `tls_verify_rollout` | `Adaptor verify_tls_rollout` | `native.VerifyTLSRollout` through the C ABI | `tls_rollout.verify_rollout` through PyO3 |
 | `tmsh_change` | `TmshWriter` | `native.TmshWriter` | `tmsh.Writer` |
 | `estate_secrets` | `Estate secrets` | `estate.EstateSecrets` | `estate.secrets` |
 | `rest_bind` | `RestCatalogue request_target` | `rest.RESTRequestTarget` | `rest.request_target` |
 | `rest_inspect` | `RestDriver route` with `get/head/options` | `native.RestDriver.Inspect` | `rest.Route` with `get/head/options` |
 | `rest_inventory` | `RestDriver.inventory` | `native.RestDriver.Inventory` through the C ABI | `rest.inventory` through PyO3 |
+
+A dash means that language has no wrapper for the exact protocol operation.
+JavaScript uses the TCP receipt operations for review and verification of
+connection evidence and the TLS listener operations for listener attribution.
+The Node TLS handshake capture prepares the reviewed policy before opening
+the connection and verifies the returned receipt. The browser HTTP probe
+API reviews and verifies observations from a caller-supplied host. See the
+[JavaScript driver and transport reference](js/README.md).
 
 The table gives the shared binding protocol. For the layered Go SDK, use
 `native.Open`, `Adaptor.Device` and `Device.Load`. A loaded view owns its

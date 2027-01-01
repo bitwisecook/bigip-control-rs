@@ -12,6 +12,7 @@ namespace eval raw_test {
         /mgmt/tm/cm/device {{"items":[{"selfDevice":true,"machineId":"lab"}]}}]
     variable projected /mgmt/tm/ltm/monitor/http?%24select=fullPath%2Cgeneration%2Cinterval%2Cname%2Cpartition&%24filter=partition%20eq%20Common&%24top=2&%24skip=0
     variable before {}
+    variable generation 9007199254740993
     variable paths {}
 }
 
@@ -43,16 +44,86 @@ proc raw_test::send {name request} {
     eval $before
     set headers [list Set-Cookie a=1 Set-Cookie b=\u00e9]
     variable projected
+    variable generation
     if {[dict get $request target] eq $projected} {
         same [dict get $request method] GET
-        return {status 200 body {{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":1,"items":[
-            {"name":"probe","fullPath":"/Common/probe","partition":"Common","generation":9007199254740993,"interval":5}
+        return [list status 200 body [format {{"kind":"tm:ltm:monitor:http:httpcollectionstate","totalItems":2,"items":[
+            {"name":"probe","fullPath":"/Common/probe","partition":"Common","generation":%s,"interval":5},
+            {"name":"probe-b","partition":"Common","fullPath":"/Common/probe-b","generation":3,"interval":7}
+        ]}} $generation]]
+    }
+    if {[dict get $request target] eq "/mgmt/tm/ltm/pool?%24select=fullPath%2Cgeneration%2Cname%2Cpartition&%24filter=partition%20eq%20Common&%24top=2&%24skip=0"} {
+        return {status 200 body {{"kind":"tm:ltm:pool:poolcollectionstate","totalItems":1,"items":[
+            {"name":"back","fullPath":"/Common/back","partition":"Common","generation":42}
         ]}}}
+    }
+    if {$path eq "/mgmt/tm/util/bash"} {
+        same [dict get $request method] POST
+        same [string match {*rrdtool fetch /var/rrd/memory AVERAGE --resolution 30 --start 1700000000 --end 1700000110*} \
+            [dict get $request body]] 1
+        return {status 200 body {{"kind":"tm:util:bash:runstate","commandResult":"Rtmmused Rtmmmemory\n1700000040: NaN 0\n1700000100: 25.25 90\n\n__bigip_shell_status=0\n"}}}
     }
     if {[dict exists $identity $path]} {
         return [dict create status 200 headers $headers body [dict get $identity $path]]
     }
     return {status 404 body {{"code":404,"message":"The requested object was not found."}}}
+}
+
+proc raw_test::send_lookup {request} {
+    variable paths
+    variable origin_port
+    set target [dict get $request target]
+    set expected /mgmt/tm/sys/connection?options=cs-client-addr,2001:db8::80%257,cs-client-port,4321,ss-server-port,8443,all-properties
+    if {$target ne $expected} {return [send {two words} $request]}
+    lappend paths $target
+    same [dict get $request method] GET
+    set body [format {{"kind":"tm:sys:connection:connectionstats","selfLink":"https://localhost%s&ver=21.1.0.1",
+        "entries":{"row":{"nestedStats":{"entries":{
+            "csClientAddr":{"description":"2001:db8::80%%7"},"csClientPort":{"value":4321},
+            "csServerAddr":{"description":"192.0.2.9"},"csServerPort":{"value":443},
+            "ssClientAddr":{"description":"192.0.2.10"},"ssClientPort":{"value":3210},
+            "ssServerAddr":{"description":"198.51.100.10"},"ssServerPort":{"value":%d},
+            "csBytesIn":{"value":18446744073709551615},"protocol":{"value":6},"slot":{"description":"1"}
+        }}}}}} $target $origin_port]
+    return [dict create status 200 headers {X-F5-API-Status sampled} body $body]
+}
+
+proc raw_test::a_scoped_lookup_preserves_both_legs {} {
+    variable origin_port 8443
+    variable paths {}
+    set exchange [::bigip::Exchange new ::raw_test::send_lookup -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    try {
+        set query {client {ip 2001:db8::80 route_domain 7 port 4321} origin {port 8443}}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections {} 10}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections $query 0}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections {peer {port 8443}} 10}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections {client {port 0}} 10}
+        refused {BIGIP INVALID bigip.tcl.argument} {$driver lookup_connections {client {port 443 route_domain 0}} 10}
+        same $paths {}
+        set sample [$driver lookup_connections $query 10]
+        same [[$sample device] member] machineId:lab
+        same [[$sample query] max_rows] 10
+        same [$sample warning] sampled
+        set time [$sample read_started_at]
+        same [expr {abs([$time secs_since_epoch] - [clock seconds]) < 3 && [$time nanos_since_epoch] < 1000000000}] 1
+        set selectors [[$sample query] endpoints]
+        set client [dict get $selectors client]
+        set origin [dict get $selectors origin]
+        same [list [$client type] [$client ip] [$client route_domain] [$client port]] {socket 2001:db8::80 7 4321}
+        same [list [$origin type] [$origin ip] [$origin route_domain] [$origin port]] {port {} {} 8443}
+        same [llength [$sample connections]] 1
+        set row [lindex [$sample connections] 0]
+        same [list [[$row client] route_domain] [[$row origin] port] [[$row client_leg] bytes_received]             [[$row origin_leg] bytes_received] [$row ip_protocol] [$row slot]] {7 8443 18446744073709551615 {} 6 1}
+        same [llength [lsearch -all $paths /mgmt/tm/sys/connection?*]] 1
+        set origin_port 8444
+        set failure [refused {BIGIP INTEGRITY bigip.rest.reply} {$driver lookup_connections $query 10}]
+        same [dict get $failure delivery] answered
+        same [llength [lsearch -all $paths /mgmt/tm/sys/connection?*]] 2
+    } finally {
+        foreach object [list $driver $connection $exchange] {$object destroy}
+    }
 }
 
 proc raw_test::version {} {return [$::raw_test::route get]}
@@ -165,7 +236,7 @@ proc raw_test::a_driver_projects_running_fields {} {
         same [list [$snapshot authority] [$snapshot member] [$snapshot version] [$snapshot build]] \
             {site machineId:lab 21.1.0.1 0.0.26}
         same [expr {[$snapshot read_at_ms] > 0}] 1
-        same [llength [$snapshot observations]] 1
+        same [llength [$snapshot observations]] 2
         set row [lindex [$snapshot observations] 0]
         same [[$row key] name] /Common/probe
         same [$row revision] 9007199254740993
@@ -180,8 +251,163 @@ proc raw_test::a_driver_projects_running_fields {} {
     }
 }
 
+proc raw_test::a_driver_reads_rrd_history {} {
+    variable identity
+    variable before
+    variable paths
+    set original $identity
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    try {
+        set paths {}
+        set sample [$driver rrd_history memory 1700000000 1700000110 30]
+        set member [$sample device]
+        same [list [$member member] [$member version] [$member build]] {machineId:lab 21.1.0.1 0.0.26}
+        same [expr {[$sample read_started_at_ms] > 0}] 1
+        set history [$sample history]
+        same [$history columns] {Rtmmmemory Rtmmused}
+        same [$history observed_step_seconds] 60
+        lassign [$history rows] first second
+        same [list [$first unix_seconds] [$second unix_seconds]] {1700000040 1700000100}
+        lassign [$first values] zero unknown
+        same [list [expr {$zero == 0.0}] $unknown] {1 {}}
+        lassign [$second values] capacity used
+        same [expr {$capacity == 90.0 && $used == 25.25}] 1
+        same [llength [lsearch -all -exact $paths /mgmt/tm/util/bash]] 1
+        set paths {}
+        refused {BIGIP INVALID bigip.protocol.invalid-request} {$driver rrd_history arbitrary 1700000000 1700000110 30}
+        same $paths {}
+        set before {
+            if {$path eq "/mgmt/tm/util/bash"} {
+                dict set identity /mgmt/tm/cm/device {{"items":[{"selfDevice":true,"machineId":"other"}]}}
+            }
+        }
+        refused {BIGIP INTEGRITY bigip.device.identity-changed} {$driver rrd_history memory 1700000000 1700000110 30}
+        same [llength [lsearch -all -exact $paths /mgmt/tm/util/bash]] 1
+    } finally {
+        set before {}
+        set identity $original
+        $driver destroy
+        $connection destroy
+        $exchange destroy
+    }
+}
+
+raw_test::a_driver_reads_rrd_history
+proc raw_test::a_driver_pins_and_pages_inventory {} {
+    variable paths
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    set projection [::bigip::inventory_request site ltm/monitor/http Common -fields {interval} -page_size 2 -max_rows 2]
+    set pool [::bigip::inventory_request site ltm/pool Common -page_size 2 -max_rows 2]
+    set pinned [$driver inventory_snapshot [list $pool $projection]]
+    set before [llength $paths]
+    try {
+        set identity [$pinned identity]
+        same [dict get $identity member] machineId:lab
+        same [dict get $identity authority] site
+        same [dict get [$pinned observation {ltm/monitor/http /Common/probe}] revision] 9007199254740993
+        same [dict get [$pinned observation {ltm/pool /Common/back}] revision] 42
+        set scan [$pinned scan ltm/monitor/http -fields {}]
+        set other [$pinned scan ltm/monitor/http]
+        refused {BIGIP INVALID bigip.tcl.argument} {
+            $pinned search [list [list equals interval [list integer 18446744073709551621]]]
+        }
+        set search [$pinned search [list [::bigip::inventory_name prbe -max_edits 1] \
+            [::bigip::inventory_field interval equals [::bigip::inventory_value integer 5]]] \
+            -kind ltm/monitor/http -partition Common -fields {}]
+        same [$search shares_revision $scan] 1
+        same [$search coverage] 0
+        $pinned destroy
+        set matches [$search page 2]
+        same [llength [dict get $matches rows]] 1
+        set hit [lindex [dict get $matches rows] 0]
+        same [lindex [dict get $hit key] 1] /Common/probe
+        same [dict get $hit fields] {}
+        same [dict get $matches next] {}
+        same [$scan shares_revision $other] 1
+        same [$scan coverage] 0
+        set first [$scan page 1]
+        set row [lindex [dict get $first rows] 0]
+        same [lindex [dict get $row key] 1] /Common/probe
+        same [dict get $row revision] 9007199254740993
+        same [dict get $row fields] {}
+        set cursor [dict get $first next]
+        refused {BIGIP STALE bigip.inventory.continuation} {$other page 1 -after $cursor}
+        set second [$scan page 1 -after $cursor]
+        same [lindex [dict get [lindex [dict get $second rows] 0] key] 1] /Common/probe-b
+        same [dict get $second next] {}
+        same [dict get [lindex [dict get [$other page 2] rows] 0] fields interval value] 5
+        same [llength $paths] $before
+        refused {BIGIP INTEGRITY bigip.inventory.duplicate} {$driver inventory_snapshot [list $projection $projection]}
+    } finally {
+        foreach variable {cursor other scan search pinned driver connection exchange} {
+            if {[info exists $variable] && [llength [info commands [set $variable]]]} {
+                [set $variable] destroy
+            }
+        }
+    }
+}
+
+proc raw_test::a_driver_refreshes_inventory_scopes {} {
+    variable paths
+    variable before
+    variable generation
+    set exchange [::bigip::Exchange new {::raw_test::send {two words}} -verify_tls 1]
+    set connection [::bigip::Connection exchange $exchange]
+    set driver [::bigip::RestDriver new $connection]
+    set projection [::bigip::inventory_request site ltm/monitor/http Common -fields {interval} -page_size 2 -max_rows 2]
+    set pool [::bigip::inventory_request site ltm/pool Common -page_size 2 -max_rows 2]
+    set set_handle [$driver inventory_set [list $pool $projection]]
+    set monitor_scope {ltm/monitor/http Common}
+    try {
+        $driver destroy
+        $connection destroy
+        set initial [$set_handle snapshot]
+        set old_scan [$initial scan ltm/monitor/http]
+        set retained [$set_handle projection $monitor_scope]
+        same [dict get $retained member] machineId:lab
+        same [dict get $retained read_at_ms] [dict get [$initial identity] read_at_ms]
+        same [dict get [lindex [dict get $retained observations] 0] revision] 9007199254740993
+        set prior_calls [llength $paths]
+        $set_handle refresh {}
+        same [llength $paths] $prior_calls
+        incr generation
+        set before {if {$path eq "/mgmt/tm/ltm/pool"} {error "pool collection unavailable"}}
+        if {![catch {$set_handle refresh [list $monitor_scope {ltm/pool Common}]}]} {
+            error "A failed batch published a revision"
+        }
+        set before {}
+        set failed [$set_handle snapshot]
+        set failed_scan [$failed scan ltm/monitor/http]
+        same [$old_scan shares_revision $failed_scan] 1
+        set calls [llength [lsearch -all -exact $paths /mgmt/tm/ltm/monitor/http]]
+        $set_handle refresh [list $monitor_scope $monitor_scope]
+        same [llength [lsearch -all -exact $paths /mgmt/tm/ltm/monitor/http]] [expr {$calls + 1}]
+        set refreshed [$set_handle snapshot]
+        set new_scan [$refreshed scan ltm/monitor/http]
+        same [$old_scan shares_revision $new_scan] 0
+        $set_handle destroy
+        same [dict get [lindex [dict get [$old_scan page 2] rows] 0] revision] 9007199254740993
+        same [dict get [lindex [dict get [$new_scan page 2] rows] 0] revision] 9007199254740994
+    } finally {
+        set before {}
+        set generation 9007199254740993
+        foreach variable {new_scan refreshed failed_scan failed old_scan initial set_handle driver connection exchange} {
+            if {[info exists $variable] && [llength [info commands [set $variable]]]} {
+                [set $variable] destroy
+            }
+        }
+    }
+}
+
 raw_test::a_driver_projects_running_fields
+raw_test::a_driver_pins_and_pages_inventory
+raw_test::a_driver_refreshes_inventory_scopes
 raw_test::an_exchange_carries_a_route
+raw_test::a_scoped_lookup_preserves_both_legs
 raw_test::a_reply_is_read_or_in_doubt
 raw_test::a_wait_ends
 raw_test::a_password_stays_out_of_an_error

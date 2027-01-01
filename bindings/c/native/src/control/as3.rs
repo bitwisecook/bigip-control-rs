@@ -232,17 +232,6 @@ pub unsafe extern "C" fn bigip_device_fast_retirement(
     })
 }
 
-/// Compares each AS3 tenant of the transaction with the device, and reads the
-/// baselines. AS3 makes and removes objects of its own for a comparison.
-#[unsafe(no_mangle)]
-pub extern "C" fn bigip_transaction_compare(
-    tx: Option<&TransactionHandle>,
-    call: Option<&CallHandle>,
-    error: ErrorOut<'_>,
-) -> u32 {
-    done(error, || io(tx, call, |tx, call| draft(tx)?.compare(call)))
-}
-
 /// One object of a comparison, as C reads it.
 #[repr(C)]
 pub struct CTenantChange {

@@ -11,7 +11,7 @@ use serde::{Deserialize, Serialize};
 
 pub use bigip_planner::baseline::device_groups::GroupKind;
 
-const LOCAL_ONLY: &str = "/Common/traffic-group-local-only";
+pub(crate) const LOCAL_ONLY: &str = "/Common/traffic-group-local-only";
 
 /// The capability tuple for the manual device-group push.
 pub const PUSH_ROUTE: &str = "route:tmsh-config-sync:1";
@@ -360,7 +360,7 @@ impl GroupSync {
     }
 }
 
-fn full_name(name: &str) -> bool {
+pub(crate) fn full_name(name: &str) -> bool {
     ObjectPath::parse_qualified(name).is_ok()
 }
 

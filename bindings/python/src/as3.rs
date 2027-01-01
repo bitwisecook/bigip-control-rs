@@ -42,7 +42,7 @@ pub(crate) fn workload(
     owner: &str,
     request_id: Option<&str>,
 ) -> PyResult<blocking::Transaction> {
-    let code = "bigip.preview.path";
+    let code = "bigip.preview.as3";
     let declaration = Declaration::from_json(json_of(py, declaration, code)?)
         .map_err(|why| invalid(py, code, why.to_string()))?;
     core(

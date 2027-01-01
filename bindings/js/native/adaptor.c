@@ -112,10 +112,37 @@ static napi_value adaptor_device(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, wrap(env, H_DEVICE, device)) : failed(env, error);
 }
 
+/* The entries are dataset, exclusive start, inclusive end and resolution in seconds. */
+static bool rrd_query_arg(napi_env env, napi_value value, bigip_rrd_query *query) {
+    uint32_t length;
+    if (napi_get_array_length(env, value, &length) != napi_ok || length != 4) {
+        napi_throw_type_error(env, NULL, "expected one RRD history query");
+        return false;
+    }
+    uint64_t values[4];
+    for (uint32_t i = 0; i < length; ++i) {
+        napi_value item;
+        if (!element(env, value, i, &item) ||
+            !count_arg(env, item, &values[i], "expected an unsigned RRD query value")) return false;
+    }
+    if (values[0] > UINT32_MAX || values[3] > UINT32_MAX) {
+        napi_throw_range_error(env, NULL, "RRD dataset or resolution exceeds its unsigned integer range");
+        return false;
+    }
+    *query = (bigip_rrd_query){
+        .dataset = (bigip_rrd_dataset)values[0], .start = values[1],
+        .end = values[2], .resolution = (uint32_t)values[3],
+    };
+    return true;
+}
+
 /*
  * driverInvoke(sync, call, driver, resolver, credentials, request) and driversInvoke(sync, call, drivers, ...) run one
  * request of the binding protocol, and give its reply. The request can have the value of a secret.
+ * driverRrdHistory takes the same driver and providers with a typed RRD query.
  */
+static bool inventory_requests(napi_env env, napi_value input, job *self);
+
 static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
     size_t count = 6;
     napi_value args[6];
@@ -129,11 +156,18 @@ static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     bigip_error *error = NULL;
-    const bool driven = op == OP_INVOKE ? driver_arg(env, args[2], sync, false, &self->texts, &self->driver, &error)
-                                        : driver_args(env, self, args[2], sync, &error);
+    const bool driven = op == OP_INVOKE_DRIVERS ? driver_args(env, self, args[2], sync, &error)
+                                                : driver_arg(env, args[2], sync, false, &self->texts, &self->driver, &error);
     if (!driven || !provider_args(env, self, args[3], args[4], sync)) {
         job_free(env, self);
         return error != NULL ? failed(env, error) : NULL;
+    }
+    if (op == OP_RRD_HISTORY) {
+        if (rrd_query_arg(env, args[5], &self->rrd_query)) return run_job(env, self, sync);
+    } else if (op == OP_INVENTORY_SNAPSHOT || op == OP_INVENTORY_SET) {
+        if (inventory_requests(env, args[5], self)) return run_job(env, self, sync);
+        job_free(env, self);
+        return NULL;
     }
     if ((self->request = utf8(env, args[5])) == NULL) {
         job_free(env, self);
@@ -144,6 +178,9 @@ static napi_value invoke_over(napi_env env, napi_callback_info info, int op) {
 }
 
 static napi_value driver_invoke(napi_env env, napi_callback_info info) { return invoke_over(env, info, OP_INVOKE); }
+static napi_value driver_rrd_history(napi_env env, napi_callback_info info) {
+    return invoke_over(env, info, OP_RRD_HISTORY);
+}
 static napi_value drivers_invoke(napi_env env, napi_callback_info info) {
     return invoke_over(env, info, OP_INVOKE_DRIVERS);
 }
@@ -164,4 +201,32 @@ static napi_value invoke(napi_env env, napi_callback_info info) {
     napi_value value = string_or_null(env, reply);
     bigip_text_free(reply);
     return pair(env, NULL, value);
+}
+
+/* adaptorWorkloadAssociations(sync, call, adaptor, by, selectorParts, dispatch) */
+static napi_value adaptor_workload_associations(napi_env env, napi_callback_info info) {
+    ARGS(6)
+    bool sync;
+    wait_call *call;
+    uint32_t by;
+    napi_value parts[2];
+    if (!form_of(env, args, &sync, &call) || !association_tuple(env, args[4], 2, parts)) return NULL;
+    if (napi_get_value_uint32(env, args[3], &by) != napi_ok ||
+        (by != BIGIP_ASSOCIATION_BY_WORKLOAD && by != BIGIP_ASSOCIATION_BY_OBJECT)) {
+        napi_throw_type_error(env, NULL, "expected a workload association selector");
+        return NULL;
+    }
+    job *self = new_job(env, OP_ASSOCIATION, args[2], H_ADAPTOR);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    self->association_lookup.by = by;
+    const bool selected = by == BIGIP_ASSOCIATION_BY_WORKLOAD
+        ? association_workload_arg(env, parts, &self->texts, &self->association_lookup.workload)
+        : association_object_arg(env, parts, &self->texts, &self->association_lookup.object);
+    if (selected) self->association_resolver = new_callback(env, args[5], ASSOCIATION, sync);
+    if (self->association_resolver == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
 }

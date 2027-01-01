@@ -106,15 +106,6 @@ device_fast_retirement(VALUE self, VALUE tenant, VALUE application, VALUE owner,
 }
 
 static VALUE
-transaction_compare(VALUE self, VALUE timeout)
-{
-    handle *tx = TRANSACTION(self);
-    wait_call call = {.op = OP_COMPARE, .subject = tx->pointer, .limit = limit_ms(timeout)};
-    wait_for(&call, tx->adaptor);
-    return self;
-}
-
-static VALUE
 transaction_tenant_reviews(VALUE self)
 {
     handle *tx = TRANSACTION(self);
@@ -150,7 +141,6 @@ define_as3_methods(void)
     rb_define_private_method(cDevice, "native_fast_render", device_fast_render, 2);
     rb_define_private_method(cDevice, "native_fast_workload", device_fast_workload, 3);
     rb_define_private_method(cDevice, "native_fast_retirement", device_fast_retirement, 4);
-    rb_define_private_method(cTransaction, "native_compare", transaction_compare, 1);
     rb_define_private_method(cTransaction, "native_tenant_reviews", transaction_tenant_reviews, 0);
     rb_define_private_method(cRun, "native_temporary_files", run_temporary_files, 0);
 }

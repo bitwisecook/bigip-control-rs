@@ -200,6 +200,27 @@ name as the first argument.
 
 <!-- example: source bindings/tcl/examples/driver/rest_target.tcl -->
 
+## Search a pinned inventory
+
+Use typed criteria on an existing inventory snapshot. Every criterion must
+match, and no search or page makes a device request.
+
+```tcl
+set scan [$snapshot search [list \
+    [::bigip::inventory_name chekout -max_edits 1] \
+    [::bigip::inventory_address 192.0.2.1 -field destination -route_domain 42]]]
+try {
+    set page [$scan page 50]
+    puts [dict get $page rows]
+} finally {
+    $scan destroy
+}
+```
+
+Use `inventory_field` for field comparisons, with an `inventory_value` for
+exact typed equality. `$scan coverage` reports whether the source proved the
+scope was complete, independently of `next` in the page.
+
 ## Sample a connection table
 
 Set `BIGIP_HOST`, `BIGIP_USERNAME` and `BIGIP_PASSWORD`. Add the native
@@ -213,6 +234,39 @@ has its endpoints and the counters for each leg.
 <!-- example: source bindings/tcl/examples/profile/sample_connections.tcl -->
 
 [TclOO API reference](../../../tcl-api/RestDriver.html#sample_connections)
+
+## Look up connections across both legs
+
+Give `lookup_connections` a dictionary of endpoint selectors and a positive
+row budget. Each selector has an IP address, port, or both. Add
+`route_domain` to an IP selector if the domain matters.
+
+```tcl
+set query {client {ip 192.0.2.80 route_domain 7} origin {port 8443}}
+set sample [$driver lookup_connections $query 200 -providers $providers]
+```
+
+The sample owns the physical device identity, query, read time, rows and
+warning. An out-of-scope reply raises a `BIGIP INTEGRITY` error.
+
+[TclOO lookup reference](../../../tcl-api/RestDriver.html#lookup_connections)
+
+## Count scoped persistence records
+
+Call `$device persistence_count` through a protected tmsh driver. Select a
+`client`, `node`, or exact `pool_member`. Keep the IP literal and optional
+`route_domain` in the address dictionary.
+
+```tcl
+set query {by pool_member address {ip 2001:db8::1 route_domain 0} pool /Tenant/App/web port 8443}
+set count [$device persistence_count $query -timeout 5000]
+puts [dict get $count records]
+```
+
+The result dictionary contains `device`, `query`, `read_started_at`, and
+`records`. An incomplete reply raises a `BIGIP INTEGRITY` error.
+
+[TclOO persistence reference](../../../tcl-api/Device.html#persistence_count)
 
 ## Plan a declared application
 

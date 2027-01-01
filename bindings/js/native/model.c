@@ -155,6 +155,175 @@ static napi_value view_check_object(napi_env env, napi_callback_info info) {
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, NULL) : failed(env, error);
 }
 
+/* Copy Unix components separately so expiry never goes through a JavaScript number. */
+static napi_value certificate_timestamp(napi_env env, bigip_certificate_timestamp timestamp) {
+    napi_value parts, seconds, nanoseconds;
+    napi_create_array_with_length(env, 2, &parts);
+    napi_create_bigint_int64(env, timestamp.seconds, &seconds);
+    napi_create_uint32(env, timestamp.nanoseconds, &nanoseconds);
+    napi_set_element(env, parts, 0, seconds);
+    napi_set_element(env, parts, 1, nanoseconds);
+    return parts;
+}
+
+/* viewCertificateExpiry(view) projects certificate file metadata without I/O. */
+static napi_value view_certificate_expiry(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    if (view == NULL) return NULL;
+    bigip_certificate_expiry *report = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_certificate_expiry(view->ptr, &report, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+    napi_value object, complete, none, rows;
+    napi_create_object(env, &object);
+    napi_get_null(env, &none);
+    set_text(env, object, "authority", bigip_certificate_expiry_authority(report));
+    napi_get_boolean(env, bigip_certificate_expiry_complete(report), &complete);
+    napi_set_named_property(env, object, "complete", complete);
+    bigip_certificate_timestamp read_at;
+    napi_set_named_property(env, object, "readAt", bigip_certificate_expiry_read_at(report, &read_at)
+        ? certificate_timestamp(env, read_at) : none);
+    bigip_certificate_expiry_refusal_record refusal;
+    napi_value refused = none;
+    if (bigip_certificate_expiry_refusal(report, &refusal)) {
+        napi_create_object(env, &refused);
+        set_text(env, refused, "class", refusal.class_name);
+        set_text(env, refused, "code", refusal.code);
+        set_text(env, refused, "message", refusal.message);
+    }
+    napi_set_named_property(env, object, "refusal", refused);
+    const size_t file_count = bigip_certificate_expiry_count(report);
+    napi_create_array_with_length(env, file_count, &rows);
+    for (size_t i = 0; i < file_count; ++i) {
+        bigip_certificate_expiry_row row;
+        if (!bigip_certificate_expiry_at(report, i, &row) || row.key == NULL) {
+            bigip_certificate_expiry_free(report);
+            napi_throw_error(env, NULL, "Invalid native certificate expiry row");
+            return NULL;
+        }
+        napi_value file, state, reason;
+        napi_create_object(env, &file);
+        napi_set_named_property(env, file, "key", key_value(env, row.key));
+        napi_create_uint32(env, row.state, &state);
+        napi_set_named_property(env, file, "state", state);
+        napi_create_uint32(env, row.unread_reason, &reason);
+        napi_set_named_property(env, file, "reason", reason);
+        set_text(env, file, "detail", row.reason_detail);
+        napi_set_named_property(env, file, "expires", row.state == BIGIP_CERTIFICATE_EXPIRES
+            ? certificate_timestamp(env, row.expires) : none);
+        napi_set_element(env, rows, (uint32_t)i, file);
+    }
+    napi_set_named_property(env, object, "files", rows);
+    bigip_certificate_expiry_free(report);
+    return pair(env, NULL, object);
+}
+
+static napi_value view_certificate_findings(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    if (view == NULL) return NULL;
+    bigip_certificate_findings *report = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_certificate_findings(view->ptr, &report, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+
+    const size_t row_count = bigip_certificate_findings_count(report);
+    napi_value certificates;
+    napi_create_array_with_length(env, row_count, &certificates);
+    for (size_t i = 0; i < row_count; ++i) {
+        bigip_certificate_finding row;
+        if (!bigip_certificate_findings_at(report, i, &row)) goto invalid_row;
+
+        napi_value certificate, position, key, bits;
+        napi_create_object(env, &certificate);
+        set_text(env, certificate, "path", row.path);
+        napi_create_double(env, (double)row.position, &position);
+        napi_set_named_property(env, certificate, "position", position);
+        set_text(env, certificate, "subject", row.subject);
+        set_text(env, certificate, "issuer", row.issuer);
+        napi_set_named_property(env, certificate, "expires", certificate_timestamp(env, row.expires));
+        napi_create_object(env, &key);
+        set_text(env, key, "algorithm", row.key_algorithm);
+        napi_create_uint32(env, row.key_bits, &bits);
+        napi_set_named_property(env, key, "bits", bits);
+        set_text(env, key, "curve", row.key_curve);
+        napi_set_named_property(env, certificate, "key", key);
+        napi_set_element(env, certificates, (uint32_t)i, certificate);
+    }
+
+    const size_t unread_count = bigip_certificate_findings_unread_count(report);
+    napi_value unread;
+    napi_create_array_with_length(env, unread_count, &unread);
+    for (size_t i = 0; i < unread_count; ++i) {
+        bigip_certificate_unread row;
+        if (!bigip_certificate_findings_unread_at(report, i, &row)) goto invalid_row;
+
+        napi_value file;
+        napi_create_object(env, &file);
+        set_text(env, file, "path", row.path);
+        set_text(env, file, "reason", row.reason);
+        napi_set_element(env, unread, (uint32_t)i, file);
+    }
+
+    napi_value result;
+    napi_create_object(env, &result);
+    napi_set_named_property(env, result, "certificates", certificates);
+    napi_set_named_property(env, result, "unread", unread);
+    bigip_certificate_findings_free(report);
+    return pair(env, NULL, result);
+
+invalid_row:
+    bigip_certificate_findings_free(report);
+    napi_throw_error(env, NULL, "Invalid native certificate finding");
+    return NULL;
+}
+
+static napi_value view_ssl_profile_findings(napi_env env, napi_callback_info info) {
+    ARGS(1)
+    handle *view = handle_of(env, args[0], H_VIEW);
+    if (view == NULL) return NULL;
+    bigip_ssl_profile_findings *report = NULL;
+    bigip_error *error = NULL;
+    if (bigip_view_ssl_profile_findings(view->ptr, &report, &error) != BIGIP_SUCCEEDED) return failed(env, error);
+
+    const size_t row_count = bigip_ssl_profile_findings_count(report);
+    napi_value profiles;
+    napi_create_array_with_length(env, row_count, &profiles);
+    for (size_t i = 0; i < row_count; ++i) {
+        bigip_ssl_profile_finding row;
+        if (!bigip_ssl_profile_findings_at(report, i, &row)) goto invalid_row;
+
+        napi_value profile, groups, ciphers;
+        napi_create_object(env, &profile);
+        set_text(env, profile, "path", row.path);
+        set_text(env, profile, "side", row.side == BIGIP_SSL_SERVERSIDE ? "serverside" : "clientside");
+        napi_get_null(env, &ciphers);
+        if (row.cipher_kind != BIGIP_SSL_CIPHERS_UNKNOWN) {
+            napi_create_object(env, &ciphers);
+            set_text(env, ciphers, "kind", row.cipher_kind == BIGIP_SSL_CIPHER_GROUP ? "group" : "suites");
+            set_text(env, ciphers, "value", row.ciphers);
+        }
+        napi_set_named_property(env, profile, "ciphers", ciphers);
+        napi_get_null(env, &groups);
+        if (row.post_quantum_known) {
+            napi_create_array_with_length(env, row.post_quantum_count, &groups);
+            for (size_t group = 0; group < row.post_quantum_count; ++group) {
+                const char *name = bigip_ssl_profile_findings_group(report, i, group);
+                if (name == NULL) goto invalid_row;
+                napi_set_element(env, groups, (uint32_t)group, string_or_null(env, name));
+            }
+        }
+        napi_set_named_property(env, profile, "postQuantumGroups", groups);
+        napi_set_element(env, profiles, (uint32_t)i, profile);
+    }
+    bigip_ssl_profile_findings_free(report);
+    return pair(env, NULL, profiles);
+
+invalid_row:
+    bigip_ssl_profile_findings_free(report);
+    napi_throw_error(env, NULL, "Invalid native SSL profile finding");
+    return NULL;
+}
+
 /* The answer with a view that the module keeps. */
 static napi_value kept_view(napi_env env, bigip_view *view) {
     napi_value value = view_value(env, view);

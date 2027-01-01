@@ -330,6 +330,26 @@ program and its build commands.
 
 [Read a topology snapshot](../../../c-family-api/cpp_archive_example.html)
 
+## Search a pinned inventory
+
+Use a typed search query on an existing `InventorySnapshot`. Every predicate
+must match. The returned scan can outlive the snapshot and supports the same
+local continuation API as an inventory scan.
+
+```cpp
+using Search = bigip::InventorySearchQuery;
+auto scan = snapshot.search({{
+    Search::Name{"chekout", 1},
+    Search::Address{"192.0.2.1", "destination", std::uint32_t{42}},
+}, "ltm/virtual", "Common"});
+auto page = scan.page(50);
+```
+
+The domain number matches the explicit domain written in the observation.
+Use `Search::UnqualifiedDomain{}` for values with no written domain, or leave
+the selector at its default to search all route domains. If coverage is
+incomplete, an exhausted scan can still omit unseen matches.
+
 ## Decode a saved timing response
 
 The API decodes a saved stats reply of an iRule. Each counter is a
@@ -351,6 +371,65 @@ identity of the device, and the addresses and counters of the client leg and the
 server leg. A route domain or port that the device did not report is empty.
 
 [C++ sampling reference](../../../c-family-api/cpp_sample_connections_example.html)
+
+## Count scoped persistence records
+
+Call `Device::persistence_count` through a protected tmsh driver. Use a
+`PersistenceClient`, `PersistenceNode` or `PersistencePoolMember` selector.
+`parse_address` keeps an explicit route domain, including zero.
+
+```cpp
+const auto count = device.persistence_count(bigip::adaptor::PersistencePoolMember{
+    "/Tenant/App/web", bigip::parse_address("2001:db8::1%0"), 8443
+});
+```
+
+The observation owns its query and physical member identity, with an exact
+`std::uint64_t` count and nanosecond read-start time. An incomplete reply or
+a member change throws `bigip::integrity_error`. Pass a `bigip::Call` to
+cancel the wait. [Shared persistence contract](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
+## Find workload associations
+
+Call `Estate::workload_associations` with a `WorkloadId` to look up its objects,
+or with an `AssociationObject` to find workloads related to an
+authority-qualified `Key`. A part key preserves the parent, so two members
+with the same name in different pools remain distinct.
+
+Pass an `AssociationResolver` lambda that returns a collection of
+`AssociationSource` values. It executes on the calling thread and can check
+`AssociationProgress::active()` while it reads names, descriptions or a
+registry. A resolver exception is nested in the typed SDK exception. The
+returned `AssociationReport` owns the original selector, source observations,
+keys and strings.
+
+Each source reports its revision, any coverage gap, and its own relationships.
+A partial source with no rows can have an unknown revision. Distinct definite
+relationships can coexist. An ambiguous row instead carries its own reason.
+The report gives evidence for navigation and never grants write authority.
+
+## Read RRD history
+
+Use a connected REST driver with access to the device utility. The request names
+one fixed dataset and a window of Unix seconds. The returned values own their
+storage and use `std::optional<double>` for samples the archive could not
+supply.
+
+```cpp
+const auto history = rest.rrd_history({
+    bigip::RrdDataset::connections, start_unix, end_unix, 60
+});
+for (const auto &row : history.rows) {
+    if (row.values[0]) {
+        std::cout << row.unix_seconds << ": " << *row.values[0] << '\n';
+    }
+}
+```
+
+The sample identifies the verified member and software build. Its two columns
+match the value order, and `observed_step_seconds` records the spacing the RRD
+returned when it can be established. Pass a `Call` through `RequestOptions`
+to bound or cancel the wait.
 
 ## Plan a declared application
 
@@ -642,3 +721,207 @@ Put query parameters after `--`, as `NAME=VALUE` pairs. The program prints the
 HTTP status, all the headers and the original bytes of the body.
 
 <!-- example: source bindings/cpp/examples/driver/inspect_rest.cpp -->
+
+## Export original RRD files
+
+Implement `bigip::RrdArchiveProvider` and pass it to `Device::rrd_archive`
+with the expected authority, appliance and boot and a byte ceiling.
+`RrdArchiveWriter` accepts raw chunks during the copy callback. Check
+`active()` during a long copy and stop when `append()` refuses a chunk.
+The provider runs on the calling thread. Provider exceptions become nested
+causes of typed SDK errors.
+
+The returned `RrdArchive` owns its original file bytes and receipt. It can
+outlive the device, provider and call.
+
+A qualified provider must resolve the fixed dataset on the verified build,
+open the canonical regular file without following a symlink, bound the read
+and prove a consistent snapshot. The SDK checks identity, boot, byte count,
+digest and header before exposing the image.
+
+## Inspect configured TLS findings
+
+Load `sys/file/ssl-cert`, both SSL profile kinds and any custom cipher groups
+and rules the profiles depend on. These calls use the loaded view without
+device requests. A certificate file can contain multiple entries. An SCF
+can name a file while leaving its certificate details unread.
+
+Use `bigip::tls::certificate_findings(view)` for certificates and unread
+files, and `bigip::tls::ssl_profile_findings(view)` for the effective profiles.
+Each result owns its strings and rows. An empty optional group list is unknown.
+An engaged empty vector means no post-quantum group.
+
+## Read configured certificate expiry
+
+Load `sys/file/ssl-cert` into a device view, then call `bigip::tls::certificate_expiry_inventory(view)`
+from `bigip/tls.hpp`. The projection reads the view in memory. The returned value owns its keys and metadata. Inspect each row’s `std::variant` for a timestamp or a typed unavailable reason.
+
+The inventory carries the view authority, observation time if known, and
+whether the read covered all certificate files. An empty complete inventory
+means the view established absence. A limited or refused read retains its
+coverage separately from each file’s expiry. A key, bundle detail, or TLS
+handshake is outside this projection. The expiry describes the configured file.
+
+## Read an exact TCP connection
+
+`bigip::stats::TcpSampler` retains a native tmsh connection and an enrolled
+physical member, TMOS version and build. A `TcpTuple` takes both literal
+client-side endpoints, ports and explicit route domains, including zero.
+
+Use `exact` for the tuple and member, `owned` to check a reviewed floating
+group, or `listener` to verify the named virtual and virtual address.
+Set `TcpListenerScope::owner` for a floating listener and leave it empty
+for a local-only listener. The owner scope holds the full group path,
+local CM name and complete peer set. Ownership modes require protected
+management replies.
+
+The sample owns its values and carries a variant of `TcpAbsent`,
+`TcpConnection` or `TcpAmbiguous`. The unique row uses optionals for the
+two independent server-side endpoints. Pass `RequestOptions` for
+credentials, a call deadline or cancellation. Refusals raise typed BIG-IP
+exceptions.
+
+[Runnable C++ test](../tests/adaptor/tcp_sample_test.cpp) ·
+[Listener binding contract](../../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
+## Verify a fleet TLS rollout
+
+Pass the approved `Rollout`, `ConfiguredInventory` and independent
+`HandshakeProof` values to `bigip::tls::rollout::verify_rollout()` from
+`bigip/tls_rollout.hpp`. The library verifies the supplied evidence in
+memory and returns an owned `Verification` with typed fleet holds and
+per-selection results.
+
+```cpp
+auto result = bigip::tls::rollout::verify_rollout(approval, inventory, proofs, now_unix_seconds);
+if (result.complete) {
+    // Every approved physical serving path has matching evidence.
+}
+```
+
+A held rollout returns a normal verification value. Malformed input throws
+the binding’s typed error. Keep the approved order and supplied evidence in
+the caller’s workflow state.
+
+[Runnable C++ test](../tests/adaptor/tls_rollout_test.cpp) ·
+[Fleet evidence contract](../../../docs/design/agent-sdk-acceptance.md#reconcile-the-fleet-tls-rollout)
+
+## Probe an application over HTTP
+
+Call `bigip::transport::http::observe()` with the reviewed scope and vantage,
+a literal socket address and the application authority. The authority supplies
+the name for TLS verification. HTTP/1.x also accepts a separate Host override.
+
+```cpp
+namespace http = bigip::transport::http;
+http::Request request;
+request.vantage = "support-eu1";
+request.scope_revision = "checkout-v2";
+request.endpoint = "192.0.2.10:443";
+request.authority = "checkout.example";
+request.resource = "/health";
+request.protocol = http::Protocol::http3;
+request.timeout = std::chrono::seconds(2);
+const auto result = http::observe(request);
+std::cout << result.status << " from " << result.peer << '\n';
+```
+
+The default TLS policy verifies against public Web PKI roots. For private
+trust use `http::Tls` with an exclusive CA bundle and, optionally, the expected
+leaf SHA-256. The result owns its peer, time and retained headers. HTTP error
+and redirect statuses are returned as evidence. Transport and verification
+failures throw the corresponding `bigip::error`. The client sends one request,
+and an HTTP/3 failure does not open a TCP connection.
+
+## Attribute a live TLS socket to a native listener
+
+Use the protected `bigip::stats::TcpSampler` with the enrolled member.
+Pass a `TlsListenerProbe` containing the literal endpoint, verification
+name, explicit root PEM, SNI mode, reviewed route domain and timeout. The
+probe can also carry a leaf SHA-256 pin.
+
+```cpp
+const TcpListenerScope listener{"/Common/checkout", "/Common/192.0.2.2", std::nullopt};
+const auto evidence = sampler.observe_tls_listener(probe, listener, options);
+const auto &row = std::get<TcpConnection>(evidence.sample.result);
+```
+
+The result owns its handshake and actual socket addresses. The SDK reads the
+row while the verified socket is still open and throws a typed SDK error
+when the match is absent or ambiguous. Supply the reviewed owner for a
+floating address.
+
+## Probe a serving TLS listener
+
+```cpp
+auto evidence = bigip::tls::probe_handshake(endpoint, verification_name,
+    bigip::tls::Sni::omit, ca_pem, std::chrono::seconds{3});
+```
+
+Include `bigip/tls.hpp`. The endpoint is a literal socket address with port.
+Use `Sni::send` to send the same DNS name as SNI. Both modes verify the name
+using the supplied PEM trust roots. Errors from the probe use the native
+`bigip::error` taxonomy.
+
+The returned value owns the leaf DER and trust-root-set fingerprint. Establish
+the physical serving member separately before submitting a fleet rollout proof.
+
+[Native C++ test](../tests/transport/tls_handshake_test.cpp) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+Use `bigip::tls::with_verified_connection` from `bigip/tls.hpp` to keep a
+verified socket open while matching its connection row.
+
+```cpp
+auto [handshake, sample] = bigip::tls::with_verified_connection(
+    endpoint, verification_name, bigip::tls::Sni::omit, ca_pem,
+    std::chrono::seconds{3}, [&](const bigip::tls::LiveConnection &live) {
+        const bigip::stats::TcpTuple tuple{
+            {live.local.ip, live.local.port, client_route_domain},
+            {live.peer.ip, live.peer.port, listener_route_domain}};
+        bigip::Call call(live.remaining());
+        return sampler.exact(tuple, {&providers, &call});
+    });
+```
+
+The callback can send an approved request using `write()`, `flush()` and
+`read()`. Each operation uses the same deadline. Use `remaining()` to bound
+external work. The socket closes on return. A callback exception is rethrown
+after closure. Success returns owned handshake evidence and the callback's
+value. A callback with no return value yields just the evidence.
+
+[Native C++ inspection test](../tests/transport/tls_inspection_test.cpp) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Collect a fleet TLS receipt
+
+Use `bigip::tls::serving_trust_revision()` to record the approved PEM roots.
+Pass the reviewed rollout, path, enrolled literal endpoint and roots to
+`bigip::tls::observe_serving()`. The synchronous callback receives a
+`LiveConnection` and returns `ServingAttribution` with the independently
+observed member and selector digest. Return empty fields for unknown
+observations. The helper owns the receipt and propagates callback exceptions
+after closing the connection.
+
+Pass the returned `HandshakeProof` and an independent configuration
+inventory to `bigip::tls::rollout::verify_rollout()`.
+
+[Installed C++ fixture](../tests/transport/tls_serving_test.cpp) ·
+[Serving evidence contract](../../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Stream a verified encrypted UCS
+
+Construct a `bigip::adaptor::EncryptedUcsRequest` with the reviewed physical
+member ID, TMOS version and build, and the acknowledged archive basename,
+size and SHA-256 digest. Supply a private staging stream with a byte ceiling.
+
+```cpp
+const auto receipt = device.download_encrypted_ucs(request, max_bytes, staging, call);
+```
+
+Publish staging once this call returns the verified receipt and the caller has
+finished closing the output. Dispose of staging if a
+`bigip::error` or stream failure occurs. See the [Adaptor transfer
+contract](../../../docs/design/api/adaptor.md#stream-a-verified-encrypted-ucs).

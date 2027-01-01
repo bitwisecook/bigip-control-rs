@@ -603,6 +603,12 @@ facts = { class = "internal", advice = "operator-action", template = "" }
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.c.persistence.time"
+facts = { class = "internal", advice = "operator-action", template = "the persistence read time predates the Unix epoch" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.c.thread"
 facts = { class = "internal", advice = "operator-action", template = "" }
 
@@ -701,6 +707,12 @@ part = "errors"
 record = "code"
 id = "bigip.connection.ca"
 facts = { class = "invalid", advice = "never", template = "the certificate authorities are not valid: {reason}" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.connection.evidence"
+facts = { class = "integrity", advice = "never", template = "TCP connection evidence does not match the reviewed observation" }
 
 [[record]]
 part = "errors"
@@ -863,6 +875,24 @@ part = "errors"
 record = "code"
 id = "bigip.declared.kind"
 facts = { class = "unsupported", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.connection.row-limit"
+facts = { class = "invalid", advice = "never", template = "the device returned more connections than the requested row budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.persistence.byte-limit"
+facts = { class = "invalid", advice = "never", template = "the persistence response exceeded its byte limit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.persistence.reply"
+facts = { class = "integrity", advice = "never", template = "the persistence response did not prove a complete count" }
 
 [[record]]
 part = "errors"
@@ -1089,6 +1119,12 @@ facts = { class = "integrity", advice = "operator-action", template = "the reply
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.file.sink"
+facts = { class = "unavailable", advice = "never", template = "the staged output could not be written" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.file.remove"
 facts = { class = "denied", advice = "never", template = "" }
 
@@ -1137,8 +1173,20 @@ facts = { class = "integrity", advice = "operator-action", template = "an invent
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.inventory.busy"
+facts = { class = "exhausted", advice = "after-delay", template = "inventory refresh is in progress" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.inventory.continuation"
 facts = { class = "stale", advice = "refresh", template = "the continuation belongs to another inventory scan" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.document"
+facts = { class = "invalid", advice = "never", template = "the projected inventory document contains invalid capture metadata or observations" }
 
 [[record]]
 part = "errors"
@@ -1149,8 +1197,20 @@ facts = { class = "integrity", advice = "operator-action", template = "the obser
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.inventory.lock"
+facts = { class = "internal", advice = "operator-action", template = "inventory set is unavailable" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.inventory.scope"
 facts = { class = "invalid", advice = "never", template = "inventory requires a concrete kind and an exact partition name if supplied" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.inventory.search"
+facts = { class = "invalid", advice = "never", template = "the inventory search has invalid criteria or comparison values" }
 
 [[record]]
 part = "errors"
@@ -1497,6 +1557,12 @@ facts = { class = "internal", advice = "operator-action", template = "a fault in
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.python.tls-rollout.argument"
+facts = { class = "invalid", advice = "never", template = "invalid TLS rollout argument" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.qualify.capability"
 facts = { class = "unsupported", advice = "never", template = "" }
 
@@ -1683,6 +1749,60 @@ facts = { class = "invalid", advice = "never", template = "name one partition or
 [[record]]
 part = "errors"
 record = "code"
+id = "bigip.rrd.archive-origin"
+facts = { class = "invalid", advice = "never", template = "raw RRD requires the authority, physical member, build and boot" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.archive-provider"
+facts = { class = "unavailable", advice = "never", template = "the RRD snapshot provider did not return complete evidence" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.archive-receipt"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.archive-size"
+facts = { class = "exhausted", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.budget"
+facts = { class = "exhausted", advice = "after-delay", template = "RRD history exceeded the response budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.deadline"
+facts = { class = "deadline", advice = "never", template = "the appliance RRD read expired" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.fetch"
+facts = { class = "refused", advice = "never", template = "the appliance refused the RRD read" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.query"
+facts = { class = "invalid", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.rrd.reply"
+facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
 id = "bigip.secret.*"
 facts = { class = "any", advice = "never", template = "" }
 
@@ -1739,6 +1859,12 @@ part = "errors"
 record = "code"
 id = "bigip.source.raised"
 facts = { class = "any", advice = "never", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.stats.connection-reply"
+facts = { class = "integrity", advice = "operator-action", template = "the connection reply is incomplete, exceeds the limit, or disagrees with the exact query" }
 
 [[record]]
 part = "errors"
@@ -1853,6 +1979,66 @@ part = "errors"
 record = "code"
 id = "bigip.transaction.switch"
 facts = { class = "any", advice = "never", template = "a switch needs a unit" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.inspection-deadline"
+facts = { class = "deadline", advice = "never", template = "the verified TLS inspection has no remaining budget" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.inspection-io"
+facts = { class = "unavailable", advice = "never", template = "application I/O on the verified TLS connection failed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.inspection-refused"
+facts = { class = "refused", advice = "never", template = "the caller refused the verified TLS inspection" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-clock"
+facts = { class = "internal", advice = "operator-action", template = "TLS observation time is out of range" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-handshake"
+facts = { class = "unavailable", advice = "after-delay", template = "the TLS handshake failed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-evidence"
+facts = { class = "integrity", advice = "never", template = "TLS handshake evidence does not match the reviewed observation" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-input"
+facts = { class = "invalid", advice = "never", template = "invalid TLS probe input" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-no-fresh-leaf"
+facts = { class = "integrity", advice = "operator-action", template = "missing fresh peer certificate" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-setup"
+facts = { class = "internal", advice = "operator-action", template = "the TLS probe could not be configured" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.tls.probe-timeout"
+facts = { class = "deadline", advice = "never", template = "the TLS probe timed out" }
 
 [[record]]
 part = "errors"
@@ -2467,3 +2653,75 @@ part = "errors"
 record = "code"
 id = "bigip.inventory.reply"
 facts = { class = "integrity", advice = "operator-action", template = "" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-argument"
+facts = { class = "invalid", advice = "never", template = "invalid HTTP probe request" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-clock"
+facts = { class = "internal", advice = "operator-action", template = "HTTP observation time is out of range" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-connect"
+facts = { class = "unavailable", advice = "never", template = "could not connect to the HTTP probe endpoint" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-deadline"
+facts = { class = "deadline", advice = "never", template = "HTTP probe deadline passed" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-evidence"
+facts = { class = "integrity", advice = "never", template = "HTTP probe evidence does not match the reviewed observation" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-leaf"
+facts = { class = "integrity", advice = "never", template = "HTTP probe peer lacked the reviewed certificate" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-peer"
+facts = { class = "integrity", advice = "never", template = "HTTP probe peer did not match the pinned endpoint" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-protocol"
+facts = { class = "integrity", advice = "never", template = "HTTP probe received a different protocol from the requested one" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-quic"
+facts = { class = "unavailable", advice = "never", template = "HTTP/3 probe could not establish QUIC" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-response"
+facts = { class = "unavailable", advice = "never", template = "HTTP probe did not receive complete response headers" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-runtime"
+facts = { class = "internal", advice = "operator-action", template = "could not run the HTTP probe" }
+
+[[record]]
+part = "errors"
+record = "code"
+id = "bigip.http.probe-tls"
+facts = { class = "integrity", advice = "never", template = "HTTP probe could not establish TLS trust" }

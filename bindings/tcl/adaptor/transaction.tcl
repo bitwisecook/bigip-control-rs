@@ -67,6 +67,8 @@ oo::class create ::bigip::adaptor::Transaction {
 
     # Reads the baseline of each object that the edits name.
     method load {args} {my Native tx_load [my Timeout $args]}
+    # AS3 can record comparison state. Requires write permission.
+    method compare {args} {my Native tx_compare [my Timeout $args]}
 
     # The preview, which is a dictionary: digest, ready, changes, blockers, irreversible, in_place,
     # warnings, groups and json. Each change has the key, the path, the classification, the operation, and the value

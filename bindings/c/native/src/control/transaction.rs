@@ -1112,6 +1112,16 @@ pub extern "C" fn bigip_transaction_load(
     done(error, || io(tx, call, |tx, call| draft(tx)?.load(call)))
 }
 
+/// Runs native AS3 comparison, which can record state on the device, then loads the baseline.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_compare(
+    tx: Option<&TransactionHandle>,
+    call: Option<&CallHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    done(error, || io(tx, call, |tx, call| draft(tx)?.compare(call)))
+}
+
 /// The pure preview. It does no I/O.
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_transaction_preview(

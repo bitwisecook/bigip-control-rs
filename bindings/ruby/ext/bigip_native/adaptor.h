@@ -38,6 +38,7 @@
 #include <string.h>
 #include <unistd.h>
 #include "bigip.h"
+#include "bigip/association.h"
 
 /* Memory for the arguments of one call. The GC frees it if a conversion raises. */
 typedef struct {
@@ -75,10 +76,11 @@ typedef struct exchange {
 } exchange;
 
 enum {
-    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
+    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_OUTCOME, OP_RUN_STOP, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_STATISTICS, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_FAST_RENDER, OP_COMPARE,
-    OP_TEMPORARY_FILES, OP_INVOKE_DRIVERS, OP_NAMES
+    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_IDENTITY, OP_ACCESS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_RRD_ARCHIVE,
+    OP_WORKLOAD_ASSOCIATIONS, OP_DOWNLOAD_ENCRYPTED_UCS,
+    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES
 };
 
 typedef struct {
@@ -86,12 +88,50 @@ typedef struct {
     const char *kind;
 } statistics_input;
 
+typedef struct {
+    bigip_rrd_origin expected;
+    bigip_rrd_dataset dataset;
+    size_t max_bytes;
+    bigip_rrd_provider provider;
+} rrd_archive_input;
+
+VALUE device_rrd_archive(VALUE self, VALUE expected, VALUE dataset, VALUE max_bytes, VALUE provider, VALUE timeout);
+
+typedef struct {
+    bigip_association_lookup lookup;
+    bigip_association_resolver resolver;
+} association_input;
+
+VALUE adaptor_workload_associations(VALUE self, VALUE lookup, VALUE resolver, VALUE timeout);
+
+typedef struct {
+    bigip_encrypted_ucs_request request;
+    bigip_ucs_writer writer;
+    uint64_t max_bytes;
+} ucs_download_input;
+
+VALUE device_download_encrypted_ucs(VALUE self, VALUE fields, VALUE staging, VALUE max_bytes, VALUE timeout);
 /* The input of an adoption. */
 typedef struct {
     const bigip_key *const *keys;
     size_t key_count;
     bigip_adoption adoption;
 } adopt_input;
+
+typedef struct {
+    const bigip_rest_inventory_request *requests;
+    size_t count;
+} inventory_input;
+
+typedef struct {
+    const bigip_inventory_scope *scopes;
+    size_t count;
+} inventory_refresh_input;
+
+typedef struct {
+    size_t limit;
+    const bigip_inventory_cursor *after;
+} inventory_page_input;
 
 typedef struct {
     int op;
@@ -151,6 +191,7 @@ VALUE error_fields_of(const bigip_error *error);
 void raise_fields(VALUE fields, VALUE adaptor, VALUE cause);
 void raise_error(bigip_error *error, VALUE adaptor, VALUE cause);
 void define_error_methods(void);
+void define_log_methods(void);
 
 /* callback.c */
 extern _Thread_local call_context *current_call;
@@ -192,9 +233,22 @@ VALUE key_value(const bigip_key *key, bool owned, VALUE owner);
 void define_key_methods(void);
 
 /* view.c */
+void define_inventory_methods(void);
+VALUE inventory_snapshot_value(bigip_inventory_snapshot *pointer);
+VALUE inventory_set_value(bigip_inventory_set *pointer, VALUE waits_holder, group *waits);
 VALUE observation_value(const bigip_observation *observation, const bigip_view *view, VALUE owner);
 VALUE view_differences(const bigip_view *view, VALUE owner);
 void define_view_methods(void);
+
+/* tls_rollout.c */
+bigip_tls_serving_path ruby_tls_path(arena *inputs, VALUE path);
+bigip_tls_rollout_request ruby_tls_request(arena *inputs, VALUE request);
+VALUE ruby_tls_receipt(const bigip_tls_serving_receipt *receipt);
+void define_tls_rollout_methods(void);
+
+/* tls_handshake.c */
+void define_tls_handshake_methods(void);
+void define_http_probe_methods(void);
 
 /* claim.c */
 VALUE claims_value(bigip_claims *claims);

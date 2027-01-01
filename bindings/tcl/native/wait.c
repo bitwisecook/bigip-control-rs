@@ -77,6 +77,28 @@ serve_job(Job *job)
     Tcl_ConditionNotify(&job->ready);
 }
 
+/* With jobLock. Refuse a callback belonging to the cancelled wait so its
+ * worker can return and join. Leave other calls' jobs on the queue. */
+static bool
+refuse_worker_job(Queue *queue, Tcl_ThreadId worker)
+{
+    Job *prior = NULL;
+    for (Job *job = queue->head; job != NULL; prior = job, job = job->next) {
+        if (job->sender != worker) continue;
+        if (prior == NULL) {
+            queue->head = job->next;
+        } else {
+            prior->next = job->next;
+        }
+        if (queue->tail == job) queue->tail = prior;
+        job->result = false;
+        job->done = true;
+        Tcl_ConditionNotify(&job->ready);
+        return true;
+    }
+    return false;
+}
+
 /* With jobLock: the queue of a thread, or NULL after the thread ends. */
 static Queue *
 find_queue(Tcl_ThreadId thread)
@@ -199,6 +221,7 @@ run_job(Job *job)
     if (Tcl_GetCurrentThread() == job->callback->thread) {
         return job_here(job);
     }
+    job->sender = Tcl_GetCurrentThread();
     job->result = false;
     job->done = false;
     job->ready = NULL;
@@ -265,6 +288,12 @@ limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit)
 int
 unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *message)
 {
+#if TCL_MAJOR_VERSION >= 9
+    Tcl_WideUInt parsed;
+    if (Tcl_GetWideUIntFromObj(NULL, value, &parsed) != TCL_OK) {
+        return invalid(interp, message);
+    }
+#else
     double sign;
     Tcl_WideInt parsed;
     /* Tcl can represent a wide unsigned integer in the bits of a signed
@@ -273,6 +302,7 @@ unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *me
         Tcl_GetWideIntFromObj(NULL, value, &parsed) != TCL_OK) {
         return invalid(interp, message);
     }
+#endif
     *number = (uint64_t) parsed;
     return TCL_OK;
 }
@@ -291,6 +321,12 @@ wait_thread_body(Wait *wait)
     case OP_OPEN:
         wait->result = bigip_adaptor_open(wait->subject, wait->argument, call, (bigip_adaptor **) out, error);
         break;
+    case OP_DOWNLOAD_ENCRYPTED_UCS: {
+        const UcsDownload *input = wait->argument;
+        wait->result = bigip_device_download_encrypted_ucs(wait->subject, &input->request, input->max_bytes,
+            &input->writer, call, (bigip_ucs_receipt **) out, error);
+        break;
+    }
     case OP_LOAD: {
         Load request = *(const Load *) wait->argument;
         request.options.call = call;
@@ -310,9 +346,47 @@ wait_thread_body(Wait *wait)
                                               (char **) out, error);
         break;
     }
+    case OP_PERSISTENCE_COUNT:
+        wait->result = bigip_device_persistence_count(wait->subject, wait->argument, call, (char **) out, error);
+        break;
     case OP_BASH_CAPABILITIES:
         wait->result = bigip_bash_driver_capabilities(wait->subject, wait->argument, call, (char **) out, error);
         break;
+    case OP_INVENTORY_SNAPSHOT: {
+        const InventoryInput *input = wait->argument;
+        wait->result = bigip_driver_inventory_snapshot_rest(wait->subject, input->providers, input->requests,
+            input->count, call, (bigip_inventory_snapshot **)out, error);
+        break;
+    }
+    case OP_INVENTORY_SET: {
+        const InventoryInput *input = wait->argument;
+        wait->result = bigip_driver_inventory_set(wait->subject, input->providers, input->requests,
+            input->count, call, (bigip_inventory_set **)out, error);
+        break;
+    }
+    case OP_INVENTORY_SET_REFRESH: {
+        const InventoryRefreshInput *input = wait->argument;
+        wait->result = bigip_inventory_set_refresh(wait->subject, input->scopes, input->count, call, error);
+        break;
+    }
+    case OP_INVENTORY_SET_SNAPSHOT:
+        wait->result = bigip_inventory_set_snapshot(wait->subject, call,
+            (bigip_inventory_snapshot **)out, error);
+        break;
+    case OP_INVENTORY_SCAN:
+        wait->result = bigip_inventory_snapshot_scan(wait->subject, wait->argument, call,
+            (bigip_inventory_scan **)out, error);
+        break;
+    case OP_INVENTORY_SEARCH:
+        wait->result = bigip_inventory_snapshot_search(wait->subject, wait->argument, call,
+            (bigip_inventory_scan **)out, error);
+        break;
+    case OP_INVENTORY_PAGE: {
+        const InventoryPageInput *input = wait->argument;
+        wait->result = bigip_inventory_scan_page(wait->subject, input->limit, input->after, call,
+            (bigip_inventory_page **)out, error);
+        break;
+    }
     case OP_INVOKE: {
         const Invocation *invocation = wait->argument;
         wait->result = bigip_driver_invoke(wait->subject, invocation->providers, invocation->request, call,
@@ -325,15 +399,24 @@ wait_thread_body(Wait *wait)
                                             (char **) out, error);
         break;
     }
+    case OP_HTTP_PROBE:
+        wait->result = bigip_http_probe_observe(wait->argument, (bigip_http_probe_evidence **) out, error);
+        break;
+    case OP_TLS_HANDSHAKE: {
+        const TlsProbe *probe = wait->argument;
+        wait->result = bigip_tls_probe_handshake(probe->endpoint, probe->name, probe->sni, probe->roots,
+                                                 probe->timeout, (bigip_tls_handshake **) out, error);
+        break;
+    }
     case OP_TX_LOAD:
         wait->result = bigip_transaction_load(wait->subject, call, error);
+        break;
+    case OP_TX_COMPARE:
+        wait->result = bigip_transaction_compare(wait->subject, call, error);
         break;
     case OP_FAST_RENDER:
         wait->result = bigip_device_fast_render(wait->subject, wait->argument, call,
                                                 (bigip_fast_application **) out, error);
-        break;
-    case OP_COMPARE:
-        wait->result = bigip_transaction_compare(wait->subject, call, error);
         break;
     case OP_TEMPORARY_FILES:
         wait->result = bigip_run_temporary_files(wait->subject, call, (bigip_temporary_files **) out, error);
@@ -406,9 +489,14 @@ free_output(Operation op, void *out)
     }
     switch (op) {
     case OP_OPEN: bigip_adaptor_free(out); break;
+    case OP_DOWNLOAD_ENCRYPTED_UCS: bigip_ucs_receipt_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
     case OP_NAMES: bigip_keys_free(out); break;
-    case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_BASH_CAPABILITIES: bigip_text_free(out); break;
+    case OP_INVENTORY_SET: bigip_inventory_set_free(out); break;
+    case OP_INVENTORY_SET_SNAPSHOT: case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
+    case OP_INVENTORY_SCAN: case OP_INVENTORY_SEARCH: bigip_inventory_scan_free(out); break;
+    case OP_INVENTORY_PAGE: bigip_inventory_page_free(out); break;
+    case OP_STATISTICS: case OP_PERSISTENCE_COUNT: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_BASH_CAPABILITIES: bigip_text_free(out); break;
     case OP_QUALIFY: bigip_preview_free(out); break;
     case OP_SUBMIT: case OP_ADAPTOR_RUN: bigip_run_free(out); break;
     case OP_PREPARE: bigip_prepared_free(out); break;
@@ -418,7 +506,9 @@ free_output(Operation op, void *out)
     case OP_ADOPT: case OP_RELINQUISH: bigip_claims_free(out); break;
     case OP_FAST_RENDER: bigip_fast_application_free(out); break;
     case OP_TEMPORARY_FILES: bigip_temporary_files_free(out); break;
-    case OP_TX_LOAD: case OP_COMPARE: break;
+    case OP_TLS_HANDSHAKE: bigip_tls_handshake_free(out); break;
+    case OP_HTTP_PROBE: bigip_http_probe_free(out); break;
+    case OP_TX_LOAD: case OP_TX_COMPARE: case OP_INVENTORY_SET_REFRESH: break;
     }
 }
 
@@ -470,6 +560,9 @@ wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit)
     Tcl_InterpState interruption = NULL;
     Tcl_MutexLock(&jobLock);
     while (!wait->done) {
+        if (code != TCL_OK && wait->op == OP_DOWNLOAD_ENCRYPTED_UCS && refuse_worker_job(wait->queue, helper)) {
+            continue;
+        }
         /* After a cancel, a callback waits for the event loop or the next wait: here, the cancel
          * of the interpreter would end it with no answer. */
         Job *job = code == TCL_OK ? take_job(wait->queue) : NULL;

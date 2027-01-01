@@ -1,0 +1,110 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+module BigIP
+  module TLSRollout
+    type selector = :sni | :default_profile | :irule | :ltm_policy
+    type scope_hold = :empty_scope | :invalid_scope | :outside_validity | :incomplete_inventory |
+      :scope_revision_changed | :unexpected_selection
+    type selection_status = :absent_configuration | :ambiguous_configuration | :stale_configuration |
+      :unverified_selector | :changed_selector | :unknown_configured_leaf | :wrong_configured_leaf |
+      :missing_handshake | :unbound_handshake | :stale_handshake | :ambiguous_handshake | :handshake_not_fresh |
+      :unverified_member | :unverified_trust | :unknown_served_leaf | :wrong_served_leaf | :verified
+
+    class Path
+      def self.new: (member: String, listener: String, selector: selector, ?selector_object: String?,
+                     ?server_name: String?) -> instance
+      attr_accessor member: String
+      attr_accessor listener: String
+      attr_accessor selector: selector
+      attr_accessor selector_object: String?
+      attr_accessor server_name: String?
+    end
+
+    class Leaf
+      def self.new: (serial: String, sha256: String) -> instance
+      attr_accessor serial: String
+      attr_accessor sha256: String
+    end
+
+    class Required
+      def self.new: (path: Path, selector_digest: String, verification_name: String, trust_revision: String) -> instance
+      attr_accessor path: Path
+      attr_accessor selector_digest: String
+      attr_accessor verification_name: String
+      attr_accessor trust_revision: String
+    end
+
+    class Request
+      def self.new: (generation: String, scope_revision: String, expected_leaf: Leaf, evidence_not_before: Integer,
+                     leaf_expires_at: Integer, max_evidence_age: Integer, required: Array[Required]) -> instance
+      attr_accessor generation: String
+      attr_accessor scope_revision: String
+      attr_accessor expected_leaf: Leaf
+      attr_accessor evidence_not_before: Integer
+      attr_accessor leaf_expires_at: Integer
+      attr_accessor max_evidence_age: Integer
+      attr_accessor required: Array[Required]
+    end
+
+    class Configured
+      def self.new: (path: Path, observed_at: Integer, ?selector_digest: String?, ?leaf: Leaf?) -> instance
+      attr_accessor path: Path
+      attr_accessor observed_at: Integer
+      attr_accessor selector_digest: String?
+      attr_accessor leaf: Leaf?
+    end
+
+    class Inventory
+      def self.new: (scope_revision: String, complete: bool, selections: Array[Configured]) -> instance
+      attr_accessor scope_revision: String
+      attr_accessor complete: bool
+      attr_accessor selections: Array[Configured]
+    end
+
+    class Handshake
+      def self.new: (generation: String, scope_revision: String, path: Path, ?serving_member: String?,
+                     observed_at: Integer, fresh_handshake: bool, ?leaf: Leaf?, ?selector_digest: String?,
+                     chain_verified: bool, ?trust_revision: String?, ?verified_name: String?) -> instance
+      attr_accessor generation: String
+      attr_accessor scope_revision: String
+      attr_accessor path: Path
+      attr_accessor serving_member: String?
+      attr_accessor observed_at: Integer
+      attr_accessor fresh_handshake: bool
+      attr_accessor leaf: Leaf?
+      attr_accessor selector_digest: String?
+      attr_accessor chain_verified: bool
+      attr_accessor trust_revision: String?
+      attr_accessor verified_name: String?
+    end
+
+    class Attribution
+      def self.new: (?member: String?, ?selector_digest: String?) -> instance
+      attr_accessor member: String?
+      attr_accessor selector_digest: String?
+    end
+
+    class Selection
+      attr_reader path: Path
+      attr_reader status: selection_status
+    end
+
+    class Verification
+      attr_reader generation: String
+      attr_reader reviewed_scope_revision: String
+      attr_reader observed_scope_revision: String
+      attr_reader evaluated_at: Integer
+      attr_reader scope_holds: Array[scope_hold]
+      attr_reader selections: Array[Selection]
+      def complete?: () -> bool
+    end
+
+    def self.serving_trust_revision: (String ca_pem) -> String
+    def self.observe_serving: (Request request, path: Path, endpoint: String, ca_pem: String, timeout: Numeric)
+                             { (BigIP::TLS::Connection) -> Attribution } -> Handshake
+
+    def self.verify: (Request request, inventory: Inventory, handshakes: Array[Handshake],
+                      now: Integer) -> Verification
+  end
+end

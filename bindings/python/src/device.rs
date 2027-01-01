@@ -17,8 +17,10 @@ use crate::call::wait;
 use crate::connection::cache_age;
 use crate::error::core;
 use crate::key::{KindName, Kinds, PyKey};
+use crate::rrd_archive;
 use crate::statistics::PyStatistics;
 use crate::transaction::{PyTransaction, audit_policy, shared};
+use crate::ucs_download::{self, Receipt, Request, Staging};
 use crate::view::PyView;
 
 /// The version of a device, as the device gave it.
@@ -224,6 +226,55 @@ impl PyDevice {
         wait(py, timeout, caller, || None, work).map(PyDeviceIdentity)
     }
 
+    /// Exports verified original RRD bytes from an explicitly qualified provider.
+    #[pyo3(signature = (expected, request, provider, *, timeout = None))]
+    fn rrd_archive(
+        &self,
+        py: Python<'_>,
+        expected: &Bound<'_, PyAny>,
+        request: &Bound<'_, PyAny>,
+        provider: Py<PyAny>,
+        timeout: Option<f64>,
+    ) -> PyResult<Py<PyAny>> {
+        let (expected, request) = rrd_archive::arguments(expected, request)?;
+        for name in ["origin", "open"] {
+            if crate::call::is_async(provider.bind(py), name)? {
+                return Err(crate::call::async_in_sync(py));
+            }
+        }
+        let device = self.0.clone();
+        let provider = rrd_archive::PythonProvider(provider);
+        let archive = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| device.rrd_archive_with(call, &expected, request, &provider),
+        )?;
+        rrd_archive::result(py, &archive)
+    }
+
+    /// Streams an acknowledged encrypted UCS into caller-owned private staging.
+    #[pyo3(signature = (request, staging, *, max_bytes, timeout = None))]
+    fn download_encrypted_ucs(
+        &self,
+        py: Python<'_>,
+        request: &Request,
+        staging: &Bound<'_, PyAny>,
+        max_bytes: u64,
+        timeout: Option<f64>,
+    ) -> PyResult<Receipt> {
+        crate::call::refuse_in_loop(py)?;
+        let call = ucs_download::transfer_call(timeout)?;
+        let staging = Staging::new(staging)?;
+        let work = || staging.download(&self.0, &call, request, max_bytes);
+        if self.0.place() == CorePlace::Caller {
+            work()
+        } else {
+            py.detach(work)
+        }
+    }
+
     /// What the account of the first connection can see, or `None` for a device
     /// without an account, such as an archive.
     #[pyo3(signature = (*, timeout = None))]
@@ -401,6 +452,27 @@ impl PyDevice {
             move |call| device.baseline_readiness(call),
         )
         .map(PyBaselineReadiness)
+    }
+
+    /// Reads a scoped, fresh persistence count over protected tmsh.
+    #[pyo3(signature = (query, *, timeout = None))]
+    fn persistence_count(
+        &self,
+        py: Python<'_>,
+        query: &crate::persistence::PyPersistenceQuery,
+        timeout: Option<f64>,
+    ) -> PyResult<crate::persistence::PyPersistenceCount> {
+        let device = self.0.clone();
+        let caller = device.place() == CorePlace::Caller;
+        let query = query.0.clone();
+        wait(
+            py,
+            timeout,
+            caller,
+            || None,
+            move |call| device.persistence_count(call, &query),
+        )
+        .map(crate::persistence::PyPersistenceCount)
     }
 
     /// Reads the running licence report through a protected carrier.
@@ -674,16 +746,16 @@ impl PyDevice {
     }
 
     /// Plans the deployment of one tenant of an AS3 declaration. No I/O.
-    #[pyo3(signature = (declaration, tenant, *, owner, request_id = None))]
+    #[pyo3(signature = (document, tenant, *, owner, request_id = None))]
     fn as3_workload(
         &self,
         py: Python<'_>,
-        declaration: &Bound<'_, PyAny>,
+        document: &Bound<'_, PyAny>,
         tenant: &str,
         owner: &str,
         request_id: Option<&str>,
     ) -> PyResult<PyTransaction> {
-        crate::as3::workload(py, &self.0, declaration, tenant, owner, request_id)
+        crate::as3::workload(py, &self.0, document, tenant, owner, request_id)
             .map(|tx| PyTransaction(shared(tx)))
     }
 

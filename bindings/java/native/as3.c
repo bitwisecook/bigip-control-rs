@@ -121,14 +121,6 @@ JNIEXPORT jlong NATIVE(deviceFastRetirement)(JNIEnv *env, jclass type, jlong dev
     return made;
 }
 
-JNIEXPORT void NATIVE(transactionCompare)(JNIEnv *env, jclass type, jlong tx, jlong call) {
-    (void)type;
-    bigip_error *error = NULL;
-    if (bigip_transaction_compare(POINTER(bigip_transaction, tx), CALL(call), &error) != BIGIP_SUCCEEDED) {
-        throw_error(env, error);
-    }
-}
-
 JNIEXPORT jbyteArray NATIVE(transactionTenantReviews)(JNIEnv *env, jclass type, jlong tx) {
     (void)type;
     bigip_tenant_reviews *reviews = NULL;

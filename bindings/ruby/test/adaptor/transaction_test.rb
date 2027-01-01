@@ -7,6 +7,22 @@
 require_relative "adaptor_case"
 
 class TransactionTest < AdaptorCase
+  def test_as3_drafting_and_comparison_are_separate
+    lab = fixture
+    adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(BigIP::Connection.fixture(lab)) })
+    device = adaptor.device("east-a")
+    document = '{"class":"ADC","schemaVersion":"3.50.0","Shop":{"class":"Tenant","Web":{"class":"Application","template":"generic"}}}'
+    draft = device.as3_workload(document, tenant: "Shop", owner: "payments", request_id: "shop")
+    assert_equal "shop", draft.request_id
+    refute draft.preview.ready?
+    assert_equal "bigip.preview.path", assert_raises(BigIP::InvalidError) {
+      device.as3_workload(document, tenant: "Other", owner: "payments")
+    }.code
+    assert_raises(BigIP::Error) { draft.compare(timeout: 2) }
+    assert_nil draft.run
+    assert_equal 0, lab.writes
+  end
+
   def test_a_transaction_commits_and_reverts
     lab = fixture
     adaptor = BigIP::Adaptor.open({ "east-a" => BigIP::RestDriver.new(BigIP::Connection.fixture(lab)) })

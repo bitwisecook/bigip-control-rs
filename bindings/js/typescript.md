@@ -20,6 +20,12 @@ also runs as TypeScript. `load()` and `loadKept()` return `Promise<View>` from
 the main entry and `View` from the sync entry. In both entries, a kept load
 requires `maxAgeMilliseconds`.
 
+The [scoped inventory refresh guide](README.md#refresh-selected-inventory-collections)
+uses the same `InventoryScope`, `InventorySnapshot` and `RestInventory` types in
+both entries. The main entry's `InventorySet.refresh` returns `Promise<void>`
+and accepts an `AbortSignal`. The sync entry returns `void` and accepts a
+timeout in milliseconds.
+
 ## Getting Started
 
 [Run the same Node.js exercises](docs/getting-started.md) to inspect an archive
@@ -125,6 +131,9 @@ try {
   can return a value or a `Promise`.
 - `bigint` holds a 64-bit integer of the journal, such as `Claim.revision`, and a counter of a
   statistic. A property of a typed class is a `number`.
+- `device.persistenceCount(query)` takes a discriminated `PersistenceQuery`
+  and returns `Promise<PersistenceCount>`. The sync entry accepts the same
+  query and returns `PersistenceCount` directly. Both preserve `records` as `bigint`.
 - `device.statistics(view, kind)` returns `Promise<Statistics>`. The sync entry returns
   `Statistics` directly. Integer samples are `bigint`, and `StatisticObject` keeps the full
   parent key for a part. `TmctlDriver` can join the ordered list of native drivers.
@@ -299,6 +308,24 @@ function expected(monitor: as3.AnyMonitor): string | null {
   words. For an open set, such as the templates of FAST, use `instanceof`.
 - The interfaces take only the preferred form. DO also accepts `"4094"` for a number, and `parse`
   reads it, but `VlanJson` asks for a number or a pointer.
+
+## Stream a verified encrypted UCS
+
+`EncryptedUCSRequest` holds the reviewed device identity, archive basename,
+size and digest. `UCSStaging` accepts full `Uint8Array` parts and can flush
+synchronously or asynchronously. Use `UCSStaging<void | undefined>` for the
+sync entry. `EncryptedUCSReceipt.size` is a `bigint`.
+
+```ts
+import type { Device, EncryptedUCSReceipt, EncryptedUCSRequest, UCSStaging } from "bigip-control";
+
+export function stage(device: Device, request: EncryptedUCSRequest,
+  output: UCSStaging, maxBytes: bigint): Promise<EncryptedUCSReceipt> {
+  return device.downloadEncryptedUCS(request, output, { maxBytes });
+}
+```
+
+See the [Node staging example](README.md#stream-a-verified-encrypted-ucs).
 
 ## Examples
 
@@ -599,3 +626,334 @@ member, build, version and capture time. An object generation is a
 `bigint`. The sync entry exposes the same projection with a blocking wait.
 Use the result for discovery and load fresh adaptor evidence before a
 checked change.
+
+## Read audit and LTM log evidence
+
+Call `openLogReader` with the verified origin of the native file your host
+follows. The async and sync Node entry points expose the same synchronous
+reader. It decodes chunks from the host transport in process.
+
+```ts
+import { openLogReader } from "bigip-control";
+
+const logs = openLogReader({
+  source: "audit",
+  authority: "site",
+  member: "machineId:lab",
+  version: "21.1.0.4",
+  build: "0.0.3",
+});
+try {
+  const hints = logs.push(chunk, Date.now());
+  for (const hint of hints.evidence) {
+    if (hint.pool !== null) schedulePoolRefresh(hints.origin, hint.pool);
+  }
+} finally {
+  logs.close();
+}
+```
+
+Supply up to 16 KiB per chunk in a `Uint8Array` backed by an ordinary
+`ArrayBuffer`. The reader retains partial lines and emits a gap if a line
+exceeds the limit. Use `logs.interrupted(receivedAtMs)` after a transport loss.
+Reconcile the affected scope with a fresh observation. A log batch retains
+its origin, receipt time and evidence after the reader is closed.
+
+### Read RRD history
+
+Call RestDriver.rrdHistory with an RrdQuery for CPU, TMM memory, throughput,
+or connections. Give it whole-second Date values for the exclusive start
+and inclusive end, and a requested archive resolution in seconds. Use a
+trusted REST connection with access to the device's shell utility.
+
+The owned RrdSample includes the verified member and software build, the
+UTC read start, and the observed cadence if the returned rows establish
+one. Each row has two nullable readings in the reported column order.
+Null is an unknown value and zero is a measured value.
+
+The asynchronous driver accepts an AbortSignal. The synchronous Node.js
+entry accepts a timeout in milliseconds.
+The browser WebAssembly entry supports history through an explicit trusted host.
+
+### Export original RRD files
+
+Use a `RrdArchiveProvider` from `bigip-control/profile` with an observed
+`RrdArchiveOrigin` and an explicit byte ceiling. The provider owns the pinned
+authenticated connection, verifies read authority, resolves the canonical file
+for the exact build, opens a regular file without following a symlink, and
+checks the size on the opened object. Supply a consistent immutable snapshot
+or a descriptor protected by verified coordination with the writer.
+
+```typescript
+import type { RrdArchiveRequest } from "bigip-control/profile";
+
+const request: RrdArchiveRequest = { dataset: "cpu", maxBytes: 8 * 1024 * 1024 };
+const archive = await device.rrdArchive(request, expected, provider, { signal });
+console.log(archive.receipt.sha256, archive.data.byteLength);
+```
+
+The stream gives private `Uint8Array` chunks of at most the requested size.
+The SDK requests at most 64 KiB at a time and one sentinel byte at the
+ceiling to confirm EOF. It reads the receipt after EOF and closes any stream
+that opened, including on failure. The archive owns the original bytes and
+its receipt after the native handle is freed. The native SDK verifies
+authority, member, build and boot before and after the transfer and checks
+consistency, dataset, length, SHA-256 and the format marker before publication.
+
+The async entry accepts synchronous or asynchronous callbacks. Aborting
+rejects with `signal.reason`, suppresses late bytes, and closes the stream
+once the running provider callback settles. Bound the provider's own I/O.
+The sync entry accepts a `SyncRrdArchiveProvider` and a timeout in
+milliseconds. This export uses the Node.js native package. Raw archive
+import through an explicit trusted WebAssembly host has its own parity gate.
+
+## Inspect configured TLS findings
+
+Use the loaded view for certificate details and cipher settings. The results
+own their data and neither projection makes a device request.
+
+```typescript
+import { certificateFindings, sslProfileFindings } from "bigip-control";
+
+const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
+const { certificates, unread } = certificateFindings(view);
+const profiles = await device.load({ keys: [
+  device.key("ltm/profile/client-ssl", "/Common/front"),
+  device.key("ltm/profile/client-ssl", "/Common/clientssl"),
+  device.key("ltm/cipher/group", "/Common/browser-ciphers"),
+  device.key("ltm/cipher/rule", "/Common/browser-ciphers"),
+] });
+const settings = sslProfileFindings(profiles);
+```
+
+Include the actual parent profiles and custom cipher groups and rules in the
+profile view. Bundle positions start at one and expiry uses signed Unix
+nanoseconds as `bigint`. A `null` group result means unresolved, while an
+empty list means the profile has no active post-quantum group. Use the same
+functions from `bigip-control/sync` with synchronous loads. Use a fresh
+handshake for the served certificate.
+
+## Read configured certificate expiry
+
+Load the certificate-file kind into a view and project the file metadata
+without making another device request.
+
+```javascript
+import { certificateExpiryInventory } from "bigip-control";
+
+const view = await device.load({ kind: "sys/file/ssl-cert", whole: true, partial: true });
+const inventory = certificateExpiryInventory(view);
+for (const file of inventory.files) {
+  if (file.state === "expires") console.log(file.key.name, file.expiresUnixNs);
+}
+```
+
+Check the inventory's coverage before interpreting an empty report as absence.
+A refused kind is retained when the load uses the partial option. Each file
+has either an exact signed Unix nanosecond value or a typed unavailable state.
+The sync entry exposes the same projection after a synchronous load.
+
+## Collect a fleet TLS receipt
+
+Use the native Node.js adaptor to collect a verified handshake for one enrolled
+rollout path. Derive the trust revision from the PEM roots when reviewing the
+rollout. The collector uses the path's reviewed verification name and SNI mode.
+
+```ts
+import { observeTLSServing, tlsServingTrustRevision } from "bigip-control/adaptor";
+
+const trustRevision = tlsServingTrustRevision(caPem);
+// Use trustRevision in rollout.required when reviewing the rollout.
+const proof = await observeTLSServing(rollout, path, {
+  endpoint: "192.0.2.10:443",
+  caPem,
+  timeoutMs: 2000,
+}, async connection => {
+  const budgetMs = await connection.remainingMs();
+  // Correlate this live flow and read the actual selector on the appliance.
+  return readServingAttribution(connection.local, connection.peer, budgetMs);
+});
+```
+
+Return an empty attribution object if the physical owner and selector cannot be
+determined. The resulting receipt keeps those fields unknown. Its observation
+time uses whole Unix seconds as `bigint`, and the receipt can be passed directly
+to `verifyTLSRollout`. The socket is available only within the callback.
+Import the same functions from `bigip-control/sync` for a synchronous callback.
+
+## Verify a fleet TLS rollout
+
+Use the approved rollout, the observed configuration inventory and independent
+handshake proofs. Each proof identifies the physical serving member and reports
+the observed selector, leaf, verified name and trust revision. Pass an absent
+server name for a default-profile path with no SNI. Use `bigint` Unix seconds
+for observation times and the evaluation time.
+
+```ts
+import { verifyTLSRollout } from "bigip-control";
+
+const result = verifyTLSRollout(rollout, inventory, proofs, nowUnixSeconds);
+const heldPaths = result.selections.filter(row => row.status !== "verified");
+```
+
+A held rollout returns `complete: false`, with fleet-wide reasons in
+`scopeHolds` and evidence status for each approved path. A matching configured
+leaf can still produce `wrong-served-leaf` when the listener serves an older
+certificate. The function is synchronous in both Node.js entry points and
+verifies the supplied evidence without contacting the appliance.
+
+## Read an exact TCP connection
+
+Use a native `TmshDriver` and the enrolled physical member, TMOS version
+and build. Supply both literal endpoints as `Endpoint` values with ports
+and explicit route domains, including zero.
+
+```ts
+const query = {
+  client: Endpoint.parse("192.0.2.1%0:51000"),
+  listener: Endpoint.parse("192.0.2.2%0:443"),
+};
+const sample = await driver.listenerTCPConnection(enrolled, query, {
+  virtualServer: "/Common/checkout",
+  virtualAddress: "/Common/192.0.2.2",
+}, { credentials, signal });
+if (sample.result.match === "unique") {
+  const { translatedSource, origin } = sample.result.connection;
+  // Either server-side endpoint can be absent.
+}
+```
+
+`exactTCPConnection` verifies the physical member around the read.
+`ownedTCPConnection` also verifies the reviewed floating group.
+`listenerTCPConnection` verifies the named virtual and virtual-address
+binding around the tuple query. Supply `owner` with the full floating
+group path, local CM name and complete peer set. An omitted owner selects
+the system local-only group. Ownership reads require protected management
+replies. Selector evidence is separate when virtuals share an endpoint.
+
+The sample owns its endpoints and includes exact Unix nanoseconds as a
+`bigint`. The async methods accept a signal. Their `bigip-control/sync`
+counterparts return the same values directly and accept a timeout in
+milliseconds. These live reads require the native host package.
+
+[Installed TCP fixture](test/installed/tcp-evidence.mjs) ·
+[Listener binding contract](../../docs/design/agent-sdk-acceptance.md#verify-the-exact-listener-binding)
+
+## Probe an application over HTTP
+
+Use `observeHTTP()` with a literal socket address, the application's HTTP
+authority, and a reviewed scope. The authority supplies the TLS verification
+name. HTTP/1.x also accepts a separate Host override.
+
+```ts
+import { observeHTTP } from "bigip-control/transport";
+
+const evidence = await observeHTTP({
+  endpoint: "192.0.2.10:443",
+  authority: "checkout.example",
+  vantage: "support-eu1",
+  scopeRevision: "checkout-v2",
+  resource: "/health",
+  protocol: "HTTP/3",
+  timeoutMs: 2000,
+});
+console.log(evidence.status, evidence.peer, evidence.headersElapsedNs);
+```
+
+TLS uses public Web PKI roots by default. Supply
+`trust: { mode: "tls", caPem, leafSHA256 }` for private roots and an optional
+exact leaf fingerprint. The result owns the observed peer, protocol, status
+and retained headers. A response such as HTTP 302 is returned as evidence.
+Transport and verification failures raise typed SDK errors. HTTP/3 failure
+does not open a TCP connection.
+
+The default entry runs the probe in a native job without blocking the event
+loop. The same API in `bigip-control/sync` blocks until the result is available.
+
+To send an observation over an authenticated host channel, pass it to
+`httpProbeReceipt` from `bigip-control/transport` or `bigip-control/sync`.
+The receipt represents timestamps as decimal strings and TLS fingerprints as
+hexadecimal. The [browser verifier](../wasm/README.md#import-native-http-probe-evidence)
+matches it against independently reviewed constraints.
+
+## Probe a serving TLS listener
+
+```ts
+import { probeTLSHandshake, type TLSHandshakeObservation } from "bigip-control/transport";
+
+const evidence: TLSHandshakeObservation = await probeTLSHandshake(endpoint, {
+  verificationName: "checkout.example",
+  sni: "omit",
+  caPem,
+  timeoutMs: 3000,
+});
+```
+
+The native probe connects once to a literal IPv4 or bracketed IPv6 socket
+address with port. Both `"send"` and `"omit"` verify the DNS name against the
+explicit PEM roots. The observation owns the DER and fingerprint byte arrays,
+and `startedAtUnixNs` is a `bigint`. Use the sync entry for a direct result
+with the same types and SDK errors.
+
+Attribute the physical member independently when the endpoint is shared.
+The Wasm package evaluates supplied rollout evidence in the browser.
+
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Inspect a verified TLS connection
+
+```ts
+import { Endpoint } from "bigip-control/model";
+import { inspectTLSHandshake, type TLSSocketAddress } from "bigip-control/transport";
+
+function exactEndpoint({ ip, port }: TLSSocketAddress): Endpoint {
+  const withDomain = `${ip}%${routeDomain}`;
+  return Endpoint.parse(ip.includes(":") ? `[${withDomain}]:${port}` : `${withDomain}:${port}`);
+}
+
+const { handshake, result: sample } = await inspectTLSHandshake(
+  endpoint, { verificationName: "checkout.example", sni: "send", caPem, timeoutMs: 5000 },
+  async connection => {
+    const query = { client: exactEndpoint(connection.local), listener: exactEndpoint(connection.peer) };
+    const evidence = await driver.exactTCPConnection(expectedMember, query, {
+      credentials, signal: AbortSignal.timeout(await connection.remainingMs()),
+    });
+    if (evidence.result.match !== "unique") {
+      throw new Error(`Expected one flow, got ${evidence.result.match}`);
+    }
+    return evidence;
+  },
+);
+```
+
+The example requires independently established physical member identity and a
+direct path whose client-side tuple agrees with the device's view. IPv6
+`scopeId` identifies an interface. The device's routing configuration
+supplies `routeDomain`.
+
+`TLSConnection` methods return Promises in the main entry. Import the function
+and the type from `bigip-control/sync` for direct return values and use
+`{ timeout: connection.remainingMs() }` to bound the sync management read.
+Evidence objects and the callback result can be retained after the SDK closes
+the connection.
+
+[Serving evidence contract](../../docs/design/agent-sdk-acceptance.md#collect-native-serving-evidence)
+
+## Find workload associations
+
+Use `adaptor.estate().workloadAssociations(lookup, resolver)` on a native
+Node.js adaptor. Look up a provider-qualified workload with
+`{ by: "workload", workload: { provider, name } }` or use
+`{ by: "object", object: { authority, key } }` to find workloads related to a
+native key. A part key preserves its parent.
+
+The resolver returns its attributed sources with a revision, any partial
+coverage reason and the association rows. An ambiguous row carries a reason.
+Multiple definite matches can coexist. A partial source with no rows may lack
+a known revision. The immutable report retains the original selector and
+gives navigation evidence without granting write authority.
+
+Pass `{ signal }` to cancel an async lookup. The resolver can observe the
+signal to stop its own I/O. Import `bigip-control/sync` for the synchronous
+API and supply an ordinary resolver. This connected lookup is a native Node
+operation. Browser association support is tracked separately.

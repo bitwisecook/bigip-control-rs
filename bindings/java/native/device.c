@@ -235,6 +235,90 @@ JNIEXPORT jbyteArray NATIVE(deviceIdentity)(JNIEnv *env, jclass type, jlong devi
     return report(env, result, json, error);
 }
 
+/* The UCS ABI invokes these callbacks synchronously on this JNI thread. */
+typedef struct {
+    JNIEnv *env;
+    jobject output;
+    jmethodID write;
+    jmethodID flush;
+} ucs_output;
+
+static bool write_ucs_part(void *context, bigip_bytes part) {
+    const ucs_output *output = context;
+    JNIEnv *env = output->env;
+    jbyteArray bytes = jni_bytes(env, part.data, part.length);
+    if (bytes == NULL) return false;
+    if (!(*env)->ExceptionCheck(env)) (*env)->CallVoidMethod(env, output->output, output->write, bytes);
+    (*env)->DeleteLocalRef(env, bytes);
+    return !(*env)->ExceptionCheck(env);
+}
+
+static bool flush_ucs(void *context) {
+    const ucs_output *output = context;
+    JNIEnv *env = output->env;
+    (*env)->CallVoidMethod(env, output->output, output->flush);
+    return !(*env)->ExceptionCheck(env);
+}
+
+static bigip_bytes ucs_text(const char *text) {
+    return (bigip_bytes){.data = (const uint8_t *)text, .length = strlen(text)};
+}
+
+JNIEXPORT jobjectArray NATIVE(deviceDownloadEncryptedUcs)(JNIEnv *env, jclass type, jlong device,
+        jobjectArray fields, jlong size, jlong max_bytes, jobject staging, jlong call) {
+    (void)type;
+    arena inputs = {0};
+    size_t count = 0;
+    const char **parts = arena_texts(env, &inputs, fields, &count);
+    jobjectArray tree = NULL;
+    if ((*env)->ExceptionCheck(env)) goto done;
+    if (count != 5 || size < 0 || max_bytes < 0 || staging == NULL) {
+        jni_throw(env, "java/lang/IllegalArgumentException", "Invalid encrypted UCS request");
+        goto done;
+    }
+    for (size_t i = 0; i < count; ++i) {
+        if (parts[i] == NULL) {
+            jni_throw(env, "java/lang/IllegalArgumentException", "Missing encrypted UCS request field");
+            goto done;
+        }
+    }
+    jclass output_class = (*env)->GetObjectClass(env, staging);
+    if (output_class == NULL) goto done;
+    const jmethodID write = (*env)->GetMethodID(env, output_class, "write", "([B)V");
+    if (write == NULL) goto done;
+    const jmethodID flush = (*env)->GetMethodID(env, output_class, "flush", "()V");
+    if (flush == NULL) goto done;
+    ucs_output output = {.env = env, .output = staging, .write = write, .flush = flush};
+    const bigip_ucs_writer writer = {.context = &output, .write = write_ucs_part, .flush = flush_ucs};
+    const bigip_encrypted_ucs_request request = {
+        .device = {.member = ucs_text(parts[0]), .version = ucs_text(parts[1]), .build = ucs_text(parts[2])},
+        .name = parts[3], .sha256 = parts[4], .size = (uint64_t)size,
+    };
+    bigip_ucs_receipt *receipt = NULL;
+    bigip_error *error = NULL;
+    const bigip_result result = bigip_device_download_encrypted_ucs(POINTER(const bigip_device, device),
+        &request, (uint64_t)max_bytes, &writer, CALL(call), &receipt, &error);
+    bigip_ucs_receipt_info receipt_info;
+    jni_context c;
+    if (result != BIGIP_SUCCEEDED) {
+        /* A pending staging exception takes precedence and retains its exact Java object. */
+        throw_error(env, error);
+    } else if (!bigip_ucs_receipt_get_info(receipt, &receipt_info)) {
+        jni_throw(env, "java/lang/IllegalStateException", "Missing verified encrypted UCS receipt");
+    } else if (context_init(env, &c)) {
+        tree = objects(&c, 5);
+        put(&c, tree, 0, jni_bytes(env, receipt_info.device.member.data, receipt_info.device.member.length));
+        put(&c, tree, 1, jni_bytes(env, receipt_info.device.version.data, receipt_info.device.version.length));
+        put(&c, tree, 2, jni_bytes(env, receipt_info.device.build.data, receipt_info.device.build.length));
+        put(&c, tree, 3, box(&c, (int64_t)receipt_info.size));
+        put(&c, tree, 4, jni_bytes(env, receipt_info.sha256.data, receipt_info.sha256.length));
+    }
+    bigip_ucs_receipt_free(receipt);
+done:
+    arena_free(&inputs);
+    return tree;
+}
+
 JNIEXPORT jbyteArray NATIVE(deviceAccess)(JNIEnv *env, jclass type, jlong device, jlong call) {
     (void)type;
     char *json = NULL;
@@ -254,11 +338,11 @@ JNIEXPORT jbyteArray NATIVE(deviceOnboardingExtension)(JNIEnv *env, jclass type,
     return report(env, result, json, error);
 }
 
-typedef bigip_result (*onboarding_read)(const bigip_device *, const char *, const bigip_call *,
+typedef bigip_result (*device_text_read)(const bigip_device *, const char *, const bigip_call *,
                                         char **, bigip_error **);
 
-static jbyteArray read_onboarding(JNIEnv *env, jlong device, jbyteArray input, jlong call,
-                                 onboarding_read read) {
+static jbyteArray read_device_text(JNIEnv *env, jlong device, jbyteArray input, jlong call,
+                                 device_text_read read) {
     char *text = jni_copy_text(env, input);
     if (text == NULL) return NULL;
     char *json = NULL;
@@ -271,19 +355,25 @@ static jbyteArray read_onboarding(JNIEnv *env, jlong device, jbyteArray input, j
 JNIEXPORT jbyteArray NATIVE(deviceOnboardingPreview)(JNIEnv *env, jclass type, jlong device,
                                                       jbyteArray document, jlong call) {
     (void)type;
-    return read_onboarding(env, device, document, call, bigip_device_onboarding_preview);
+    return read_device_text(env, device, document, call, bigip_device_onboarding_preview);
 }
 
 JNIEXPORT jbyteArray NATIVE(deviceOnboardingChanges)(JNIEnv *env, jclass type, jlong device,
                                                       jbyteArray document, jlong call) {
     (void)type;
-    return read_onboarding(env, device, document, call, bigip_device_onboarding_changes);
+    return read_device_text(env, device, document, call, bigip_device_onboarding_changes);
 }
 
 JNIEXPORT jbyteArray NATIVE(deviceOnboardingTask)(JNIEnv *env, jclass type, jlong device,
                                                    jbyteArray id, jlong call) {
     (void)type;
-    return read_onboarding(env, device, id, call, bigip_device_onboarding_task);
+    return read_device_text(env, device, id, call, bigip_device_onboarding_task);
+}
+
+JNIEXPORT jbyteArray NATIVE(devicePersistenceCount)(JNIEnv *env, jclass type, jlong device,
+                                                    jbyteArray query, jlong call) {
+    (void)type;
+    return read_device_text(env, device, query, call, bigip_device_persistence_count);
 }
 
 JNIEXPORT jbyteArray NATIVE(deviceStatistics)(JNIEnv *env, jclass type, jlong device, jlong view,

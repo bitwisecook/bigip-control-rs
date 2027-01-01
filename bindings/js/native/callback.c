@@ -11,6 +11,7 @@
  * can come after the environment closes.
  */
 typedef struct slot slot;
+typedef struct association_reply association_reply;
 
 typedef struct {
     pthread_mutex_t lock;
@@ -40,7 +41,31 @@ static hub *hub_of(napi_env env) {
 }
 
 /* A function of the program: an exchange (DRIVER), a resolver or a credentials function. */
-enum { DRIVER = 1, RESOLVER, CREDENTIALS };
+enum { DRIVER = 1, RESOLVER, CREDENTIALS, RRD_ARCHIVE, TLS_INSPECTION, ASSOCIATION, STAGING };
+enum { RRD_ORIGIN = 1, RRD_OPEN, RRD_READ, RRD_RECEIPT, RRD_CLOSE };
+
+typedef struct {
+    arena texts;
+    bigip_rrd_receipt receipt;
+    uint8_t *bytes;
+    size_t limit, length;
+} archive_reply;
+
+enum { TLS_REMAINING = 1, TLS_READ, TLS_WRITE, TLS_FLUSH };
+enum { TLS_MAX_IO = 64 * 1024 };
+
+typedef struct {
+    uint32_t kind;
+    uint8_t *bytes;
+    size_t length, count;
+    uint64_t remaining;
+    bigip_result result;
+    bigip_error *error;
+    bool started, done;
+} tls_operation;
+
+static void slot_end(slot *self, bool answered);
+static bool tls_deliver(napi_env env, slot *self, napi_value *value);
 
 typedef struct {
     hub *hub;
@@ -51,6 +76,7 @@ typedef struct {
     bool sync_only; /* registered by the sync entry */
     bool closed;    /* the thread-safe function is released */
     unsigned refs;  /* the library and the thread-safe function */
+    slot *active_tls; /* while the library owns the borrowed inspection */
 } callback;
 
 static void callback_release(callback *self) {
@@ -82,6 +108,7 @@ static void queue_closed(napi_env env, void *data, void *hint) {
     callback *self = data;
     pthread_mutex_lock(&self->lock);
     self->closed = true;
+    if (self->active_tls != NULL) slot_end(self->active_tls, false);
     pthread_mutex_unlock(&self->lock);
     if (env != NULL && self->function != NULL) napi_delete_reference(env, self->function);
     self->function = NULL;
@@ -96,12 +123,22 @@ struct slot {
     bigip_rest_answer *answer;
     const bigip_rest_response *fixture; /* the reply of a fixture, until the program returns it */
     const bigip_secret_lookup *lookup;
+    const bigip_bytes *part; /* STAGING: NULL requests a flush. */
     const char *authority, *account; /* CREDENTIALS */
     bigip_secret_answer *secret;
+    int archive_phase;
+    archive_reply *archive;
+    association_reply *association;
     pthread_mutex_t lock;
     pthread_cond_t changed;
     enum { S_WAITS, S_ANSWERED, S_FAILED } state;
-    unsigned refs; /* the waiting thread, and the value that JavaScript holds */
+    unsigned refs; /* the waiting thread, queue and values that JavaScript holds */
+    bool tls;
+    bool serving;
+    arena attribution;
+    const char *member, *selector_digest;
+    const bigip_tls_inspection_summary *tls_summary;
+    tls_operation *tls_io;
     slot *next;
 };
 
@@ -111,8 +148,10 @@ static void slot_release(slot *self) {
     pthread_mutex_unlock(&self->lock);
     if (last) {
         bigip_rest_response_free(self->fixture);
+        arena_free(&self->attribution);
         pthread_mutex_destroy(&self->lock);
         pthread_cond_destroy(&self->changed);
+        if (self->tls) callback_release(self->callback);
         free(self);
     }
 }
@@ -121,7 +160,7 @@ static void slot_end(slot *self, bool answered) {
     pthread_mutex_lock(&self->lock);
     if (self->state == S_WAITS) {
         self->state = answered ? S_ANSWERED : S_FAILED;
-        pthread_cond_signal(&self->changed);
+        pthread_cond_broadcast(&self->changed);
     }
     pthread_mutex_unlock(&self->lock);
 }
@@ -129,7 +168,9 @@ static void slot_end(slot *self, bool answered) {
 static void finalize_slot(napi_env env, void *data, void *hint) {
     (void)env;
     (void)hint;
-    slot_release(data);
+    slot *self = data;
+    slot_end(self, false); /* The program can no longer answer this callback. */
+    slot_release(self);
 }
 
 static napi_value lookup_value(napi_env env, const bigip_secret_lookup *lookup) {
@@ -197,6 +238,30 @@ static void deliver(napi_env env, napi_value function, slot *self) {
             slot_end(self, false);
             return;
         }
+    } else if (self->callback->kind == RRD_ARCHIVE) {
+        static const char *const phases[] = {"", "origin", "open", "read", "receipt", "close"};
+        count = 3;
+        if (napi_create_string_utf8(env, phases[self->archive_phase], NAPI_AUTO_LENGTH, &args[1]) != napi_ok ||
+            napi_create_double(env, (double)self->archive->limit, &args[2]) != napi_ok) {
+            slot_end(self, false);
+            return;
+        }
+    } else if (self->tls) {
+        count = 2;
+        if (!tls_deliver(env, self, &args[1])) {
+            slot_end(self, false);
+            return;
+        }
+    } else if (self->callback->kind == ASSOCIATION) {
+        count = 1;
+    } else if (self->callback->kind == STAGING) {
+        count = 2;
+        const napi_status status = self->part == NULL ? napi_get_null(env, &args[1]) :
+            napi_create_buffer_copy(env, self->part->length, self->part->data, NULL, &args[1]);
+        if (status != napi_ok) {
+            slot_end(self, false);
+            return;
+        }
     } else {
         count = 2;
         args[1] = lookup_value(env, self->lookup);
@@ -211,11 +276,11 @@ static void deliver(napi_env env, napi_value function, slot *self) {
 
 static void queue_call(napi_env env, napi_value function, void *context, void *data) {
     (void)context;
-    if (env == NULL || function == NULL) {
-        slot_end(data, false); /* the environment closes */
-        return;
-    }
-    deliver(env, function, data);
+    slot *self = data;
+    const bool owns_slot = self->tls;
+    if (env == NULL || function == NULL) slot_end(self, false);
+    else deliver(env, function, self);
+    if (owns_slot) slot_release(self);
 }
 
 /* Sends a call to the queue of the event loop. The caller holds no lock. */
@@ -309,11 +374,42 @@ static bool call_program(slot *self) {
 static slot *new_slot(callback *target) {
     slot *self = calloc(1, sizeof *self);
     if (self == NULL) return NULL;
-    pthread_mutex_init(&self->lock, NULL);
-    pthread_cond_init(&self->changed, NULL);
+    self->tls = target->kind == TLS_INSPECTION;
+    pthread_condattr_t *clock = NULL;
+#ifndef __APPLE__
+    pthread_condattr_t monotonic;
+    if (self->tls) {
+        if (pthread_condattr_init(&monotonic) != 0) {
+            free(self);
+            return NULL;
+        }
+        if (pthread_condattr_setclock(&monotonic, CLOCK_MONOTONIC) != 0) {
+            pthread_condattr_destroy(&monotonic);
+            free(self);
+            return NULL;
+        }
+        clock = &monotonic;
+    }
+#endif
+    const int condition = pthread_cond_init(&self->changed, clock);
+    if (clock != NULL) pthread_condattr_destroy(clock);
+    if (condition != 0) {
+        free(self);
+        return NULL;
+    }
+    if (pthread_mutex_init(&self->lock, NULL) != 0) {
+        pthread_cond_destroy(&self->changed);
+        free(self);
+        return NULL;
+    }
     self->callback = target;
     self->call = bigip_call_current();
     self->refs = 1;
+    if (self->tls) {
+        pthread_mutex_lock(&target->lock);
+        ++target->refs;
+        pthread_mutex_unlock(&target->lock);
+    }
     self->state = S_WAITS;
     return self;
 }
@@ -344,6 +440,18 @@ static bool program_credentials(void *context, const char *authority, const char
     return call_program(self);
 }
 
+static bool stage_part(void *context, bigip_bytes part) {
+    slot *self = new_slot(context);
+    if (self == NULL) return false;
+    self->part = &part;
+    return call_program(self);
+}
+
+static bool flush_staging(void *context) {
+    slot *self = new_slot(context);
+    return self != NULL && call_program(self);
+}
+
 /* A callback for a dispatch function of JavaScript. */
 static callback *new_callback(napi_env env, napi_value function, int kind, bool sync_only) {
     napi_value name;
@@ -357,7 +465,11 @@ static callback *new_callback(napi_env env, napi_value function, int kind, bool 
     self->kind = kind;
     self->sync_only = sync_only;
     self->refs = 2;
-    const char *const names[] = {"", "bigip-control exchange", "bigip-control resolver", "bigip-control credentials"};
+    const char *const names[] = {
+        "", "bigip-control exchange", "bigip-control resolver", "bigip-control credentials",
+        "bigip-control RRD archive", "bigip-control TLS inspection",
+        "bigip-control workload association", "bigip-control staging writer",
+    };
     if (napi_create_string_utf8(env, names[kind], NAPI_AUTO_LENGTH, &name) != napi_ok ||
         napi_create_reference(env, function, 1, &self->function) != napi_ok ||
         napi_create_threadsafe_function(env, function, NULL, name, 0, 1, self, queue_closed, NULL, queue_call,
@@ -457,6 +569,17 @@ static napi_value slot_secret(napi_env env, napi_callback_info info) {
     pthread_mutex_unlock(&self->lock);
     napi_get_boolean(env, done, &result);
     return result;
+}
+
+/* slotStaged(slot): the program accepted the entire part or completed its flush. */
+static napi_value slot_staged(napi_env env, napi_callback_info info) {
+    size_t count = 1;
+    napi_value args[1];
+    if (napi_get_cb_info(env, info, &count, args, NULL, NULL) != napi_ok || count < 1) return NULL;
+    slot *self = slot_of(env, args[0]);
+    if (self == NULL) return NULL;
+    slot_end(self, true);
+    return NULL;
 }
 
 /* slotFail(slot): the function failed, or has no answer. It gives the number of the call that it serves, or 0. */

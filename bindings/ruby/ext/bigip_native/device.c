@@ -103,6 +103,20 @@ device_statistics(VALUE self, VALUE view, VALUE kind, VALUE timeout)
     return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
 }
 
+static VALUE
+device_persistence_count(VALUE self, VALUE query, VALUE timeout)
+{
+    handle *device = DEVICE(self);
+    arena *memory;
+    VALUE holder = arena_new(&memory);
+    const char *scope = arena_text(memory, query, "the persistence query");
+    wait_call call = {.op = OP_PERSISTENCE_COUNT, .a = device->pointer, .b = scope, .limit = limit_ms(timeout)};
+    char *json = wait_for(&call, device->adaptor);
+    RB_GC_GUARD(self);
+    RB_GC_GUARD(holder);
+    return rb_ensure(json_string, (VALUE) json, free_json_string, (VALUE) json);
+}
+
 /* One small read that gives JSON. */
 static VALUE
 device_read(VALUE self, int op, VALUE timeout)
@@ -357,7 +371,10 @@ define_device_methods(void)
     rb_define_private_method(cDevice, "native_clear_caches", device_clear_caches, 0);
     rb_define_private_method(cDevice, "native_identity", device_identity, 1);
     rb_define_private_method(cDevice, "native_access", device_access, 1);
+    rb_define_private_method(cDevice, "native_rrd_archive", device_rrd_archive, 5);
+    rb_define_private_method(cDevice, "native_download_encrypted_ucs", device_download_encrypted_ucs, 4);
     rb_define_private_method(cDevice, "native_statistics", device_statistics, 3);
+    rb_define_private_method(cDevice, "native_persistence_count", device_persistence_count, 2);
     rb_define_private_method(cDevice, "native_transaction", device_transaction, 1);
     rb_define_private_method(cDevice, "native_declared_workload", device_declared_workload, 3);
     rb_define_private_method(cDevice, "native_restore", device_restore, 1);

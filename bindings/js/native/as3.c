@@ -5,7 +5,6 @@
  * without an application are in device.c.
  */
 
-SUBJECT_CALL(tx_compare, OP_COMPARE, H_TX)
 SUBJECT_CALL(run_temporary_files, OP_TEMPORARY_FILES, H_RUN)
 
 /* deviceFastRender(sync, call, device, request) gives [handle, template, tenant, name, declaration]. */

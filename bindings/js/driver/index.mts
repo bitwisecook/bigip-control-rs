@@ -19,4 +19,15 @@ export type {
   DeclaredMember, DeclaredResource, DeclaredUnconfirmed, ObservedApplication, ObservedResource,
 } from "./declared.mjs";
 
-export type { InventoryRequest, RestInventory } from "./inventory.mjs";
+export type { InventorySearchCriterion, InventorySearchQuery, InventorySearchValue } from "./inventory-search.mjs";
+export type { RrdDataset, RrdHistory, RrdQuery, RrdRow, RrdSample } from "./rrd.mjs";
+export { InventoryCursor, InventoryScan, InventorySet, InventorySnapshot } from "./inventory.mjs";
+export type { InventoryLink, InventoryLinkReason, InventoryPage, InventoryQuery, InventoryRequest, InventoryScope, RestInventory } from "./inventory.mjs";
+
+export type { TCPConnection, TCPListenerScope, TCPMatch, TCPOwnerScope, TCPSample, TCPTuple } from "./tcp.mjs";
+
+export { reviewTCPConnection } from "./tcp-receipt.mjs";
+export type { TCPConnectionReceipt, TCPConnectionReview, TCPConnectionScope, TCPConnectionSelection } from "./tcp-receipt.mjs";
+
+export { reviewTLSListener } from "./tls-listener-receipt.mjs";
+export type { TLSListenerBinding, TLSListenerReceipt, TLSListenerReview, TLSListenerSelection } from "./tls-listener-receipt.mjs";

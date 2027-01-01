@@ -22,8 +22,9 @@ static bool key_arg(napi_env env, const handle *device, napi_value value, arena 
         bigip_key *owner = *key;
         *key = NULL;
         const bigip_result result =
-            owner == NULL ? bigip_device_key(device->ptr, parts[i], parts[i + 1], key, error)
-                          : bigip_key_part(owner, parts[i], parts[i + 1], key, error);
+            owner != NULL ? bigip_key_part(owner, parts[i], parts[i + 1], key, error)
+            : device != NULL ? bigip_device_key(device->ptr, parts[i], parts[i + 1], key, error)
+                             : bigip_key_new(parts[i], parts[i + 1], key, error);
         bigip_key_free(owner);
         if (result != BIGIP_SUCCEEDED)
             return true;
@@ -31,10 +32,10 @@ static bool key_arg(napi_env env, const handle *device, napi_value value, arena 
     return true;
 }
 
-/* Keys are the texts of key_arg. Only deviceLoadKept supplies an age after whole. */
+/* Keys are the texts of key_arg. For a kept load the age precedes the optional partial flag. */
 static napi_value load_device(napi_env env, napi_callback_info info, bool kept) {
-    size_t count = 8;
-    napi_value args[8];
+    size_t count = 9;
+    napi_value args[9];
     bool sync, ok, array = false;
     wait_call *call;
     uint32_t length = 0;
@@ -46,6 +47,11 @@ static napi_value load_device(napi_env env, napi_callback_info info, bool kept) 
     if (self == NULL) return NULL;
     self->call = wait_call_retain(call);
     if (kept && !count_arg(env, args[7], &self->max_age_ms, "expected a non-negative maximum age in milliseconds")) {
+        job_free(env, self);
+        return NULL;
+    }
+    const size_t partial = kept ? 8u : 7u;
+    if (count > partial && napi_get_value_bool(env, args[partial], &self->load.partial) != napi_ok) {
         job_free(env, self);
         return NULL;
     }
@@ -110,6 +116,36 @@ static napi_value device_names(napi_env env, napi_callback_info info) {
     return run_job(env, self, sync);
 }
 
+/* deviceDownloadEncryptedUCS(sync, call, device, member, version, build, name, size, digest, limit, stage). */
+static napi_value device_download_encrypted_ucs(napi_env env, napi_callback_info info) {
+    ARGS(11)
+    bool sync;
+    wait_call *call;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    job *self = new_job(env, OP_ENCRYPTED_UCS, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    bigip_bytes *identity[] = {&self->ucs.device.member, &self->ucs.device.version, &self->ucs.device.build};
+    for (size_t i = 0; i < sizeof identity / sizeof *identity; ++i) {
+        const char *text = text_arg(env, args[i + 3], &self->texts);
+        if (text == NULL) {
+            job_free(env, self);
+            return NULL;
+        }
+        *identity[i] = (bigip_bytes){(const uint8_t *)text, strlen(text)};
+    }
+    self->ucs.name = text_arg(env, args[6], &self->texts);
+    if (self->ucs.name == NULL ||
+        !count_arg(env, args[7], &self->ucs.size, "expected a non-negative reviewed UCS size") ||
+        (self->ucs.sha256 = text_arg(env, args[8], &self->texts)) == NULL ||
+        !count_arg(env, args[9], &self->max_ucs_bytes, "expected a non-negative UCS byte limit") ||
+        (self->staging = new_callback(env, args[10], STAGING, sync)) == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}
+
 static void set_count(napi_env env, napi_value object, const char *name, uint64_t count) {
     napi_value value;
     napi_create_double(env, (double)count, &value);
@@ -162,6 +198,23 @@ static napi_value device_statistics(napi_env env, napi_callback_info info) {
     self->call = wait_call_retain(call);
     self->statistics_kind = text_arg(env, args[4], &self->texts);
     if (self->statistics_kind == NULL || !job_view(env, self, args[3])) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
+}
+
+/* devicePersistenceCount(sync, call, device, query) gives the scoped count as JSON. */
+static napi_value device_persistence_count(napi_env env, napi_callback_info info) {
+    ARGS(4)
+    bool sync;
+    wait_call *call;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    job *self = new_job(env, OP_PERSISTENCE_COUNT, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    self->document = text_arg(env, args[3], &self->texts);
+    if (self->document == NULL) {
         job_free(env, self);
         return NULL;
     }
@@ -231,6 +284,7 @@ static const struct {
 } drafts[] = {
     [NATIVE] = {"native", 3, false, 0},
     [DECLARED] = {"declared", 3, false, 0},
+    [AS3] = {"as3", 4, false, 0},
     [DECLARED_RETIREMENT] = {"retireDeclared", 3, false, 0},
     [IAPP] = {"createIapp", 4, true, 1},
     [IAPP_CHANGE] = {"reconfigureIapp", 4, true, 1},
@@ -246,7 +300,6 @@ static const struct {
     [PACKAGE_CHANGE] = {"upgradePackage", 4, false, 0},
     [PACKAGE_REMOVAL] = {"uninstallPackage", 2, false, 0},
     [SOFTWARE] = {"installSoftware", 4, false, 0},
-    [AS3] = {"as3", 4, false, 0},
     [AS3_RETIREMENT] = {"retireAs3", 3, false, 0},
     [FAST_RETIREMENT] = {"retireFast", 4, false, 0},
 };
@@ -297,6 +350,7 @@ static napi_value device_draft(napi_env env, napi_callback_info info) {
     switch ((draft)kind) {
     case NATIVE: result = bigip_device_workload(on, text[0], text[1], text[2], &tx, &error); break;
     case DECLARED: result = bigip_device_declared_workload(on, text[0], text[1], text[2], &tx, &error); break;
+    case AS3: result = bigip_device_as3_workload(on, text[0], text[1], text[2], text[3], &tx, &error); break;
     case DECLARED_RETIREMENT:
         result = bigip_device_declared_retirement(on, text[0], text[1], text[2], &tx, &error);
         break;
@@ -333,7 +387,6 @@ static napi_value device_draft(napi_env env, napi_callback_info info) {
     case SOFTWARE:
         result = bigip_device_software_install(on, text[0], text[1], text[2], text[3], &tx, &error);
         break;
-    case AS3: result = bigip_device_as3_workload(on, text[0], text[1], text[2], text[3], &tx, &error); break;
     case AS3_RETIREMENT: result = bigip_device_as3_retirement(on, text[0], text[1], text[2], &tx, &error); break;
     case FAST_RETIREMENT:
         result = bigip_device_fast_retirement(on, text[0], text[1], text[2], text[3], &tx, &error);
@@ -418,4 +471,43 @@ static napi_value device_restore(napi_env env, napi_callback_info info) {
     const bigip_result result = bigip_device_restore(device->ptr, stored, &tx, &error);
     arena_free(&texts);
     return result == BIGIP_SUCCEEDED ? pair(env, NULL, transaction_value(env, tx)) : failed(env, error);
+}
+
+/* deviceRrdArchive(sync, call, device, origin, dataset, maxBytes, dispatch) */
+static napi_value device_rrd_archive(napi_env env, napi_callback_info info) {
+    ARGS(7)
+    bool sync;
+    wait_call *call;
+    uint32_t length;
+    uint64_t dataset, limit;
+    if (!form_of(env, args, &sync, &call)) return NULL;
+    if (napi_get_array_length(env, args[3], &length) != napi_ok || length != 5) {
+        napi_throw_type_error(env, NULL, "expected the five fields of an RRD origin");
+        return NULL;
+    }
+    if (!count_arg(env, args[4], &dataset, "expected an RRD dataset") ||
+        !count_arg(env, args[5], &limit, "expected a positive RRD byte limit")) return NULL;
+    if (dataset > BIGIP_RRD_CONNECTIONS || limit == 0 || limit > SIZE_MAX) {
+        napi_throw_range_error(env, NULL, "unknown RRD dataset or invalid byte limit");
+        return NULL;
+    }
+    napi_value parts[5];
+    for (uint32_t i = 0; i < 5; ++i) {
+        if (napi_get_element(env, args[3], i, &parts[i]) != napi_ok) return NULL;
+    }
+    job *self = new_job(env, OP_RRD_ARCHIVE, args[2], H_DEVICE);
+    if (self == NULL) return NULL;
+    self->call = wait_call_retain(call);
+    self->archive_dataset = (bigip_rrd_dataset)dataset;
+    self->archive_limit = (size_t)limit;
+    if (!archive_origin_arg(env, parts, &self->texts, &self->archive_origin)) {
+        job_free(env, self);
+        return NULL;
+    }
+    self->archive_provider = new_callback(env, args[6], RRD_ARCHIVE, sync);
+    if (self->archive_provider == NULL) {
+        job_free(env, self);
+        return NULL;
+    }
+    return run_job(env, self, sync);
 }

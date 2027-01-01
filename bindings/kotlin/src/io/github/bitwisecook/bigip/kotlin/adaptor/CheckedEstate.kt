@@ -8,6 +8,8 @@ import io.github.bitwisecook.bigip.adaptor.EstateStageOutcome
 import io.github.bitwisecook.bigip.adaptor.EstateStageStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.future.await
+import kotlinx.coroutines.future.future
+import kotlinx.coroutines.supervisorScope
 
 /** What to do if a participant refuses the change. */
 typealias EstateFailurePolicy = AsyncEstate.FailurePolicy
@@ -30,6 +32,21 @@ class CheckedEstate internal constructor(private val estate: AsyncEstate) : Auto
 
     /** Continues unfinished stages in the journal. This can switch or restore participants. */
     suspend fun recover(): List<EstateStageStatus> = estate.recover().await()
+
+    /**
+     * Resolves read-only relationships across the registered authorities. The resolver
+     * runs as a child of the caller and can suspend. Cancel the call or use
+     * [kotlinx.coroutines.withTimeout] to stop it. An empty list means no source coverage.
+     */
+    suspend fun workloadAssociations(
+        lookup: WorkloadAssociations.Lookup,
+        resolver: suspend (WorkloadAssociations.Lookup) -> List<WorkloadAssociations.Source>,
+    ): WorkloadAssociations.Report = supervisorScope {
+        val report = estate.workloadAssociations(WorkloadAssociations.encode(lookup)) { selected ->
+            future { resolver(WorkloadAssociations.decode(selected)).map(WorkloadAssociations::encode) }
+        }.await()
+        WorkloadAssociations.decode(report)
+    }
 
     /** Releases the estate handle. */
     override fun close() = estate.close()

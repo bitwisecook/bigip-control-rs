@@ -4,6 +4,8 @@
 package io.github.bitwisecook.bigip.adaptor;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.concurrent.CompletableFuture;
 
 /** Blocking API for an adaptor's checked estate stages. Open it with {@link Adaptor#estate()}. */
 public final class CheckedEstate implements AutoCloseable {
@@ -34,6 +36,19 @@ public final class CheckedEstate implements AutoCloseable {
 
     /** {@return the results of continuing unfinished stages in the journal} */
     public List<EstateStageStatus> recover() { return NativeCall.await(estate.recover(), INTERRUPTED); }
+
+    /**
+     * Resolves read-only relationships. An interrupt stops the lookup and interrupts its resolver.
+     * @param lookup a workload or an authority-qualified object
+     * @param resolver the provider of source observations
+     * @return the validated report
+     */
+    public WorkloadAssociations.Report workloadAssociations(
+        WorkloadAssociations.Lookup lookup, WorkloadAssociations.Resolver resolver) {
+        Objects.requireNonNull(resolver, "resolver");
+        return NativeCall.await(estate.workloadAssociations(lookup,
+            selector -> CompletableFuture.completedFuture(resolver.observe(selector))), "The workload lookup stopped");
+    }
 
     /** Releases the estate handle. */
     @Override public void close() { estate.close(); }

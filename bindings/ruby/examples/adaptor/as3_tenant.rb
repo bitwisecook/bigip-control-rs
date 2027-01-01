@@ -36,7 +36,7 @@ device = BigIP::Adaptor.open({ "site" => BigIP::RestDriver.new(connection) }, pr
 begin
   # Make a transaction for one tenant. AS3 owns the full partition of the tenant.
   # The owner is the name of your application. No other owner can change the partition after this.
-  change = device.as3_workload(declaration, tenant, owner: "example-shop")
+  change = device.as3_workload(declaration, tenant: tenant, owner: "example-shop")
 
   # Compare the declaration with the device. AS3 changes no object of the tenant.
   # AS3 keeps a record of the comparison, so the account must have permission to change the device.

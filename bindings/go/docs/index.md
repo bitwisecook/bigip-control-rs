@@ -193,6 +193,43 @@ separate counters for the two legs.
 
 [Go API reference](../../../go-api/adaptor/native/RestDriver.html#SampleConnections)
 
+## Look up connections across both legs
+
+Use `LookupConnections` on a native REST driver to match the client, listener,
+translated source, or origin by address or port. Use `netip.Addr` with an
+optional BIG-IP route domain. Every row must match each selector and the reply
+must fit the specified row budget. Cancel the request with its context.
+
+```go
+sample, err := driver.LookupConnections(ctx, providers, profile.ConnectionLookup{
+    Endpoints: map[profile.ConnectionEnd]profile.EndpointMatch{
+        profile.Client: {IP: netip.MustParseAddr("192.0.2.80"), RouteDomain: new(model.RouteDomain(7))},
+        profile.Origin: {Port: new(uint16(8443))},
+    },
+    MaxRows: 200,
+})
+```
+
+The sample owns its query, rows, physical member identity and host read time.
+Use `errors.Is(err, bigip.ErrIntegrity)` when the response cannot prove the lookup scope.
+
+[Go API reference](../../../go-api/adaptor/native/RestDriver.html#LookupConnections)
+
+## Count scoped persistence records
+
+Call `PersistenceCount` on a native adaptor device with a protected tmsh
+driver. Use `ClientPersistence`, `NodePersistence` or `PoolMemberPersistence`
+to select a scope. A `model.Address` preserves an explicit route domain zero.
+
+```go
+address := model.NewAddress(netip.MustParseAddr("2001:db8::1")).In(0)
+count, err := device.PersistenceCount(ctx, native.PoolMemberPersistence("/Tenant/App/web", address, 8443))
+```
+
+The result contains the exact count, query, physical member, running build and
+UTC read time. An incomplete reply returns an integrity error. Use the context
+to cancel the read. [Shared persistence contract](../../protocol/docs/connection-sample.md#count-scoped-persistence-records)
+
 ## Plan a declared application
 
 The Declarative API of BIG-IP 21.1 holds all the objects of one application in one

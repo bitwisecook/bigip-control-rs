@@ -199,6 +199,35 @@ impl PyEstate {
         Ok(Self(Estate::new(adaptor.0.clone(), checks).serving(paths)))
     }
 
+    /// Looks up a workload or object with an attributed, read-only resolver.
+    #[pyo3(signature = (lookup, resolver, *, timeout=None))]
+    fn workload_associations(
+        &self,
+        py: Python<'_>,
+        lookup: &Bound<'_, PyAny>,
+        resolver: &Bound<'_, PyAny>,
+        timeout: Option<f64>,
+    ) -> PyResult<Py<PyAny>> {
+        let lookup = crate::association::lookup(lookup)?;
+        let is_async: bool = py
+            .import("bigip_control._calls")?
+            .call_method1("is_async", (resolver,))?
+            .extract()?;
+        if is_async {
+            return Err(crate::call::async_in_sync(py));
+        }
+        let resolver = resolver.clone().unbind();
+        let estate = self.0.clone();
+        let outcome = wait(
+            py,
+            timeout,
+            false,
+            || None,
+            move |call| Ok(crate::association::resolve(&estate, call, lookup, resolver)),
+        )?;
+        crate::association::result(py, outcome)
+    }
+
     /// The transaction of one stage of a release. Each participant has the
     /// request ID `release/stage/authority`. No I/O.
     fn transaction(&self, release: &str, stage: &PyStage) -> PyEstateTransaction {

@@ -81,6 +81,17 @@ foreach class [lsort -command {apply {{a b} {string compare [namespace tail $a] 
 [uri index.html {TclOO manual and examples}]
 } $name $class]
     switch -- $name {
+        LogReader {
+            append page {[para]
+Start at a fresh record boundary on the verified member. Pass ordered
+binary chunks to [method push]. A rejected chunk consumes no bytes.
+[para]
+A batch carries the verified origin, host receipt time and structured
+evidence. The returned dictionary is independent of the reader. Use
+[method interrupted] after losing continuity and reconcile the affected
+source. Use [method destroy] to release the native reader.
+}
+        }
         Device {
             append page {[para]
 Select an authority with [uri Adaptor.html#device {adaptor device}]. The lookup does no I/O.
@@ -206,6 +217,10 @@ stays available after the transaction is destroyed.
 [list_begin definitions]
 }
     switch -- $name {
+        LogReader {
+            append page {[call [cmd ::bigip::adaptor::LogReader] [method new] [arg source] [arg authority] [arg member] [arg version] [arg build]]
+}
+        }
         BashDriver {
             append page {[call [cmd ::bigip::BashDriver] [method new] [arg ssh]]
 }
@@ -224,15 +239,25 @@ stays available after the transaction is destroyed.
         }
     }
     set methods [lsort [info class methods $class -all]]
-    if {$name eq "Device" && "load_kept" in $methods} {
+    if {$name eq "Device"} {
         # Keep the existing numeric doctools method anchors on their original calls.
-        set methods [lsearch -all -inline -not -exact $methods load_kept]
-        lappend methods load_kept
+        foreach added {load_kept download_encrypted_ucs} {
+            if {$added in $methods} {
+                set methods [lsearch -all -inline -not -exact $methods $added]
+                lappend methods $added
+            }
+        }
     }
     foreach method $methods {
         if {$method eq "destroy"} {continue}
         set synopsis [format {[method %s]%s} $method [signature [arguments $class $method]]]
         append page [format {[call %s]} $synopsis] \n
+        if {$name eq "RestDriver" && $method eq "lookup_connections"} {
+            append page {Reads one bounded connection table matching every endpoint selector.
+Returns a [uri ConnectionLookupSample.html ConnectionLookupSample] owned by the driver.
+See the [uri ../bindings/tcl/docs/index.html#look-up-connections-across-both-legs {lookup example}].
+}
+        }
     }
     foreach method [lsort [info object methods $class]] {
         lassign [info object definition $class $method] args

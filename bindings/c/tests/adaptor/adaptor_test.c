@@ -15,6 +15,7 @@
 #include <string.h>
 #include <pthread.h>
 #include <time.h>
+#include "../../../tests/encrypted_ucs_fixture.h"
 
 static const char POOL[] = "/P/checkout";
 static const char WEB1[] = "/P/web1:8443";
@@ -325,6 +326,17 @@ static void a_transaction_commits_and_reverts(void) {
     assert(workload == NULL);
     assert(bigip_device_declared_retirement(device, "/P/shop", "payments", "retire-shop", &workload, NULL) == BIGIP_SUCCEEDED);
     assert(strcmp(bigip_transaction_request_id(workload), "retire-shop") == 0);
+    bigip_transaction_free(workload);
+    workload = NULL;
+    const char *as3 = "{\"class\":\"ADC\",\"schemaVersion\":\"3.50.0\",\"Shop\":{\"class\":\"Tenant\","
+        "\"Web\":{\"class\":\"Application\",\"template\":\"generic\"}}}";
+    bigip_error *draft_error = NULL;
+    assert(bigip_device_as3_workload(device, as3, "Other", "payments", NULL, &workload, &draft_error) == BIGIP_FAILED);
+    expect_code(draft_error, "bigip.preview.path");
+    assert(workload == NULL);
+    assert(bigip_device_as3_workload(device, as3, "Shop", "payments", "shop-as3", &workload, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(bigip_transaction_request_id(workload), "shop-as3") == 0);
+    assert(bigip_transaction_compare(workload, NULL, NULL) == BIGIP_FAILED);
     bigip_transaction_free(workload);
     assert(bigip_device_transaction(device, "change-1", &tx, NULL) == BIGIP_SUCCEEDED);
     assert(strcmp(bigip_transaction_request_id(tx), "change-1") == 0);
@@ -1604,6 +1616,78 @@ static void the_statistics_facet_preserves_counts_and_diagnostics(void) {
     bigip_adaptor_free(adaptor);
 }
 
+static bool read_persistence_count(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    assert(strcmp(request->target, "/mgmt/tm/util/bash") == 0 && strcmp(request->method, "POST") == 0);
+    char body[2048];
+    assert(request->body.length < sizeof(body));
+    memcpy(body, request->body.data, request->body.length);
+    body[request->body.length] = '\0';
+    const char *output;
+    if (strstr(body, "show sys version")) {
+        output = "Sys::Version\\nMain Package\\n  Version  21.1.0.4\\n  Build    0.0.3\\n";
+    } else if (strstr(body, "list /cm device recursive self-device base-mac")) {
+        output = "cm device /Common/a {\\n self-device true\\n base-mac 02:00:00:00:00:01\\n}\\n";
+    } else {
+        const char *command = "show ltm persistence persist-records client-addr 192.0.2.10%0";
+        assert(strstr(body, command) != NULL);
+        ++*(unsigned *)context;
+        output = "Sys::Persistent Connections\\nTotal records returned: 0\\n";
+    }
+    char response[400];
+    int length = snprintf(response, sizeof(response),
+                          "{\"kind\":\"tm:util:bash:runstate\",\"commandResult\":\"%s\\n__bigip_shell_status=0\\n\"}", output);
+    assert(length > 0 && (size_t)length < sizeof(response));
+    return bigip_rest_answer_set_status(answer, 200)
+        && bigip_rest_answer_add_header(answer, "Content-Type", "application/json")
+        && bigip_rest_answer_add_body(answer, response, (size_t)length);
+}
+
+static void a_persistence_count_is_scoped_to_the_verified_device(void) {
+    unsigned reads = 0;
+    const bigip_exchange *exchange = bigip_exchange_new(read_persistence_count, &reads, NULL, NULL);
+    assert(exchange != NULL);
+    bigip_exchange_set_verifies_tls(exchange, true);
+    bigip_connection *connection = driver_connection(exchange);
+    bigip_connection *shell = NULL;
+    assert(bigip_connection_shell_over_rest(connection, &shell, NULL) == BIGIP_SUCCEEDED);
+    bigip_drivers *drivers = bigip_drivers_new();
+    add_driver(drivers, "east-a", shell, bigip_driver_tmsh);
+    bigip_adaptor *adaptor = open_drivers(drivers, NULL);
+    bigip_device *device = device_of(adaptor);
+    const char *query = "{\"by\":\"client\",\"address\":{\"ip\":\"192.0.2.10\",\"route_domain\":0}}";
+    char *json = NULL;
+    assert(bigip_device_persistence_count(device, query, NULL, &json, NULL) == BIGIP_SUCCEEDED);
+    assert(strstr(json, "\"records\":0") && strstr(json, "baseMac:02:00:00:00:00:01"));
+    assert(strstr(json, "\"route_domain\":0") && reads == 1);
+    bigip_text_free(json);
+    bigip_persistence_query typed = {
+        .by = BIGIP_PERSISTENCE_CLIENT, .family = 4, .ip_bytes = {192, 0, 2, 10},
+        .has_route_domain = true,
+    };
+    bigip_persistence_count *count = NULL;
+    assert(bigip_device_read_persistence_count(device, &typed, NULL, &count, NULL) == BIGIP_SUCCEEDED);
+    bigip_persistence_info info;
+    assert(count && bigip_persistence_count_info(count, &info));
+    const char member[] = "baseMac:02:00:00:00:00:01";
+    assert(info.device.member.length == sizeof member - 1);
+    assert(memcmp(info.device.member.data, member, sizeof member - 1) == 0);
+    assert(info.records == 0 && info.read_started_seconds > 0 && info.read_started_nanoseconds < 1000000000);
+    assert(!bigip_persistence_count_info(count, NULL) && !bigip_persistence_count_info(NULL, &info));
+
+    bigip_error *error = NULL;
+    bigip_persistence_count *failed = count;
+    typed.port = 443; /* Invalid on a client selector. */
+    assert(bigip_device_read_persistence_count(device, &typed, NULL, &failed, &error) == BIGIP_FAILED);
+    assert(failed == NULL && reads == 2);
+    expect_code(error, "bigip.c.argument");
+    bigip_persistence_count_free(count);
+    bigip_persistence_count_free(NULL);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    bigip_connection_free(connection);
+    bigip_exchange_free(exchange);
+}
+
 /* The fixture device, and the member that a raw read checks before and after. */
 static bool send_with_identity(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
     static const char member[] = "{\"items\":[{\"selfDevice\":true,\"machineId\":\"lab\"}]}";
@@ -1828,6 +1912,13 @@ static void an_estate_load_has_a_result_for_each_device(void) {
     bigip_text_free(json);
     bigip_error *error = NULL;
     assert(bigip_device_identity(device, NULL, &json, &error) == BIGIP_FAILED);
+    bigip_error_free(error);
+    assert(bigip_device_persistence_count(device, "{}", NULL, &json, &error) == BIGIP_FAILED);
+    assert(json == NULL && strcmp(bigip_error_code(error), "bigip.c.argument") == 0);
+    bigip_error_free(error);
+    const char *scope = "{\"by\":\"client\",\"address\":{\"ip\":\"192.0.2.10\"}}";
+    assert(bigip_device_persistence_count(device, scope, NULL, &json, &error) == BIGIP_FAILED);
+    assert(json == NULL && strcmp(bigip_error_code(error), "bigip.connection.carrier") == 0);
     bigip_error_free(error);
 
     bigip_device_free(device);
@@ -2081,7 +2172,255 @@ static void a_database_variable_has_its_own_type(void) {
     bigip_connection_free(file);
 }
 
+typedef struct {
+    unsigned reads;
+    unsigned status;
+    const char *body;
+} certificate_reply;
+
+static bool read_certificates(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    certificate_reply *reply = context;
+    const char path[] = "/mgmt/tm/sys/file/ssl-cert";
+    assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
+    assert(strncmp(request->target, path, sizeof path - 1) == 0);
+    assert(request->target[sizeof path - 1] == '\0' || request->target[sizeof path - 1] == '?');
+    ++reply->reads;
+    return bigip_rest_answer_set_status(answer, reply->status) &&
+        bigip_rest_answer_add_body(answer, reply->body, strlen(reply->body));
+}
+
+static bigip_certificate_expiry *load_certificate_expiry(certificate_reply *reply) {
+    const bigip_exchange *exchange = bigip_exchange_new(read_certificates, reply, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(exchange, NULL);
+    bigip_exchange_free(exchange);
+    bigip_device *device = device_of(adaptor);
+    const char *const kinds[] = {"sys/file/ssl-cert"};
+    bigip_load_options options = {.kinds = kinds, .kind_count = 1, .whole = true, .partial = true};
+    bigip_view *view = NULL;
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    const unsigned reads = reply->reads;
+    bigip_certificate_expiry *inventory = NULL;
+    assert(bigip_view_certificate_expiry(view, &inventory, NULL) == BIGIP_SUCCEEDED);
+    assert(reply->reads == reads && reads != 0);
+    bigip_view_free(view);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    return inventory;
+}
+
+static bool read_log_profiles(void *context, const bigip_rest_message *request,
+                              bigip_rest_answer *answer) {
+    (void)context;
+    const char path[] = "/mgmt/tm/security/log/profile";
+    assert(strcmp(request->method, "GET") == 0 && request->body.length == 0);
+    assert(strncmp(request->target, path, sizeof path - 1) == 0);
+    assert(request->target[sizeof path - 1] == '\0' || request->target[sizeof path - 1] == '?');
+    const char body[] = "{\"items\":["
+        "{\"name\":\"system\",\"partition\":\"Common\",\"fullPath\":\"/Common/system\",\"builtIn\":\"enabled\",\"generation\":12},"
+        "{\"name\":\"user\",\"partition\":\"Common\",\"fullPath\":\"/Common/user\",\"builtIn\":\"disabled\",\"generation\":14},"
+        "{\"name\":\"unread\",\"partition\":\"Common\",\"fullPath\":\"/Common/unread\"}]}";
+    return bigip_rest_answer_set_status(answer, 200) &&
+        bigip_rest_answer_add_body(answer, body, sizeof body - 1);
+}
+
+static void log_profiles_classify_observed_markers(void) {
+    const bigip_exchange *exchange = bigip_exchange_new(read_log_profiles, NULL, NULL, NULL);
+    bigip_adaptor *adaptor = open_driver(exchange, NULL);
+    bigip_exchange_free(exchange);
+    bigip_device *device = device_of(adaptor);
+    const char *const kinds[] = {"security/log/profile"};
+    bigip_load_options options = {.kinds = kinds, .kind_count = 1, .whole = true};
+    bigip_view *view = NULL;
+    assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
+    const char *const names[] = {"/Common/system", "/Common/user", "/Common/unread"};
+    const bigip_classification_kind expected[] = {
+        BIGIP_CLASSIFICATION_SYSTEM, BIGIP_CLASSIFICATION_USER, BIGIP_CLASSIFICATION_UNKNOWN,
+    };
+    for (size_t i = 0; i < 3; ++i) {
+        bigip_key *key = NULL;
+        assert(bigip_device_key(device, kinds[0], names[i], &key, NULL) == BIGIP_SUCCEEDED);
+        const bigip_observation *observation = bigip_view_get(view, key);
+        assert(observation != NULL);
+        const bigip_classification actual = bigip_observation_classification(observation);
+        assert(actual.kind == expected[i]);
+        if (actual.kind == BIGIP_CLASSIFICATION_UNKNOWN) {
+            assert(actual.field == NULL && actual.source == NULL && !actual.has_revision);
+        } else {
+            assert(strcmp(actual.field, "built-in") == 0 && strcmp(actual.source, "rest") == 0);
+            assert(actual.has_revision && actual.revision == (i == 0 ? 12 : 14));
+        }
+        bigip_key_free(key);
+    }
+    assert(bigip_observation_classification(NULL).kind == BIGIP_CLASSIFICATION_UNKNOWN);
+    bigip_view_free(view);
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+}
+
+static void certificate_expiry_preserves_file_state_and_inventory_coverage(void) {
+    certificate_reply reply = {0, 200,
+        "{\"items\":[{\"name\":\"valid.crt\",\"partition\":\"Common\",\"fullPath\":\"/Common/valid.crt\","
+        "\"expirationDate\":-1},{\"name\":\"invalid.crt\",\"partition\":\"Common\","
+        "\"fullPath\":\"/Common/invalid.crt\",\"expirationDate\":\"soon\"}]}"};
+    bigip_certificate_expiry *inventory = load_certificate_expiry(&reply);
+    assert(strcmp(bigip_certificate_expiry_authority(inventory), "east-a") == 0);
+    assert(bigip_certificate_expiry_complete(inventory));
+    assert(bigip_certificate_expiry_count(inventory) == 2);
+    bigip_certificate_timestamp read_at;
+    assert(bigip_certificate_expiry_read_at(inventory, &read_at));
+    assert(read_at.seconds > 0 && read_at.nanoseconds < 1000000000);
+    bigip_certificate_expiry_refusal_record refusal;
+    assert(!bigip_certificate_expiry_refusal(inventory, &refusal));
+    bigip_certificate_expiry_row row;
+    assert(bigip_certificate_expiry_at(inventory, 0, &row));
+    assert(strcmp(bigip_key_name(row.key), "/Common/invalid.crt") == 0);
+    assert(row.state == BIGIP_CERTIFICATE_EXPIRY_INVALID);
+    assert(bigip_certificate_expiry_at(inventory, 1, &row));
+    assert(strcmp(bigip_key_name(row.key), "/Common/valid.crt") == 0);
+    assert(row.state == BIGIP_CERTIFICATE_EXPIRES && row.expires.seconds == -1 && row.expires.nanoseconds == 0);
+    assert(!bigip_certificate_expiry_at(inventory, 2, &row));
+    assert(!bigip_certificate_expiry_at(inventory, 0, NULL));
+    bigip_certificate_expiry_free(inventory);
+
+    reply = (certificate_reply){0, 200, "{\"items\":[]}"};
+    inventory = load_certificate_expiry(&reply);
+    assert(bigip_certificate_expiry_complete(inventory) && bigip_certificate_expiry_count(inventory) == 0);
+    bigip_certificate_expiry_free(inventory);
+
+    reply = (certificate_reply){0, 403, "{\"code\":403,\"message\":\"Certificate list refused\"}"};
+    inventory = load_certificate_expiry(&reply);
+    assert(!bigip_certificate_expiry_complete(inventory) && bigip_certificate_expiry_count(inventory) == 0);
+    assert(bigip_certificate_expiry_refusal(inventory, &refusal));
+    assert(strcmp(refusal.class_name, "denied") == 0 && refusal.code[0] != '\0');
+    bigip_certificate_expiry_free(inventory);
+
+    inventory = NULL;
+    bigip_error *error = NULL;
+    assert(bigip_view_certificate_expiry(NULL, &inventory, &error) == BIGIP_FAILED);
+    assert(inventory == NULL);
+    expect_code(error, "bigip.c.argument");
+}
+
+static bool ucs_stream_reply(void *context, const bigip_rest_message *request, bigip_rest_answer *answer) {
+    assert(strcmp(request->method, "GET") == 0);
+    const char *range = NULL;
+    char range_text[64];
+    for (size_t index = 0; index < request->header_count; index++) {
+        const bigip_rest_header header = request->headers[index];
+        const char *key = "content-range";
+        if (header.name.length == strlen(key) && memcmp(header.name.data, key, header.name.length) == 0) {
+            assert(range == NULL && header.value.length < sizeof range_text);
+            memcpy(range_text, header.value.data, header.value.length);
+            range_text[header.value.length] = '\0';
+            range = range_text;
+        }
+    }
+    UcsStreamReply reply;
+    ucs_fixture_read(context, request->target, range, &reply);
+    return bigip_rest_answer_set_status(answer, 200) &&
+           (!reply.range || bigip_rest_answer_add_header(answer, "Content-Range", reply.range)) &&
+           bigip_rest_answer_add_body(answer, reply.body, reply.size);
+}
+
+typedef struct {
+    pthread_t caller;
+    unsigned writes;
+    unsigned flushes;
+    bool refuse;
+} UcsStage;
+
+static bool ucs_stage_write(void *context, bigip_bytes part) {
+    UcsStage *stage = context;
+    assert(pthread_equal(stage->caller, pthread_self()));
+    if (stage->writes++ == 0) {
+        assert(part.length == UCS_TEST_FIRST && memcmp(part.data, UCS_TEST_BODY, part.length) == 0);
+    } else {
+        assert(stage->writes == 2 && part.length == 5);
+    }
+    return !stage->refuse;
+}
+
+static bool ucs_stage_flush(void *context) {
+    UcsStage *stage = context;
+    assert(pthread_equal(stage->caller, pthread_self()));
+    assert(stage->writes == 2);
+    ++stage->flushes;
+    return true;
+}
+
+static bigip_bytes ucs_text(const char *text) {
+    return (bigip_bytes){(const uint8_t *)text, strlen(text)};
+}
+
+static void streamed_encrypted_ucs_checks_c_staging_and_receipt(void) {
+    UcsStreamFixture fixture = {0};
+    const bigip_exchange *exchange = bigip_exchange_new(ucs_stream_reply, &fixture, NULL, NULL);
+    assert(exchange);
+    bigip_exchange_set_verifies_tls(exchange, true);
+    bigip_connection *base = driver_connection(exchange);
+    bigip_connection *login = NULL;
+    assert(bigip_connection_with_account(base, "ucs-reader", &login, NULL) == BIGIP_SUCCEEDED);
+    bigip_exchange_free(exchange);
+    bigip_connection_free(base);
+    bigip_drivers *drivers = bigip_drivers_new();
+    add_driver(drivers, "east-a", login, bigip_driver_rest);
+    bigip_adaptor *adaptor = open_drivers(drivers, NULL);
+    bigip_device *device = device_of(adaptor);
+    const bigip_encrypted_ucs_request request = {
+        {ucs_text(UCS_TEST_MEMBER), ucs_text(UCS_TEST_VERSION), ucs_text(UCS_TEST_BUILD)},
+        "reviewed.ucs", UCS_TEST_SHA256, UCS_TEST_SIZE,
+    };
+    UcsStage stage = {.caller = pthread_self()};
+    const bigip_ucs_writer writer = {&stage, ucs_stage_write, ucs_stage_flush};
+    bigip_ucs_receipt *receipt = NULL;
+    bigip_error *error = NULL;
+
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &writer, NULL,
+                                                NULL, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.c.argument");
+    bigip_ucs_writer incomplete = writer;
+    incomplete.flush = NULL;
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &incomplete, NULL,
+                                                &receipt, &error) == BIGIP_FAILED);
+    assert(receipt == NULL && fixture.downloads == 0);
+    expect_code(error, "bigip.c.argument");
+
+    bigip_call *call = bigip_call_new(5000);
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &writer, call,
+                                                &receipt, NULL) == BIGIP_SUCCEEDED);
+    bigip_call_free(call);
+    bigip_ucs_receipt_info info;
+    assert(bigip_ucs_receipt_get_info(receipt, &info));
+    assert(info.size == UCS_TEST_SIZE && info.sha256.length == 64);
+    assert(memcmp(info.sha256.data, UCS_TEST_SHA256, 64) == 0);
+    assert(info.device.member.length == strlen(UCS_TEST_MEMBER));
+    assert(memcmp(info.device.member.data, UCS_TEST_MEMBER, info.device.member.length) == 0);
+    assert(fixture.downloads == 2 && stage.writes == 2 && stage.flushes == 1);
+
+    fixture.downloads = stage.writes = stage.flushes = 0;
+    stage.refuse = true;
+    bigip_ucs_receipt *failed = receipt;
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &writer, NULL,
+                                                &failed, &error) == BIGIP_FAILED);
+    assert(failed == NULL && fixture.downloads == 1 && stage.writes == 1 && stage.flushes == 0);
+    expect_code(error, "bigip.file.sink");
+
+    fixture.downloads = stage.writes = 0;
+    stage.refuse = false;
+    fixture.changed = true;
+    assert(bigip_device_download_encrypted_ucs(device, &request, UCS_TEST_SIZE, &writer, NULL,
+                                                &failed, &error) == BIGIP_FAILED);
+    assert(failed == NULL && fixture.downloads == 2 && stage.writes == 2 && stage.flushes == 0);
+    expect_code(error, "bigip.file.digest");
+
+    bigip_device_free(device);
+    bigip_adaptor_free(adaptor);
+    assert(bigip_ucs_receipt_get_info(receipt, &info) && info.size == UCS_TEST_SIZE);
+    bigip_ucs_receipt_free(receipt);
+}
+
 int main(void) {
+    streamed_encrypted_ucs_checks_c_staging_and_receipt();
     the_library_refuses_headers_of_another_version();
     private_authorities_need_a_certificate_and_verification();
     a_load_gives_a_typed_view();
@@ -2091,6 +2430,8 @@ int main(void) {
     a_workload_status_names_the_unknown_and_the_absent();
     an_onboarding_error_gives_no_report_and_shows_no_document();
     onboarding_results_lend_fields_and_keep_json_available();
+    certificate_expiry_preserves_file_state_and_inventory_coverage();
+    log_profiles_classify_observed_markers();
     a_transaction_commits_and_reverts();
     a_named_entry_is_added_or_deleted();
     edits_converge_pending_and_a_stored_preview();
@@ -2110,6 +2451,7 @@ int main(void) {
     a_person_ends_a_stage_that_stays_decided();
     estate_rules_run_before_any_prepare_write();
     the_statistics_facet_preserves_counts_and_diagnostics();
+    a_persistence_count_is_scoped_to_the_verified_device();
     a_driver_runs_raw_operations_without_an_adaptor();
     an_exchange_can_load_from_the_device_that_calls_it();
     puts("adaptor: ok");

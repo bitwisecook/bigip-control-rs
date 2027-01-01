@@ -5,6 +5,8 @@
 
 import { CachedDriver, ListDriver } from "../driver/composition.mjs";
 import type { DriverTree } from "../driver/composition.mjs";
+import { rrdSampleOf, rrdSelection } from "../driver/rrd.mjs";
+import type { RawRrdHistory, RawRrdQuery, RrdQuery, RrdSample } from "../driver/rrd.mjs";
 import { connectionOf } from "../transport/options.mjs";
 import type { ConnectedDriver, TmctlDriver } from "../transport/options.mjs";
 import { specOf } from "../transport/connection.mjs";
@@ -14,7 +16,7 @@ import type { SecretSource, SecretValue } from "../secret/index.mjs";
 import { asyncInSync, block, envelope, host, isAsyncFunction, native, openEnvelope, wait } from "./call.mjs";
 import type { Finish, Start } from "./call.mjs";
 import { argumentError, localError } from "./errors.mjs";
-import type { HostFunction, RawConnection, RawDriver, RawLeafDriver } from "./host.mjs";
+import type { HostFunction, InventoryCapture, InventorySetHandle, InventorySnapshotHandle, RawConnection, RawDriver, RawLeafDriver } from "./host.mjs";
 import { fixtureHandle } from "./fixture.mjs";
 import type { DriverOptions, SyncOptions } from "./run.mjs";
 
@@ -135,6 +137,22 @@ export function overDriver(
     ...nativeSettings(options, sync), envelope(operation, input));
 }
 
+/** Captures several projected collections through one native driver and one wait. */
+export function overInventory(
+  driver: ConnectedDriver, requests: readonly InventoryCapture[], options: DriverSettings | undefined,
+): Start<InventorySnapshotHandle> {
+  return (sync, call) => native().inventorySnapshot(sync, call, nativeDriver(driver, sync),
+    ...nativeSettings(options, sync), requests);
+}
+
+/** Captures the initial revision of a retained native inventory set. */
+export function overInventorySet(
+  driver: ConnectedDriver, requests: readonly InventoryCapture[], options: DriverSettings | undefined,
+): Start<InventorySetHandle> {
+  return (sync, call) => native().inventorySet(sync, call, nativeDriver(driver, sync),
+    ...nativeSettings(options, sync), requests);
+}
+
 /** Starts one operation of a connected estate, with one driver for each authority. */
 export function overDrivers(
   drivers: ByAuthority<ConnectedDriver>, operation: string, input: unknown, options: DriverSettings,
@@ -159,3 +177,25 @@ export const blockDriver = <T, R>(
   driver: ConnectedDriver, operation: string, input: unknown, options: (DriverSettings & SyncOptions) | undefined,
   finish: (value: T) => R,
 ): R => block(options, overDriver(driver, operation, input, options), reply(finish), SETTINGS);
+
+/** Starts the typed native RRD read. The selection owns the requested timestamps at dispatch. */
+function overRrdHistory(
+  driver: ConnectedDriver, selection: RawRrdQuery, options: DriverSettings | undefined,
+): Start<RawRrdHistory> {
+  return (sync, call) => native().driverRrdHistory(sync, call, nativeDriver(driver, sync),
+    ...nativeSettings(options, sync), selection);
+}
+
+export async function waitRrdHistory(
+  driver: ConnectedDriver, query: RrdQuery, options: DriverOptions | undefined,
+): Promise<RrdSample> {
+  const selection = rrdSelection(query);
+  return wait(options, overRrdHistory(driver, selection, options), history => rrdSampleOf(selection, history), SETTINGS);
+}
+
+export function blockRrdHistory(
+  driver: ConnectedDriver, query: RrdQuery, options: (DriverSettings & SyncOptions) | undefined,
+): RrdSample {
+  const selection = rrdSelection(query);
+  return block(options, overRrdHistory(driver, selection, options), history => rrdSampleOf(selection, history), SETTINGS);
+}

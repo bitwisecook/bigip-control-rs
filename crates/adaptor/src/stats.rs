@@ -18,7 +18,17 @@
 //! source and the values. The same device state through each driver gives
 //! the same samples.
 
+pub mod persistence;
 pub mod rest;
+pub mod rrd;
+
+/// Scoped connection table reads over native tmsh.
+pub mod tmsh {
+    pub use crate::codec::tmsh::connections::{
+        TcpConnection, TcpListenerOwnership, TcpListenerScope, TcpMatch, TcpOwnerScope, TcpSample,
+        TcpTuple, TmshSamples,
+    };
+}
 
 use std::collections::BTreeMap;
 use std::fmt;

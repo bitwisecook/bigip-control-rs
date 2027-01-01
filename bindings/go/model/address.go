@@ -14,7 +14,7 @@ import (
 
 // scope is a route domain number plus one. Zero means that the text had no
 // route domain.
-type scope uint32
+type scope uint64
 
 func (s scope) number() (RouteDomain, bool) {
 	if s == 0 {

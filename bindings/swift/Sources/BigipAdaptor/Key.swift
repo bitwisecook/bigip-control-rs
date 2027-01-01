@@ -27,7 +27,7 @@ public struct Key: Sendable, Hashable, CustomStringConvertible {
         owner = []
     }
 
-    init(borrowing key: OpaquePointer) {
+    package init(borrowing key: OpaquePointer) {
         kind = text(bigip_key_kind(key)) ?? ""
         name = text(bigip_key_name(key)) ?? ""
         owner = bigip_key_parent(key).map { [Key(borrowing: $0)] } ?? []
@@ -41,7 +41,7 @@ public struct Key: Sendable, Hashable, CustomStringConvertible {
     public func part(kind: String, name: String) -> Key { Key(kind: kind, name: name, owner: self) }
 
     /// Makes the C key. The caller frees it. No I/O.
-    func make() throws(BigipError) -> OpaquePointer {
+    package func make() throws(BigipError) -> OpaquePointer {
         guard let parent else { return try BigipErrors.make { bigip_key_new(kind, name, $0, $1) } }
         let owner = try parent.make()
         defer { bigip_key_free(owner) }

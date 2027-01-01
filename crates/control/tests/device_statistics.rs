@@ -6,6 +6,7 @@ use std::sync::{Arc, Mutex};
 
 use bigip_control::blocking::{Adaptor, Driver, Providers};
 use bigip_control::driver::{rest::RestDriver, tmctl::TmctlDriver, tmsh::TmshDriver};
+use bigip_control::stats::rrd::{Dataset, Query};
 use bigip_control::stats::{Connections, StatId};
 use bigip_control::transport::Connection;
 use bigip_control::{Call, ObjectRef, Problem, Read};
@@ -393,6 +394,24 @@ struct Lab;
 impl HttpExchange for Lab {
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         const LOG: &str = "/mgmt/tm/sys/log/ltm/stats?options=range,2026-12-24T15:00:05Z";
+        if request.path == "/mgmt/tm/util/bash" {
+            assert_eq!(request.method, "POST");
+            let body: Json = serde_json::from_slice(&request.body).unwrap();
+            assert!(
+                body["utilCmdArgs"]
+                    .as_str()
+                    .unwrap()
+                    .contains("rrdtool fetch /var/rrd/memory AVERAGE")
+            );
+            return Ok(HttpReply {
+                status: 200,
+                headers: vec![],
+                body: serde_json::to_vec(&json!({
+                    "kind": "tm:util:bash:runstate",
+                    "commandResult": "Rtmmmemory Rtmmused\n1700000040: 65536 32768\n\n__bigip_shell_status=0\n",
+                })).unwrap(),
+            });
+        }
         assert_eq!(request.method, "GET");
         let body = match request.path.as_str() {
             "/mgmt/tm/sys/version" => json!({"entries": {"v": {"nestedStats": {"entries": {
@@ -422,6 +441,14 @@ fn an_open_device_gives_samples_and_the_log_with_its_rest_login() {
     let samples = device.samples(&call).unwrap();
     assert_eq!(samples.ltm_log(&call, since).unwrap(), "record\n");
 
+    let window = Query::new(Dataset::Memory, 1_700_000_000, 1_700_000_060, 60).unwrap();
+    let history = device.rrd_history(&call, window).unwrap();
+    assert_eq!(history.device.member, "machineId:lab");
+    assert_eq!(
+        history.history.rows[0].values,
+        [Some(65_536.), Some(32_768.)]
+    );
+
     let source = Arc::new(bigip_adaptor::codec::rest::RestCodec::new(Lab));
     let entry = bigip_control::blocking::Entry::Driver(source);
     adaptor.add_source("east", entry, bigip_control::blocking::Place::Any);
@@ -432,4 +459,80 @@ fn an_open_device_gives_samples_and_the_log_with_its_rest_login() {
     let error = adaptor.device("west").unwrap().samples(&call).unwrap_err();
     assert_eq!(error.problem().code, "bigip.connection.carrier");
     assert_eq!(error.problem().native.device.as_deref(), Some("west"));
+}
+
+#[test]
+fn raw_rrd_export_uses_only_the_named_authoritys_provider() {
+    use std::{io::Write, num::NonZeroUsize};
+
+    use bigip_control::files::Digest;
+    use bigip_control::stats::rrd::archive::{Consistency, Origin, Provider, Receipt, Request};
+
+    const RAW: &[u8] = b"RRD\x000003\x00raw-snapshot";
+    struct Snapshot {
+        origin: Origin,
+        reads: AtomicUsize,
+    }
+
+    impl Provider for Snapshot {
+        fn origin(&self, _: &Call) -> Result<Origin, Problem> {
+            self.reads.fetch_add(1, Ordering::Relaxed);
+            Ok(self.origin.clone())
+        }
+
+        fn copy(
+            &self,
+            _: &Call,
+            expected: &Origin,
+            request: Request,
+            output: &mut dyn Write,
+        ) -> Result<Receipt, Problem> {
+            assert_eq!(expected, &self.origin);
+            output.write_all(RAW).unwrap();
+            Ok(Receipt {
+                origin: self.origin.clone(),
+                dataset: request.dataset,
+                consistency: Consistency::ImmutableSnapshot,
+                length: RAW.len(),
+                digest: Digest::of(RAW),
+            })
+        }
+    }
+
+    let rest = RestDriver::new(Connection::exchange(Arc::new(Rest {
+        requests: Mutex::new(Vec::new()),
+        stats_status: 0,
+    })));
+    let adaptor = Adaptor::open([("east", rest)], Providers::in_memory()).unwrap();
+    let device = adaptor.device("east").unwrap();
+    let expected = Origin {
+        authority: "east".into(),
+        device: bigip_call::DeviceIdentity {
+            member: "machineId:lab".into(),
+            version: "21.1.0.4".into(),
+            build: "0.0.5".into(),
+        },
+        boot_id: "boot-1".into(),
+    };
+    let provider = Snapshot {
+        origin: expected.clone(),
+        reads: AtomicUsize::new(0),
+    };
+    let request = Request {
+        dataset: Dataset::Throughput,
+        max_bytes: NonZeroUsize::new(RAW.len()).unwrap(),
+    };
+    let mut foreign = expected.clone();
+    foreign.authority = "west".into();
+    let error = device
+        .rrd_archive_with(&Call::new(), &foreign, request, &provider)
+        .unwrap_err();
+    assert_eq!(error.problem().code, "bigip.device.identity-changed");
+    assert_eq!(provider.reads.load(Ordering::Relaxed), 0);
+    let export = device
+        .rrd_archive_with(&Call::new(), &expected, request, &provider)
+        .unwrap();
+    assert_eq!(export.receipt().origin, expected);
+    assert_eq!(export.bytes(), RAW);
+    assert_eq!(provider.reads.load(Ordering::Relaxed), 2);
 }

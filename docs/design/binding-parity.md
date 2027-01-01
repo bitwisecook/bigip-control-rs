@@ -42,6 +42,27 @@ Run shared input vectors through the installed entry points. Compare typed resul
 
 Keep fixture evidence separate from connected qualification. A qualified Rust carrier or appliance capability can support multiple bindings that use the same path. Each binding still needs its own installed proof that it selects that path and preserves the same constraints. Use connected tests when a binding introduces a different carrier, credential path, process boundary, role or observable behaviour.
 
+### Import qualification receipts
+
+Record each reviewed proof in a JSON receipt with `version` set to `1`, the
+full SHA-256 source `revision`, and a `proof` array. Each proof names the
+`contract`, `language`, `kind`, `subject`, and `scope`. Use the fixture path
+for `installed`, the native symbol for `connected`, and the rendered manual
+path and anchor for `published_docs`. Include the relative `artifact` path
+and its lowercase `sha256`. Record the platform, runtime, appliance or site
+scope as applicable. Keep the receipt and artifacts together.
+
+```sh
+python3 tools/binding_coverage.py --parity-source \
+  --parity-revision "$revision" --parity-evidence "$receipt" --out parity.json
+```
+
+Repeat `--parity-evidence` to combine receipts for the same source revision.
+The report checks the named public entry point and artifact digest, and keeps
+individual scopes separate. Each evidence kind counts once per contract and
+language even when multiple runtimes have evidence. Review the underlying
+artifact for each claim before recording it.
+
 ## Scenarios every manual must run
 
 1. **One HTTPS virtual server.** Use the adaptor to create a pool, install and attach TLS assets, create the virtual server, verify a request, change the configuration and remove the owned objects. Show an error and its recovery path.

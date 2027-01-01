@@ -22,10 +22,6 @@ extern "C" {
  * the exact versions of AS3 and of BIG-IP. Without one it fails with `bigip.qualify.capability`.
  */
 
-/** Plans the deployment of one tenant of an AS3 declaration in JSON. No I/O. */
-bigip_result bigip_device_as3_workload(const bigip_device *device, const char *declaration,
-                                       const char *tenant, const char *owner, const char *request_id,
-                                       bigip_transaction **transaction, bigip_error **error);
 /** Plans the removal of an AS3 tenant with each object in its partition. No I/O. */
 bigip_result bigip_device_as3_retirement(const bigip_device *device, const char *tenant,
                                          const char *owner, const char *request_id,
@@ -64,13 +60,6 @@ bigip_result bigip_device_fast_retirement(const bigip_device *device, const char
                                           const char *request_id, bigip_transaction **transaction,
                                           bigip_error **error);
 
-/**
- * Compares each AS3 tenant of the transaction with the device, and reads the baselines as
- * bigip_transaction_load() does. AS3 makes and removes objects of its own for a comparison, and a
- * protected input goes to the device. So the account needs permission to change it.
- */
-bigip_result bigip_transaction_compare(bigip_transaction *transaction, const bigip_call *call,
-                                       bigip_error **error);
 /** One object that a request makes, changes or deletes. It has no value. */
 typedef struct bigip_tenant_change {
     const char *effect;             /**< `create`, `change` or `delete`. */

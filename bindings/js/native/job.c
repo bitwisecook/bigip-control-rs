@@ -23,12 +23,14 @@
 /* Jobs: one call that can do I/O. */
 
 enum {
-    OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
+    OP_OPEN = 1, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_COMMIT, OP_PREPARE,
     OP_STATUS, OP_OUTCOME, OP_STOP, OP_REVERT, OP_RUN, OP_RECOVER, OP_PREPARED_COMMIT, OP_PREPARED_STOP,
-    OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
+    OP_ADOPT, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_REFRESH,
+    OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
-    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE,
-    OP_COMPARE, OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES
+    OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE, OP_RRD_HISTORY, OP_RRD_ARCHIVE,
+    OP_TLS_HANDSHAKE, OP_TLS_SERVING, OP_TLS_IO, OP_HTTP_PROBE, OP_ASSOCIATION, OP_ENCRYPTED_UCS,
+    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES
 };
 
 /*
@@ -56,6 +58,16 @@ typedef struct {
     /* OP_INVOKE has one driver, and OP_INVOKE_DRIVERS has the drivers of OP_OPEN. */
     bigip_driver *driver;
     char *request;
+    bigip_rrd_query rrd_query;
+    bigip_rrd_origin archive_origin;
+    bigip_rrd_dataset archive_dataset;
+    size_t archive_limit;
+    callback *archive_provider;
+    bigip_rest_inventory_request *inventory_requests;
+    size_t inventory_count;
+    bigip_inventory_scope *inventory_scopes;
+    bigip_association_lookup association_lookup;
+    callback *association_resolver;
     /* OP_LOAD */
     bigip_load_options load;
     uint64_t max_age_ms; /* also of OP_NAMES */
@@ -68,17 +80,36 @@ typedef struct {
     const char *digest;
     const char *actor;
     const char *reason;
-    /* OP_WORKLOAD_STATUS. OP_DO_PREVIEW, OP_DO_CHANGES and OP_FAST_RENDER have only a document. */
+    /* The inputs of a workload, DO and FAST, and the persistence query. */
     const char *document;
     const char *placement;
     /* OP_FIRST_CONTACT and OP_NETWORK */
     bigip_secret_token token;
     const char *service;
+    /* OP_ENCRYPTED_UCS */
+    bigip_encrypted_ucs_request ucs;
+    uint64_t max_ucs_bytes;
+    callback *staging;
     /* OP_ADOPT and OP_STATISTICS share the retained view. */
     bigip_adoption adoption;
     const char *statistics_kind;
     handle *view;
     napi_ref view_ref;
+    /* OP_TLS_HANDSHAKE */
+    struct {
+        const char *endpoint;
+        const char *name;
+        uint32_t sni;
+        bigip_bytes ca_pem;
+        uint64_t timeout_ms;
+        callback *inspect;
+        bigip_error *callback_error;
+        bigip_tls_rollout_request rollout;
+        bigip_tls_serving_path path;
+    } handshake;
+    bigip_http_probe_request http_probe;
+    slot *tls_slot;
+    tls_operation tls_io;
     /* the result */
     bigip_result result;
     bigip_error *error;
@@ -95,7 +126,7 @@ typedef struct {
 /* True if the output is a text of the library: JSON, or the reply of a raw operation. */
 static bool gives_text(int op) {
     switch (op) {
-    case OP_STATISTICS: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_WORKLOAD_STATUS:
+    case OP_STATISTICS: case OP_PERSISTENCE_COUNT: case OP_INVOKE: case OP_INVOKE_DRIVERS: case OP_WORKLOAD_STATUS:
     case OP_READINESS: case OP_LICENSE: case OP_FIRST_CONTACT: case OP_NETWORK: case OP_SOFTWARE:
     case OP_DO_EXTENSION: case OP_DO_PREVIEW: case OP_DO_CHANGES: case OP_DO_TASK:
     case OP_REVIEW: return true;
@@ -127,6 +158,9 @@ static bool job_providers(job *self, bigip_providers **providers) {
     return false;
 }
 
+static bool program_tls(void *context, uint64_t token, const bigip_tls_inspection_summary *summary);
+static bool execute_tls_io(slot *self, tls_operation *operation);
+
 static void execute(job *self) {
     void *subject = self->subject != NULL ? self->subject->ptr : NULL;
     const bigip_call *call = call_of(self->call);
@@ -140,6 +174,31 @@ static void execute(job *self) {
         bigip_providers_free(providers);
         break;
     }
+    case OP_ASSOCIATION: {
+        bigip_estate *estate = NULL;
+        self->result = bigip_estate_open(subject, NULL, 0, &estate, error);
+        if (self->result != BIGIP_SUCCEEDED) break;
+        const bigip_association_resolver resolver = {self->association_resolver, observe_association};
+        self->result = bigip_estate_workload_associations(estate, &self->association_lookup, &resolver, call,
+                                                         (bigip_association_report **)&self->out, error);
+        bigip_estate_free(estate);
+        break;
+    }
+    case OP_RRD_ARCHIVE: {
+        const bigip_rrd_provider provider = {self->archive_provider, archive_origin, archive_copy};
+        self->result = bigip_device_rrd_archive(subject, &self->archive_origin, self->archive_dataset,
+                                                self->archive_limit, &provider, call,
+                                                (bigip_rrd_archive **)&self->out, error);
+        break;
+    }
+    case OP_RRD_HISTORY: {
+        bigip_providers *providers = NULL;
+        if (!job_providers(self, &providers)) return;
+        self->result = bigip_driver_rrd_history(self->driver, providers, &self->rrd_query, call,
+                                                (bigip_rrd_sample **)&self->out, error);
+        bigip_providers_free(providers);
+        break;
+    }
     case OP_INVOKE:
     case OP_INVOKE_DRIVERS: {
         bigip_providers *providers = NULL;
@@ -150,6 +209,23 @@ static void execute(job *self) {
         bigip_providers_free(providers);
         break;
     }
+    case OP_INVENTORY_SNAPSHOT:
+    case OP_INVENTORY_SET: {
+        bigip_providers *providers = NULL;
+        if (!job_providers(self, &providers)) return;
+        if (self->op == OP_INVENTORY_SET) {
+            self->result = bigip_driver_inventory_set(self->driver, providers, self->inventory_requests,
+                self->inventory_count, call, (bigip_inventory_set **)&self->out, error);
+        } else {
+            self->result = bigip_driver_inventory_snapshot_rest(self->driver, providers, self->inventory_requests,
+                self->inventory_count, call, (bigip_inventory_snapshot **)&self->out, error);
+        }
+        bigip_providers_free(providers);
+        break;
+    }
+    case OP_INVENTORY_REFRESH:
+        self->result = bigip_inventory_set_refresh(subject, self->inventory_scopes, self->inventory_count, call, error);
+        break;
     case OP_LOAD:
         self->result = bigip_device_load_kept(subject, &self->load, self->max_age_ms,
                                               (bigip_view **)&self->out, error);
@@ -158,9 +234,46 @@ static void execute(job *self) {
         self->result = bigip_device_names_kept(subject, self->kind, self->max_age_ms, call,
                                                (bigip_keys **)&self->out, error);
         break;
+    case OP_HTTP_PROBE:
+        self->result = bigip_http_probe_observe(&self->http_probe, (bigip_http_probe_evidence **)&self->out, error);
+        break;
+    case OP_TLS_HANDSHAKE:
+        if (self->handshake.inspect == NULL) {
+            self->result = bigip_tls_probe_handshake(self->handshake.endpoint, self->handshake.name,
+                self->handshake.sni, self->handshake.ca_pem, self->handshake.timeout_ms,
+                (bigip_tls_handshake **)&self->out, error);
+        } else {
+            self->result = bigip_tls_inspect_handshake(self->handshake.endpoint, self->handshake.name,
+                self->handshake.sni, self->handshake.ca_pem, self->handshake.timeout_ms,
+                program_tls, self, (bigip_tls_handshake **)&self->out, error);
+        }
+        break;
+    case OP_TLS_SERVING:
+        self->result = bigip_tls_observe_serving(&self->handshake.rollout, &self->handshake.path,
+            self->handshake.endpoint, self->handshake.ca_pem, self->handshake.timeout_ms,
+            program_tls, self, (bigip_tls_serving_receipt **)&self->out, error);
+        break;
+    case OP_TLS_IO:
+        if (execute_tls_io(self->tls_slot, &self->tls_io)) {
+            self->result = self->tls_io.result;
+            self->error = self->tls_io.error;
+        } else {
+            self->result = BIGIP_FAILED;
+            self->refused = "the TLS inspection is inactive or already has an operation in flight";
+        }
+        break;
+    case OP_ENCRYPTED_UCS: {
+        const bigip_ucs_writer writer = {self->staging, stage_part, flush_staging};
+        self->result = bigip_device_download_encrypted_ucs(subject, &self->ucs, self->max_ucs_bytes,
+                                                          &writer, call, (bigip_ucs_receipt **)&self->out, error);
+        break;
+    }
     case OP_STATISTICS:
         self->result = bigip_device_statistics_tagged(subject, self->view->ptr, self->statistics_kind, call,
                                                      (char **)&self->out, error);
+        break;
+    case OP_PERSISTENCE_COUNT:
+        self->result = bigip_device_persistence_count(subject, self->document, call, (char **)&self->out, error);
         break;
     case OP_WORKLOAD_STATUS:
         self->result = bigip_device_workload_status(subject, self->document, self->placement, call,
@@ -196,7 +309,7 @@ static void execute(job *self) {
     case OP_TX_LOAD:
         self->result = bigip_transaction_load(subject, call, error);
         break;
-    case OP_COMPARE:
+    case OP_TX_COMPARE:
         self->result = bigip_transaction_compare(subject, call, error);
         break;
     case OP_FAST_RENDER:
@@ -272,19 +385,23 @@ static void execute(job *self) {
     default:
         break;
     }
+    if ((self->op == OP_TLS_HANDSHAKE || self->op == OP_TLS_SERVING) &&
+        self->handshake.callback_error != NULL) {
+        bigip_error_free(self->error);
+        self->error = self->handshake.callback_error;
+        self->handshake.callback_error = NULL;
+    }
 }
 
 /* Frees what the job holds. Without an environment, the references stay. */
 static void job_free(napi_env env, job *self) {
     if (self->subject != NULL) {
-        if (env != NULL) {
-            release_use(self->subject);
-            napi_delete_reference(env, self->subject_ref);
-        }
+        end_handle(self->subject, END_JOB);
+        if (env != NULL) napi_delete_reference(env, self->subject_ref);
     }
-    if (self->view != NULL && env != NULL) {
-        release_use(self->view);
-        napi_delete_reference(env, self->view_ref);
+    if (self->view != NULL) {
+        end_handle(self->view, END_JOB);
+        if (env != NULL) napi_delete_reference(env, self->view_ref);
     }
     for (size_t i = 0; i < self->key_count; ++i) bigip_key_free(self->keys[i]);
     wait_call_release(self->call);
@@ -292,12 +409,40 @@ static void job_free(napi_env env, job *self) {
     bigip_driver_free(self->driver);
     free_text(self->request);
     if (self->credentials != NULL) library_release(self->credentials);
+    if (self->staging != NULL) library_release(self->staging);
+    if (self->op == OP_ENCRYPTED_UCS) bigip_ucs_receipt_free(self->out);
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
     if (gives_text(self->op)) bigip_text_free(self->out);
+    if (self->op == OP_RRD_HISTORY) bigip_rrd_sample_free(self->out);
+    if (self->archive_provider != NULL) library_release(self->archive_provider);
+    if (self->association_resolver != NULL) library_release(self->association_resolver);
+    if (self->op == OP_ASSOCIATION) {
+        bigip_key_free((bigip_key *)self->association_lookup.object.key);
+        bigip_association_report_free(self->out);
+    }
+    if (self->op == OP_RRD_ARCHIVE) bigip_rrd_archive_free(self->out);
+    if (self->op == OP_INVENTORY_SNAPSHOT) bigip_inventory_snapshot_free(self->out);
+    if (self->op == OP_INVENTORY_SET) bigip_inventory_set_free(self->out);
+    if (self->op == OP_TLS_HANDSHAKE) bigip_tls_handshake_free(self->out);
+    if (self->op == OP_HTTP_PROBE) bigip_http_probe_free(self->out);
+    if (self->op == OP_TLS_SERVING) bigip_tls_serving_receipt_free(self->out);
+    if (self->handshake.inspect != NULL) library_release(self->handshake.inspect);
+    if (self->tls_slot != NULL) slot_release(self->tls_slot);
+    if (self->tls_io.bytes != NULL) {
+        for (size_t i = 0; i < self->tls_io.length; ++i) {
+            ((volatile uint8_t *)self->tls_io.bytes)[i] = 0;
+        }
+        free(self->tls_io.bytes);
+    }
     arena_free(&self->texts);
     free(self);
 }
+
+static napi_value http_probe_value(napi_env env, const bigip_http_probe_evidence *evidence);
+static napi_value tls_handshake_value(napi_env env, const bigip_tls_handshake *observation);
+static napi_value tls_serving_value(napi_env env, const bigip_tls_serving_receipt *receipt);
+static napi_value tls_io_value(napi_env env, const tls_operation *operation);
 
 /* The value of a finished job, on the thread of the environment. It takes the output. */
 static napi_value job_value(napi_env env, job *self) {
@@ -320,6 +465,42 @@ static napi_value job_value(napi_env env, job *self) {
     }
     switch (self->op) {
     case OP_OPEN: value = wrap(env, H_ADAPTOR, out); break;
+    case OP_ASSOCIATION:
+        value = association_report_value(env, out);
+        bigip_association_report_free(out);
+        if (value == NULL) return pair(env, refusal_value(env, "the native association lookup has no result"), NULL);
+        break;
+    case OP_RRD_ARCHIVE:
+        value = archive_value(env, out);
+        bigip_rrd_archive_free(out);
+        if (value == NULL) return pair(env, refusal_value(env, "the native RRD archive has no result"), NULL);
+        break;
+    case OP_RRD_HISTORY:
+        value = rrd_value(env, out);
+        bigip_rrd_sample_free(out);
+        if (value == NULL) return pair(env, refusal_value(env, "the native RRD history has no result"), NULL);
+        break;
+    case OP_INVENTORY_SET: value = wrap(env, H_INVENTORY_SET, out); break;
+    case OP_INVENTORY_REFRESH: napi_get_undefined(env, &value); break;
+    case OP_INVENTORY_SNAPSHOT: value = wrap(env, H_INVENTORY_SNAPSHOT, out); break;
+    case OP_HTTP_PROBE:
+        value = http_probe_value(env, out);
+        bigip_http_probe_free(out);
+        if (value == NULL) return pair(env, refusal_value(env, "the native HTTP probe has no evidence"), NULL);
+        break;
+    case OP_TLS_HANDSHAKE:
+        value = tls_handshake_value(env, out);
+        bigip_tls_handshake_free(out);
+        break;
+    case OP_TLS_SERVING:
+        value = tls_serving_value(env, out);
+        bigip_tls_serving_receipt_free(out);
+        break;
+    case OP_TLS_IO: value = tls_io_value(env, &self->tls_io); break;
+    case OP_ENCRYPTED_UCS:
+        value = ucs_receipt_value(env, out);
+        bigip_ucs_receipt_free(out);
+        break;
     case OP_LOAD: {
         /* The view keeps the native view for later operations against it. */
         value = view_value(env, out);
@@ -566,7 +747,7 @@ static job *new_job(napi_env env, int op, napi_value subject, uint32_t type) {
             free(self);
             return NULL;
         }
-        ++held->busy;
+        retain_use(held);
         self->subject = held;
     }
     return self;
@@ -575,7 +756,7 @@ static job *new_job(napi_env env, int op, napi_value subject, uint32_t type) {
 static bool job_view(napi_env env, job *self, napi_value value) {
     handle *view = handle_of(env, value, H_VIEW);
     if (view == NULL || napi_create_reference(env, value, 1, &self->view_ref) != napi_ok) return false;
-    ++view->busy;
+    retain_use(view);
     self->view = view;
     return true;
 }

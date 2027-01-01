@@ -115,20 +115,6 @@ inline std::vector<TenantChange> tenant_changes(const bigip_tenant_change *chang
 }
 }
 
-inline Transaction Device::as3_workload(std::string_view declaration, std::string_view tenant,
-                                        std::string_view owner,
-                                        std::optional<std::string_view> request_id) const {
-    const auto document = detail::c_text(declaration);
-    const auto name = detail::c_text(tenant);
-    const auto owner_text = detail::c_text(owner);
-    const auto id = detail::c_text(request_id.value_or(""));
-    bigip_transaction *tx = nullptr;
-    detail::control_call([&](bigip_error **error) {
-        return bigip_device_as3_workload(device_.get(), document.c_str(), name.c_str(), owner_text.c_str(),
-                                         request_id ? id.c_str() : nullptr, &tx, error);
-    });
-    return Transaction(tx);
-}
 
 inline Transaction Device::as3_retirement(std::string_view tenant, std::string_view owner,
                                           std::optional<std::string_view> request_id) const {
@@ -179,11 +165,6 @@ inline Transaction Device::fast_retirement(std::string_view tenant, std::string_
     return Transaction(tx);
 }
 
-inline void Transaction::compare(const Call &call) {
-    detail::control_call([&](bigip_error **error) {
-        return bigip_transaction_compare(tx_.get(), call.native(), error);
-    });
-}
 
 inline std::vector<TenantReview> Transaction::tenant_reviews() const {
     bigip_tenant_reviews *reviews = nullptr;

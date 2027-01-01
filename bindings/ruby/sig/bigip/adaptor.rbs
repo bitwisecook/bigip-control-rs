@@ -119,8 +119,11 @@ module BigIP
     def route: (String template, *untyped parameters, ?providers: Providers?, ?timeout: Numeric?) -> RestRoute
     def inventory: (authority: String, kind: String, partition: String, ?fields: Array[String],
                     ?page_size: Integer, ?max_rows: Integer, ?providers: Providers?, ?timeout: Numeric?) -> RestInventory
+    def inventory_snapshot: (Array[InventoryRequest] projections, ?providers: Providers?, ?timeout: Numeric?) -> InventorySnapshot
     def sample_rule_timing: (String | ObjectPath path, ?providers: Providers?, ?timeout: Numeric?) -> TimingSample
     def sample_connections: (Integer listener_port, ?providers: Providers?, ?timeout: Numeric?) -> ConnectionSample
+    def lookup_connections: (Hash[:client | :listener | :translated_source | :origin, EndpointMatch] endpoints, max_rows: Integer, ?providers: Providers?, ?timeout: Numeric?) -> ConnectionLookupSample
+    def rrd_history: (RrdQuery query, ?providers: Providers?, ?timeout: Numeric?) -> RrdSample
     def declared_applications: (?providers: Providers?, ?timeout: Numeric?) -> DeclaredApplications
     def declared_application: (String | ObjectPath application, ?providers: Providers?, ?timeout: Numeric?) -> DeclaredApplicationRead
     def check_declared: (DeclaredPlan plan, ?providers: Providers?, ?timeout: Numeric?) -> DeclaredCheck
@@ -136,6 +139,14 @@ module BigIP
 
     def initialize: (Connection connection, ?tmui: TmuiDriver?, ?asm: Connection?, ?shell: Connection?, ?name: String?) -> void
     def read: (TmshQuery query, ?providers: Providers?, ?timeout: Numeric?) -> TmshOutput
+    def exact_tcp_connection: (DeviceIdentity expected, TcpTuple query, ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
+    def owned_tcp_connection: (DeviceIdentity expected, TcpTuple query, TcpOwnerScope owner,
+                                ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
+    def listener_tcp_connection: (DeviceIdentity expected, TcpTuple query, TcpListenerScope listener,
+                                   ?providers: Providers?, ?timeout: Numeric?) -> TcpSample
+    def observe_tls_listener: (DeviceIdentity, TcpListenerScope, review: TLS::ListenerReview,
+                               ca_pem: String, route_domain: Integer, ?providers: Providers?) -> TLS::ListenerObservation
+
     def writer: (?limit: Numeric, ?providers: Providers?) -> TmshWriter
   end
 
@@ -186,7 +197,10 @@ module BigIP
   end
 
   class Adaptor
+    class ConnectedEstate = ::BigIP::ConnectedEstate
     class Device = ::BigIP::Device
+    class PersistenceQuery = ::BigIP::PersistenceQuery
+    class PersistenceCount = ::BigIP::PersistenceCount
     class Key = ::BigIP::Key
     class View = ::BigIP::View
     class Observation = ::BigIP::Observation
@@ -200,8 +214,51 @@ module BigIP
     # A driver, or an Array of drivers in order, for each authority.
     def self.open: (Hash[String | Symbol, driver | Array[driver]] drivers, ?providers: Providers?) -> Adaptor
     def device: (String | Symbol authority) -> Device
+    def estate: () -> ConnectedEstate
     def run: (String id) -> Run
     def recover: () -> Array[RunStatus]
+  end
+
+  module WorkloadAssociations
+    class WorkloadId < Struct[untyped]
+      attr_accessor provider: String
+      attr_accessor name: String
+      def initialize: (provider: String, name: String) -> void
+    end
+
+    class ObjectId < Struct[untyped]
+      attr_accessor authority: String
+      attr_accessor key: Key
+      def initialize: (authority: String, key: Key) -> void
+    end
+
+    type lookup = WorkloadId | ObjectId
+
+    class Match < Struct[untyped]
+      attr_accessor workload: WorkloadId
+      attr_accessor object: ObjectId
+      attr_accessor ambiguity: String?
+      def initialize: (workload: WorkloadId, object: ObjectId, ?ambiguity: String?) -> void
+    end
+
+    class Source < Struct[untyped]
+      attr_accessor source: String
+      attr_accessor revision: String?
+      attr_accessor matches: Array[Match]
+      attr_accessor partial_reason: String?
+      def initialize: (source: String, matches: Array[Match], ?revision: String?, ?partial_reason: String?) -> void
+    end
+
+    class Report < Struct[untyped]
+      attr_reader lookup: lookup
+      attr_reader sources: Array[Source]
+    end
+  end
+
+  class ConnectedEstate
+    def workload_associations: (WorkloadAssociations::lookup lookup, ?timeout: Numeric?)
+        { (WorkloadAssociations::lookup) -> Array[WorkloadAssociations::Source] }
+        -> WorkloadAssociations::Report
   end
 
   class AccountAccess
@@ -222,7 +279,70 @@ module BigIP
     attr_reader writes: Integer
   end
 
+  class PersistenceQuery
+    attr_reader by: :client | :node | :pool_member
+    attr_reader address: Address
+    attr_reader pool: String?
+    attr_reader port: Integer?
+
+    def initialize: (Address address, by: (:client | :node | :pool_member), ?pool: String?, ?port: Integer?) -> void
+  end
+
+  class PersistenceCount
+    attr_reader device: DeviceIdentity
+    attr_reader query: PersistenceQuery
+    attr_reader read_started_at: Time
+    attr_reader records: Integer
+  end
+
+  type rrd_origin = { authority: String, member: String, version: String, build: String, boot_id: String }
+  type rrd_dataset = :cpu | :memory | :throughput | :connections
+  type rrd_receipt = { origin: rrd_origin, dataset: rrd_dataset,
+                       consistency: (:immutable_snapshot | :coordinated_read), length: Integer, sha256: String }
+
+  interface _RrdSnapshot
+    def read: (Integer limit) -> String?
+    def receipt: () -> rrd_receipt
+    def close: () -> untyped
+  end
+
+  interface _RrdProvider
+    def origin: () -> rrd_origin
+    def open: (rrd_origin expected, rrd_dataset dataset, Integer max_bytes) -> _RrdSnapshot
+  end
+
+  class RrdArchive
+    attr_reader bytes: String
+    attr_reader receipt: rrd_receipt
+  end
+
+  interface _UCSStaging
+    def write: (String bytes) -> Integer
+    def flush: () -> untyped
+  end
+
+  class EncryptedUCSRequest
+    def initialize: (member: String, version: String, build: String, name: String, size: Integer, sha256: String) -> void
+    attr_reader member: String
+    attr_reader version: String
+    attr_reader build: String
+    attr_reader name: String
+    attr_reader size: Integer
+    attr_reader sha256: String
+  end
+
+  class EncryptedUCSReceipt
+    attr_reader member: String
+    attr_reader version: String
+    attr_reader build: String
+    attr_reader size: Integer
+    attr_reader sha256: String
+  end
+
   class Device
+    def rrd_archive: (rrd_origin origin, dataset: rrd_dataset, max_bytes: Integer,
+                      provider: _RrdProvider, ?timeout: Numeric?) -> RrdArchive
+    def download_encrypted_ucs: (EncryptedUCSRequest request, _UCSStaging staging, max_bytes: Integer, ?timeout: Numeric?) -> EncryptedUCSReceipt
     attr_reader authority: String
 
     def key: (String | singleton(Model::KindObject) kind, ?String name) -> Adaptor::Key
@@ -235,8 +355,9 @@ module BigIP
     def identity: (?timeout: Numeric?) -> DeviceIdentity
     def access: (?timeout: Numeric?) -> AccountAccess?
     def statistics: (View view, String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Hash[String, untyped]
+    def persistence_count: (PersistenceQuery query, ?timeout: Numeric?) -> PersistenceCount
     def transaction: (?request_id: String?, ?owner: String?) -> Adaptor::Transaction
-    def as3_workload: (Hash[String, untyped] | String declaration, String tenant, owner: String, ?request_id: String?) -> Adaptor::Transaction
+    def as3_workload: (Hash[String, untyped] | String declaration, tenant: String, owner: String, ?request_id: String?) -> Adaptor::Transaction
     def as3_retirement: (String tenant, owner: String, ?request_id: String?) -> Adaptor::Transaction
     def fast_render: (Hash[String, untyped] | String request, ?timeout: Numeric?) -> FastApplication
     def fast_workload: (FastApplication application, owner: String, ?request_id: String?) -> Adaptor::Transaction
@@ -310,6 +431,65 @@ module BigIP
     attr_reader others: Array[[String, Field]]
   end
 
+  class CertificateFindings
+    class PublicKey
+      attr_reader algorithm: String
+      attr_reader bits: Integer
+      attr_reader curve: String?
+    end
+
+    class Certificate
+      attr_reader path: String
+      attr_reader position: Integer
+      attr_reader subject: String
+      attr_reader issuer: String
+      attr_reader expires_at: Time
+      attr_reader key: PublicKey
+    end
+
+    class UnreadFile
+      attr_reader path: String
+      attr_reader reason: String
+    end
+
+    attr_reader certificates: Array[Certificate]
+    attr_reader unread: Array[UnreadFile]
+  end
+
+  class SSLProfileFinding
+    attr_reader path: String
+    attr_reader side: :clientside | :serverside
+    attr_reader cipher_kind: (:suites | :group)?
+    attr_reader ciphers: String?
+    attr_reader post_quantum_groups: Array[String]?
+  end
+
+  class CertificateExpiryInventory
+    class Refusal
+      attr_reader error_class: String
+      attr_reader code: String
+      attr_reader message: String
+    end
+
+    class Unavailable
+      attr_reader state: :presence_unknown | :unread | :missing | :invalid | :out_of_range | :unavailable
+      attr_reader unread_reason: (:not_requested | :not_visible | :truncated | :unsupported | :failed)?
+      attr_reader detail: String?
+    end
+
+    class FileExpiry
+      attr_reader key: Key
+      attr_reader expires_at: Time?
+      attr_reader unavailable: Unavailable?
+    end
+
+    attr_reader authority: String
+    attr_reader read_at: Time?
+    attr_reader refusal: Refusal?
+    attr_reader files: Array[FileExpiry]
+    def complete?: () -> bool
+  end
+
   class View
     include Enumerable[Model::KindObject]
 
@@ -326,6 +506,9 @@ module BigIP
              | [T, U] (Model::_Kind[T] type, ?String name) { () -> U } -> (T | U)
     def observation: (Model::target target) -> Adaptor::Observation?
     def refused: () -> Hash[String, Error]
+    def certificate_findings: () -> CertificateFindings
+    def ssl_profile_findings: () -> Array[SSLProfileFinding]
+    def certificate_expiry_inventory: () -> CertificateExpiryInventory
     def each: () { (Model::KindObject object) -> void } -> self
             | () -> Enumerator[Model::KindObject, self]
     def size: () -> Integer

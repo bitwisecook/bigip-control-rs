@@ -68,8 +68,11 @@ class As3Test(unittest.TestCase):
             self.refused(change, "deploy-application@3.56.0-10")
 
     def test_a_wrong_request_is_an_error_without_the_text(self) -> None:
+        with self.assertRaises(InvalidError) as invalid:
+            self.device.as3_workload('{"a": hidden}', "Shop", owner="payments")
+        self.assertEqual(invalid.exception.code, "bigip.preview.as3")
+        self.assertNotIn("hidden", str(invalid.exception))
         for call in (
-            lambda: self.device.as3_workload('{"a": hidden}', "Shop", owner="payments"),
             lambda: self.device.as3_workload(DECLARATION, "Other", owner="payments"),
             lambda: self.device.as3_retirement("Common", owner="payments"),
             lambda: self.device.fast_retirement("Shop", "a/b", owner="payments"),

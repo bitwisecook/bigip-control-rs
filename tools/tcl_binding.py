@@ -170,13 +170,40 @@ def test(root, package, env, abi):
             [shell, root / "bindings/tcl/tests/adaptor/test-adaptor.tcl"], cwd=root,
             env=dict(test_env, TCLLIBPATH=library), check=True,
         )
+        subprocess.run(
+            [shell, root / "bindings/tcl/tests/adaptor/test-logs.tcl"], cwd=root,
+            env=dict(test_env, TCLLIBPATH=library), check=True,
+        )
+        for test in ("test-rrd-archive.tcl", "test-workload-associations.tcl"):
+            subprocess.run(
+                [shell, root / "bindings/tcl/tests/adaptor" / test], cwd=root,
+                env=dict(test_env, PATH=""), check=True,
+            )
+        subprocess.run(
+            [shell, root / "bindings/tcl/tests/adaptor/test-encrypted-ucs.tcl"], cwd=root,
+            env=dict(test_env, PATH=""), check=True,
+        )
         folder = next(package.rglob("pkgIndex.tcl")).parent
         for check in (["test_abi_version.py", folder, "pkgIndex.tcl", "--", shell,
                        root / "bindings/tcl/tests/errors/load.tcl"],
                       ["test_errors.py", "tcl", "--", shell, root / "bindings/tcl/tests/errors/test-errors.tcl"],
                       ["test_error_matrix.py", "tcl", "--", shell,
                        root / "bindings/tcl/tests/driver/test-error-matrix.tcl"],
-                      ["test_private_ca.py", "--", shell, root / "bindings/tcl/examples/driver/inspect_rest.tcl"]):
+                      ["test_private_ca.py", "--", shell, root / "bindings/tcl/examples/driver/inspect_rest.tcl"],
+                      ["test_tls_handshake.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/transport/test-tls-handshake.tcl"],
+                      ["test_http_probe.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/transport/test-http-probe.tcl"],
+                      ["test_tls_inspection.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/transport/test-tls-inspection.tcl"],
+                      ["test_tls_handshake.py", "--serving", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/transport/test-tls-serving.tcl"],
+                      ["test_tcp_sample.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/driver/test-tcp-evidence.tcl"],
+                      ["test_tls_findings.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/adaptor/test-tls-findings.tcl"],
+                      ["test_tls_listener_attribution.py", Path(shell).absolute(),
+                       root / "bindings/tcl/tests/driver/test-tls-listener.tcl"]):
             subprocess.run([sys.executable, root / "bindings/tests" / check[0], *check[1:]], cwd=root, env=test_env,
                            check=True)
 

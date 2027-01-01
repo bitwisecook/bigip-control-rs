@@ -113,6 +113,20 @@ An archive and a live session have the same read API. A difference in provenance
 | `transaction` | Optional request ID and run deadlines → a transaction | No I/O. Binds a draft to the device and to the journal of the adaptor. |
 | `close` | Drain deadline → nothing | Stops new calls and releases the sessions that the appliance owns. A run that is not complete stays in the journal, and `adaptor.recover()` continues it. Does not change resources that the caller owns. |
 
+### Review an AS3 tenant
+
+With the `document-types` feature, parse the ADC declaration and call
+`blocking::Device::as3_workload` with the reviewed tenant, owner and request
+ID. Drafting makes no device request. The declaration covers the tenant's
+entire partition.
+
+Call `Transaction::compare` with a bounded `Call` to obtain the baseline and
+request an AS3 dry run for that tenant. This uses the appliance and requires
+write permission because AS3 can record comparison state. Review the
+transaction preview and tenant review before admission. Treat an
+unavailable comparison, a changed baseline or an unqualified deployment
+route as a hold.
+
 ### Bounded configuration discovery over REST
 
 The Rust `managed::ManagedReads` reader can inventory one concrete REST
@@ -127,6 +141,102 @@ Use the results for discovery. An offset scan of the running configuration
 does not prove a single device revision or visibility into objects the
 account could not see. An omitted selected field remains unread. Use a
 regular load when you need expanded child objects or change qualification.
+
+Build an owned `bigip_control::inventory::ProjectedSnapshot` from one or
+more captured projections when different queries should share the same
+data. The captures must agree on authority, member and software build.
+Repeated object keys are refused so a second capture cannot overwrite
+earlier evidence. The view records the oldest capture time, and each
+object keeps its source generation.
+
+```rust
+let captured = ProjectedSnapshot::new(&call, [virtuals, pools])?;
+let snapshot = captured.snapshot();
+let pool_scan = snapshot.scan(&call, pool_query)?;
+let first = pool_scan.page(&call, page_size, None)?;
+let linked_pool = snapshot.link(&virtual_key, "default-pool")?;
+```
+
+The pages and relationship lookups use the assembled view without more
+device I/O. Use `Snapshot::link` to distinguish an omitted link field
+from an explicitly unset one. Missing targets stay unresolved when the
+capture lacks coverage. The revision identifies this in-process view.
+Different collection requests can finish at different times, so it
+carries no device-wide consistency or proof of absence.
+
+### Identify system objects
+
+Use `inventory::Row::classification()` on a pinned inventory row or
+`inventory::Classification::of(&observation)` on a full record. Both
+return `System`, `User`, or `Unknown`. A classified record carries the
+marker's catalogue field, source and observed revision. A row can return
+the classification even if its displayed fields omit the marker.
+
+The native C, C++ and Go observations expose the same result through
+`bigip_observation_classification`, `Observation::classification()`
+and `Observation.Classification()` respectively. The C and C++ evidence
+strings borrow the observation. Go copies the evidence and keeps it
+readable after the view closes. Swift exposes an owned
+`Observation.classification` with marker evidence on the `.system` and
+`.user` cases. Ruby's native observations expose a frozen
+`Observation#classification` with a symbol kind and copied evidence.
+Python exposes an immutable `ObjectClassification` on
+`View.observation(key).classification` and on inventory observations,
+with a string kind and optional marker provenance.
+In Node.js, the async and sync `ObservedObject.classification` values
+use the same discriminated union, with exact `bigint` revisions in known
+classifications and decimal strings in JSON.
+
+The browser SDK uses the same value on hosted REST projections, loaded
+views and local inventory pages. On capture import, the SDK derives the
+classification again from the marker in the supplied observation. The
+import can validate the document's format, and the caller supplies its
+source trust.
+
+The SDK currently uses the explicit `built-in` marker on security log
+profiles. It accepts known Boolean markers or the catalogue's
+`enabled` and `disabled` text values. Other kinds, unread markers,
+defaulted values and conflicting sources yield `Unknown`. Object
+classification does not establish write permission or workload ownership.
+
+### Refresh selected inventory collections
+
+Keep a `ProjectedInventorySet` when a long-running observer tracks a fixed
+plan of collections. Resolve device audit hints to the plan's exact kind and
+partition before asking for a refresh. For a move between partitions, include
+both scopes in the same call.
+
+```rust
+use bigip_control::inventory::{InventoryScope, ProjectedInventorySet};
+
+let affected = InventoryScope::from(&pool_request);
+let mut inventory = ProjectedInventorySet::capture(
+    &call, &managed_reader, [pool_request, virtual_request],
+)?;
+inventory.refresh(&call, &managed_reader, &[affected])?;
+let refreshed = inventory.snapshot(&call)?;
+let snapshot = refreshed.snapshot();
+```
+
+The refresh reuses the captured field selection and row budget, deduplicates
+scopes, and verifies the pinned identity on every selected collection read.
+All replacements publish together under one new discovery revision. A
+failed refresh leaves the previous captures and their revision available with
+their original ages. Report the refresh failure as part of the caller's
+coverage. If the running member or build changes, capture a new plan against
+the newly verified reader.
+
+Use `projection` to replace only an affected collection in a consumer index.
+Use `snapshot` for joins that need the combined view. Repeated lookups share
+that view until the next successful refresh. Each collection retains its
+capture time and the view records the oldest one. A removed row disappears
+from the updated discovery view. A missing row still carries no proof of
+device-wide absence.
+
+Control Offsite exercised create, rename and delete through native audit
+streams with periodic scans disabled. Use the same sequence when qualifying
+an SDK-backed observer. [Audit refresh evidence](https://github.com/bitwisecook/bigip-estate-reference/blob/d474102880fb46128b7ddd2bf02bd53e27e85b35/docs/lab-validation.md#audit-driven-search-refresh)
+
 
 A customer can implement only `ObservationSource`, or a user driver, as the [two entries](../layers.md#sources) say. Its `scan` can read a single key instead, or it can return an explicit unsupported outcome. A batch read can use a bounded number of `observe` calls instead. Direct reads and previews do not use an executor.
 
@@ -276,6 +386,32 @@ A temporary failure at run time is not a reason. It has its own problem record. 
 - The source, time, facet and revision of each value stay comparable at the granularity of the plan. A REST revision does not bracket an effect in another domain of revisions, unless that relation is qualified.
 - An alternative read adds provenance. A write on another route needs equivalent semantics, authority and evidence of effect, and a new qualification.
 - When a codec must replace a container, the footprint of the edit widens to it before admission. A replace that would discard unknown or unowned content is blocked.
+
+## Stream a verified encrypted UCS
+
+Pass the acknowledged UCS artefact reference and the enrolled physical
+member and build to `Device::fetch_encrypted_ucs_to`. This streaming entry
+uses the verified iControl REST route and reads the archive in requests of
+at most 1 MiB. It checks the encrypted prefix before writing any bytes.
+After all parts arrive, it verifies the byte count, SHA-256 digest and
+device identity before returning a receipt.
+
+Use a caller-owned private staged writer. A failed transfer can leave
+partial bytes in that writer. Publish the staged output only after the SDK
+returns a receipt, then apply the host's durability and retention policy.
+The async entry takes ownership of the writer and returns the same receipt.
+
+```rust
+let receipt = device.fetch_encrypted_ucs_to(
+    &call, &enrolled_member, &archive_reference, byte_limit, &mut staged_writer,
+)?;
+```
+
+A browser can request the [checked receipt from an enrolled host](../../../bindings/wasm/README.md#read-an-encrypted-ucs-receipt-from-a-host).
+The enrolled host retains the archive in private staging.
+
+Archive creation, remote cleanup and restore have separate permissions and
+receipts. This entry only downloads an existing encrypted UCS.
 
 ## Operations and their effects
 
@@ -472,3 +608,78 @@ These sources give the same public result wherever they support the input: REST 
 | An edit of one member on a shared pool | The direct preview, the estate plan and the audit agree on the path and the values. Only authorised execution can change it. |
 
 **Equivalence is for one operation and its proof**, also between two drivers for the same object. It compares the canonical arguments, the coverage of effects and facets, the unowned state that stays, the intermediate behaviour that is visible, the conflict protection, and the verification and recovery. A different encoding or transport alone changes nothing. A change of the approved footprint, principal, confidentiality, exposure or guarantee needs a new qualified candidate and its approval. A route with fewer rights can add read evidence, but it does not inherit the write qualification of another route. A route that is unavailable during preparation gives a reason on that candidate. An operation that possibly ran gives an attempt to inspect.
+
+## Read RRD history
+
+The REST sampler can read four fixed device-wide RRD datasets through the
+authenticated utility session. The first and last identity reads must match
+the member and build that opened the sampler. Each call reads one dataset
+without creating a file. The result carries the dataset, requested time
+window, observed cadence and an optional value for each selected column.
+
+```rust
+use bigip_control::{stats::rrd::{Dataset, Query}, Call, Device, Error};
+
+async fn read_connections(
+    device: &Device, start_unix: u64, end_unix: u64, call: &Call,
+) -> Result<(), Error> {
+    let query = Query::new(Dataset::Connections, start_unix, end_unix, 60)?;
+    let sample = device.rrd_history(call, query).await?;
+    for row in sample.history.rows {
+        println!("{} {:?}", row.unix_seconds, row.values);
+    }
+    Ok(())
+}
+```
+
+Set a call deadline when a caller needs one. The appliance command also
+limits its execution time and response size. Choose an absolute window
+aligned to the requested resolution when the intended archive cadence
+matters. Read the observed cadence from the reply before charting. RRD rows
+report consolidated averages, and unknown values retain their own state. Use
+the row timestamps to assess freshness.
+[RRDtool fetch format](https://oss.oetiker.ch/rrdtool/doc/rrdfetch.en.html)
+
+The Rust shell reader also works with a separately authenticated shell
+carrier. Use the REST sampler for the built-in physical identity check.
+
+## Read audit and LTM log evidence
+
+Use the Rust SDK's log reader with a provisioned, separately verified stream
+for each device and log. Construct a LogOrigin from the host's authority,
+physical device and software identity, and either the audit or LTM source.
+Pass incoming newline-framed bytes and the host receipt time to LogReader.
+A line may span input chunks. On disconnect or reported loss, call
+LogReader::interrupted and reconcile the affected source before resuming at a
+fresh line boundary.
+
+The reader recognizes successful audited object creation, modification,
+deletion and rename. It also distinguishes LTM pool-member monitor state
+from session state. It emits a gap when it discards a line over 16 KiB, then
+continues at the next newline. It does not derive device identity or receipt
+time from the payload. Unknown or malformed signals are skipped. Treat
+recognized records as hints for an authoritative read. An audit event with no
+exact pool scope requires a broader reread, and a monitor hint alone does not
+establish pool availability.
+
+## Export original RRD files
+
+Use `Device::rrd_archive_with` with an explicit `stats::rrd::archive::Provider`
+qualified for the selected dataset, account and running build. The provider
+must establish a consistent snapshot, for example by holding an open descriptor
+under a lock that the appliance writer also honours. It must open the canonical
+regular file without following a symlink, bound the transfer from that file,
+and report its physical origin and evidence. A plain SFTP download does not
+establish those guarantees.
+
+The request chooses a fixed dataset and byte ceiling. The SDK binds the
+provider to the device authority and verifies the member, running build and
+boot before and after transfer. It checks the provider's receipt, byte count,
+SHA-256 and RRD header before releasing the unchanged bytes. The SDK does not
+decode the native database or write a local file.
+
+Prior TMOS 21.1.0.4 build 0.0.3 inventory observed the canonical connections
+and throughput files and their version 0003 headers. That inventory left
+writer coordination unverified. Stock REST, SSH and SFTP do not currently
+provide a qualified raw snapshot route. Use the bounded history sampler above
+when consolidated values meet the application's needs.

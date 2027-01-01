@@ -36,6 +36,8 @@ pub(crate) fn invoke(
         "rest_inventory" => rest::inventory(input, transport),
         "profile_timing_sample" => rest::timing(input, transport),
         "connection_sample" => rest::connections(input, transport),
+        "connection_lookup" => rest::connection_lookup(input, transport),
+        "rrd_history" => rest::rrd_history(input, transport),
         "declared_applications" => declared::applications(input, transport),
         "declared_application" => declared::application(input, transport),
         "declared_check" => declared::check(input, transport),
@@ -124,6 +126,9 @@ mod tests {
             "fields": ["interval"], "page_size": 2, "max_rows": 2
         });
         let result = invoke_value_over("rest_inventory", input.clone(), Device::default()).unwrap();
+        let imported = crate::projected_inventory::read_document(&result.to_string()).unwrap();
+        assert_eq!(crate::projected_inventory::document(&imported), result);
+        assert!(!imported.observations[0].provenance.complete);
         assert_eq!(result["member"], "machineId:lab");
         assert_eq!(result["observations"][0]["revision"], "9007199254740993");
         assert_eq!(

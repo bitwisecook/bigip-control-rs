@@ -764,6 +764,21 @@ func (device *Device) DeclaredWorkload(document []byte, owner, requestID string)
 	})
 }
 
+// AS3Workload drafts deployment for one AS3 tenant from JSON. The declaration
+// owns the entire tenant partition. This method performs no I/O.
+func (device *Device) AS3Workload(document []byte, tenant, owner, requestID string) (*Transaction, error) {
+	return device.transaction(func(ptr *C.bigip_device, args *memory, made **C.bigip_transaction, problem **C.bigip_error) C.bigip_result {
+		content := args.text(string(document), "AS3 declaration")
+		scope := args.text(tenant, "AS3 tenant")
+		name := args.text(owner, "owner")
+		id := args.optional(requestID, "request ID")
+		if args.err != nil {
+			return C.BIGIP_FAILED
+		}
+		return C.bigip_device_as3_workload(ptr, content, scope, name, id, made, problem)
+	})
+}
+
 // DeclaredRetirement drafts irreversible retirement of one Declarative API application at
 // /partition/name with an explicit owner. No I/O.
 func (device *Device) DeclaredRetirement(path, owner, requestID string) (*Transaction, error) {

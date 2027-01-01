@@ -1,0 +1,61 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+
+module BigIP
+  module TLS
+    type sni_mode = :send | :omit
+
+    class Observation
+      attr_reader endpoint: String
+      attr_reader verified_name: String
+      attr_reader sni: sni_mode
+      attr_reader started_at: Time
+      attr_reader trust_roots_sha256: String
+      attr_reader leaf_der: String
+    end
+
+    class SocketEndpoint
+      attr_reader ip: String
+      attr_reader port: Integer
+      attr_reader scope_id: Integer
+    end
+
+    class Connection
+      attr_reader handshake: Observation
+      attr_reader local: SocketEndpoint
+      attr_reader peer: SocketEndpoint
+
+      def remaining: () -> Rational
+      def read: (Integer limit) -> String
+      def write: (String bytes) -> Integer
+      def flush: () -> nil
+    end
+
+    class Inspection[out Result]
+      attr_reader handshake: Observation
+      attr_reader result: Result
+    end
+
+    class ListenerReview
+      def initialize: (endpoint: String, verification_name: String, sni: sni_mode, vantage: String,
+                       scope_revision: String, trust_roots_sha256: String, not_before: Time,
+                       not_after: Time, timeout: Numeric, ?leaf_sha256: String?) -> void
+    end
+
+    class ListenerObservation
+      attr_reader handshake: Observation
+      attr_reader local: SocketEndpoint
+      attr_reader peer: SocketEndpoint
+      attr_reader sample: TcpSample
+      attr_reader listener: TcpListenerScope
+      attr_reader vantage: String
+      attr_reader scope_revision: String
+    end
+
+    def self.inspect_handshake: [Result] (String, verification_name: String, sni: sni_mode, ca_pem: String,
+                                         timeout: Numeric) { (Connection) -> Result } -> Inspection[Result]
+
+    def self.probe_handshake: (String, verification_name: String, sni: sni_mode, ca_pem: String,
+                               timeout: Numeric) -> Observation
+  end
+end

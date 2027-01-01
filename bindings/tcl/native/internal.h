@@ -23,7 +23,11 @@
 
 #include "../../c/bigip/control.h"
 #include "../../c/bigip/as3.h"
+#include "../../c/bigip/logs.h"
 #include "../../c/bigip/model.h"
+#include "../../c/bigip/tls.h"
+#include "../../c/bigip/http_probe.h"
+#include "../../c/bigip/tls_rollout.h"
 
 #if TCL_MAJOR_VERSION < 9
 typedef int Tcl_Size;
@@ -31,8 +35,8 @@ typedef int Tcl_Size;
 
 #define STATE_KEY "bigip::adaptor"
 
-typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW,
-               BASH_DRIVER, FAST_APPLICATION } Type;
+typedef enum { ADAPTOR, DEVICE, TRANSACTION, RUN, PREPARED, OUTCOME, FIXTURE, CONNECTION, DRIVER, VIEW, BASH_DRIVER, LOG_READER, INVENTORY_SNAPSHOT, INVENTORY_SCAN, INVENTORY_CURSOR, INVENTORY_SET, ESTATE,
+               FAST_APPLICATION } Type;
 
 typedef struct Handle {
     Type type;
@@ -64,13 +68,16 @@ typedef struct {
     size_t capacity;
 } Arena;
 
-typedef enum { JOB_DRIVER, JOB_RESOLVER, JOB_CREDENTIALS, JOB_RELEASE } JobKind;
+typedef enum { JOB_DRIVER, JOB_RESOLVER, JOB_CREDENTIALS, JOB_UCS_STAGE, JOB_RELEASE } JobKind;
 
 /* One callback for the thread of its interpreter. The thread of the library that posts an exchange,
  * a resolver or a credentials command waits on `ready` until `done`. The thread frees a release. */
 typedef struct Job {
     JobKind kind;
     Callback *callback;
+    Tcl_ThreadId sender;
+    Tcl_Channel channel;       /* The retained channel of a UCS staging callback. */
+    const bigip_bytes *part;   /* NULL requests a flush. */
     const bigip_rest_message *request;
     bigip_rest_answer *answer;
     const bigip_secret_lookup *lookup;
@@ -91,10 +98,10 @@ typedef struct Queue Queue;
 typedef int Subcommand(Tcl_Interp *, State *, Tcl_Obj *const[]);
 
 typedef enum {
-    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
+    OP_OPEN, OP_LOAD, OP_TX_LOAD, OP_TX_COMPARE, OP_QUALIFY, OP_SUBMIT, OP_PREPARE, OP_COMMIT, OP_PREPARED_COMMIT,
     OP_PREPARED_STOP, OP_RUN_STATUS, OP_RUN_STOP, OP_RUN_OUTCOME, OP_REVERT, OP_ADAPTOR_RUN, OP_RECOVER,
-    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS,
-    OP_FAST_RENDER, OP_COMPARE, OP_TEMPORARY_FILES, OP_BASH_CAPABILITIES, OP_NAMES
+    OP_ADOPT, OP_RELINQUISH, OP_STATISTICS, OP_PERSISTENCE_COUNT, OP_INVOKE, OP_INVOKE_DRIVERS, OP_BASH_CAPABILITIES, OP_INVENTORY_SNAPSHOT, OP_INVENTORY_SET, OP_INVENTORY_SET_REFRESH, OP_INVENTORY_SET_SNAPSHOT, OP_INVENTORY_SCAN, OP_INVENTORY_SEARCH, OP_INVENTORY_PAGE, OP_TLS_HANDSHAKE, OP_HTTP_PROBE, OP_DOWNLOAD_ENCRYPTED_UCS,
+    OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_NAMES
 } Operation;
 
 typedef struct {
@@ -112,11 +119,36 @@ typedef struct {
     const char *kind;
 } Statistics;
 
+/* A single direct TLS handshake to a serving socket. */
+typedef struct {
+    const char *endpoint;
+    const char *name;
+    uint32_t sni;
+    bigip_bytes roots;
+    uint32_t timeout;
+} TlsProbe;
+
 /* One JSON request of the binding protocol. */
 typedef struct {
     const bigip_providers *providers;
     const char *request;
 } Invocation;
+
+typedef struct {
+    const bigip_providers *providers;
+    const bigip_rest_inventory_request *requests;
+    size_t count;
+} InventoryInput;
+
+typedef struct {
+    const bigip_inventory_scope *scopes;
+    size_t count;
+} InventoryRefreshInput;
+
+typedef struct {
+    size_t limit;
+    const bigip_inventory_cursor *after;
+} InventoryPageInput;
 
 /* The keys and the record of an adoption or a relinquishment. */
 typedef struct {
@@ -124,6 +156,12 @@ typedef struct {
     size_t count;
     bigip_adoption adoption;
 } Ownership;
+
+typedef struct {
+    bigip_encrypted_ucs_request request;
+    bigip_ucs_writer writer;
+    uint64_t max_bytes;
+} UcsDownload;
 
 typedef struct {
     Operation op;
@@ -150,18 +188,27 @@ int invalid(Tcl_Interp *interp, const char *message);
 int cmd_raise(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Handles, in handle.c. */
+void release_handle(Handle *handle);
 Tcl_Obj *add_handle(State *state, Type type, void *pointer, Handle *parent);
 Handle *get_handle(Tcl_Interp *interp, State *state, Tcl_Obj *name, Type type);
+void release_handle(Handle *handle);
 void delete_state(ClientData data, Tcl_Interp *interp);
 int cmd_free(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* Native log evidence, in logs.c. */
+int cmd_log_open(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_log_push(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_log_interrupted(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* Texts, values and keys, in value.c. */
 void *arena_alloc(Arena *arena, size_t size);
 void arena_free(Arena *arena);
 Tcl_Obj *new_revision(uint64_t revision);
 const char *arena_text(Arena *arena, State *state, Tcl_Obj *value);
+const char *arena_text_count(Arena *arena, State *state, Tcl_Obj *value, size_t *count);
 Tcl_Obj *new_text(State *state, const char *text);
 Tcl_Obj *new_bytes(bigip_bytes bytes);
+Tcl_Obj *certificate_time(bigip_certificate_timestamp time);
 void put(Tcl_Obj *dict, const char *key, Tcl_Obj *value);
 int value_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *value, bigip_data *out, const char **pending);
 int texts_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *list, const char *const **texts, size_t *count);
@@ -177,6 +224,10 @@ void free_callback(void *context);
 int limit_in(Tcl_Interp *interp, Tcl_Obj *value, uint32_t *limit);
 int unsigned_in(Tcl_Interp *interp, Tcl_Obj *value, uint64_t *number, const char *message);
 int wait_for(Tcl_Interp *interp, State *state, Wait *wait, uint32_t limit);
+int providers_in(Tcl_Interp *interp, State *state, Tcl_Obj *value, bigip_providers **out);
+Subcommand cmd_inventory_set, cmd_inventory_refresh_set, cmd_inventory_snapshot_set, cmd_inventory_projection_set;
+Subcommand cmd_inventory_snapshot, cmd_inventory_identity, cmd_inventory_observation, cmd_inventory_link,
+           cmd_inventory_scan, cmd_inventory_search, cmd_inventory_coverage, cmd_inventory_revision, cmd_inventory_page;
 int busy(Tcl_Interp *interp, State *state);
 int handle_wait(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[], Type from, Operation op, Type to);
 
@@ -194,6 +245,21 @@ int cmd_view_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 /* The objects of a view and their links, in object.c. */
 int cmd_view_authority(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_refused(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_certificate_findings(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_ssl_profile_findings(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_view_certificate_expiry(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+
+/* TLS rollout verification and serving dictionaries, in tls-rollout.c. */
+int tls_serving_in(Tcl_Interp *interp, State *state, Arena *arena, Tcl_Obj *request_obj, Tcl_Obj *path_obj,
+                   bigip_tls_rollout_request *request, bigip_tls_serving_path *path);
+int tls_attribute(Tcl_Interp *interp, State *state, uint64_t token, Tcl_Obj *attributes);
+int tls_receipt_out(Tcl_Interp *interp, State *state, const bigip_tls_serving_receipt *receipt);
+int cmd_tls_serving_trust_revision(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_observe_tls_serving(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_verify_tls_rollout(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_probe_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_observe_http_probe(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_inspect_tls_handshake(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_find(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_all(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_object_dict(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
@@ -240,22 +306,27 @@ int cmd_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_clear_caches(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_view_read_at(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
+int cmd_rrd_archive(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_connected_estate(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_workload_associations(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+bool ucs_stage_here(Job *job);
+Subcommand cmd_download_encrypted_ucs;
 int cmd_statistics(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_persistence_count(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_transaction(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_declared_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_as3_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_restore(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_adopt(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_relinquish(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_claims(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
 /* AS3 tenants and applications of FAST, in as3.c. */
-int cmd_as3_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_as3_retirement(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_fast_render(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_fast_application(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_fast_workload(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_fast_retirement(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
-int cmd_compare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_tenant_reviews(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_temporary_files(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 
@@ -272,6 +343,7 @@ int cmd_converge(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_secret(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_stored(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_tx_load(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
+int cmd_tx_compare(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_preview(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_check(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
 int cmd_qualify(Tcl_Interp *interp, State *state, Tcl_Obj *const objv[]);
