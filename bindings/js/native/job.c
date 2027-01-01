@@ -28,7 +28,7 @@ enum {
     OP_ADOPT, OP_STATISTICS, OP_INVOKE, OP_INVOKE_DRIVERS, OP_FIND_RUN, OP_RUN_FOR_REQUEST,
     OP_WORKLOAD_STATUS, OP_READINESS, OP_LICENSE, OP_FIRST_CONTACT, OP_NETWORK, OP_SOFTWARE,
     OP_DO_EXTENSION, OP_DO_PREVIEW, OP_DO_CHANGES, OP_DO_TASK, OP_CLAIMS, OP_RELINQUISH, OP_REVIEW, OP_CLOSE,
-    OP_COMPARE, OP_FAST_RENDER, OP_TEMPORARY_FILES
+    OP_COMPARE, OP_FAST_RENDER, OP_TEMPORARY_FILES, OP_PRESENT_COPY
 };
 
 /*
@@ -84,6 +84,7 @@ typedef struct {
     bigip_error *error;
     const char *refused; /* what the library did not take, when it gave no error */
     void *out;
+    char *version; /* OP_PRESENT_COPY */
     /* the async form */
     way *way;
     napi_deferred deferred;
@@ -261,6 +262,10 @@ static void execute(job *self) {
         self->result = bigip_device_claims(subject, (const bigip_key *const *)self->keys, self->key_count,
                                            (bigip_claims **)&self->out, error);
         break;
+    case OP_PRESENT_COPY:
+        self->result = bigip_device_present_copy(subject, self->keys[0], call, (bigip_key **)&self->out,
+                                                 &self->version, error);
+        break;
     case OP_RELINQUISH:
         self->result = bigip_device_relinquish(subject, (const bigip_key *const *)self->keys, self->key_count,
                                                &self->adoption, (bigip_claims **)&self->out, error);
@@ -291,6 +296,8 @@ static void job_free(napi_env env, job *self) {
     bigip_secret_resolver_free(self->resolver);
     bigip_error_free(self->error);
     if (gives_text(self->op)) bigip_text_free(self->out);
+    if (self->op == OP_PRESENT_COPY) bigip_key_free(self->out);
+    bigip_text_free(self->version);
     arena_free(&self->texts);
     free(self);
 }
@@ -338,6 +345,16 @@ static napi_value job_value(napi_env env, job *self) {
     case OP_TEMPORARY_FILES:
         value = string_or_null(env, bigip_temporary_files_json(out));
         bigip_temporary_files_free(out);
+        break;
+    case OP_PRESENT_COPY:
+        if (out == NULL) {
+            napi_get_null(env, &value);
+            break;
+        }
+        napi_create_array_with_length(env, 2, &value);
+        napi_set_element(env, value, 0, key_value(env, out));
+        napi_set_element(env, value, 1, string_or_null(env, self->version));
+        bigip_key_free(out);
         break;
     case OP_ADOPT:
     case OP_CLAIMS:

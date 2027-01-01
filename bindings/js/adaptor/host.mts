@@ -189,6 +189,7 @@ export interface Native {
   deviceAdopt: Io<[DeviceHandle, keys: readonly KeyTexts[], owner: string, managed: readonly string[], actor: string,
     approval: string, expected: ViewHandle | null], readonly RawClaim[]>;
   deviceClaims: Io<[DeviceHandle, keys: readonly KeyTexts[]], readonly (RawClaim | null)[]>;
+  devicePresentCopy: Io<[DeviceHandle, keys: readonly KeyTexts[]], readonly [key: RawKey, version: string] | null>;
   deviceRelinquish: Io<[DeviceHandle, keys: readonly KeyTexts[], owner: string, actor: string, approval: string],
     readonly RawClaim[]>;
   txSetOwner(tx: DraftHandle, owner: string): Result<unknown>;
@@ -197,6 +198,7 @@ export interface Native {
   txPending(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, path: readonly string[], source: string): Result<unknown>;
   txAdd(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, fields: readonly RawEdit[]): Result<unknown>;
   txDelete(tx: DraftHandle, device: DeviceHandle, key: KeyTexts): Result<unknown>;
+  txFollowCopies(tx: DraftHandle): Result<null>;
   txActivation(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, mode: string): Result<unknown>;
   txConverge(tx: DraftHandle, device: DeviceHandle, key: KeyTexts, fields: readonly RawEdit[],
     managed: readonly string[] | null): Result<unknown>;

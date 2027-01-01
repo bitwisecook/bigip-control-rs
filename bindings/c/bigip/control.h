@@ -692,6 +692,16 @@ bigip_result bigip_device_onboarding_preview(const bigip_device *device, const c
  *  has its members. Free it with bigip_text_free(). */
 bigip_result bigip_device_onboarding_changes(const bigip_device *device, const char *document,
                                              const bigip_call *call, char **json, bigip_error **error);
+/**
+ * The copy that traffic uses in the place of a WAF policy or an access profile, after a change through
+ * a copy, and the digest of its state, which changes with each change of the copy. Both are NULL when
+ * traffic uses the object itself, or neither. Free the key with bigip_key_free() and the version with
+ * bigip_text_free(). It fails with `bigip.copy.superseded` if the records of the SDK do not name the
+ * one copy that traffic uses.
+ */
+bigip_result bigip_device_present_copy(const bigip_device *device, const bigip_key *original,
+                                       const bigip_call *call, bigip_key **copy, char **version,
+                                       bigip_error **error);
 /** Reads the result of one DO task from its UUID. JSON contains id, state (running, succeeded, failed or
  *  unknown), result_code, rolled_back and message_id. Free the result with bigip_text_free(). */
 bigip_result bigip_device_onboarding_task(const bigip_device *device, const char *id,
@@ -1251,6 +1261,13 @@ bigip_result bigip_transaction_delete(bigip_transaction *transaction, const bigi
  */
 bigip_result bigip_transaction_activation(bigip_transaction *transaction, const bigip_key *key,
                                           const char *mode, bigip_error **error);
+/**
+ * Lets an edit of an original change the copy that a switch put in its place: a WAF policy or an
+ * access profile. Call it before bigip_transaction_load(). The preview then names both objects in the
+ * warning `bigip.copy.followed`. Without it, such a change is the blocker `bigip.copy.superseded`. The
+ * setting has no effect on a typed workload. No I/O.
+ */
+bigip_result bigip_transaction_follow_copies(bigip_transaction *transaction, bigip_error **error);
 /**
  * Makes each managed field have its desired value. A managed field with no desired value is
  * cleared, and a field that is not managed does not change. NULL `managed` manages exactly the

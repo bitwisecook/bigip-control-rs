@@ -427,6 +427,10 @@ try {
   that traffic uses before the switch, with no copy, and
   `tx.preview().inPlace` lists it as `{ target, reason }`. `"copy"` stages a
   copy and switches to it. Another mode throws an `InvalidError`.
+- After a change by copy, traffic uses the copy and not the original. Call `tx.followCopies()`
+  before the load, and an edit of the original changes its present copy. The preview names both
+  in the warning `bigip.copy.followed`. `device.presentCopy(key)` gives the copy as
+  `{ key, version }`, or `null` if traffic uses the original.
 - `tx.preview().warnings` lists what the plan cannot check and the program
   should, each as `{ code, target, reason }`. A warning blocks nothing.
 - `device.adopt(keys, { owner, actor, approval, managed, expected })` records

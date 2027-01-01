@@ -695,6 +695,7 @@ console.log(invoke({json.dumps(REQUEST)}));"""
         shutil.copytree(BINDING / "js/test/adaptor", package_dir / "test/adaptor")
         (package_dir.parent / "tests").mkdir()
         shutil.copy(BINDING / "tests/errors.json", package_dir.parent / "tests")
+        shutil.copytree(ROOT / "fixtures/as3-deployment", consumer / "fixtures/as3-deployment")
         tests = package_dir / "test/adaptor"
         run("node", "--test", *sorted(tests.glob("*.test.mjs")), cwd=consumer,
             env=dict(env, BIGIP_NATIVE_REQUIRED="1",

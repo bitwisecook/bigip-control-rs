@@ -994,6 +994,18 @@ pub unsafe extern "C" fn bigip_transaction_activation(
     })
 }
 
+/// Lets an edit of an original change the copy that a switch put in its place.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_transaction_follow_copies(
+    tx: Option<&TransactionHandle>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    edit(tx, error, |tx| {
+        tx.follow_copies();
+        Ok(())
+    })
+}
+
 /// Makes each managed field have its desired value: a value, a null (NONE)
 /// or a pending value. A managed field with no desired value is cleared, and
 /// a field that is not managed does not change. NULL `managed` manages

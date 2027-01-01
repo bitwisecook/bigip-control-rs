@@ -314,6 +314,12 @@ export interface Edits {
    */
   activation(key: Key, mode: Activation): void;
   /**
+   * Lets an edit of an original change the copy that a switch put in its place: a WAF policy or an access profile.
+   * Call it before the load. The preview then names both objects in the warning `bigip.copy.followed`. Without it, such
+   * a change is the blocker `bigip.copy.superseded`. No I/O.
+   */
+  followCopies(): void;
+  /**
    * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
    * that is not managed does not change. Without `managed`, the fields given are managed.
    */
@@ -334,6 +340,7 @@ export function editsOf(tx: DraftHandle, device: DeviceHandle): Edits {
       Object.entries(fields).map(([name, value]): RawEdit => [name, plain(value), null]))),
     delete: key => done(native().txDelete(tx, device, texts(key))),
     activation: (key, mode) => done(native().txActivation(tx, device, texts(key), String(mode))),
+    followCopies: () => done(native().txFollowCopies(tx)),
     converge: (key, desired, options) => {
       const { managed } = optionsOf(options, ["managed"]);
       const fields = Object.entries(desired).map(([name, value]): RawEdit => (value instanceof Pending
@@ -403,6 +410,12 @@ export class Transaction extends Draft implements Edits {
    * `in-place` the store and the apply run before the switch, and `preview().inPlace` lists the owner. No I/O.
    */
   activation(key: Key, mode: Activation): void { this.#edits.activation(key, mode); }
+  /**
+   * Lets an edit of an original change the copy that a switch put in its place: a WAF policy or an access profile.
+   * Call it before the load. The preview then names both objects in the warning `bigip.copy.followed`. Without it, such
+   * a change is the blocker `bigip.copy.superseded`. No I/O.
+   */
+  followCopies(): void { this.#edits.followCopies(); }
   /**
    * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
    * that is not managed does not change. Without `managed`, the fields given are managed.

@@ -77,12 +77,26 @@ export const calls = {
     const names = keysOf(keys);
     return (sync, call) => native().deviceClaims(sync, call, device, names);
   },
+  presentCopy(device: DeviceHandle, original: Key): Start<readonly [RawKey, string] | null> {
+    const names = keysOf([original]);
+    return (sync, call) => native().devicePresentCopy(sync, call, device, names);
+  },
   relinquish(device: DeviceHandle, keys: Iterable<Key>, options: RelinquishOptions): Start<readonly RawClaim[]> {
     const { owner, actor, approval } = options ?? {};
     const names = keysOf(keys);
     return (sync, call) => native().deviceRelinquish(sync, call, device, names, owner, actor, approval);
   },
 };
+
+/** The copy in the place of an original, from `device.presentCopy`. */
+export interface PresentCopy {
+  readonly key: Key;
+  /** The digest of the state of the copy. It changes with each change of the copy. */
+  readonly version: string;
+}
+
+export const copyOf = (raw: readonly [RawKey, string] | null): PresentCopy | null =>
+  raw && Object.freeze({ key: keyFrom(raw[0]), version: raw[1] });
 
 /** The names of the options of each call. */
 export const names = {
@@ -218,6 +232,15 @@ export class Device {
    */
   async adopt(keys: Iterable<Key>, options: AdoptOptions & WaitOptions): Promise<readonly Claim[]> {
     return wait(options, calls.adopt(this.#handle, keys, options), claimsOf, names.adopt);
+  }
+
+  /**
+   * Finds the copy that traffic uses in the place of a WAF policy or an access profile, after a change through a copy.
+   * The result is null when traffic uses the object itself, or neither.
+   * @throws `InvalidError` (`bigip.copy.superseded`) if the records of the library do not name the one copy.
+   */
+  presentCopy(original: Key, options?: WaitOptions): Promise<PresentCopy | null> {
+    return wait(options, calls.presentCopy(this.#handle, original), copyOf);
   }
 
   /** The claim of each key, or null. It reads the journal only. */

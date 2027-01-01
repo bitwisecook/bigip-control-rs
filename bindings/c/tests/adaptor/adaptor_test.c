@@ -960,6 +960,37 @@ static void an_owner_that_traffic_uses_changes_by_copy_or_in_place(void) {
     bigip_outcome_free(outcome);
     bigip_transaction_free(tx);
 
+    // No change went through a copy, so traffic uses the profile itself.
+    bigip_key *copy = profile;
+    char *version = (char *)"";
+    assert(bigip_device_present_copy(device, profile, NULL, &copy, &version, NULL) == BIGIP_SUCCEEDED);
+    assert(copy == NULL && version == NULL);
+    assert(bigip_device_present_copy(device, NULL, NULL, &copy, &version, NULL) == BIGIP_FAILED);
+    assert(bigip_transaction_follow_copies(NULL, NULL) == BIGIP_FAILED);
+
+    // An edit of an original can follow its copy.
+    for (int i = 0; i < 2; ++i) {
+        tx = NULL;
+        text.text = i == 0 ? "First" : "Second";
+        assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);
+        if (i == 0) assert(bigip_transaction_activation(tx, profile, "copy", NULL) == BIGIP_SUCCEEDED);
+        else assert(bigip_transaction_follow_copies(tx, NULL) == BIGIP_SUCCEEDED);
+        assert(bigip_transaction_set(tx, item, caption, 1, &text, NULL) == BIGIP_SUCCEEDED);
+        assert(bigip_transaction_load(tx, NULL, NULL) == BIGIP_SUCCEEDED);
+        assert(bigip_transaction_preview(tx, &preview, NULL) == BIGIP_SUCCEEDED);
+        assert(bigip_preview_ready(preview));
+        bigip_preview_free(preview);
+        if (i == 0) {
+            assert(bigip_transaction_commit(tx, NULL, &outcome, NULL) == BIGIP_SUCCEEDED);
+            bigip_outcome_free(outcome);
+        }
+        bigip_transaction_free(tx);
+    }
+    assert(bigip_device_present_copy(device, profile, NULL, &copy, &version, NULL) == BIGIP_SUCCEEDED);
+    assert(strncmp(bigip_key_name(copy), "/P/portal_g", 11) == 0 && version[0] != '\0');
+    bigip_key_free(copy);
+    bigip_text_free(version);
+
     // A kind without a choice of activation is a blocker.
     tx = NULL;
     assert(bigip_device_transaction(device, NULL, &tx, NULL) == BIGIP_SUCCEEDED);

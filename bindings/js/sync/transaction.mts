@@ -175,6 +175,12 @@ export class Transaction extends Draft implements Edits {
    */
   activation(key: Key, mode: Activation): void { this.#edits.activation(key, mode); }
   /**
+   * Lets an edit of an original change the copy that a switch put in its place: a WAF policy or an access profile.
+   * Call it before the load. The preview then names both objects in the warning `bigip.copy.followed`. Without it, such
+   * a change is the blocker `bigip.copy.superseded`. No I/O.
+   */
+  followCopies(): void { this.#edits.followCopies(); }
+  /**
    * Makes each managed field have its desired value. A managed field with no desired value is cleared, and a field
    * that is not managed does not change. Without `managed`, the fields given are managed.
    */

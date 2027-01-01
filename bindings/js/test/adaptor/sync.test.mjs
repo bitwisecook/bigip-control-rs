@@ -165,10 +165,12 @@ test("a sync transaction changes an owner that traffic uses in place", { skip },
   tx.set(device.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin");
   assert.throws(() => tx.activation(profile, "maybe"), error => error instanceof InvalidError);
   tx.activation(profile, "in-place");
+  tx.followCopies();
   tx.load();
   assert.equal(tx.preview().inPlace.length, 1);
   assert.equal(tx.commit().committed, true);
   assert.equal(lab.virtualProfiles("/P/vs"), 2);
+  assert.equal(device.presentCopy(profile), null);
 
   const other = device.transaction();
   other.activation(device.key("ltm/pool", POOL), "copy");
