@@ -18,7 +18,13 @@ Neither call submits a task.
 ```kotlin
 val extension = device.onboardingExtension()
 val scope = device.onboardingPreview(reviewedJson)
-val fields = device.onboardingChanges(reviewedJson)
+for (effect in scope.sideEffects()) {
+    // The effect is a sealed type, so `when` can use the fields of each case.
+    if (effect is OnboardingPreview.SideEffect.Remove) println("removes ${effect.className} ${effect.name}")
+}
+for (change in device.onboardingChanges(reviewedJson).fields()) {
+    println("${change.field}: ${change.effect()}")
+}
 ```
 
 ## Draft a checked deployment

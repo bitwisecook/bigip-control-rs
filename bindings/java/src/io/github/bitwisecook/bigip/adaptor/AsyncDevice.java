@@ -369,12 +369,12 @@ public final class AsyncDevice {
      * objects and fields omitted from the declaration. Does not submit a task.
      *
      * @param document the desired DO declaration as JSON
-     * @return the scope report as JSON with names and no declaration values
+     * @return the scope, with names and no declaration values
      */
-    public BigipFuture<String> onboardingPreview(String document) {
+    public BigipFuture<OnboardingPreview> onboardingPreview(String document) {
         var encoded = NativeText.encode(document, "DO declaration");
         return reportText((device, call) -> Native.deviceOnboardingPreview(device, encoded, call),
-            Function.identity());
+            OnboardingPreview::read);
     }
 
     /**
@@ -382,12 +382,12 @@ public final class AsyncDevice {
      * Also read {@link #onboardingPreview} to check possible effects on omitted objects.
      *
      * @param document the desired DO declaration as JSON
-     * @return the comparison as JSON without secret values
+     * @return the comparison, without secret values
      */
-    public BigipFuture<String> onboardingChanges(String document) {
+    public BigipFuture<OnboardingChanges> onboardingChanges(String document) {
         var encoded = NativeText.encode(document, "DO declaration");
         return reportText((device, call) -> Native.deviceOnboardingChanges(device, encoded, call),
-            Function.identity());
+            OnboardingChanges::read);
     }
 
     /**

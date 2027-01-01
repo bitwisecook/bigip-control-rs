@@ -225,6 +225,27 @@ the saved configuration.
 | `view.differences` | Each `SourceDifference`, with `key`, `field`, `kept`, `source` (the driver of `kept`) and `others` (`[driver, Field]` pairs) |
 | `field.name`, `.state`, `.value`, `.type` | `state` is `:known`, `:null`, `:unset`, `:unread` or `:opaque` |
 
+### Review an onboarding deployment
+
+These reads of Declarative Onboarding change nothing, and their results have no secret value.
+
+| Call | Result |
+| --- | --- |
+| `device.onboarding_extension` | The version and the schema range. A device without the extension raises `BigIP::NotFoundError` |
+| `device.onboarding_preview(document)` | The scope of a deployment. `possible_restores` is `nil` if the last declaration is not known |
+| `device.onboarding_changes(document)` | `now` and `after` for each native field that the declaration sets |
+| `device.onboarding_task(id)` | One observation of a task |
+| `device.onboarding(reviewed, token, request_id:)` | A draft of the deployment. It makes no request |
+
+```ruby
+# Show each entry that the deployment removes, makes or changes outside the declaration.
+device.onboarding_preview(document).side_effects.each { |effect| puts effect }
+# Show what the declaration does to each native field.
+device.onboarding_changes(document).fields.each { |change| puts "#{change.field}: #{change.effect}" }
+```
+
+### Read a statistics sample
+
 A statistics sample includes the full object key, source, and values by statistic ID. Ruby keeps
 large integer counters exact. Unknown `time_unix_ns` and `epoch` are `nil`. A known time is decimal
 text containing the signed Unix nanoseconds.

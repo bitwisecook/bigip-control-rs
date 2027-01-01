@@ -222,6 +222,28 @@ one transition of an existing iApps LX workload. The recognised actions are
 The sync and async device methods both make drafts without I/O. Their
 transactions use the usual load, preview, qualification and recovery methods.
 
+### Review an onboarding deployment
+
+These reads change nothing, and their results have no secret value. Await them on
+an `AsyncDevice`.
+
+- `device.onboarding_extension()` gives the version and the schema range of the
+  installed extension. A device without it raises `NotFoundError`.
+- `device.onboarding_preview(document)` gives the scope of a deployment.
+  `possible_restores` is `None` if the last declaration is not known.
+- `device.onboarding_changes(document)` gives `now` and `after` for each native
+  field that the declaration sets.
+- `device.onboarding_task(id)` gives one observation of a task.
+
+```python
+# Show each entry that the deployment removes, makes or changes outside the declaration.
+for effect in device.onboarding_preview(document).side_effects:
+    print(effect)
+# Show what the declaration does to each native field.
+for change in device.onboarding_changes(document).fields:
+    print(change.key, change.field, change.effect)
+```
+
 ## Deploy an AS3 tenant or an application of FAST
 
 `device.as3_workload` plans one tenant of an AS3 declaration as a transaction. The

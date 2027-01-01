@@ -309,7 +309,9 @@ public final class Device {
      * @return the scope report without declaration values
      * @see AsyncDevice#onboardingPreview(String)
      */
-    public String onboardingPreview(String document) { return NativeCall.await(device.onboardingPreview(document)); }
+    public OnboardingPreview onboardingPreview(String document) {
+        return NativeCall.await(device.onboardingPreview(document));
+    }
 
     /**
      * Compares native fields set by a DO declaration with fresh observations.
@@ -318,7 +320,9 @@ public final class Device {
      * @return the comparison without secret values
      * @see AsyncDevice#onboardingChanges(String)
      */
-    public String onboardingChanges(String document) { return NativeCall.await(device.onboardingChanges(document)); }
+    public OnboardingChanges onboardingChanges(String document) {
+        return NativeCall.await(device.onboardingChanges(document));
+    }
 
     /**
      * Reads one DO task on this device.

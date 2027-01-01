@@ -5,9 +5,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import io.github.bitwisecook.bigip.Json;
 import io.github.bitwisecook.bigip.adaptor.Adaptor;
+import io.github.bitwisecook.bigip.adaptor.Key;
+import io.github.bitwisecook.bigip.adaptor.OnboardingChanges;
+import io.github.bitwisecook.bigip.adaptor.OnboardingPreview;
 import io.github.bitwisecook.bigip.adaptor.OnboardingTask;
+import io.github.bitwisecook.bigip.adaptor.Value;
 import io.github.bitwisecook.bigip.driver.RestDriver;
 import io.github.bitwisecook.bigip.errors.InvalidException;
 import io.github.bitwisecook.bigip.errors.NotFoundException;
@@ -71,16 +74,20 @@ public class OnboardingTest {
             assert extension.schemaCurrent().equals("1.49.0") && extension.schemaMinimum().equals("1.0.0");
 
             var scope = device.onboardingPreview(SCOPE);
-            assert scope.contains("\"possible_restores\"") && scope.contains("\"VLAN\"") : scope;
-            assert !scope.contains("fixture-document-value") : scope;
+            var entry = scope.requested().stream().filter(one -> one.className().equals("VLAN")).findFirst().orElseThrow();
+            assert entry.name().orElseThrow().equals("internal") && entry.properties().equals(List.of("mtu", "tag")) : entry;
+            assert scope.previous() instanceof OnboardingPreview.History.Empty : scope;
+            assert scope.observed() instanceof OnboardingPreview.Inspection.Inspected : scope;
+            assert scope.possibleRestores().orElseThrow().isEmpty() : scope;
+            assert !scope.toString().contains("fixture-document-value") : scope;
             var changes = device.onboardingChanges(SCOPE);
-            var fields = (List<?>) ((Map<?, ?>) Json.read(changes)).get("fields");
-            var mtu = fields.stream().map(field -> (Map<?, ?>) field)
-                .filter(field -> "mtu".equals(field.get("field"))).findFirst().orElseThrow();
-            assert "change".equals(mtu.get("effect")) : mtu;
-            assert ((Map<?, ?>) mtu.get("now")).get("value").equals(1500L) : mtu;
-            assert ((Map<?, ?>) mtu.get("after")).get("value").equals(9000L) : mtu;
-            assert !changes.contains("fixture-document-value") : changes;
+            var mtu = changes.fields().stream().filter(one -> one.field().equals("mtu")).findFirst().orElseThrow();
+            assert mtu.effect() == OnboardingChanges.Effect.CHANGE && mtu.paths().equals(List.of("/Common/internal/mtu")) : mtu;
+            assert mtu.key().orElseThrow().equals(new Key("net/vlan", "/Common/internal")) : mtu;
+            assert mtu.now().orElseThrow().value().orElseThrow().equals(Value.of(1500)) : mtu;
+            assert mtu.after().orElseThrow().value().orElseThrow().equals(Value.of(9000)) : mtu;
+            assert changes.unmapped().stream().anyMatch(one -> one.className().equals("License")) : changes;
+            assert !changes.toString().contains("fixture-document-value") : changes;
 
             var task = device.onboardingTask(TASK);
             assert task.id().equals(TASK) && task.state() == OnboardingTask.State.SUCCEEDED : task;

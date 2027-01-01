@@ -62,7 +62,7 @@ proc ::bigip::onboarding::changes {report} {
 
 oo::define ::bigip::adaptor::Device {
     # Reads the DO extension: a dictionary with the version, schema_current and schema_minimum. A
-    # device without DO gives an error with the code BIGIP NOT_FOUND.
+    # device without DO gives an error with the code BIGIP NOT-FOUND.
     method onboarding_extension {args} {return [my Onboarding extension {} $args]}
 
     # Reads the scope of a deployment. It changes nothing. DO also changes objects that the document

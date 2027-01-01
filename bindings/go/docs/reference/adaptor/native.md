@@ -319,6 +319,31 @@ change. `device.Onboarding(reviewedJSON, documentToken, requestID)` drafts
 Declarative Onboarding from the reviewed scope. The versioned token supplies
 the document at submission.
 
+### Review an onboarding deployment
+
+These reads change nothing, and their results have no secret value.
+
+- `device.OnboardingExtension(ctx)` gives the version and the schema range of the
+  installed extension. A device without it gives a `NotFoundError`.
+- `device.OnboardingPreview(ctx, document)` gives the scope of a deployment.
+  `PossibleRestores` is nil if the last declaration is not known.
+- `device.OnboardingChanges(ctx, document)` gives `Now` and `After` for each native
+  field that the declaration sets.
+- `device.OnboardingTask(ctx, id)` gives one observation of a task.
+
+```go
+// Show each entry that the deployment removes, makes or changes outside the declaration.
+preview, err := device.OnboardingPreview(ctx, document)
+if err != nil {
+    return err
+}
+for _, effect := range preview.SideEffects {
+    fmt.Println(effect)
+}
+```
+
+### Install and remove extension packages
+
 `device.ExtensionPackage(action, packageName, requestID)` drafts a device
 extension install or uninstall of one exact RPM identity without `.rpm`.
 

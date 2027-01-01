@@ -250,6 +250,27 @@ A recovery needs the name that the run had.
 [Linked driver composition diagram](../../../../../docs/design/api/adaptor.md#driver-composition-diagram) ·
 [Cache rules](../../../../../docs/design/api/adaptor.md#caches).
 
+## Review an onboarding deployment
+
+These reads of Declarative Onboarding change nothing, and their results have no secret value.
+Each one takes `-timeout` and returns a dictionary.
+
+- `$device onboarding_extension` has `version`, `schema_current` and `schema_minimum`. A device
+  without the extension gives `BIGIP NOT-FOUND`.
+- `$device onboarding_preview $document` has the scope of a deployment. `possible_restores` is
+  not in the dictionary if the last declaration is not known.
+- `$device onboarding_changes $document` has `now` and `after` for each native field that the
+  declaration sets.
+- `$device onboarding_task $id` has one observation of a task.
+- `$device onboarding $reviewed $token` makes a draft of the deployment. It makes no request.
+
+```tcl
+# Show each entry that the deployment removes, makes or changes outside the declaration.
+foreach effect [dict get [$device onboarding_preview $document] side_effects] {
+    puts [dict get $effect text]
+}
+```
+
 ## Device statistics
 
 `$device statistics $view ltm/virtual -timeout 10000` joins live statistics to a view loaded

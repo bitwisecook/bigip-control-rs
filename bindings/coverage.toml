@@ -6535,6 +6535,30 @@ source = "bindings/kotlin/src/io/github/bitwisecook/bigip/kotlin/adaptor/Device.
 fixture = "bindings/kotlin/test/adaptor/OnboardingTest.kt"
 manual = "bindings/kotlin/docs/onboarding.html#read-the-device-and-review-the-scope"
 
+[parity_contract.bindings.python]
+symbol = "Device.onboarding_preview"
+source = "bindings/python/src/device.rs"
+fixture = "bindings/python/tests/adaptor/test_onboarding.py"
+manual = "bindings/python/docs/reference/adaptor/index.html#review-an-onboarding-deployment"
+
+[parity_contract.bindings.go]
+symbol = "Device.OnboardingPreview"
+source = "bindings/go/adaptor/native/onboarding_cgo.go"
+fixture = "bindings/go/adaptor/native/onboarding_test.go"
+manual = "bindings/go/docs/reference/adaptor/native.html#review-an-onboarding-deployment"
+
+[parity_contract.bindings.ruby]
+symbol = "Device#onboarding_preview"
+source = "bindings/ruby/lib/bigip/adaptor/onboarding.rb"
+fixture = "bindings/ruby/test/adaptor/onboarding_test.rb"
+manual = "bindings/ruby/docs/adaptor.html#review-an-onboarding-deployment"
+
+[parity_contract.bindings.tcl]
+symbol = "Device onboarding_preview"
+source = "bindings/tcl/adaptor/onboarding.tcl"
+fixture = "bindings/tcl/tests/adaptor/test-onboarding.tcl"
+manual = "bindings/tcl/docs/reference/adaptor/adaptor.html#review-an-onboarding-deployment"
+
 [[parity_contract]]
 id = "engine.as3-workload"
 layer = "Workload engine"

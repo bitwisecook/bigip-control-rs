@@ -18,7 +18,15 @@ omits. Use both reports and check the coverage before you submit a change.
 ```java
 var extension = device.onboardingExtension();
 var scope = device.onboardingPreview(reviewedJson);
-var fields = device.onboardingChanges(reviewedJson);
+for (var effect : scope.sideEffects()) {
+    // The effect is a sealed type, so a switch can use the fields of each case.
+    if (effect instanceof OnboardingPreview.SideEffect.Remove removed) {
+        System.out.println("removes " + removed.className() + " " + removed.name());
+    }
+}
+for (var change : device.onboardingChanges(reviewedJson).fields()) {
+    System.out.println(change.field() + ": " + change.effect());
+}
 ```
 
 These calls block while the device answers. [`AsyncDevice`](../../../java-api/io/github/bitwisecook/bigip/adaptor/AsyncDevice.html#onboardingPreview(java.lang.String))

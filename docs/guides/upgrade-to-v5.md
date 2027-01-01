@@ -25,6 +25,11 @@ main branch.
 - A preview or an unfinished run of v4 can be stale. Let each run end before you change
   the version.
 
+## Java and Kotlin
+
+- `onboardingPreview` and `onboardingChanges` of a device give records with typed fields.
+  In v4 they gave JSON text.
+
 ## Node.js
 
 The calls of a view have the names of the other languages.

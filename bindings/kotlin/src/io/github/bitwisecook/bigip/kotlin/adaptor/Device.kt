@@ -14,7 +14,9 @@ import io.github.bitwisecook.bigip.adaptor.EncryptedUcsRequest
 import io.github.bitwisecook.bigip.adaptor.FastApplication
 import io.github.bitwisecook.bigip.adaptor.Key
 import io.github.bitwisecook.bigip.adaptor.LoadOptions
+import io.github.bitwisecook.bigip.adaptor.OnboardingChanges
 import io.github.bitwisecook.bigip.adaptor.OnboardingExtension
+import io.github.bitwisecook.bigip.adaptor.OnboardingPreview
 import io.github.bitwisecook.bigip.adaptor.OnboardingTask
 import io.github.bitwisecook.bigip.adaptor.RrdArchive
 import io.github.bitwisecook.bigip.adaptor.View
@@ -241,10 +243,10 @@ class Device internal constructor(private val device: AsyncDevice) {
     suspend fun onboardingExtension(): OnboardingExtension = device.onboardingExtension().await()
 
     /** Reads the scope of a DO deployment, including possible effects on settings the declaration omits. */
-    suspend fun onboardingPreview(document: String): String = device.onboardingPreview(document).await()
+    suspend fun onboardingPreview(document: String): OnboardingPreview = device.onboardingPreview(document).await()
 
-    /** Compares native fields set by a DO declaration with fresh observations. Returns JSON without secrets. */
-    suspend fun onboardingChanges(document: String): String = device.onboardingChanges(document).await()
+    /** Compares native fields set by a DO declaration with fresh observations. The result has no secrets. */
+    suspend fun onboardingChanges(document: String): OnboardingChanges = device.onboardingChanges(document).await()
 
     /** Reads one DO task on this device. The result is a point-in-time observation. */
     suspend fun onboardingTask(id: String): OnboardingTask = device.onboardingTask(id).await()
