@@ -172,3 +172,5 @@ mod composition;
 mod inventory;
 
 mod vendor;
+
+mod placement;

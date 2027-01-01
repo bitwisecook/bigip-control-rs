@@ -130,3 +130,25 @@ unqualified pack default remain unknown, with exact affected fields visible.
 
 The bundle, capture and qualified defaults are fixture inputs. No actual product
 release, live adapter or broader vendor catalogue is certified. T05 is eligible.
+
+## T05 common placement qualification
+
+T03 at `3cd71e22b` is the scoped-inventory prerequisite. The fixture
+exercises I02, I03, I05 and I09 for A16, A17 and A27. The negative control
+accepted a refreshed path from the management address space when the exact
+source-space check was omitted. The restored check rejects that path and
+points at the estate's public-path declaration.
+
+Stock placement output, supplied and worker proposals go through the same
+population, writer, cohort, capability and path checks. Tests reject a public
+network for a private listener, repeated failure domains, the wrong site,
+missing WAF capability, missing coverage and an assignment pin mismatch.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-estate --test estate_contract` | 39 passed, including 5 placement fixture cases. |
+| `cargo +1.101.0 clippy --locked --offline -p bigip-estate --all-targets -- -D warnings` | Passed. |
+
+The result accounts for tentative capacity. These fixtures offer no placement
+leases, dispatch permits or device mutations. Validating actual live paths and
+writer generations needs the separate pack and lab gates. T06 is eligible.

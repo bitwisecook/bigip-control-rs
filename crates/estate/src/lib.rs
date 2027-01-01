@@ -40,7 +40,7 @@ mod error;
 mod field;
 pub mod inventory;
 mod item;
-mod placement;
+pub mod placement;
 mod snapshot;
 mod text;
 mod traffic;
