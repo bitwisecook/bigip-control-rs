@@ -2,6 +2,8 @@
 
 package require bigip::binding 2.0
 
+# Recover a commit whose reply was lost. This procedure takes the place of a bad network: the
+# device does the commit, but the reply does not arrive.
 proc lose_commit_reply {fixture request} {
     set response [$fixture answer $request]
     if {[dict get $request method] eq "PATCH" &&
@@ -12,10 +14,12 @@ proc lose_commit_reply {fixture request} {
     return $response
 }
 
+# Make a pool with one member. The device is only in memory.
 set pool /P/checkout
 set member /P/web1:8443
 set ::commit_sends 0
 set fixture [::bigip::FixtureDevice new $pool [dict create $member 2]]
+# Open an adaptor that sends each request through the procedure.
 set exchange [::bigip::Exchange new [list lose_commit_reply $fixture]]
 set connection [::bigip::Connection exchange $exchange]
 set driver [::bigip::RestDriver new $connection]
@@ -24,15 +28,18 @@ set adaptor [::bigip::Adaptor open [dict create east $driver]]
 
 try {
     set device [$adaptor device east]
+    # Put the new ratio in the draft, and read the present state of the pool.
     set tx [$device transaction]
     $tx set [$device ref ltm/pool $pool] [list members $member ratio] 5
     $tx load
+    # The preview is ready. It starts no run, and the device keeps the old ratio.
     set preview [$tx preview]
     if {![dict get $preview ready] || [$tx run] ne {} || [$fixture ratio $pool $member] != 2} {
         error "Expected one ready draft and an unchanged fixture before admission"
     }
 
     try {
+        # The library does not know if the device did the commit. The error has the ID of the run.
         $tx commit
         error "Expected an uncertain result"
     } trap {BIGIP IN-DOUBT} {message options} {
@@ -47,6 +54,7 @@ try {
         error "Expected the same run in doubt"
     }
     set outcome [$run outcome]
+    # The library read the device to find the result. It did not send the commit again.
     if {![$outcome committed] || $::commit_sends != 1} {
         error "Expected a recovered commit and one native commit request"
     }

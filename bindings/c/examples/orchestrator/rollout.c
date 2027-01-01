@@ -44,12 +44,14 @@ static const bigip_release_plan *read_plan(const char *path) {
     return plan;
 }
 
+// Text from the library has a length, and no zero at its end.
 static void text(bigip_bytes value) {
     if (value.length != 0) fwrite(value.data, 1, value.length, stdout);
 }
 
 int main(int argc, char **argv) {
     check(argc == 2, "usage: c_rollout RELEASE.json");
+    // Make the plan, and show which version the release replaces.
     const bigip_release_plan *plan = read_plan(argv[1]);
     bigip_release_info info;
     check(bigip_release_plan_info(plan, &info), "cannot read release plan");
@@ -62,6 +64,7 @@ int main(int argc, char **argv) {
     text(info.green_revision);
     fputc('\n', stdout);
 
+    // Show the stages. A blue/green release has one stage, and a canary has more.
     for (size_t stage_index = 0; stage_index < info.stage_count; ++stage_index) {
         bigip_release_stage stage;
         check(bigip_release_stage_at(plan, stage_index, &stage), "cannot read release stage");
@@ -106,6 +109,7 @@ int main(int argc, char **argv) {
             fputc('\n', stdout);
         }
     }
+    // The plan owns all the text above, so release it at the end.
     bigip_release_plan_free(plan);
     return EXIT_SUCCESS;
 }

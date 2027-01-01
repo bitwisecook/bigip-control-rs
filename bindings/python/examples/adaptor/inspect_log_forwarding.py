@@ -36,6 +36,7 @@ ltm pool /Common/collectors {
 
 def inspect_filter(device: Device) -> None:
     key = device.key(sys.LogConfigFilter, "/Common/audit-filter")
+    # A filter selects messages by their level and their source, and gives them to a publisher.
     log_filter = device.load(keys=[key]).get(key)
     assert isinstance(log_filter, sys.LogConfigFilter)
     assert log_filter.level == sys.LogConfigFilterLevel.NOTICE and log_filter.source == sys.LogConfigFilterSource.ALL
@@ -43,6 +44,7 @@ def inspect_filter(device: Device) -> None:
     assert isinstance(links, sys.LogConfigFilterLinks)
     named = links.publisher
     assert named.name == "/Common/audit-publisher" and named.reason == "not-loaded"
+    # Load again and follow the link to the publisher.
     loaded = device.load(keys=[key], follow=["publisher"]).get(key)
     assert isinstance(loaded, sys.LogConfigFilter)
     publisher = loaded.publisher
@@ -53,6 +55,8 @@ def inspect_filter(device: Device) -> None:
 
 def inspect_syslog(device: Device) -> sys.LogConfigDestinationRemoteHighSpeedLog:
     key = device.key(sys.LogConfigDestinationRemoteSyslog, "/Common/remote-syslog")
+    # This destination writes each message in the syslog format. It then uses another destination
+    # to send it.
     syslog = device.load(keys=[key]).get(key)
     assert isinstance(syslog, sys.LogConfigDestinationRemoteSyslog)
     assert syslog.format == sys.LogConfigDestinationRemoteSyslogFormat.RFC5424
@@ -74,6 +78,7 @@ def inspect_transport(device: Device, transport: sys.LogConfigDestinationRemoteH
     assert transport.protocol == sys.LogConfigDestinationRemoteHighSpeedLogProtocol.TCP
     assert transport.distribution == sys.LogConfigDestinationRemoteHighSpeedLogDistribution.ADAPTIVE
     key = device.key(sys.LogConfigDestinationRemoteHighSpeedLog, transport.name)
+    # That destination sends the messages to a pool of log servers.
     shallow = device.load(keys=[key]).get(key)
     assert isinstance(shallow, sys.LogConfigDestinationRemoteHighSpeedLog)
     links = shallow.links
