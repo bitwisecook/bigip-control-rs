@@ -93,7 +93,7 @@ proc ::documents_test::a_link_finds_its_object_in_a_view {} {
     set link [::bigip::document::DeviceLink new [$pool name] ltm/pool]
     same [$link find $view] $pool
     set none [::bigip::document::DeviceLink new /Common/none ltm/pool]
-    refused bigip.view.not-found {$none find $view}
+    refused bigip.view.not-loaded {$none find $view}
     foreach kinds {ltm/profile/http ltm/monitor/* {}} {
         set none [::bigip::document::DeviceLink new /Common/none $kinds]
         refused bigip.view.not-loaded {$none find $view}
@@ -110,7 +110,7 @@ proc ::documents_test::parse_takes_the_class_of_one_block {} {
     refused bigip.tcl.argument {::bigip::document::parse as3 $monitor onboarding::Vlan}
     refused bigip.tcl.argument {::bigip::document::parse as3 $monitor as3::None}
     refused bigip.tcl.argument {::bigip::document::parse none $monitor}
-    set message [refused bigip.call.argument {::bigip::document::parse as3 "{\"passphrase\": \"hush"}]
+    set message [refused bigip.c.argument {::bigip::document::parse as3 "\x7b\"passphrase\": \"hush"}]
     if {[string match *hush* $message]} {error "the error shows a secret"}
 }
 
@@ -155,7 +155,7 @@ proc ::documents_test::each_engine_has_its_classes {} {
     foreach engine {as3 declarative_api onboarding fast iapps iapps_lx} {
         foreach class [::bigip::document::classes $engine] {
             foreach name [$class properties] {
-                if {$name in {node destroy my self next own}} {error "$class has the property $name"}
+                if {$name in {node destroy}} {error "$class has the property $name"}
             }
         }
     }

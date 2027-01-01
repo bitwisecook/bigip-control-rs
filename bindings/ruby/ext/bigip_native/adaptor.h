@@ -245,6 +245,7 @@ void define_key_methods(void);
 void define_inventory_methods(void);
 VALUE inventory_snapshot_value(bigip_inventory_snapshot *pointer);
 VALUE inventory_set_value(bigip_inventory_set *pointer, VALUE waits_holder, group *waits);
+VALUE view_parts(bigip_view *view);
 VALUE observation_value(const bigip_observation *observation, const bigip_view *view, VALUE owner);
 VALUE view_differences(const bigip_view *view, VALUE owner);
 void define_view_methods(void);

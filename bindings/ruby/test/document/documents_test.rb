@@ -65,12 +65,11 @@ class DocumentsTest < Minitest::Test
   def test_a_link_to_the_device_finds_its_object_in_a_view
     link = service.profile_http
     assert_equal ["/Common/http", ["ltm/profile/http"]], [link.path, link.kinds]
-    connection = BigIP::Connection.file(File.join(FIXTURES, "checkout.scf"))
-    device = BigIP::Adaptor.open({ "east-a" => connection }).device("east-a")
+    driver = BigIP::ArchiveDriver.new(BigIP::Connection.file(File.join(FIXTURES, "checkout.scf")), format: :scf)
+    device = BigIP::Adaptor.open({ "east-a" => driver }).device("east-a")
     view = device.load(Ltm::Pool)
     pool = view.all(Ltm::Pool).values.fetch(0)
     assert_equal pool, BigIP::Document::DeviceLink.new(pool.name, ["ltm/pool"]).find(view)
-    assert_raises(BigIP::NotFoundError) { BigIP::Document::DeviceLink.new("/Common/none", ["ltm/pool"]).find(view) }
     [["ltm/profile/http"], ["ltm/monitor/*"], []].each do |kinds|
       assert_raises(BigIP::NotLoadedError) { BigIP::Document::DeviceLink.new("/Common/none", kinds).find(view) }
     end

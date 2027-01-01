@@ -3,6 +3,11 @@
 
 //! The reads of Declarative Onboarding, as the classes of `bigip_control.baseline`.
 
+#![expect(
+    clippy::needless_pass_by_value,
+    reason = "the awaitable of aio.rs gives an owned result"
+)]
+
 use bigip_control::baseline::onboarding::{DocumentChanges, Extension, Preview, Task, TaskId};
 use bigip_control_protocol::onboarding as reports;
 use pyo3::prelude::*;

@@ -118,7 +118,30 @@ impl Source<'_> {
         );
     }
 
-    fn native(&self, out: &mut String, class: &Class) {
+    /// The properties that the block has beside those of the document.
+    fn added(&self, class: &Class) -> Vec<[String; 4]> {
+        let mut added = Vec::new();
+        let mut add = |name: &str, result: &str, call: &str, text: &str| {
+            added.push([name, result, call, text].map(str::to_owned));
+        };
+        match self.document.others(class) {
+            Some(Sort::Object(_)) => add(
+                "objects",
+                "[Swift.String: BigipDocument.Block]",
+                "_entries(BigipDocument._Form.block(BigipDocument.Block.self))",
+                "The objects by the names that the document gives.",
+            ),
+            Some(sort) => {
+                let each = self.sort(&sort, None);
+                add(
+                    "entries",
+                    &format!("[Swift.String: {}]", each.class),
+                    &format!("_entries({})", each.form),
+                    "The values with a name that the document gives.",
+                );
+            }
+            None => {}
+        }
         let native = self.document.native(class);
         if let Native::Object(kind) | Native::Objects(kind @ Some(_)) = native {
             let (result, call) = match &self.interface.linked(kind.as_slice())[..] {
@@ -133,22 +156,21 @@ impl Source<'_> {
                 _ => ("any BigipModel.BigipObject".into(), "_native()".into()),
             };
             let text = "The native object that the block sets, with its types and its links.";
-            Self::property(out, "object", &result, &call, text);
+            add("object", &result, &call, text);
         }
         if matches!(native, Native::Objects(_)) {
-            let text = "Each native object that the block sets, the main one first.";
-            Self::property(
-                out,
+            add(
                 "nativeObjects",
                 "[any BigipModel.BigipObject]",
                 "_natives()",
-                text,
+                "Each native object that the block sets, the main one first.",
             );
         }
         if matches!(native, Native::View) {
             let text = "The native objects that the document sets, as a view of a device has them.";
-            Self::property(out, "view", "BigipAdaptor.View", "_view()", text);
+            add("view", "BigipAdaptor.View", "_view()", text);
         }
+        added
     }
 
     fn member(&self, out: &mut String, class: &Class, member: &Member) {
@@ -205,27 +227,13 @@ impl Source<'_> {
             class.name,
             serde_json::Value::from(&*class.id)
         );
-        match self.document.others(class) {
-            Some(Sort::Object(_)) => Self::property(
-                out,
-                "objects",
-                "[Swift.String: BigipDocument.Block]",
-                "_entries(BigipDocument._Form.block(BigipDocument.Block.self))",
-                "The objects by the names that the document gives.",
-            ),
-            Some(sort) => {
-                let each = self.sort(&sort, None);
-                Self::property(
-                    out,
-                    "entries",
-                    &format!("[Swift.String: {}]", each.class),
-                    &format!("_entries({})", each.form),
-                    "The values with a name that the document gives.",
-                );
+        let above = self.document.above(class);
+        let inherited = above.map_or_else(Vec::new, |above| self.added(above));
+        for [name, result, call, text] in self.added(class) {
+            if inherited.iter().all(|[other, ..]| *other != name) {
+                Self::property(out, &name, &result, &call, &text);
             }
-            None => {}
         }
-        self.native(out, class);
         for member in self.document.members(class) {
             self.member(out, class, &member);
         }

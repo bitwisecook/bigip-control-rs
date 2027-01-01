@@ -765,6 +765,7 @@ impl NativeKey {
 
 /// The copy that traffic uses in the place of an original.
 #[wasm_bindgen]
+#[derive(Debug)]
 pub struct NativePresentCopy(bigip_control::blocking::PresentCopy);
 
 #[wasm_bindgen]

@@ -174,6 +174,16 @@ def test(root, package, env, abi):
             [shell, root / "bindings/tcl/tests/adaptor/test-logs.tcl"], cwd=root,
             env=dict(test_env, TCLLIBPATH=library), check=True,
         )
+        subprocess.run(
+            [shell, root / "bindings/tcl/tests/document/test-documents.tcl"], cwd=root,
+            env=dict(test_env, TCLLIBPATH=library), check=True,
+        )
+        shown = subprocess.run(
+            [shell, root / "bindings/tcl/examples/document/as3_service.tcl", root / "fixtures/documents/as3.json"],
+            cwd=root, env=dict(test_env, TCLLIBPATH=library), check=True, capture_output=True, text=True,
+        ).stdout
+        if "  certificate /shop/web/certificate, with its key" not in shown.splitlines():
+            raise RuntimeError(f"the AS3 example gave other lines:\n{shown}")
         for test in ("test-rrd-archive.tcl", "test-workload-associations.tcl"):
             subprocess.run(
                 [shell, root / "bindings/tcl/tests/adaptor" / test], cwd=root,

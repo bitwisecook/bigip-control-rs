@@ -256,6 +256,12 @@ public indirect enum DocumentValue: Sendable, Hashable {
     case device(DeviceLink)
     /// A value for which the engine publishes no type, as JSON.
     case json(String)
+
+    /// The block, or nil if the value is something else.
+    public var block: Block? { if case .block(let block) = self { block } else { nil } }
+
+    /// The object of the device, or nil if the value is something else.
+    public var device: DeviceLink? { if case .device(let link) = self { link } else { nil } }
 }
 
 extension [String: Block] {
@@ -428,37 +434,37 @@ final class DocumentSource: Sendable {
     func value(_ value: bigip_document_value) throws(BigipError) -> DocumentValue? {
         let words = text(value.text) ?? ""
         switch Int(value.type) {
-        case Int(BIGIP_DOCUMENT_NOTHING.rawValue): return nil
-        case Int(BIGIP_DOCUMENT_FLAG.rawValue): return .flag(value.flag)
-        case Int(BIGIP_DOCUMENT_INTEGER.rawValue): return .integer(Int(value.integer))
-        case Int(BIGIP_DOCUMENT_NUMBER.rawValue): return .number(value.number)
-        case Int(BIGIP_DOCUMENT_TEXT.rawValue): return .text(words)
-        case Int(BIGIP_DOCUMENT_ADDRESS.rawValue):
+        case BIGIP_DOCUMENT_NOTHING: return nil
+        case BIGIP_DOCUMENT_FLAG: return .flag(value.flag)
+        case BIGIP_DOCUMENT_INTEGER: return .integer(Int(value.integer))
+        case BIGIP_DOCUMENT_NUMBER: return .number(value.number)
+        case BIGIP_DOCUMENT_TEXT: return .text(words)
+        case BIGIP_DOCUMENT_ADDRESS:
             guard let network = IPNetwork(words) else { throw .document("type", "the address is not valid") }
             return .network(network)
-        case Int(BIGIP_DOCUMENT_TIME.rawValue):
+        case BIGIP_DOCUMENT_TIME:
             return .time(
                 Date(timeIntervalSince1970: Double(value.integer) + Double(value.nanoseconds) / 1_000_000_000))
-        case Int(BIGIP_DOCUMENT_LIST.rawValue):
+        case BIGIP_DOCUMENT_LIST:
             var items: [DocumentValue] = []
             for index in 0..<value.count {
                 if let item = try self.value(value.items[index]) { items.append(item) }
             }
             return .list(items)
-        case Int(BIGIP_DOCUMENT_MAP.rawValue):
+        case BIGIP_DOCUMENT_MAP:
             var entries: [String: DocumentValue] = [:]
             for index in 0..<value.count {
                 if let name = text(value.names[index]) { entries[name] = try self.value(value.items[index]) }
             }
             return .map(entries)
-        case Int(BIGIP_DOCUMENT_BLOCK.rawValue):
+        case BIGIP_DOCUMENT_BLOCK:
             guard let found = bigip_document_block(pointer, words) else {
                 throw .document("missing", "the document has no block there")
             }
             return .block(block(found))
-        case Int(BIGIP_DOCUMENT_DEVICE.rawValue):
+        case BIGIP_DOCUMENT_DEVICE:
             return .device(DeviceLink(words, kinds: texts(value.names, value.count), address: text(value.address)))
-        case Int(BIGIP_DOCUMENT_ERROR.rawValue):
+        case BIGIP_DOCUMENT_ERROR:
             guard let error = value.error else { throw .document("type", "the value is not correct") }
             throw BigipError(ErrorDetail(borrowing: error))
         default: return .json(words)

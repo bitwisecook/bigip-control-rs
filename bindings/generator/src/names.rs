@@ -315,6 +315,7 @@ fn language_members(language: Language) -> &'static [&'static str] {
             "send",
             "object_id",
             "method",
+            "methods",
             "freeze",
             "dup",
             "word",

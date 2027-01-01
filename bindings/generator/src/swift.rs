@@ -9,7 +9,8 @@
 use std::{fmt::Write as _, path::PathBuf};
 
 use bigip_control_generator::{
-    Access, Field, Interface, Item, Kind, Language, Module, Shape, class_name, field_name,
+    Access, Field, Interface, Item, Kind, Language, Module, Shape, class_name, documents::plain,
+    field_name,
 };
 
 use crate::{
@@ -143,8 +144,9 @@ fn words_name(kind: &Kind, field: &Field) -> String {
 
 /// The case of a word. `none` would hide the `none` of an optional.
 fn case_name(word: &str) -> String {
-    let name = field_name(SWIFT, word);
+    let name = field_name(SWIFT, &plain(word));
     match &*name {
+        "" => "empty".into(),
         "none" | "unrecognised" | "text" | "isKnown" | "hashValue" => format!("{name}_"),
         _ => name,
     }
