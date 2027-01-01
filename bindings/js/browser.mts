@@ -165,7 +165,7 @@ export function useModule(
  * Copy the key before giving a `NativeKey` to `NativeDevice.loadView`. That call
  * consumes the native handles in its key array. The JavaScript key stays usable
  * afterwards and identifies the same kind, path and parent. Use it with
- * {@link View.get} on a view returned by {@link loadedView}.
+ * {@link View.observation} on a view returned by {@link loadedView}.
  *
  * <a id="browser-key-evidence-diagram"></a>
  *
@@ -184,7 +184,7 @@ export function useModule(
  * const key = objectKey(nativeKey);
  * const native = device.loadView(null, [nativeKey], "[]", false);
  * try {
- *   console.log(loadedView(native).get(key)?.presence);
+ *   console.log(loadedView(native).observation(key)?.presence);
  * } finally {
  *   native.free();
  * }
@@ -210,7 +210,7 @@ export function objectKey(
  * returned values does not refresh the source or send requests. The page can
  * retain the copy for as long as it keeps a JavaScript reference to it.
  *
- * Use {@link View.get} to look up a key. An `undefined` result means the view has
+ * Use {@link View.observation} to look up a key. An `undefined` result means the view has
  * no entry. If it has an observation, check {@link ObservedObject.presence}
  * for `present`, `absent` or `unknown` before using its fields.
  *
@@ -240,7 +240,7 @@ export function objectKey(
  */
 export function loadedView(view: { document(): string }): View {
   const { authority, objects } = JSON.parse(view.document()) as { authority: string; objects: readonly WireObject[] };
-  return viewOf({ authority, observations: objects.map(observation) });
+  return viewOf({ authority, observations: objects.map(object => observation(object)) });
 }
 
 /**

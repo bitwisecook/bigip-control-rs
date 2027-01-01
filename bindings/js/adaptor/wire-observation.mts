@@ -24,6 +24,8 @@ export interface WireObject {
   readonly classification?: ObjectClassification<string>;
   readonly fields: Readonly<Record<string, WireField>>;
   readonly parts: readonly (readonly [string, WireObject])[];
+  /** The nested blocks of each field that has some. */
+  readonly blocks?: readonly (readonly [string, readonly WireObject[]])[];
 }
 
 function value(raw: WireValue): Value {
@@ -42,12 +44,16 @@ function field([name, raw]: [string, WireField]): Field {
   }
 }
 
-export function observation({ key, source, presence, revision, classification, fields, parts }: WireObject): RawObject {
+export function observation(raw: WireObject, parent: RawKey | null = null): RawObject {
+  const { source, presence, revision, classification, fields, parts, blocks = [] } = raw;
+  // The record of a part has no key of its owner.
+  const key = parent === null ? raw.key : { ...raw.key, parent };
   return {
     key, source, presence, revision: revision === null ? null : BigInt(revision),
     classification: classification && classification.kind !== "unknown"
       ? { ...classification, revision: classification.revision === null ? null : BigInt(classification.revision) }
       : { kind: "unknown" },
-    fields: Object.entries(fields).map(field), parts: parts.map(([name, part]) => [name, observation(part)]),
+    fields: Object.entries(fields).map(field), parts: parts.map(([name, part]) => [name, observation(part, key)]),
+    blocks: blocks.map(([name, list]) => [name, list.map(block => observation(block, key))]),
   };
 }

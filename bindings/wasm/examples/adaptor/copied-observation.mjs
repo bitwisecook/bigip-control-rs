@@ -30,5 +30,5 @@ export async function inspectListener(file) {
     drivers.free();
   }
 
-  return view.get(key);
+  return view.observation(key);
 }

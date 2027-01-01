@@ -35,7 +35,7 @@ for (const [mode, api] of [["async", asyncApi], ["sync", syncApi]]) {
       try {
         const device = adaptor.device("east");
         const key = device.key("ltm/pool", POOL);
-        assert.equal((await device.load({ keys: [key] })).get(key).source, "tmsh");
+        assert.equal((await device.load({ keys: [key] })).observation(key).source, "tmsh");
       } finally {
         await adaptor.close();
       }

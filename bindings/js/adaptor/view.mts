@@ -56,6 +56,7 @@ export interface ObservedObjectRecord {
   readonly classification: ObjectClassification<string>;
   readonly fields: Readonly<Record<string, FieldRecord>>;
   readonly parts: Readonly<Record<string, ObservedObjectRecord>>;
+  readonly blocks: Readonly<Record<string, readonly ObservedObjectRecord[]>>;
   readonly sources: Readonly<Record<string, string>>;
   readonly differences: Readonly<Record<string, readonly { readonly source: string; readonly field: FieldRecord }[]>>;
 }
@@ -138,6 +139,8 @@ export class ObservedObject {
   readonly fields: ReadonlyMap<string, Field>;
   /** Parts, such as the members of a pool, by name. */
   readonly parts: ReadonlyMap<string, ObservedObject>;
+  /** The nested blocks of each field that has some, such as `explicit-proxy` of an HTTP profile, in order. */
+  readonly blocks: ReadonlyMap<string, readonly ObservedObject[]>;
   /**
    * The driver of each field that another driver of the device gave, because the driver of `source` does not give
    * it.
@@ -164,6 +167,9 @@ export class ObservedObject {
     this.fields = new FixedMap(raw.fields.map(field => [field.name, frozen(field)]));
     this.parts = new FixedMap(raw.parts.map(([name, part], index) => [name, new ObservedObject(part, differences,
       place && { ...place, index: [...place.index, index], parent: this })]));
+    this.blocks = new FixedMap((raw.blocks ?? []).map(([field, blocks]) => [field, Object.freeze(blocks.map(
+      (block, index) => new ObservedObject(block, differences,
+        place && { ...place, index: [...place.index, field, index], parent: this })))]));
     this.sources = new FixedMap(raw.sources);
     this.differences = differences.get(lookupName(this.key)) ?? new FixedMap();
     Object.freeze(this);
@@ -180,6 +186,7 @@ export class ObservedObject {
     return shown(`${this.presence === "present" ? "" : `${this.presence} `}${this.key}`, () => ({
       ...Object.fromEntries([...this.fields].filter(([, { state }]) => state !== "unset")
         .map(([name, field]) => [name, shownField(field)])),
+      ...Object.fromEntries(this.blocks),
       ...(this.parts.size === 0 ? {} : { parts: [...this.parts.values()] }),
     }), depth, options, show);
   }
@@ -224,9 +231,10 @@ function readerOf<T>(Class: ObjectClass<T>, call: string): (observation: Observe
   return read;
 }
 
-/** Each part of an object, and each part of a part, by the text of its key. */
+/** Each part and each nested block of an object, at each depth, by the text of its key. */
 const partsOf = (observed: ObservedObject): [string, ObservedObject][] =>
-  [...observed.parts.values()].flatMap(part => [[lookupName(part.key), part], ...partsOf(part)]);
+  [...observed.parts.values(), ...[...observed.blocks.values()].flat()]
+    .flatMap(part => [[lookupName(part.key), part], ...partsOf(part)]);
 
 export let viewOf: (raw: RawView) => View;
 

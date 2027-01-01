@@ -12,7 +12,9 @@ use std::{
     path::PathBuf,
 };
 
-use bigip_control_generator::{Access, Field, Form, Interface, Item, Kind, Language, Module};
+use bigip_control_generator::{
+    Access, Field, Form, Interface, Item, Kind, Language, Module, Shape,
+};
 
 use crate::{Files, js_components};
 
@@ -151,7 +153,7 @@ fn part<'i>(interface: &'i Interface, field: &Field) -> Option<&'i Kind> {
 /// Whether an edit can change a field.
 fn editable(interface: &Interface, field: &Field) -> bool {
     field.editable()
-        && (field.form != Form::Parts
+        && (!field.form.is_nested()
             || part(interface, field).is_some_and(|part| part.access == Access::Manage))
 }
 
@@ -183,6 +185,8 @@ fn row(interface: &Interface, field: &Field, shared: &BTreeMap<&[Box<str>], Stri
         "secret"
     } else if is_time(field) {
         "time"
+    } else if field.shape().is_block() {
+        field.shape().as_str()
     } else {
         field.form.as_str()
     };
@@ -244,7 +248,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
         let _ = write!(out, "  [{class}, {id}, {}, [", quote(kind.access.as_str()));
         let start = out.len();
         for field in &kind.fields {
-            if field.form == Form::Parts && part(interface, field).is_none() {
+            if field.form.is_nested() && part(interface, field).is_none() {
                 continue;
             }
             let _ = write!(out, "\n    {},", row(interface, field, &shared));
@@ -263,7 +267,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
 fn owners(interface: &Interface) -> BTreeMap<&str, Vec<&Kind>> {
     let mut owners: BTreeMap<&str, Vec<&Kind>> = BTreeMap::new();
     for kind in interface.modules.iter().flat_map(|module| &module.kinds) {
-        for field in kind.fields.iter().filter(|field| field.form == Form::Parts) {
+        for field in kind.fields.iter().filter(|field| field.form.is_nested()) {
             if let Some(part) = field.to.first() {
                 owners.entry(part).or_default().push(kind);
             }
@@ -429,14 +433,14 @@ impl Types<'_> {
             let owners = union(owners.iter().map(|owner| self.reference(owner, "")));
             let _ = writeln!(
                 out,
-                "  /** The object that has this part. */\n  get parent(): {owners};"
+                "  /** The object that has this part or this nested block. */\n  get parent(): {owners};"
             );
         }
         let mut entries = String::new();
         for field in &kind.fields {
             let name = field.name(JS);
             let mut doc = field.doc();
-            if field.form != Form::Parts {
+            if !field.form.is_nested() {
                 if field.secret {
                     doc.push_str("\n\nNo read gives a secret, so this always throws.");
                 }
@@ -467,11 +471,12 @@ impl Types<'_> {
                 );
                 let _ = write!(entries, " readonly {name}: $kinds.Parts<{class}>;");
             } else {
-                let _ = writeln!(
-                    out,
-                    "{}  get {name}(): $kinds.Parts<{class}>;",
-                    comment(&doc)
-                );
+                let read = match field.shape() {
+                    Shape::Block => format!("{class} | null"),
+                    Shape::BlockList => format!("readonly {class}[]"),
+                    _ => format!("$kinds.Parts<{class}>"),
+                };
+                let _ = writeln!(out, "{}  get {name}(): {read};", comment(&doc));
             }
         }
         if !entries.is_empty() {
