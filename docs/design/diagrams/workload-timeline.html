@@ -12,7 +12,7 @@
 <body>
   <main>
     <h1>Workload deployment timeline</h1>
-    <p>Compare the input, ownership and evidence for the five workload forms. Play advances the explanation.</p>
+    <p>Compare the input, ownership and evidence for the six workload forms. Play advances the explanation.</p>
     <nav aria-label="Workload deployment phases">
       <ol>
         <li><a href="#define">Define</a></li>
@@ -43,6 +43,8 @@
         <dd>Give the application name, partition and native resource declarations.</dd>
         <dt><a href="../checkout-workload.html#as3">AS3</a></dt>
         <dd>Give the declaration and select the tenant. Review the installed extension version.</dd>
+        <dt><a href="../checkout-workload.html#fast">FAST</a></dt>
+        <dd>Give the template name and its parameters. Give a secret parameter as a versioned token.</dd>
       </dl>
     </section>
     <section id="baseline" class="phase">
@@ -53,6 +55,7 @@
         <dt>iApps LX</dt><dd>Check template evidence before creation. For an existing block, read its UUID, revision and lifecycle state.</dd>
         <dt>Built-in Declarative API</dt><dd>Read the application to decide between create and replace.</dd>
         <dt>AS3</dt><dd>Compare the selected tenant and review the native changes, including proposed deletes.</dd>
+        <dt>FAST</dt><dd>Render the template. This makes nothing on the device. Then compare the application as for AS3.</dd>
       </dl>
       <p><a href="../layers.html#engines">Read the engine and ownership rules</a></p>
     </section>
@@ -65,6 +68,7 @@
         <dt>iApps LX</dt><dd>Check the generation and lifecycle prerequisites for the selected step.</dd>
         <dt>Built-in Declarative API</dt><dd>Check the selected application operation and its scope.</dd>
         <dt>AS3</dt><dd>Review the tenant comparison. The public fixture stops at a capability refusal for AS3 3.56.0-10.</dd>
+        <dt>FAST</dt><dd>Review the tenant comparison. The same capability rule as for AS3 applies.</dd>
       </dl>
       <p><a href="../checkout-workload.html#preview-and-prepare">Review and qualify the plan</a></p>
     </section>
@@ -76,6 +80,7 @@
         <dt>iApps LX</dt><dd>Read the acknowledged block UUID and lifecycle state. A block receipt gives no evidence about the processor's individual outputs.</dd>
         <dt>Built-in Declarative API</dt><dd>Read the application footprint and the resources the service confirms.</dd>
         <dt>AS3</dt><dd>Compare the named tenant and native effects. Parsing the declaration supplies input evidence only.</dd>
+        <dt>FAST</dt><dd>Compare the stored AS3 application. The result does not show which template input made an object.</dd>
       </dl>
       <p><a href="../execution-contracts.html#delivery-and-recovery">Read the result and delivery contract</a></p>
     </section>
@@ -88,6 +93,7 @@
         <dt>iApps LX</dt><dd>Claim the recorded UUID and read its lifecycle state. The deletion fixture requires an unbound block.</dd>
         <dt>Built-in Declarative API</dt><dd>A matching application can settle as <code>satisfied</code>. An inverse needs separate evidence of ownership.</dd>
         <dt>AS3</dt><dd>Compare the same tenant again. The checked fixture stops a revert if the tenant has changed.</dd>
+        <dt>FAST</dt><dd>Compare the same tenant again. Retirement removes one application and keeps the others.</dd>
       </dl>
       <p><a href="../async-calls.html#recovering-an-admitted-run">Recover an admitted run</a></p>
     </section>

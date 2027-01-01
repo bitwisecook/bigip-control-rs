@@ -75,6 +75,22 @@ such as committed or not committed. **Reverted** describes the verified effect o
 a separate checked inverse. The original run retains its own outcome. A stop
 request cannot replace that inverse.
 
+Read the state from `run.status()`. The journal has one of these words:
+
+| State | Meaning | Next action |
+| --- | --- | --- |
+| `admitted` | The journal has the run. No attempt has a final result. | Wait for the outcome of the same run. |
+| `prepared` | The steps before the switch are complete, and the run holds its locks. | Commit or stop the same run. |
+| `in-doubt` | A change was possibly applied. | Reopen the same run and read its outcome. |
+| `committed` | An attempt of this run made the change. | Use a checked inverse to restore the earlier values. |
+| `satisfied` | The device has the desired values. This run does not prove that it made them. | Continue. Do not expect an inverse. |
+| `not-committed` | Nothing took effect. | Load again, then review a new proposal. |
+| `refused` | The device refused the change. | Read the cause before you change the request. |
+| `lost-race` | An attempt of a different run won. | Load again, then review a new proposal. |
+| `stopped` | The program stopped the run before an effect. | Submit a new request if you still want the change. |
+
+The last six states are final.
+
 The diagram shows the main transitions for an individual run. Inspect estate
 status for the durable decision and the progress of each participant. A stage
 can be partial while individual runs have different outcomes. See the

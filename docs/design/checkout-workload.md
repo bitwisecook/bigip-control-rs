@@ -61,6 +61,14 @@ declares revision `r1`. Its authority map selects these participants:
 | Edge | `east` | `east-a` | LTM monitor, pool and listener |
 | DNS | `dns` | `dns-a` | DNS server virtual entry, A pool and Wide IP |
 
+<a id="checkout-topology"></a>
+
+<!-- diagram: linked estate-topology -->
+
+![The Wide IP publishes the east LTM listener, which sends traffic to the backend pool.](../guides/estate-topology.svg)
+
+The diagram shows an HA pair for the edge. The fixture has one member, as in the table.
+
 The compiler binds the edge role to the selected unit and resolves that unit
 to authority `east`. Its native resources keep their full names. The
 [authority](../glossary.rst#term-Authority) identifies the scope that owns the
@@ -177,7 +185,7 @@ Use the preceding map for the native checkout. The other rows below refer
 to their own checked fixtures. A template, processor or declaration may
 produce different objects from the native graph.
 
-[Compare the five workloads through each deployment phase](diagrams/workload-timeline.html#define).
+[Compare the six workloads through each deployment phase](diagrams/workload-timeline.html#define).
 
 | Workload form | Input you control | Ownership boundary and evidence |
 | --- | --- | --- |
@@ -186,6 +194,7 @@ produce different objects from the native graph.
 | [iApps LX](#iapps-lx) | Template UUID and revision, processor and versioned input mapping | Allocated block UUID and observed lifecycle. Processor output objects can be unknown. |
 | [Built-in Declarative API](#built-in-declarative-api) | One application and its native resource declarations | The application folder and the resources the service confirms |
 | [AS3](#as3) | Reviewed tenant in an AS3 declaration and the installed AS3 schema | Tenant partition. Native effects require a reviewed comparison. |
+| [FAST](#fast) | Installed template name and its parameters, with a token for each secret | The tenant partition of the AS3 application that the template makes |
 
 ### Native typed workload
 
@@ -308,14 +317,20 @@ parses tenant `shop` and follows service `front` to pool `backend` on
 port 8080. It is an offline document read.
 
 The separate [checked AS3 fixture](../../crates/control/tests/as3_workload.rs)
-uses tenant `Shop`, application `A1`, and pool `web`. The Rust transaction
+uses tenant `Shop`, application `A1`, and pool `web`. The transaction
 compares the reviewed tenant before the deployment:
 
-```rust
-let mut tx = device.as3_workload(&document, "Shop", "payments", Some("shop-1"))?;
-tx.compare(&call)?;
-let preview = tx.preview();
+<!-- example-links: checkout-as3-draft -->
+
+```python
+tx = device.as3_workload(document, "Shop", owner="payments", request_id="shop-1")
+tx.compare()
+preview = tx.preview()
 ```
+
+Each binding has the same calls. Here `document` is the text of the declaration.
+See the [complete Python program](../../bindings/python/examples/adaptor/as3_tenant.py)
+and the [rules for a tenant](../guides/managed-appliance.md#deploy-a-tenant-of-as3).
 
 Review the native changes from the AS3 comparison. In the fixture they
 include a change to pool members at `/Shop/A1/web` and a proposed delete of
@@ -331,6 +346,30 @@ of the native objects an installed extension will create.
 
 [Engine comparison and ownership](layers.md#engines)
 · [Review native write evidence](acceptance-evidence.md)
+
+### FAST
+
+Supply the name of an installed FAST template and its parameters. FAST makes
+the AS3 application from them, and AS3 deploys it. Give a secret parameter as
+a versioned token:
+
+<!-- example-links: checkout-fast-draft -->
+
+```python
+rendered = device.fast_render(definition)
+tx = device.fast_workload(rendered, owner="payments", request_id="shop-fast-1")
+tx.compare()
+preview = tx.preview()
+```
+
+The render makes nothing on the device. Review the comparison as for AS3. The
+ownership boundary is also the tenant partition, and the other applications in
+that tenant stay as AS3 has them. The tested public deployment needs the same
+capability record as AS3, and it is refused without one. Readback compares the
+stored AS3 application. It does not show which template input made an object.
+
+[Deploy an application of FAST](../guides/managed-appliance.md#deploy-an-application-of-fast)
+· [Inspect template parameters offline](../../bindings/python/examples/document/read_fast.py)
 
 ## Find workload associations
 

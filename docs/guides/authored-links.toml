@@ -251,6 +251,17 @@ SecretToken = "python-api/api/bigip_control.secret.SecretToken.html#bigip_contro
 [example.checkout-declared-draft]
 "device.declared_workload" = "python-api/api/bigip_control.Device.html#bigip_control.Device.declared_workload"
 
+[example.checkout-as3-draft]
+"device.as3_workload" = "python-api/api/bigip_control.Device.html#bigip_control.Device.as3_workload"
+"tx.compare" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.compare"
+"tx.preview" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.preview"
+
+[example.checkout-fast-draft]
+"device.fast_render" = "python-api/api/bigip_control.Device.html#bigip_control.Device.fast_render"
+"device.fast_workload" = "python-api/api/bigip_control.Device.html#bigip_control.Device.fast_workload"
+"tx.compare" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.compare"
+"tx.preview" = "python-api/api/bigip_control.Transaction.html#bigip_control.Transaction.preview"
+
 [example.checked-change-rust]
 load = "rustdoc/bigip_control/blocking/struct.Transaction.html#method.load"
 preview = "rustdoc/bigip_control/blocking/struct.Transaction.html#method.preview"
