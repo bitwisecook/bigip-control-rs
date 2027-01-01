@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 
+use bigip_profile_log::{Kind, Line, Record, decode};
 use serde::Serialize;
 
 use super::Counter;
@@ -20,15 +21,7 @@ pub struct ReplayScope<'a> {
     pub event: &'a str,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
-#[serde(rename_all = "snake_case")]
-pub enum Frame {
-    Event,
-    Rule,
-    RuleVm,
-    Command,
-    CommandVm,
-}
+pub use bigip_profile_log::Frame;
 
 #[derive(Clone, Debug, Serialize)]
 pub struct Occurrence {
@@ -84,71 +77,6 @@ struct Event {
     foreign_depth: usize,
 }
 
-enum Kind {
-    Entry(Frame),
-    Exit(Frame),
-    Opcode,
-    Other,
-}
-
-struct Record<'a> {
-    kind: Kind,
-    raw_time: u64,
-    number: usize,
-    virtual_path: &'a str,
-    subject: &'a str,
-    tmm: &'a str,
-    flow: &'a str,
-    tuple: &'a str,
-}
-
-impl<'a> Record<'a> {
-    fn parse(payload: &'a str, number: usize) -> Option<Self> {
-        let mut fields = payload.splitn(7, ',');
-        let raw_time = fields.next()?.parse().ok()?;
-        let kind = match fields.next()? {
-            "RP_EVENT_ENTRY" => Kind::Entry(Frame::Event),
-            "RP_EVENT_EXIT" => Kind::Exit(Frame::Event),
-            "RP_RULE_ENTRY" => Kind::Entry(Frame::Rule),
-            "RP_RULE_EXIT" => Kind::Exit(Frame::Rule),
-            "RP_RULE_VM_ENTRY" => Kind::Entry(Frame::RuleVm),
-            "RP_RULE_VM_EXIT" => Kind::Exit(Frame::RuleVm),
-            "RP_CMD_VM_ENTRY" => Kind::Entry(Frame::CommandVm),
-            "RP_CMD_VM_EXIT" => Kind::Exit(Frame::CommandVm),
-            "RP_CMD_ENTRY" => Kind::Entry(Frame::Command),
-            "RP_CMD_EXIT" => Kind::Exit(Frame::Command),
-            "RP_CMD_BYTECODE" => Kind::Opcode,
-            "RP_VAR_MOD" => Kind::Other,
-            _ => return None,
-        };
-        let virtual_path = fields.next()?;
-        let subject = fields.next()?;
-        let tmm = fields.next()?;
-        let flow = fields.next()?;
-        let tuple = fields.next()?;
-        let flow_id = flow.strip_prefix("0x");
-        if !virtual_path.starts_with('/')
-            || subject.is_empty()
-            || tmm.parse::<u32>().is_err()
-            || !flow_id
-                .is_some_and(|id| !id.is_empty() && id.bytes().all(|byte| byte.is_ascii_hexdigit()))
-            || tuple.split(',').count() < 6
-        {
-            return None;
-        }
-        Some(Self {
-            kind,
-            raw_time,
-            number,
-            virtual_path,
-            subject,
-            tmm,
-            flow,
-            tuple,
-        })
-    }
-}
-
 /// Returns the frames, instructions and stack counts in one captured log.
 ///
 /// The times in the log give an order, and not a duration. Stack counts contain
@@ -164,6 +92,7 @@ pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay 
         RecordOrder::NewestFirst => lines.next_back(),
     } {
         if let Some(record) = parse_line(text, line + 1, &mut totals.output) {
+            let number = line + 1;
             if record.virtual_path != scope.virtual_path {
                 continue;
             }
@@ -178,13 +107,18 @@ pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay 
                             last_time: record.raw_time,
                             ..Event::default()
                         };
-                        event.open_frame(Frame::Event, &record);
+                        event.open_frame(Frame::Event, &record, number);
                         active.insert(key, event);
                     }
                 }
                 Kind::Exit(Frame::Event) => {
                     if let Some(mut event) = active.remove(&key) {
-                        event.process(&record, scope.rule, &mut totals.output.unattributed_records);
+                        event.process(
+                            &record,
+                            number,
+                            scope.rule,
+                            &mut totals.output.unattributed_records,
+                        );
                         if record.subject == scope.event {
                             totals.close(event);
                         } else {
@@ -196,7 +130,12 @@ pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay 
                 }
                 _ => {
                     if let Some(event) = active.get_mut(&key) {
-                        event.process(&record, scope.rule, &mut totals.output.unattributed_records);
+                        event.process(
+                            &record,
+                            number,
+                            scope.rule,
+                            &mut totals.output.unattributed_records,
+                        );
                     }
                 }
             }
@@ -209,33 +148,22 @@ pub fn replay(log: &str, scope: &ReplayScope<'_>, order: RecordOrder) -> Replay 
 }
 
 fn parse_line<'a>(line: &'a str, number: usize, output: &mut Replay) -> Option<Record<'a>> {
-    let payload = line.trim();
-    let payload = if payload.as_bytes().first().is_some_and(u8::is_ascii_digit)
-        && !payload.contains(" tmm[")
-    {
-        payload
-    } else {
-        payload
-            .split_once(" tmm[")
-            .and_then(|(_, tail)| tail.split_once("]: "))
-            .map_or(payload, |(_, payload)| payload)
-    };
-    if payload.contains(",RP_") {
-        let record = Record::parse(payload, number);
-        if record.is_none() {
+    match decode(line) {
+        Line::Record(record) => Some(record),
+        Line::Malformed => {
             output.malformed_lines.push(number);
+            None
         }
-        record
-    } else {
-        if payload.contains("record limit") || payload.contains("max records") {
+        Line::CaptureNotice => {
             output.capture_notices.push(number);
+            None
         }
-        None
+        Line::Other => None,
     }
 }
 
 impl Event {
-    fn open_frame(&mut self, frame: Frame, record: &Record<'_>) {
+    fn open_frame(&mut self, frame: Frame, record: &Record<'_>, number: usize) {
         if self.open.len() >= 256 {
             self.invalid = true;
             return;
@@ -245,7 +173,7 @@ impl Event {
             frame,
             subject: record.subject.into(),
             parent: self.open.last().copied(),
-            first_line: record.number,
+            first_line: number,
             last_line: None,
             first_raw_time: Counter(record.raw_time),
             last_raw_time: None,
@@ -255,7 +183,13 @@ impl Event {
         self.open.push(index);
     }
 
-    fn process(&mut self, record: &Record<'_>, rule: &str, unattributed: &mut usize) {
+    fn process(
+        &mut self,
+        record: &Record<'_>,
+        number: usize,
+        rule: &str,
+        unattributed: &mut usize,
+    ) {
         self.invalid |= self.last_time > record.raw_time;
         self.last_time = record.raw_time;
         if self.invalid {
@@ -293,7 +227,7 @@ impl Event {
         }
         match record.kind {
             Kind::Entry(frame) => {
-                self.open_frame(frame, record);
+                self.open_frame(frame, record, number);
                 if frame == Frame::CommandVm {
                     let path = self.stack();
                     *self.commands.entry(path).or_default() += 1;
@@ -304,7 +238,7 @@ impl Event {
                     && frame.frame == expected
                     && frame.subject == record.subject
                 {
-                    frame.last_line = Some(record.number);
+                    frame.last_line = Some(number);
                     frame.last_raw_time = Some(Counter(record.raw_time));
                     self.open.pop();
                 } else {
@@ -316,14 +250,14 @@ impl Event {
                     self.instructions.push(OpcodeOccurrence {
                         opcode: record.subject.into(),
                         parent,
-                        line: record.number,
+                        line: number,
                     });
                 }
                 let mut path = self.stack();
                 path.push(record.subject.into());
                 *self.opcodes.entry(path).or_default() += 1;
             }
-            Kind::Other => {}
+            Kind::Variable => {}
         }
     }
 

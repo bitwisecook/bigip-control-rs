@@ -551,10 +551,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "bigip-profile-log"
+version = "0.1.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "bigip-profiler"
 version = "0.1.0"
 dependencies = [
  "bigip-model",
+ "bigip-profile-log",
  "hex",
  "serde",
  "serde_json",

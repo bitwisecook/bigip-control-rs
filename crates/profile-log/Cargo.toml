@@ -1,0 +1,14 @@
+[package]
+name = "bigip-profile-log"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100.1"
+description = "Wire decoder for BIG-IP TMM iRule profiler logs"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+
+[lints.rust]
+unsafe_code = "forbid"

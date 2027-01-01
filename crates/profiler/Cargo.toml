@@ -13,6 +13,7 @@ repository.workspace = true
 authors.workspace = true
 
 [dependencies]
+bigip-profile-log = { path = "../profile-log" }
 bigip-model.workspace = true
 hex.workspace = true
 serde.workspace = true
