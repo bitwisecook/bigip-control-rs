@@ -11383,8 +11383,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -11499,8 +11499,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// host-ip-address.
@@ -11699,8 +11699,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -11934,8 +11934,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -12061,8 +12061,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -12182,8 +12182,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// filename.
@@ -12308,8 +12308,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -12454,8 +12454,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -12640,8 +12640,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -12836,8 +12836,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -13037,8 +13037,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -13158,8 +13158,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// folder.
@@ -13254,8 +13254,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// failure-interval.
@@ -13345,8 +13345,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// filter.
@@ -13490,8 +13490,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -13606,8 +13606,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -13712,8 +13712,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -13838,8 +13838,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -13954,8 +13954,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -14045,8 +14045,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -14146,8 +14146,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -14262,8 +14262,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -14368,8 +14368,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -14484,8 +14484,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -14590,8 +14590,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -14696,8 +14696,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -14782,8 +14782,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -14908,8 +14908,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -15074,8 +15074,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// filename.
@@ -15185,8 +15185,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// filter.
@@ -15442,8 +15442,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// get.
@@ -15553,8 +15553,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// domain.
@@ -15659,8 +15659,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// disk-coefficient.
@@ -15803,8 +15803,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -15936,8 +15936,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// expect-fault.
@@ -16229,8 +16229,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -16400,8 +16400,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -16521,8 +16521,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -16642,8 +16642,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -16783,8 +16783,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.
@@ -16889,8 +16889,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// framed-address.
@@ -17010,8 +17010,8 @@ extension Ltm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// interval.

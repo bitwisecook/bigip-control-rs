@@ -64,17 +64,38 @@ static void a_list_of_integers_or_networks_has_typed_items(const bigip_view *vie
     assert(!bigip_networks_at(allow, 2) && strcmp(bigip_texts_at(allow.texts, 2), "ALL") == 0);
 }
 
+static void a_monitor_has_the_address_and_the_port_of_its_probes(const bigip_view *view) {
+    const bigip_probe_target *target = NULL;
+    bigip_ltm_monitor_tcp own;
+    assert(bigip_ltm_monitor_tcp_find(view, "/Common/own-port", &own, NULL) == BIGIP_GOT_VALUE);
+    assert(bigip_ltm_monitor_tcp_get_destination(own, &target, NULL) == BIGIP_GOT_VALUE);
+    assert(!target->address && target->has_port && target->port == 8080 && !target->bare);
+    bigip_ltm_monitor_https six;
+    assert(bigip_ltm_monitor_https_find(view, "/Common/six", &six, NULL) == BIGIP_GOT_VALUE);
+    assert(bigip_ltm_monitor_https_get_destination(six, &target, NULL) == BIGIP_GOT_VALUE);
+    assert(target->address->family == 6 && strcmp(target->address->address, "2001:db8::5") == 0);
+    assert(target->port == 443);
+    bigip_ltm_monitor_icmp one;
+    assert(bigip_ltm_monitor_icmp_find(view, "/Common/one-host", &one, NULL) == BIGIP_GOT_VALUE);
+    assert(bigip_ltm_monitor_icmp_get_destination(one, &target, NULL) == BIGIP_GOT_VALUE);
+    assert(target->bare && !target->has_port && strcmp(target->address->address, "192.0.2.5") == 0);
+    assert(!bigip_view_lend_probe_target(view, "*:http") && !bigip_view_lend_probe_target(view, "web"));
+}
+
 int main(int argc, char **argv) {
     assert(argc == 2);
     static const char *const kinds[] = {BIGIP_LTM_PROFILE_HTTP_KIND, BIGIP_LTM_PROFILE_HTTP2_KIND,
-                                        BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_PROFILE_SESSION_KIND, BIGIP_SYS_SSHD_KIND};
-    const bigip_load_options options = {.kinds = kinds, .kind_count = 4};
+                                        BIGIP_LTM_MESSAGE_ROUTING_DIAMETER_PROFILE_SESSION_KIND, BIGIP_SYS_SSHD_KIND,
+                                        BIGIP_LTM_MONITOR_TCP_KIND, BIGIP_LTM_MONITOR_ICMP_KIND,
+                                        BIGIP_LTM_MONITOR_HTTPS_KIND};
+    const bigip_load_options options = {.kinds = kinds, .kind_count = 7};
     bigip_device *device = open_backup(argv[1], "scf");
     bigip_view *view = NULL;
     assert(bigip_device_load(device, &options, &view, NULL) == BIGIP_SUCCEEDED);
     a_list_of_texts_has_each_word(view);
     an_open_set_keeps_a_new_word(view, device);
     a_list_of_integers_or_networks_has_typed_items(view);
+    a_monitor_has_the_address_and_the_port_of_its_probes(view);
     bigip_view_free(view);
     bigip_device_free(device);
     puts("c model lists: ok");

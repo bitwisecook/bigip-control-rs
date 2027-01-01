@@ -2203,7 +2203,7 @@ terms = ["Fixture", "Journal", "Run"]
 [families.address-values]
 title = "BIG-IP address values"
 source = "bindings/python/examples/model/address_values.py"
-expected = "Endpoint: /Common/App/[2001:db8::10%0]:0\nScoped addresses: 192.0.2.10%5, 2001:db8::10%7\nDestinations: 192.0.2.10%5:443, 2001:db8::10%7.443\nNetwork: 192.0.2.10%5/24, prefix 192.0.2.0/24"
+expected = "Endpoint: /Common/App/[2001:db8::10%0]:0\nScoped addresses: 192.0.2.10%5, 2001:db8::10%7\nDestinations: 192.0.2.10%5:443, 2001:db8::10%7.443\nNetwork: 192.0.2.10%5/24, prefix 192.0.2.0/24\nProbe targets: *:8080, 2001:db8::5.443, *"
 example_caption = "Inspect route domains, port values and network prefixes"
 diagram_caption = "Separate BIG-IP endpoint text from typed IP, port and network values"
 diagram_alt = "BIG-IP text can give an endpoint, a scoped address or a network. An IP address and port give a typed IP destination."
@@ -2335,6 +2335,17 @@ diagram = "python-address-values"
 example = "address-python-example"
 snippet = "read_network"
 terms = ["Network prefix", "Route domain"]
+
+[entities."bigip_control.model.addresses.ProbeTarget"]
+family = "address-values"
+context = "ProbeTarget is the destination of a monitor. An address or a port of None is the one of the member or the node that uses the monitor."
+effect_title = "Read where a monitor sends its probes"
+effect = "address and port give the two parts. The bare flag tells that the text has no port, as for a monitor of the type icmp. str() gives the BIG-IP text, which has * for a part that is None."
+usage = "The example reads a target with the address of the member, a target with one IPv6 address, and a target without a port."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_probe_targets"
+terms = ["Destination", "Route domain"]
 
 [entities."bigip_control.model.addresses.Address"]
 family = "address-values"

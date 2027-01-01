@@ -6977,7 +6977,7 @@ class MonitorArp : public ::bigip::model::Typed<MonitorArp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -7033,7 +7033,7 @@ class MonitorDiameter : public ::bigip::model::Typed<MonitorDiameter> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** host-ip-address. */
     ::std::optional<::bigip::Address> host_ip_address() const { return address_("host-ip-address"); }
     /** interval. */
@@ -7168,7 +7168,7 @@ class MonitorDns : public ::bigip::model::Typed<MonitorDns> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -7222,7 +7222,7 @@ class MonitorExternal : public ::bigip::model::Typed<MonitorExternal> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -7295,7 +7295,7 @@ class MonitorFirepass : public ::bigip::model::Typed<MonitorFirepass> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** max-load-average. */
@@ -7355,7 +7355,7 @@ class MonitorFtp : public ::bigip::model::Typed<MonitorFtp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** interval. */
@@ -7431,7 +7431,7 @@ class MonitorGatewayIcmp : public ::bigip::model::Typed<MonitorGatewayIcmp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -7502,7 +7502,7 @@ class MonitorHttp : public ::bigip::model::Typed<MonitorHttp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** ip-dscp. Default: `0`. */
@@ -7589,7 +7589,7 @@ class MonitorHttp2 : public ::bigip::model::Typed<MonitorHttp2> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** ip-dscp. */
@@ -7680,7 +7680,7 @@ class MonitorHttps : public ::bigip::model::Typed<MonitorHttps> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** ip-dscp. Default: `0`. */
@@ -7773,7 +7773,7 @@ class MonitorIcmp : public ::bigip::model::Typed<MonitorIcmp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -7819,7 +7819,7 @@ class MonitorImap : public ::bigip::model::Typed<MonitorImap> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** folder. */
     ::std::optional<::std::string> folder() const { return text_("folder"); }
     /** interval. */
@@ -7867,7 +7867,7 @@ class MonitorInband : public ::bigip::model::Typed<MonitorInband> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** failure-interval. */
     ::std::optional<::std::int64_t> failure_interval() const { return integer_("failure-interval"); }
     /** failures. */
@@ -7925,7 +7925,7 @@ class MonitorLdap : public ::bigip::model::Typed<MonitorLdap> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** filter. */
     ::std::optional<::std::string> filter() const { return text_("filter"); }
     /** interval. */
@@ -7981,7 +7981,7 @@ class MonitorModuleScore : public ::bigip::model::Typed<MonitorModuleScore> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** tm-partition. */
@@ -8035,7 +8035,7 @@ class MonitorMqtt : public ::bigip::model::Typed<MonitorMqtt> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8087,7 +8087,7 @@ class MonitorMssql : public ::bigip::model::Typed<MonitorMssql> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8147,7 +8147,7 @@ class MonitorMysql : public ::bigip::model::Typed<MonitorMysql> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8203,7 +8203,7 @@ class MonitorNntp : public ::bigip::model::Typed<MonitorNntp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8249,7 +8249,7 @@ class MonitorNone : public ::bigip::model::Typed<MonitorNone> {
         return link_<::bigip::model::ltm::MonitorNone>("defaults-from");
     }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
     /** interval. */
@@ -8299,7 +8299,7 @@ class MonitorOracle : public ::bigip::model::Typed<MonitorOracle> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8355,7 +8355,7 @@ class MonitorPop3 : public ::bigip::model::Typed<MonitorPop3> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8407,7 +8407,7 @@ class MonitorPostgresql : public ::bigip::model::Typed<MonitorPostgresql> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8463,7 +8463,7 @@ class MonitorRadius : public ::bigip::model::Typed<MonitorRadius> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8515,7 +8515,7 @@ class MonitorRadiusAccounting : public ::bigip::model::Typed<MonitorRadiusAccoun
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8567,7 +8567,7 @@ class MonitorRealServer : public ::bigip::model::Typed<MonitorRealServer> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** method. */
@@ -8620,7 +8620,7 @@ class MonitorRpc : public ::bigip::model::Typed<MonitorRpc> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -8686,7 +8686,7 @@ class MonitorSasp : public ::bigip::model::Typed<MonitorSasp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::bigip::model::NumberOrWord> interval() const { return number_("interval"); }
     /** mode. Default: `push`. */
@@ -8740,7 +8740,7 @@ class MonitorScripted : public ::bigip::model::Typed<MonitorScripted> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** interval. */
@@ -8836,7 +8836,7 @@ class MonitorSip : public ::bigip::model::Typed<MonitorSip> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** filter. */
     ::std::optional<::bigip::model::Word<MonitorSipFilter>> filter() const { return word_<MonitorSipFilter>("filter"); }
     /** filter-neg. */
@@ -8900,7 +8900,7 @@ class MonitorSmb : public ::bigip::model::Typed<MonitorSmb> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** get. */
     ::std::optional<::std::string> get() const { return text_("get"); }
     /** interval. */
@@ -8954,7 +8954,7 @@ class MonitorSmtp : public ::bigip::model::Typed<MonitorSmtp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** domain. */
     ::std::optional<::std::string> domain() const { return text_("domain"); }
     /** interval. */
@@ -9021,7 +9021,7 @@ class MonitorSnmpDca : public ::bigip::model::Typed<MonitorSnmpDca> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** disk-coefficient. */
     ::std::optional<::std::string> disk_coefficient() const { return text_("disk-coefficient"); }
     /** disk-threshold. */
@@ -9076,7 +9076,7 @@ class MonitorSnmpDcaBase : public ::bigip::model::Typed<MonitorSnmpDcaBase> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** tm-partition. */
@@ -9202,7 +9202,7 @@ class MonitorSoap : public ::bigip::model::Typed<MonitorSoap> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** expect-fault. */
     ::std::optional<bool> expect_fault() const { return flag_("expect-fault"); }
     /** interval. */
@@ -9301,7 +9301,7 @@ class MonitorTcp : public ::bigip::model::Typed<MonitorTcp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** ip-dscp. Default: `0`. */
@@ -9382,7 +9382,7 @@ class MonitorTcpEcho : public ::bigip::model::Typed<MonitorTcpEcho> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -9428,7 +9428,7 @@ class MonitorTcpHalfOpen : public ::bigip::model::Typed<MonitorTcpHalfOpen> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -9501,7 +9501,7 @@ class MonitorUdp : public ::bigip::model::Typed<MonitorUdp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** manual-resume. */
@@ -9555,7 +9555,7 @@ class MonitorVirtualLocation : public ::bigip::model::Typed<MonitorVirtualLocati
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** tm-partition. */
@@ -9605,7 +9605,7 @@ class MonitorWap : public ::bigip::model::Typed<MonitorWap> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** framed-address. */
     ::std::optional<::bigip::Address> framed_address() const { return address_("framed-address"); }
     /** interval. */
@@ -9663,7 +9663,7 @@ class MonitorWmi : public ::bigip::model::Typed<MonitorWmi> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** interval. */
     ::std::optional<::std::int64_t> interval() const { return integer_("interval"); }
     /** method. */

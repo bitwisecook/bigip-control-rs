@@ -254,6 +254,14 @@ public abstract class TypedObject implements BigipObject {
     protected final Optional<Network> readNetwork(String id) { return read(id, Network::parse); }
 
     /**
+     * Reads the destination of a monitor.
+     *
+     * @param id field of the catalogue
+     * @return the target, or empty
+     */
+    protected final Optional<ProbeTarget> readProbeTarget(String id) { return read(id, ProbeTarget::parse); }
+
+    /**
      * Reads the link of a field.
      *
      * @param <T> the class of the target

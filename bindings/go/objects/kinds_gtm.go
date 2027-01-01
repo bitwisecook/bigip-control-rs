@@ -1920,7 +1920,9 @@ func (o GTMMonitorBigip) DefaultsFrom() (GTMMonitorBigip, error) { return o.Defa
 func (o GTMMonitorBigip) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorBigip) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorBigip) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorBigip) IgnoreDownResponse() (bool, error) {
@@ -1983,7 +1985,9 @@ func (o GTMMonitorBigipLink) DefaultsFrom() (GTMMonitorBigipLink, error) {
 func (o GTMMonitorBigipLink) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorBigipLink) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorBigipLink) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorBigipLink) IgnoreDownResponse() (bool, error) {
@@ -2049,7 +2053,9 @@ func (o GTMMonitorExternal) DefaultsFrom() (GTMMonitorExternal, error) {
 func (o GTMMonitorExternal) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorExternal) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorExternal) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorExternal) IgnoreDownResponse() (bool, error) {
@@ -2157,7 +2163,9 @@ func (o GTMMonitorFirepass) DefaultsFrom() (GTMMonitorFirepass, error) {
 func (o GTMMonitorFirepass) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorFirepass) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorFirepass) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorFirepass) IgnoreDownResponse() (bool, error) {
@@ -2229,7 +2237,9 @@ func (o GTMMonitorFTP) DefaultsFrom() (GTMMonitorFTP, error) { return o.Defaults
 func (o GTMMonitorFTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorFTP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorFTP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Filename returns filename. filename.
 func (o GTMMonitorFTP) Filename() (string, error) { return text(o.node, "filename") }
@@ -2307,7 +2317,9 @@ func (o GTMMonitorGatewayICMP) DefaultsFrom() (GTMMonitorGatewayICMP, error) {
 func (o GTMMonitorGatewayICMP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorGatewayICMP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorGatewayICMP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorGatewayICMP) IgnoreDownResponse() (bool, error) {
@@ -2380,7 +2392,9 @@ func (o GTMMonitorGtp) DefaultsFrom() (GTMMonitorGtp, error) { return o.Defaults
 func (o GTMMonitorGtp) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorGtp) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorGtp) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorGtp) IgnoreDownResponse() (bool, error) {
@@ -2449,7 +2463,9 @@ func (o GTMMonitorHTTP) DefaultsFrom() (GTMMonitorHTTP, error) { return o.Defaul
 func (o GTMMonitorHTTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorHTTP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorHTTP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorHTTP) IgnoreDownResponse() (bool, error) {
@@ -2544,7 +2560,9 @@ func (o GTMMonitorHTTPS) DefaultsFrom() (GTMMonitorHTTPS, error) { return o.Defa
 func (o GTMMonitorHTTPS) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorHTTPS) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorHTTPS) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorHTTPS) IgnoreDownResponse() (bool, error) {
@@ -2637,7 +2655,9 @@ func (o GTMMonitorIMAP) DefaultsFrom() (GTMMonitorIMAP, error) { return o.Defaul
 func (o GTMMonitorIMAP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorIMAP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorIMAP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Folder returns folder. folder.
 func (o GTMMonitorIMAP) Folder() (string, error) { return text(o.node, "folder") }
@@ -2738,7 +2758,9 @@ func (o GTMMonitorLDAP) DefaultsFrom() (GTMMonitorLDAP, error) { return o.Defaul
 func (o GTMMonitorLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorLDAP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorLDAP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Filter returns filter. filter.
 func (o GTMMonitorLDAP) Filter() (string, error) { return text(o.node, "filter") }
@@ -2847,7 +2869,9 @@ func (o GTMMonitorMssql) DefaultsFrom() (GTMMonitorMssql, error) { return o.Defa
 func (o GTMMonitorMssql) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorMssql) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorMssql) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorMssql) IgnoreDownResponse() (bool, error) {
@@ -2955,7 +2979,9 @@ func (o GTMMonitorMysql) DefaultsFrom() (GTMMonitorMysql, error) { return o.Defa
 func (o GTMMonitorMysql) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorMysql) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorMysql) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorMysql) IgnoreDownResponse() (bool, error) {
@@ -3036,7 +3062,9 @@ func (o GTMMonitorNNTP) DefaultsFrom() (GTMMonitorNNTP, error) { return o.Defaul
 func (o GTMMonitorNNTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorNNTP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorNNTP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorNNTP) IgnoreDownResponse() (bool, error) {
@@ -3121,7 +3149,9 @@ func (o GTMMonitorNone) DefaultsFromLink() Link[GTMMonitorNone] {
 func (o GTMMonitorNone) DefaultsFrom() (GTMMonitorNone, error) { return o.DefaultsFromLink().Get() }
 
 // Destination returns destination. destination.
-func (o GTMMonitorNone) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorNone) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorNone) IgnoreDownResponse() (GTMMonitorNoneIgnoreDownResponse, error) {
@@ -3219,7 +3249,9 @@ func (o GTMMonitorOracle) DefaultsFrom() (GTMMonitorOracle, error) { return o.De
 func (o GTMMonitorOracle) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorOracle) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorOracle) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorOracle) IgnoreDownResponse() (bool, error) {
@@ -3300,7 +3332,9 @@ func (o GTMMonitorPop3) DefaultsFrom() (GTMMonitorPop3, error) { return o.Defaul
 func (o GTMMonitorPop3) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorPop3) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorPop3) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorPop3) IgnoreDownResponse() (bool, error) {
@@ -3402,7 +3436,9 @@ func (o GTMMonitorPostgresql) DefaultsFrom() (GTMMonitorPostgresql, error) {
 func (o GTMMonitorPostgresql) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorPostgresql) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorPostgresql) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorPostgresql) IgnoreDownResponse() (bool, error) {
@@ -3485,7 +3521,9 @@ func (o GTMMonitorRadius) DefaultsFrom() (GTMMonitorRadius, error) { return o.De
 func (o GTMMonitorRadius) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorRadius) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorRadius) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorRadius) IgnoreDownResponse() (bool, error) {
@@ -3568,7 +3606,9 @@ func (o GTMMonitorRadiusAccounting) DefaultsFrom() (GTMMonitorRadiusAccounting, 
 func (o GTMMonitorRadiusAccounting) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorRadiusAccounting) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorRadiusAccounting) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorRadiusAccounting) IgnoreDownResponse() (string, error) {
@@ -3670,7 +3710,9 @@ func (o GTMMonitorRealServer) DefaultsFrom() (GTMMonitorRealServer, error) {
 func (o GTMMonitorRealServer) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorRealServer) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorRealServer) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorRealServer) IgnoreDownResponse() (bool, error) {
@@ -3745,7 +3787,9 @@ func (o GTMMonitorScripted) DefaultsFrom() (GTMMonitorScripted, error) {
 func (o GTMMonitorScripted) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorScripted) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorScripted) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Filename returns filename. filename.
 func (o GTMMonitorScripted) Filename() (string, error) { return text(o.node, "filename") }
@@ -3884,7 +3928,9 @@ func (o GTMMonitorSIP) DefaultsFrom() (GTMMonitorSIP, error) { return o.Defaults
 func (o GTMMonitorSIP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorSIP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorSIP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Filter returns filter. filter.
 func (o GTMMonitorSIP) Filter() (GTMMonitorSIPFilter, error) {
@@ -3977,7 +4023,9 @@ func (o GTMMonitorSMTP) DefaultsFrom() (GTMMonitorSMTP, error) { return o.Defaul
 func (o GTMMonitorSMTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorSMTP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorSMTP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Domain returns domain. domain.
 func (o GTMMonitorSMTP) Domain() (string, error) { return text(o.node, "domain") }
@@ -4043,7 +4091,9 @@ func (o GTMMonitorSNMP) DefaultsFrom() (GTMMonitorSNMP, error) { return o.Defaul
 func (o GTMMonitorSNMP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorSNMP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorSNMP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorSNMP) IgnoreDownResponse() (bool, error) {
@@ -4127,7 +4177,9 @@ func (o GTMMonitorSNMPLink) DefaultsFrom() (GTMMonitorSNMPLink, error) {
 func (o GTMMonitorSNMPLink) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorSNMPLink) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorSNMPLink) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorSNMPLink) IgnoreDownResponse() (bool, error) {
@@ -4246,7 +4298,9 @@ func (o GTMMonitorSoap) DefaultsFrom() (GTMMonitorSoap, error) { return o.Defaul
 func (o GTMMonitorSoap) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorSoap) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorSoap) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // ExpectFault returns expect-fault. expect-fault.
 func (o GTMMonitorSoap) ExpectFault() (bool, error) { return flag(o.node, "expect-fault") }
@@ -4349,7 +4403,9 @@ func (o GTMMonitorTCP) DefaultsFrom() (GTMMonitorTCP, error) { return o.Defaults
 func (o GTMMonitorTCP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorTCP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorTCP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorTCP) IgnoreDownResponse() (bool, error) {
@@ -4427,7 +4483,9 @@ func (o GTMMonitorTCPHalfOpen) DefaultsFrom() (GTMMonitorTCPHalfOpen, error) {
 func (o GTMMonitorTCPHalfOpen) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorTCPHalfOpen) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorTCPHalfOpen) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorTCPHalfOpen) IgnoreDownResponse() (bool, error) {
@@ -4503,7 +4561,9 @@ func (o GTMMonitorUDP) DefaultsFrom() (GTMMonitorUDP, error) { return o.Defaults
 func (o GTMMonitorUDP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorUDP) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorUDP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorUDP) IgnoreDownResponse() (bool, error) {
@@ -4593,7 +4653,9 @@ func (o GTMMonitorWap) DefaultsFrom() (GTMMonitorWap, error) { return o.Defaults
 func (o GTMMonitorWap) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorWap) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorWap) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // FramedAddress returns framed-address. framed-address.
 func (o GTMMonitorWap) FramedAddress() (model.Address, error) {
@@ -4682,7 +4744,9 @@ func (o GTMMonitorWMI) DefaultsFrom() (GTMMonitorWMI, error) { return o.Defaults
 func (o GTMMonitorWMI) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o GTMMonitorWMI) Destination() (string, error) { return text(o.node, "destination") }
+func (o GTMMonitorWMI) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o GTMMonitorWMI) IgnoreDownResponse() (bool, error) {

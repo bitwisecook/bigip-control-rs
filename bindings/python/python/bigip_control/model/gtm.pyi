@@ -1207,7 +1207,7 @@ class MonitorBigip(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -1254,7 +1254,7 @@ class MonitorBigipLink(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -1307,7 +1307,7 @@ class MonitorExternal(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -1379,7 +1379,7 @@ class MonitorFirepass(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -1441,7 +1441,7 @@ class MonitorFtp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def filename(self) -> str | None:
@@ -1503,7 +1503,7 @@ class MonitorGatewayIcmp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -1562,7 +1562,7 @@ class MonitorGtp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -1621,7 +1621,7 @@ class MonitorHttp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -1707,7 +1707,7 @@ class MonitorHttps(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -1787,7 +1787,7 @@ class MonitorImap(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def folder(self) -> str | None:
@@ -1865,7 +1865,7 @@ class MonitorLdap(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def filter(self) -> str | None:
@@ -1945,7 +1945,7 @@ class MonitorMssql(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2028,7 +2028,7 @@ class MonitorMysql(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2099,7 +2099,7 @@ class MonitorNntp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2161,7 +2161,7 @@ class MonitorNone(Object):
     def defaults_from(self) -> MonitorNone | None:
         """defaults-from."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> MonitorNoneIgnoreDownResponse | None:
@@ -2232,7 +2232,7 @@ class MonitorOracle(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2303,7 +2303,7 @@ class MonitorPop3(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2374,7 +2374,7 @@ class MonitorPostgresql(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2445,7 +2445,7 @@ class MonitorRadius(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2510,7 +2510,7 @@ class MonitorRadiusAccounting(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> str | None:
@@ -2584,7 +2584,7 @@ class MonitorRealServer(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2643,7 +2643,7 @@ class MonitorScripted(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def filename(self) -> str | None:
@@ -2736,7 +2736,7 @@ class MonitorSip(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def filter(self) -> MonitorSipFilter | None:
@@ -2810,7 +2810,7 @@ class MonitorSmtp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def domain(self) -> str | None:
@@ -2866,7 +2866,7 @@ class MonitorSnmp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -2934,7 +2934,7 @@ class MonitorSnmpLink(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -3017,7 +3017,7 @@ class MonitorSoap(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def expect_fault(self) -> bool | None:
@@ -3106,7 +3106,7 @@ class MonitorTcp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -3168,7 +3168,7 @@ class MonitorTcpHalfOpen(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -3230,7 +3230,7 @@ class MonitorUdp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:
@@ -3310,7 +3310,7 @@ class MonitorWap(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def framed_address(self) -> addresses.Address | None:
@@ -3387,7 +3387,7 @@ class MonitorWmi(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> bool | None:

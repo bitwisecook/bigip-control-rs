@@ -37,6 +37,19 @@ private func backup() async throws -> Device {
         #expect(allow == [.value(network), "192.0.2.5", .text("ALL")])
     }
 
+    @Test func aMonitorHasTheAddressAndThePortOfItsProbes() async throws {
+        let view = try await backup().load(Ltm.MonitorTcp.self, Ltm.MonitorIcmp.self, Ltm.MonitorHttps.self)
+        #expect(try view.object(Ltm.MonitorTcp.self, named: "/Common/own-port").destination == ProbeTarget(port: 8080))
+        let six = try #require(try view.object(Ltm.MonitorHttps.self, named: "/Common/six").destination)
+        #expect(six.port == 443 && six.description == "2001:db8::5.443")
+        let one = try view.object(Ltm.MonitorIcmp.self, named: "/Common/one-host").destination
+        #expect(one == ProbeTarget(host: Address("192.0.2.5")))
+        for text in ["*:*", "*:80", "*", "192.0.2.5%2:*", "2001:db8::5.*", "2001:db8::5"] {
+            #expect(ProbeTarget(text)?.description == text)
+        }
+        for text in ["", "web", "*:http", "192.0.2.5:70000"] { #expect(ProbeTarget(text) == nil) }
+    }
+
     @Test func anOpenSetTakesANewWord() async throws {
         let tx = try await backup().transaction()
         try tx.edit(Ltm.ProfileHttp2.named("/Common/modes")) { $0.activationModes = [.npn, .unrecognised("h3")] }

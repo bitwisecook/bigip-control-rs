@@ -89,6 +89,53 @@ public struct Address: Sendable, Hashable, LosslessStringConvertible {
     public var description: String { "\(ip)" + (routeDomain.map { "%\($0)" } ?? "") }
 }
 
+/// Where a monitor sends its probes, such as `*:80` or `192.0.2.5:*`.
+public struct ProbeTarget: Sendable, Hashable, LosslessStringConvertible {
+    /// Nil is the address of the member or the node that uses the monitor.
+    public var address: Address?
+    /// Nil is the port of the member.
+    public var port: UInt16?
+    /// Whether the text has no port, such as `*` for a monitor of the type `icmp`.
+    public let isBare: Bool
+
+    public init(_ address: Address? = nil, port: UInt16? = nil) {
+        self.address = address
+        self.port = port
+        isBare = false
+    }
+
+    /// A target of a monitor without ports.
+    public init(host: Address?) {
+        address = host
+        port = nil
+        isBare = true
+    }
+
+    /// Reads the syntax of the BIG-IP. Nil for another text.
+    public init?(_ description: String) {
+        let leaf = description.split(separator: "/", omittingEmptySubsequences: false).last ?? ""
+        let six = leaf.hasPrefix("*.") || leaf.filter { $0 == ":" }.count > 1
+        guard leaf != "*", let split = leaf.lastIndex(of: six ? "." : ":") else {
+            let address = Address(String(leaf))
+            guard leaf == "*" || address != nil else { return nil }
+            self.init(host: address)
+            return
+        }
+        let host = leaf[..<split]
+        let text = leaf[leaf.index(after: split)...]
+        let address = Address(String(host))
+        let port = UInt16(text)
+        guard host == "*" || address != nil, text == "*" || port != nil else { return nil }
+        self.init(address, port: port)
+    }
+
+    public var description: String {
+        let host = address.map { "\($0)" } ?? "*"
+        if isBare { return host }
+        return host + (address?.ip.isIPv6 == true ? "." : ":") + (port.map { "\($0)" } ?? "*")
+    }
+}
+
 /// An address and the length of its prefix, such as `10.0.0.0%5/8`. It keeps the bits of a host.
 public struct IPNetwork: Sendable, Hashable, LosslessStringConvertible {
     public let address: Address

@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// ltm.
@@ -11882,8 +11884,8 @@ impl<'v> MonitorArp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -12014,8 +12016,8 @@ impl<'v> MonitorDiameter<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// host-ip-address.
@@ -12279,8 +12281,8 @@ impl<'v> MonitorDns<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -12478,8 +12480,8 @@ impl<'v> MonitorExternal<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -12655,8 +12657,8 @@ impl<'v> MonitorFirepass<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -12837,8 +12839,8 @@ impl<'v> MonitorFtp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filename.
@@ -13029,8 +13031,8 @@ impl<'v> MonitorGatewayIcmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -13213,8 +13215,8 @@ impl<'v> MonitorHttp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -13461,8 +13463,8 @@ impl<'v> MonitorHttp2<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -13726,8 +13728,8 @@ impl<'v> MonitorHttps<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -14001,8 +14003,8 @@ impl<'v> MonitorIcmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -14143,8 +14145,8 @@ impl<'v> MonitorImap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// folder.
@@ -14285,8 +14287,8 @@ impl<'v> MonitorInband<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// failure-interval.
@@ -14419,8 +14421,8 @@ impl<'v> MonitorLdap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filter.
@@ -14594,8 +14596,8 @@ impl<'v> MonitorModuleScore<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -14769,8 +14771,8 @@ impl<'v> MonitorMqtt<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -14926,8 +14928,8 @@ impl<'v> MonitorMssql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15116,8 +15118,8 @@ impl<'v> MonitorMysql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15290,8 +15292,8 @@ impl<'v> MonitorNntp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15424,8 +15426,8 @@ impl<'v> MonitorNone<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -15574,8 +15576,8 @@ impl<'v> MonitorOracle<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15748,8 +15750,8 @@ impl<'v> MonitorPop3<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15906,8 +15908,8 @@ impl<'v> MonitorPostgresql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16080,8 +16082,8 @@ impl<'v> MonitorRadius<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16238,8 +16240,8 @@ impl<'v> MonitorRadiusAccounting<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16396,8 +16398,8 @@ impl<'v> MonitorRealServer<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16522,8 +16524,8 @@ impl<'v> MonitorRpc<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16672,8 +16674,8 @@ impl<'v> MonitorSasp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16846,8 +16848,8 @@ impl<'v> MonitorScripted<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filename.
@@ -17014,8 +17016,8 @@ impl<'v> MonitorSip<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filter.
@@ -17247,8 +17249,8 @@ impl<'v> MonitorSmb<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// get.
@@ -17413,8 +17415,8 @@ impl<'v> MonitorSmtp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// domain.
@@ -17571,8 +17573,8 @@ impl<'v> MonitorSnmpDca<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// disk-coefficient.
@@ -17739,8 +17741,8 @@ impl<'v> MonitorSnmpDcaBase<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -17909,8 +17911,8 @@ impl<'v> MonitorSoap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// expect-fault.
@@ -18205,8 +18207,8 @@ impl<'v> MonitorTcp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -18429,8 +18431,8 @@ impl<'v> MonitorTcpEcho<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -18571,8 +18573,8 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -18755,8 +18757,8 @@ impl<'v> MonitorUdp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -18929,8 +18931,8 @@ impl<'v> MonitorVirtualLocation<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -19088,8 +19090,8 @@ impl<'v> MonitorWap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// framed-address.
@@ -19270,8 +19272,8 @@ impl<'v> MonitorWmi<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.

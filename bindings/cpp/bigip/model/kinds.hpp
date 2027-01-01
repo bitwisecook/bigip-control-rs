@@ -696,6 +696,7 @@ protected:
     std::optional<Address> address_(const char *field) const { return parse_(field, parse_address); }
     std::optional<Endpoint> endpoint_(const char *field) const { return parse_(field, parse_endpoint); }
     std::optional<Network> network_(const char *field) const { return parse_(field, parse_network); }
+    std::optional<ProbeTarget> probe_target_(const char *field) const { return parse_(field, parse_probe_target); }
 
     template <typename Target>
     Link<Target> link_(const char *field) const {

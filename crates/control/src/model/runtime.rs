@@ -24,6 +24,7 @@ use bigip_object::{
 use super::dynamic;
 use super::link::{Links, MonitorRule, OrKeyword, Target, User, broken, users};
 use super::network::Network;
+use super::probe::ProbeTarget;
 use crate::blocking::Transaction;
 
 /// What a program can do with the objects of a kind.
@@ -377,6 +378,13 @@ impl<'v> Fields<'v> {
     pub fn network(self, field: &str) -> Result<Option<Network>, Error> {
         self.convert(field, |value| match value {
             Value::Address(address) => address.to_string().parse().ok(),
+            Value::Text(text) => text.parse().ok(),
+            _ => None,
+        })
+    }
+
+    pub fn probe_target(self, field: &str) -> Result<Option<ProbeTarget>, Error> {
+        self.convert(field, |value| match value {
             Value::Text(text) => text.parse().ok(),
             _ => None,
         })

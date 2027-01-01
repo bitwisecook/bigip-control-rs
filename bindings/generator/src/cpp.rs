@@ -295,7 +295,7 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
     };
     let optional = |value: &str| format!("::std::optional<{value}>");
     let (value, reader) = match field.shape() {
-        Shape::Text | Shape::Target => ("::std::string".into(), "text_".into()),
+        Shape::Text => ("::std::string".into(), "text_".into()),
         Shape::Integer => ("::std::int64_t".into(), "integer_".into()),
         Shape::IntegerOrWord => ("::bigip::model::NumberOrWord".into(), "number_".into()),
         Shape::Flag | Shape::Switch(..) => ("bool".into(), "flag_".into()),
@@ -314,6 +314,7 @@ fn getter(out: &mut String, interface: &Interface, module: &Module, kind: &Kind,
         Shape::Address => ("::bigip::Address".into(), "address_".into()),
         Shape::Endpoint => ("::bigip::Endpoint".into(), "endpoint_".into()),
         Shape::Network => ("::bigip::Network".into(), "network_".into()),
+        Shape::Target => ("::bigip::ProbeTarget".into(), "probe_target_".into()),
         Shape::Monitors => ("::bigip::model::MonitorRule".into(), "monitors_".into()),
         Shape::Link | Shape::LinkOrWord => {
             let to = target_class(interface, Some(field));
@@ -424,7 +425,6 @@ fn setting(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -
     }
     match field.shape() {
         Shape::Text
-        | Shape::Target
         | Shape::Parts
         | Shape::Attachments
         | Shape::Block
@@ -476,6 +476,10 @@ fn setting(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -
         ),
         Shape::Network => (
             "const ::bigip::Network &value".into(),
+            assign("to_string(value)"),
+        ),
+        Shape::Target => (
+            "const ::bigip::ProbeTarget &value".into(),
             assign("to_string(value)"),
         ),
         Shape::Monitors => (

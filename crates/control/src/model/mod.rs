@@ -42,6 +42,7 @@
 pub mod dynamic;
 mod link;
 mod network;
+mod probe;
 mod runtime;
 #[cfg(feature = "model-sys")]
 mod tls;
@@ -52,6 +53,7 @@ pub use bigip_adaptor::document_view::{NativeObjects, native_objects};
 pub use bigip_object::{Address, Endpoint};
 pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};
 pub use network::Network;
+pub use probe::ProbeTarget;
 pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};
 
 /// The digest of the compiled catalogue that the types come from.

@@ -967,7 +967,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1010,7 +1010,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1056,7 +1056,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1126,7 +1126,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1185,7 +1185,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # filename.
         def filename: () -> String?
@@ -1243,7 +1243,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1299,7 +1299,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1354,7 +1354,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1433,7 +1433,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1514,7 +1514,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # folder.
         def folder: () -> String?
@@ -1584,7 +1584,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # filter.
         def filter: () -> String?
@@ -1656,7 +1656,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1730,7 +1730,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1798,7 +1798,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1850,7 +1850,7 @@ module BigIP
         def defaults_from: () -> (::BigIP::Model::Gtm::MonitorNone)?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> (:enabled | :disabled | String)?
@@ -1911,7 +1911,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -1979,7 +1979,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2041,7 +2041,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2109,7 +2109,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2171,7 +2171,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> String?
@@ -2242,7 +2242,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2298,7 +2298,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # filename.
         def filename: () -> String?
@@ -2361,7 +2361,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # filter.
         def filter: () -> (:any | :none | :status | String)?
@@ -2434,7 +2434,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # domain.
         def domain: () -> String?
@@ -2486,7 +2486,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2550,7 +2550,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2615,7 +2615,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # expect-fault.
         def expect_fault: () -> bool?
@@ -2701,7 +2701,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2761,7 +2761,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2821,7 +2821,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?
@@ -2900,7 +2900,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # framed-address.
         def framed_address: () -> ::BigIP::Address?
@@ -2974,7 +2974,7 @@ module BigIP
         def description: () -> String?
 
         # destination.
-        def destination: () -> String?
+        def destination: () -> ::BigIP::ProbeTarget?
 
         # ignore-down-response.
         def ignore_down_response: () -> bool?

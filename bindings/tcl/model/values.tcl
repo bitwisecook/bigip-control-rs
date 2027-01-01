@@ -75,6 +75,41 @@ oo::class create ::bigip::IPAddress {
 
 }
 
+# Where a monitor sends its probes, such as *:80 or 192.0.2.5:*.
+oo::class create ::bigip::ProbeTarget {
+    variable raw host port bare
+
+    constructor {target} {
+        set raw $target
+        set leaf [lindex [split $target /] end]
+        set six [expr {[string match {\*.*} $leaf] || [regexp -all : $leaf] > 1}]
+        set split [string last [expr {$six ? "." : ":"}] $leaf]
+        set bare [expr {$split < 0}]
+        set host [expr {$bare ? $leaf : [string range $leaf 0 $split-1]}]
+        set port [expr {$bare ? {} : [string range $leaf $split+1 end]}]
+        if {$host eq "*"} {
+            set host {}
+        } else {
+            [::bigip::IPAddress new $host] destroy
+        }
+        if {$port eq "*"} {
+            set port {}
+        } elseif {!$bare && ![::bigip::_unsigned $port 65535]} {
+            error "invalid port: $port"
+        }
+    }
+
+    # The text as it was read or given.
+    method text {} {return $raw}
+    # The text of the address, for ::bigip::IPAddress. It is empty for the address of the member or the
+    # node that uses the monitor.
+    method address {} {return $host}
+    # The number of the port. It is empty for the port of the member.
+    method port {} {return $port}
+    # True if the text has no port, such as * for a monitor of the type icmp.
+    method bare {} {return $bare}
+}
+
 # An IPv4 or IPv6 network in the forms of BIG-IP. A text without a prefix length is one address, and
 # `any` and `any6` are every address.
 oo::class create ::bigip::IPNetwork {

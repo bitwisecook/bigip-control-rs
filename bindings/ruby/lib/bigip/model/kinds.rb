@@ -359,6 +359,7 @@ module BigIP
           when "address" then ->(value) { Address.parse(text(value)) }
           when "endpoint" then ->(value) { Endpoint.parse(text(value)) }
           when "network" then ->(value) { Network.parse(text(value)) }
+          when "target" then ->(value) { ProbeTarget.parse(text(value)) }
           when "list" then list(field.fetch("items"), words)
           else method(:text)
           end

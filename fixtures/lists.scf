@@ -22,3 +22,15 @@ ltm message-routing diameter profile session /Common/peer {
 sys sshd {
     allow { 10.0.0.0/8 192.0.2.5 ALL }
 }
+ltm monitor tcp /Common/own-port {
+    defaults-from /Common/tcp
+    destination *:8080
+}
+ltm monitor icmp /Common/one-host {
+    defaults-from /Common/gateway_icmp
+    destination 192.0.2.5
+}
+ltm monitor https /Common/six {
+    defaults-from /Common/https
+    destination 2001:db8::5.https
+}

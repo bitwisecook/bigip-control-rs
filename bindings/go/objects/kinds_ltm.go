@@ -9630,7 +9630,9 @@ func (o LTMMonitorARP) DefaultsFrom() (LTMMonitorARP, error) { return o.Defaults
 func (o LTMMonitorARP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorARP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorARP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorARP) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -9722,7 +9724,9 @@ func (o LTMMonitorDiameter) DefaultsFrom() (LTMMonitorDiameter, error) {
 func (o LTMMonitorDiameter) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorDiameter) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorDiameter) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // HostIPAddress returns host-ip-address. host-ip-address.
 func (o LTMMonitorDiameter) HostIPAddress() (model.Address, error) {
@@ -9933,7 +9937,9 @@ func (o LTMMonitorDNS) DefaultsFrom() (LTMMonitorDNS, error) { return o.Defaults
 func (o LTMMonitorDNS) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorDNS) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorDNS) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorDNS) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -10020,7 +10026,9 @@ func (o LTMMonitorExternal) DefaultsFrom() (LTMMonitorExternal, error) {
 func (o LTMMonitorExternal) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorExternal) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorExternal) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorExternal) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -10129,7 +10137,9 @@ func (o LTMMonitorFirepass) DefaultsFrom() (LTMMonitorFirepass, error) {
 func (o LTMMonitorFirepass) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorFirepass) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorFirepass) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorFirepass) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -10222,7 +10232,9 @@ func (o LTMMonitorFTP) DefaultsFrom() (LTMMonitorFTP, error) { return o.Defaults
 func (o LTMMonitorFTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorFTP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorFTP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Filename returns filename. filename.
 func (o LTMMonitorFTP) Filename() (string, error) { return text(o.node, "filename") }
@@ -10343,7 +10355,9 @@ func (o LTMMonitorGatewayICMP) DefaultsFrom() (LTMMonitorGatewayICMP, error) {
 func (o LTMMonitorGatewayICMP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorGatewayICMP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorGatewayICMP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorGatewayICMP) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -10450,7 +10464,9 @@ func (o LTMMonitorHTTP) DefaultsFrom() (LTMMonitorHTTP, error) { return o.Defaul
 func (o LTMMonitorHTTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorHTTP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorHTTP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorHTTP) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -10581,7 +10597,9 @@ func (o LTMMonitorHttp2) DefaultsFrom() (LTMMonitorHttp2, error) { return o.Defa
 func (o LTMMonitorHttp2) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorHttp2) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorHttp2) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorHttp2) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -10720,7 +10738,9 @@ func (o LTMMonitorHTTPS) DefaultsFrom() (LTMMonitorHTTPS, error) { return o.Defa
 func (o LTMMonitorHTTPS) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorHTTPS) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorHTTPS) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorHTTPS) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -10862,7 +10882,9 @@ func (o LTMMonitorICMP) DefaultsFrom() (LTMMonitorICMP, error) { return o.Defaul
 func (o LTMMonitorICMP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorICMP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorICMP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorICMP) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -10929,7 +10951,9 @@ func (o LTMMonitorIMAP) DefaultsFrom() (LTMMonitorIMAP, error) { return o.Defaul
 func (o LTMMonitorIMAP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorIMAP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorIMAP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Folder returns folder. folder.
 func (o LTMMonitorIMAP) Folder() (string, error) { return text(o.node, "folder") }
@@ -11001,7 +11025,9 @@ func (o LTMMonitorInband) DefaultsFrom() (LTMMonitorInband, error) { return o.De
 func (o LTMMonitorInband) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorInband) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorInband) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // FailureInterval returns failure-interval. failure-interval.
 func (o LTMMonitorInband) FailureInterval() (int64, error) {
@@ -11090,7 +11116,9 @@ func (o LTMMonitorLDAP) DefaultsFrom() (LTMMonitorLDAP, error) { return o.Defaul
 func (o LTMMonitorLDAP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorLDAP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorLDAP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Filter returns filter. filter.
 func (o LTMMonitorLDAP) Filter() (string, error) { return text(o.node, "filter") }
@@ -11179,7 +11207,9 @@ func (o LTMMonitorModuleScore) DefaultsFrom() (LTMMonitorModuleScore, error) {
 func (o LTMMonitorModuleScore) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorModuleScore) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorModuleScore) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorModuleScore) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11263,7 +11293,9 @@ func (o LTMMonitorMqtt) DefaultsFrom() (LTMMonitorMqtt, error) { return o.Defaul
 func (o LTMMonitorMqtt) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorMqtt) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorMqtt) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorMqtt) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11339,7 +11371,9 @@ func (o LTMMonitorMssql) DefaultsFrom() (LTMMonitorMssql, error) { return o.Defa
 func (o LTMMonitorMssql) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorMssql) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorMssql) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorMssql) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11427,7 +11461,9 @@ func (o LTMMonitorMysql) DefaultsFrom() (LTMMonitorMysql, error) { return o.Defa
 func (o LTMMonitorMysql) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorMysql) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorMysql) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorMysql) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11509,7 +11545,9 @@ func (o LTMMonitorNNTP) DefaultsFrom() (LTMMonitorNNTP, error) { return o.Defaul
 func (o LTMMonitorNNTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorNNTP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorNNTP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorNNTP) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11576,7 +11614,9 @@ func (o LTMMonitorNone) DefaultsFromLink() Link[LTMMonitorNone] {
 func (o LTMMonitorNone) DefaultsFrom() (LTMMonitorNone, error) { return o.DefaultsFromLink().Get() }
 
 // Destination returns destination. destination.
-func (o LTMMonitorNone) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorNone) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // IgnoreDownResponse returns ignore-down-response. ignore-down-response.
 func (o LTMMonitorNone) IgnoreDownResponse() (string, error) {
@@ -11653,7 +11693,9 @@ func (o LTMMonitorOracle) DefaultsFrom() (LTMMonitorOracle, error) { return o.De
 func (o LTMMonitorOracle) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorOracle) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorOracle) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorOracle) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11735,7 +11777,9 @@ func (o LTMMonitorPop3) DefaultsFrom() (LTMMonitorPop3, error) { return o.Defaul
 func (o LTMMonitorPop3) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorPop3) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorPop3) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorPop3) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11817,7 +11861,9 @@ func (o LTMMonitorPostgresql) DefaultsFrom() (LTMMonitorPostgresql, error) {
 func (o LTMMonitorPostgresql) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorPostgresql) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorPostgresql) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorPostgresql) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11901,7 +11947,9 @@ func (o LTMMonitorRadius) DefaultsFrom() (LTMMonitorRadius, error) { return o.De
 func (o LTMMonitorRadius) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorRadius) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorRadius) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorRadius) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -11985,7 +12033,9 @@ func (o LTMMonitorRadiusAccounting) DefaultsFrom() (LTMMonitorRadiusAccounting, 
 func (o LTMMonitorRadiusAccounting) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorRadiusAccounting) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorRadiusAccounting) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorRadiusAccounting) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -12077,7 +12127,9 @@ func (o LTMMonitorRealServer) DefaultsFrom() (LTMMonitorRealServer, error) {
 func (o LTMMonitorRealServer) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorRealServer) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorRealServer) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorRealServer) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -12160,7 +12212,9 @@ func (o LTMMonitorRPC) DefaultsFrom() (LTMMonitorRPC, error) { return o.Defaults
 func (o LTMMonitorRPC) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorRPC) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorRPC) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorRPC) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -12270,7 +12324,9 @@ func (o LTMMonitorSasp) DefaultsFrom() (LTMMonitorSasp, error) { return o.Defaul
 func (o LTMMonitorSasp) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorSasp) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorSasp) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorSasp) Interval() (Number, error) { return number(o.node, "interval") }
@@ -12360,7 +12416,9 @@ func (o LTMMonitorScripted) DefaultsFrom() (LTMMonitorScripted, error) {
 func (o LTMMonitorScripted) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorScripted) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorScripted) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Filename returns filename. filename.
 func (o LTMMonitorScripted) Filename() (string, error) { return text(o.node, "filename") }
@@ -12505,7 +12563,9 @@ func (o LTMMonitorSIP) DefaultsFrom() (LTMMonitorSIP, error) { return o.Defaults
 func (o LTMMonitorSIP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorSIP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorSIP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Filter returns filter. filter.
 func (o LTMMonitorSIP) Filter() (LTMMonitorSIPFilter, error) {
@@ -12602,7 +12662,9 @@ func (o LTMMonitorSMB) DefaultsFrom() (LTMMonitorSMB, error) { return o.Defaults
 func (o LTMMonitorSMB) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorSMB) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorSMB) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Get returns get. get.
 func (o LTMMonitorSMB) Get() (string, error) { return text(o.node, "get") }
@@ -12681,7 +12743,9 @@ func (o LTMMonitorSMTP) DefaultsFrom() (LTMMonitorSMTP, error) { return o.Defaul
 func (o LTMMonitorSMTP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorSMTP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorSMTP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Domain returns domain. domain.
 func (o LTMMonitorSMTP) Domain() (string, error) { return text(o.node, "domain") }
@@ -12784,7 +12848,9 @@ func (o LTMMonitorSNMPDca) DefaultsFrom() (LTMMonitorSNMPDca, error) {
 func (o LTMMonitorSNMPDca) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorSNMPDca) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorSNMPDca) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // DiskCoefficient returns disk-coefficient. disk-coefficient.
 func (o LTMMonitorSNMPDca) DiskCoefficient() (string, error) { return text(o.node, "disk-coefficient") }
@@ -12872,7 +12938,9 @@ func (o LTMMonitorSNMPDcaBase) DefaultsFrom() (LTMMonitorSNMPDcaBase, error) {
 func (o LTMMonitorSNMPDcaBase) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorSNMPDcaBase) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorSNMPDcaBase) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorSNMPDcaBase) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -13050,7 +13118,9 @@ func (o LTMMonitorSoap) DefaultsFrom() (LTMMonitorSoap, error) { return o.Defaul
 func (o LTMMonitorSoap) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorSoap) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorSoap) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // ExpectFault returns expect-fault. expect-fault.
 func (o LTMMonitorSoap) ExpectFault() (bool, error) { return flag(o.node, "expect-fault") }
@@ -13196,7 +13266,9 @@ func (o LTMMonitorTCP) DefaultsFrom() (LTMMonitorTCP, error) { return o.Defaults
 func (o LTMMonitorTCP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorTCP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorTCP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorTCP) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -13322,7 +13394,9 @@ func (o LTMMonitorTCPEcho) DefaultsFrom() (LTMMonitorTCPEcho, error) {
 func (o LTMMonitorTCPEcho) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorTCPEcho) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorTCPEcho) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorTCPEcho) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -13395,7 +13469,9 @@ func (o LTMMonitorTCPHalfOpen) DefaultsFrom() (LTMMonitorTCPHalfOpen, error) {
 func (o LTMMonitorTCPHalfOpen) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorTCPHalfOpen) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorTCPHalfOpen) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorTCPHalfOpen) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -13505,7 +13581,9 @@ func (o LTMMonitorUDP) DefaultsFrom() (LTMMonitorUDP, error) { return o.Defaults
 func (o LTMMonitorUDP) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorUDP) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorUDP) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorUDP) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -13590,7 +13668,9 @@ func (o LTMMonitorVirtualLocation) DefaultsFrom() (LTMMonitorVirtualLocation, er
 func (o LTMMonitorVirtualLocation) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorVirtualLocation) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorVirtualLocation) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorVirtualLocation) Interval() (int64, error) { return integer(o.node, "interval") }
@@ -13670,7 +13750,9 @@ func (o LTMMonitorWap) DefaultsFrom() (LTMMonitorWap, error) { return o.Defaults
 func (o LTMMonitorWap) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorWap) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorWap) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // FramedAddress returns framed-address. framed-address.
 func (o LTMMonitorWap) FramedAddress() (model.Address, error) {
@@ -13757,7 +13839,9 @@ func (o LTMMonitorWMI) DefaultsFrom() (LTMMonitorWMI, error) { return o.Defaults
 func (o LTMMonitorWMI) Description() (string, error) { return text(o.node, "description") }
 
 // Destination returns destination. destination.
-func (o LTMMonitorWMI) Destination() (string, error) { return text(o.node, "destination") }
+func (o LTMMonitorWMI) Destination() (model.ProbeTarget, error) {
+	return probeTarget(o.node, "destination")
+}
 
 // Interval returns interval. interval.
 func (o LTMMonitorWMI) Interval() (int64, error) { return integer(o.node, "interval") }

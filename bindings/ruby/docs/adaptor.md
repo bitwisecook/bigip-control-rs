@@ -316,6 +316,7 @@ end
 | A number, a flag, a time | `Integer`, `true` or `false`, `Time` in UTC. A flag also has a method with `?`. |
 | A word | A `Symbol`, such as `:reset`. A word that this version does not know is a `String`. `pool.word(:load_balancing_mode)` gives the word as BIG-IP writes it, and `Pool.words(:load_balancing_mode)` gives all of them by symbol. |
 | An address, a network, an endpoint | `BigIP::Address`, `BigIP::Network`, `BigIP::Endpoint` |
+| The destination of a monitor, such as `*:80` | `BigIP::ProbeTarget` |
 | A link | The object. `nil` if the field is not set |
 | A list of links | `BigIP::Model::Links`, which is `Enumerable`. `of(type)` gives the objects of one kind, and `names` gives the full names. |
 | Parts, such as the members of a pool | A frozen `Hash` from each full name to its object |

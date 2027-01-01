@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// gtm.
@@ -2322,8 +2324,8 @@ impl<'v> MonitorBigip<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -2435,8 +2437,8 @@ impl<'v> MonitorBigipLink<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -2545,8 +2547,8 @@ impl<'v> MonitorExternal<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -2714,8 +2716,8 @@ impl<'v> MonitorFirepass<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -2856,8 +2858,8 @@ impl<'v> MonitorFtp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filename.
@@ -2998,8 +3000,8 @@ impl<'v> MonitorGatewayIcmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -3132,8 +3134,8 @@ impl<'v> MonitorGtp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -3266,8 +3268,8 @@ impl<'v> MonitorHttp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -3466,8 +3468,8 @@ impl<'v> MonitorHttps<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -3666,8 +3668,8 @@ impl<'v> MonitorImap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// folder.
@@ -3832,8 +3834,8 @@ impl<'v> MonitorLdap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filter.
@@ -4015,8 +4017,8 @@ impl<'v> MonitorMssql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -4205,8 +4207,8 @@ impl<'v> MonitorMysql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -4379,8 +4381,8 @@ impl<'v> MonitorNntp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -4505,8 +4507,8 @@ impl<'v> MonitorNone<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -4663,8 +4665,8 @@ impl<'v> MonitorOracle<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -4837,8 +4839,8 @@ impl<'v> MonitorPop3<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -4987,8 +4989,8 @@ impl<'v> MonitorPostgresql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -5161,8 +5163,8 @@ impl<'v> MonitorRadius<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -5311,8 +5313,8 @@ impl<'v> MonitorRadiusAccounting<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -5485,8 +5487,8 @@ impl<'v> MonitorRealServer<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -5619,8 +5621,8 @@ impl<'v> MonitorScripted<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filename.
@@ -5779,8 +5781,8 @@ impl<'v> MonitorSip<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filter.
@@ -5991,8 +5993,8 @@ impl<'v> MonitorSmtp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// domain.
@@ -6117,8 +6119,8 @@ impl<'v> MonitorSnmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -6275,8 +6277,8 @@ impl<'v> MonitorSnmpLink<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -6433,8 +6435,8 @@ impl<'v> MonitorSoap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// expect-fault.
@@ -6666,8 +6668,8 @@ impl<'v> MonitorTcp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -6808,8 +6810,8 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -6950,8 +6952,8 @@ impl<'v> MonitorUdp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -7140,8 +7142,8 @@ impl<'v> MonitorWap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// framed-address.
@@ -7322,8 +7324,8 @@ impl<'v> MonitorWmi<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.

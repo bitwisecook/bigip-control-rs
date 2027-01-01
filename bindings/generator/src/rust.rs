@@ -78,11 +78,11 @@ fn index_file(interface: &Interface) -> String {
          //! `bigip.view.not-recognised`.\n\n",
     );
     out.push_str(
-        "#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod network;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n#[cfg(feature = \"model-sys\")]\nmod variables;\n\n",
+        "#[doc(hidden)]\npub mod dynamic;\nmod link;\nmod network;\nmod probe;\nmod runtime;\n#[cfg(feature = \"model-sys\")]\nmod tls;\n#[cfg(feature = \"model-sys\")]\nmod variables;\n\n",
     );
     out.push_str("pub use bigip_adaptor::document_view::{NativeObjects, native_objects};\n");
     out.push_str("pub use bigip_object::{Address, Endpoint};\n");
-    out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\npub use network::Network;\n");
+    out.push_str("pub use link::{Any, Links, MonitorRule, OrKeyword, Target, User};\npub use network::Network;\npub use probe::ProbeTarget;\n");
     out.push_str(
         "pub use runtime::{Access, EditBase, EditKind, PartsEdit, ReadKind, all, get};\n\n",
     );
@@ -228,6 +228,7 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
             None => plain("Cow<'v, str>", "text"),
         },
         Shape::Network => plain("Network", "network"),
+        Shape::Target => plain("ProbeTarget", "probe_target"),
         Shape::List(item) => match (module.words_class(RS, kind, field), item) {
             (Some(name), _) => plain(&format!("Vec<{name}>"), "words"),
             (None, Item::Text) => plain("Vec<Cow<'v, str>>", "list"),
@@ -247,9 +248,7 @@ fn read(interface: &Interface, module: &Module, kind: &Kind, field: &Field) -> R
                 feature,
             }
         }
-        Shape::Attachments | Shape::Parts | Shape::Text | Shape::Target => {
-            plain("Cow<'v, str>", "text")
-        }
+        Shape::Attachments | Shape::Parts | Shape::Text => plain("Cow<'v, str>", "text"),
     }
 }
 
@@ -307,6 +306,10 @@ fn write_form(form: Form) -> (&'static str, &'static str) {
         Form::Address => ("value: Address", "Value::Address(value)"),
         Form::Endpoint => ("value: Endpoint", "Value::Endpoint(value)"),
         Form::Network => ("value: Network", "Value::Text(value.to_string().into())"),
+        Form::Target => (
+            "value: ProbeTarget",
+            "Value::Text(value.to_string().into())",
+        ),
         Form::Link => ("path: &str", "link(path)"),
         Form::Links => (
             "paths: impl IntoIterator<Item = impl AsRef<str>>",
@@ -317,7 +320,6 @@ fn write_form(form: Form) -> (&'static str, &'static str) {
         | Form::Blocks { .. }
         | Form::List
         | Form::Text
-        | Form::Target
         | Form::Monitors
         | Form::Code
         | Form::Structure => ("value: impl Into<Box<str>>", "Value::Text(value.into())"),
@@ -341,7 +343,7 @@ fn module_file(interface: &Interface, module: &Module) -> String {
         "use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};\n",
     );
     out.push_str(
-        "use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};\n",
+        "use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget};\n",
     );
     for kind in &module.kinds {
         out.push('\n');

@@ -187,6 +187,10 @@ func destination(object node, field string) (model.Destination, error) {
 	})
 }
 
+func probeTarget(object node, field string) (model.ProbeTarget, error) {
+	return read(object, field, model.ParseProbeTarget)
+}
+
 func network(object node, field string) (model.Network, error) {
 	return read(object, field, model.ParseNetwork)
 }

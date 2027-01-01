@@ -1292,6 +1292,8 @@ const bigip_endpoint *bigip_view_lend_address(const bigip_view *view, const char
 const bigip_endpoint *bigip_view_lend_endpoint(const bigip_view *view, const char *text);
 /** Network of a text, lent by the view. NULL for another text. */
 const bigip_network *bigip_view_lend_network(const bigip_view *view, const char *text);
+/** Destination of a monitor, such as `*:80`, lent by the view. NULL for another text. */
+const bigip_probe_target *bigip_view_lend_probe_target(const bigip_view *view, const char *text);
 /** Monitor policy of a text, lent by the view. NULL for another text. */
 const bigip_monitor_policy *bigip_view_lend_monitor_policy(const bigip_view *view, const char *text);
 /** The endpoint that bigip_pool_member_endpoint() gives, lent by the view. NULL if unresolved. */

@@ -4595,7 +4595,7 @@ export class MonitorArp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -4635,7 +4635,7 @@ export class MonitorDiameter extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** host-ip-address. */
   get hostIpAddress(): string | null;
   /** interval. */
@@ -4709,7 +4709,7 @@ export class MonitorDns extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -4759,7 +4759,7 @@ export class MonitorExternal extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -4823,7 +4823,7 @@ export class MonitorFirepass extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** max-load-average. */
@@ -4881,7 +4881,7 @@ export class MonitorFtp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** filename. */
   get filename(): string | null;
   /** interval. */
@@ -4941,7 +4941,7 @@ export class MonitorGatewayIcmp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -4993,7 +4993,7 @@ export class MonitorHttp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** ip-dscp. Default: `0`. */
@@ -5065,7 +5065,7 @@ export class MonitorHttp2 extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** ip-dscp. */
@@ -5137,7 +5137,7 @@ export class MonitorHttps extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** ip-dscp. Default: `0`. */
@@ -5215,7 +5215,7 @@ export class MonitorIcmp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5257,7 +5257,7 @@ export class MonitorImap extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** folder. */
   get folder(): string | null;
   /** interval. */
@@ -5305,7 +5305,7 @@ export class MonitorInband extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** failure-interval. */
   get failureInterval(): number | null;
   /** failures. */
@@ -5347,7 +5347,7 @@ export class MonitorLdap extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** filter. */
   get filter(): string | null;
   /** interval. */
@@ -5401,7 +5401,7 @@ export class MonitorModuleScore extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** tm-partition. */
@@ -5457,7 +5457,7 @@ export class MonitorMqtt extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5505,7 +5505,7 @@ export class MonitorMssql extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5565,7 +5565,7 @@ export class MonitorMysql extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5621,7 +5621,7 @@ export class MonitorNntp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5667,7 +5667,7 @@ export class MonitorNone extends $kinds.KindObject<
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
   get defaultsFromName(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): string | null;
   /** interval. */
@@ -5713,7 +5713,7 @@ export class MonitorOracle extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5769,7 +5769,7 @@ export class MonitorPop3 extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5821,7 +5821,7 @@ export class MonitorPostgresql extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5877,7 +5877,7 @@ export class MonitorRadius extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5933,7 +5933,7 @@ export class MonitorRadiusAccounting extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -5985,7 +5985,7 @@ export class MonitorRealServer extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** method. */
@@ -6025,7 +6025,7 @@ export class MonitorRpc extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -6069,7 +6069,7 @@ export class MonitorSasp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | "auto" | null;
   /** mode. Default: `push`. */
@@ -6117,7 +6117,7 @@ export class MonitorScripted extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** filename. */
   get filename(): string | null;
   /** interval. */
@@ -6167,7 +6167,7 @@ export class MonitorSip extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** filter. */
   get filter(): $kinds.Word<"any" | "none" | "status"> | null;
   /** filter-neg. */
@@ -6237,7 +6237,7 @@ export class MonitorSmb extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** get. */
   get get(): string | null;
   /** interval. */
@@ -6291,7 +6291,7 @@ export class MonitorSmtp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** domain. */
   get domain(): string | null;
   /** interval. */
@@ -6343,7 +6343,7 @@ export class MonitorSnmpDca extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** disk-coefficient. */
   get diskCoefficient(): string | null;
   /** disk-threshold. */
@@ -6395,7 +6395,7 @@ export class MonitorSnmpDcaBase extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** tm-partition. */
@@ -6469,7 +6469,7 @@ export class MonitorSoap extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** expect-fault. */
   get expectFault(): boolean | null;
   /** interval. */
@@ -6551,7 +6551,7 @@ export class MonitorTcp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** ip-dscp. Default: `0`. */
@@ -6613,7 +6613,7 @@ export class MonitorTcpEcho extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -6655,7 +6655,7 @@ export class MonitorTcpHalfOpen extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -6709,7 +6709,7 @@ export class MonitorUdp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** manual-resume. */
@@ -6759,7 +6759,7 @@ export class MonitorVirtualLocation extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** tm-partition. */
@@ -6807,7 +6807,7 @@ export class MonitorWap extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** framed-address. */
   get framedAddress(): string | null;
   /** interval. */
@@ -6865,7 +6865,7 @@ export class MonitorWmi extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** interval. */
   get interval(): number | null;
   /** method. */

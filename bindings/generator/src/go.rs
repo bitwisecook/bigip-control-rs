@@ -77,6 +77,7 @@ const fn package(shape: Shape) -> Option<&'static str> {
         Shape::Address
         | Shape::Endpoint
         | Shape::Network
+        | Shape::Target
         | Shape::List(Item::Address | Item::Network) => Some("model"),
         _ => None,
     }
@@ -191,7 +192,7 @@ impl<'i> Source<'i> {
         self.imports.extend(package(shape));
         let doc = field.doc();
         let (result, call) = match shape {
-            Shape::Text | Shape::Target => ("(string, error)".into(), "text".into()),
+            Shape::Text => ("(string, error)".into(), "text".into()),
             Shape::Integer => ("(int64, error)".into(), "integer".into()),
             Shape::IntegerOrWord => ("(Number, error)".into(), "number".into()),
             Shape::Flag | Shape::Switch(..) => ("(bool, error)".into(), "flag".into()),
@@ -203,6 +204,7 @@ impl<'i> Source<'i> {
             Shape::Address => ("(model.Address, error)".into(), "address".into()),
             Shape::Endpoint => ("(model.Destination, error)".into(), "destination".into()),
             Shape::Network => ("(model.Network, error)".into(), "network".into()),
+            Shape::Target => ("(model.ProbeTarget, error)".into(), "probeTarget".into()),
             Shape::Monitors => ("(MonitorRule, error)".into(), "monitorRule".into()),
             Shape::List(item) => {
                 let (result, parse) = self.item(kind, field, item);
@@ -399,7 +401,6 @@ impl<'i> Source<'i> {
                 )
             }
             Shape::Text
-            | Shape::Target
             | Shape::Parts
             | Shape::Attachments
             | Shape::Block
@@ -445,6 +446,10 @@ impl<'i> Source<'i> {
                 text("Endpoint(value.String())"),
             ),
             Shape::Network => ("value model.Network".into(), text("Text(value.String())")),
+            Shape::Target => (
+                "value model.ProbeTarget".into(),
+                text("Text(value.String())"),
+            ),
             Shape::Monitors => ("rule MonitorRule".into(), text("Text(rule.String())")),
             Shape::Link | Shape::LinkOrWord if one == "Object" => (
                 "target Target".into(),

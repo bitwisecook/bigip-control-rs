@@ -201,6 +201,46 @@ def parse_address(text: str) -> Address:
 
 
 @dataclass(frozen=True, slots=True)
+class ProbeTarget:
+    """Where a monitor sends its probes, such as ``*:80`` or ``192.0.2.5:*``.
+
+    An ``address`` of ``None`` is the one of the member or the node that uses the
+    monitor. A ``port`` of ``None`` is the one of the member. A ``bare`` target has
+    no port in its text, such as ``*`` for a monitor of the type ``icmp``.
+    """
+
+    address: Address | None = None
+    port: Port | None = None
+    bare: bool = False
+
+    def __post_init__(self) -> None:
+        if self.port is not None:
+            if self.bare:
+                raise ValueError("a target without a port in its text has no port")
+            object.__setattr__(self, "port", Port(self.port))
+
+    @classmethod
+    def parse(cls, text: str) -> ProbeTarget:
+        """Return the target of a BIG-IP text."""
+        leaf = text.rpartition("/")[2]
+        six = leaf.startswith("*.") or leaf.count(":") > 1
+        host, separator, port = leaf.rpartition("." if six else ":")
+        if not separator:
+            return cls(None if leaf == "*" else parse_address(leaf), bare=True)
+        return cls(
+            None if host == "*" else parse_address(host),
+            None if port == "*" else Port(int(port)),
+        )
+
+    def __str__(self) -> str:
+        host = "*" if self.address is None else str(self.address)
+        if self.bare:
+            return host
+        separator = ":" if self.address is None or self.address.version == 4 else "."
+        return f"{host}{separator}{'*' if self.port is None else int(self.port)}"
+
+
+@dataclass(frozen=True, slots=True)
 class Network:
     """An address and the number of its fixed bits, such as ``10.0.0.0%5/8``.
 

@@ -27,6 +27,12 @@ an error, and a program loaded the kind of these objects by itself.
   these lists were empty, such as `role-info` of `auth/remote-role`, also when the
   device had entries.
 
+The destination of a monitor, such as `*:80`, is a `ProbeTarget` (`bigip_probe_target` in
+C) with an address and a port. In v5 it was a text. An address that is not there is the one
+of the member or the node that uses the monitor, and a port that is not there is the one of
+the member. The text of BIG-IP is
+still there: print the value, or read `text` in C and Tcl.
+
 ## Rust
 
 The method of each list of parts gives a `Result`, such as `pool.members()?`. In v5 it

@@ -553,6 +553,8 @@ starts at 0. You can continue a list after the error of one item.
   `bigip_network`. `bigip_network_contains` tells if an address is in a network.
   The `text` of a network is the text of the device, because BIG-IP takes
   `192.0.2.5` and `192.0.2.5/32` as different entries.
+- The destination of a monitor, such as `*:80`, is a `bigip_probe_target`. Its `address` is
+  NULL for the address of the member or the node that uses the monitor.
 - A time is a `time_t`. `enabled` and `disabled` are a `bool`.
 - A field with a fixed set of words gives an `enum`, and a `switch` takes it. A
   later version of BIG-IP can give a new word. The enum is then

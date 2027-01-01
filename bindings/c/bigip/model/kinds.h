@@ -42,7 +42,8 @@ extern "C" {
  *   version does not know gives its `_UNRECOGNISED` value, and `_get_<field>_text()` gives the word.
  *   `<enum>_text()` and `<enum>_from()` change a value to its word and back.
  * - A time is a `time_t`. An address and an endpoint are a bigip_endpoint, and a network is a
- *   bigip_network. The view lends them, so do not free them.
+ *   bigip_network. The destination of a monitor is a bigip_probe_target. The view lends them, so do
+ *   not free them.
  * - A number that can also be a word, such as `indefinite`, is a bigip_number_or_word.
  * - A list is a bigip_texts, bigip_numbers, bigip_addresses or bigip_networks.
  * - A link to one object gives the object itself: `bigip_ltm_virtual_get_default_pool()` gives a
@@ -362,6 +363,17 @@ static inline bigip_got bigip_model_network(bigip_object object, const char *nam
     const bigip_got got = bigip_model_text(object, name, &text, error);
     if (got != BIGIP_GOT_VALUE) return got;
     const bigip_network *found = bigip_view_lend_network(object.view, text);
+    if (!found) return bigip_model_misfit(object, name, text, error);
+    *value = found;
+    return got;
+}
+
+static inline bigip_got bigip_model_probe_target(bigip_object object, const char *name,
+                                                 const bigip_probe_target **value, bigip_error **error) {
+    const char *text = NULL;
+    const bigip_got got = bigip_model_text(object, name, &text, error);
+    if (got != BIGIP_GOT_VALUE) return got;
+    const bigip_probe_target *found = bigip_view_lend_probe_target(object.view, text);
     if (!found) return bigip_model_misfit(object, name, text, error);
     *value = found;
     return got;

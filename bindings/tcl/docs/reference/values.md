@@ -23,6 +23,11 @@ its full length, and `any` has the prefix 0. `$network contains $address` compar
 address. It ignores the route domain. The `ip` package from Tcllib normalises
 addresses and calculates prefixes.
 
+`::bigip::ProbeTarget new text` reads the destination of a monitor, such as `*:80` or
+`192.0.2.5:*`. `address` is empty for the address of the member or the node that uses the
+monitor, and `port` is empty for the port of the member. `bare` is true if the text has no
+port, as for a monitor of the type `icmp`.
+
 ```tcl
 package require bigip::binding
 

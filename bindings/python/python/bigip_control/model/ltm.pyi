@@ -5947,7 +5947,7 @@ class MonitorArp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6013,7 +6013,7 @@ class MonitorDiameter(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def host_ip_address(self) -> addresses.Address | None:
@@ -6142,7 +6142,7 @@ class MonitorDns(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6216,7 +6216,7 @@ class MonitorExternal(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6291,7 +6291,7 @@ class MonitorFirepass(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6368,7 +6368,7 @@ class MonitorFtp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def filename(self) -> str | None:
@@ -6456,7 +6456,7 @@ class MonitorGatewayIcmp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6536,7 +6536,7 @@ class MonitorHttp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6640,7 +6640,7 @@ class MonitorHttp2(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6756,7 +6756,7 @@ class MonitorHttps(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6863,7 +6863,7 @@ class MonitorIcmp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -6922,7 +6922,7 @@ class MonitorImap(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def folder(self) -> str | None:
@@ -6984,7 +6984,7 @@ class MonitorInband(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def failure_interval(self) -> int | None:
@@ -7050,7 +7050,7 @@ class MonitorLdap(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def filter(self) -> str | None:
@@ -7124,7 +7124,7 @@ class MonitorModuleScore(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7195,7 +7195,7 @@ class MonitorMqtt(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7263,7 +7263,7 @@ class MonitorMssql(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7343,7 +7343,7 @@ class MonitorMysql(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7417,7 +7417,7 @@ class MonitorNntp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7476,7 +7476,7 @@ class MonitorNone(Object):
     def defaults_from(self) -> MonitorNone | None:
         """defaults-from."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def ignore_down_response(self) -> str | None:
@@ -7541,7 +7541,7 @@ class MonitorOracle(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7615,7 +7615,7 @@ class MonitorPop3(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7683,7 +7683,7 @@ class MonitorPostgresql(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7757,7 +7757,7 @@ class MonitorRadius(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7825,7 +7825,7 @@ class MonitorRadiusAccounting(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7893,7 +7893,7 @@ class MonitorRealServer(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -7955,7 +7955,7 @@ class MonitorRpc(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -8029,7 +8029,7 @@ class MonitorSasp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | str | None:
@@ -8097,7 +8097,7 @@ class MonitorScripted(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def filename(self) -> str | None:
@@ -8198,7 +8198,7 @@ class MonitorSip(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def filter(self) -> MonitorSipFilter | None:
@@ -8278,7 +8278,7 @@ class MonitorSmb(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def get(self) -> str | None:
@@ -8349,7 +8349,7 @@ class MonitorSmtp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def domain(self) -> str | None:
@@ -8425,7 +8425,7 @@ class MonitorSnmpDca(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def disk_coefficient(self) -> str | None:
@@ -8493,7 +8493,7 @@ class MonitorSnmpDcaBase(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -8598,7 +8598,7 @@ class MonitorSoap(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def expect_fault(self) -> bool | None:
@@ -8711,7 +8711,7 @@ class MonitorTcp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -8806,7 +8806,7 @@ class MonitorTcpEcho(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -8865,7 +8865,7 @@ class MonitorTcpHalfOpen(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -8948,7 +8948,7 @@ class MonitorUdp(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -9022,7 +9022,7 @@ class MonitorVirtualLocation(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:
@@ -9087,7 +9087,7 @@ class MonitorWap(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def framed_address(self) -> addresses.Address | None:
@@ -9164,7 +9164,7 @@ class MonitorWmi(Object):
     def description(self) -> str | None:
         """description."""
     @property
-    def destination(self) -> str | None:
+    def destination(self) -> addresses.ProbeTarget | None:
         """destination."""
     @property
     def interval(self) -> int | None:

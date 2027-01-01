@@ -253,7 +253,8 @@ and an object are cheap to copy, and an object keeps its view.
   field that the load did not read throws `not_loaded_error`. An absent value
   never looks empty.
 - An address, an endpoint and a network are a `bigip::Address`, a
-  `bigip::Endpoint` and a `bigip::Network`. `to_string` gives their text. A time
+  `bigip::Endpoint` and a `bigip::Network`.
+  The destination of a monitor, such as `*:80`, is a `bigip::ProbeTarget`. `to_string` gives their text. A time
   is a `std::chrono::system_clock::time_point`. `enabled` and `disabled` are a
   `bool`.
 - A field with a fixed set of words gives a `Word` of an `enum class`, and a

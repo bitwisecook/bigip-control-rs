@@ -237,6 +237,7 @@ of the target's kind.
 | An integer or a word, such as `indefinite` | `NumberOrWord?`, which also takes literals |
 | Date and time | `Date?` |
 | Address, address with port, network | `Address?`, `Endpoint?` and `IPNetwork?`, each with its route domain |
+| Destination of a monitor, such as `*:80` | `ProbeTarget?` |
 | Monitor rule | `MonitorRule?` |
 
 A nil always means that the field is not set on the device. When the view does not have the

@@ -8,7 +8,10 @@ use std::collections::{BTreeMap, btree_map::Entry};
 use std::ffi::{CString, c_char};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use bigip_control::{Class, ObjectRef, Problem, model::Network};
+use bigip_control::{
+    Class, ObjectRef, Problem,
+    model::{Network, ProbeTarget},
+};
 
 use crate::endpoint::{Endpoint, ip_octets};
 use crate::policy::MonitorPolicy;
@@ -52,6 +55,40 @@ impl CNetwork {
     }
 }
 
+/// The destination of a monitor, as C reads it, and what it lends.
+#[repr(C)]
+pub struct CProbeTarget {
+    text: *const c_char,
+    address: *const Endpoint,
+    port: u16,
+    has_port: bool,
+    bare: bool,
+    _text: CString,
+    _address: Option<Box<Endpoint>>,
+}
+
+impl CProbeTarget {
+    fn parse(source: &str) -> Option<Self> {
+        let target: ProbeTarget = source.parse().ok()?;
+        let owned = text(source);
+        let address = match target.address {
+            Some(address) => Some(Box::new(Endpoint::address(&address.to_string())?)),
+            None => None,
+        };
+        Some(Self {
+            text: owned.as_ptr(),
+            address: address
+                .as_deref()
+                .map_or(std::ptr::null(), std::ptr::from_ref),
+            port: target.port.unwrap_or_default(),
+            has_port: target.port.is_some(),
+            bare: target.bare,
+            _text: owned,
+            _address: address,
+        })
+    }
+}
+
 type LinksOf = (ObjectRef, String, Option<String>, Option<String>);
 
 /// The values of one type that a view lends. It only grows, and each value is on
@@ -91,6 +128,7 @@ pub struct Lent {
     endpoints: Store<String, Endpoint>,
     members: Store<(String, Option<String>), Endpoint>,
     networks: Store<String, CNetwork>,
+    targets: Store<String, CProbeTarget>,
     policies: Store<String, MonitorPolicy>,
 }
 
@@ -211,6 +249,19 @@ pub unsafe extern "C" fn bigip_view_lend_network(
 ) -> Option<&CNetwork> {
     // SAFETY: the caller promises a readable string.
     unsafe { parsed(view, text, |lent| &lent.networks, CNetwork::parse) }
+}
+
+/// The destination of a monitor of a text, or NULL.
+///
+/// # Safety
+/// The text is NULL or a readable C string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn bigip_view_lend_probe_target(
+    view: Option<&ViewHandle>,
+    text: *const c_char,
+) -> Option<&CProbeTarget> {
+    // SAFETY: the caller promises a readable string.
+    unsafe { parsed(view, text, |lent| &lent.targets, CProbeTarget::parse) }
 }
 
 /// The monitor policy of a text, or NULL.
