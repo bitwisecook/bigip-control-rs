@@ -798,6 +798,15 @@ fn undescribed_lists(input: &Input, known: &KindSchema, observation: &mut Observ
     }
 }
 
+/// Whether a source left out a field at a default that is not known, and has no
+/// parts for it.
+fn is_left_out(input: &Input, name: &str, form: &Form) -> bool {
+    let has_parts = |kind: &Kind| input.parts.iter().any(|part| part.kind == *kind);
+    input.not_given.contains(name)
+        && codec::is_unstated(&input.kind, name)
+        && !matches!(form, Form::Parts(kind) if has_parts(kind))
+}
+
 /// The observation of one native record and its parts.
 fn observe(
     authority: &str,
@@ -838,6 +847,12 @@ fn observe(
                 FieldState::Opaque(text.clone())
             }
             _ if let Some(text) = unfit => FieldState::Opaque(text.into()),
+            _ if let Some(reason) = input.failed.get(name) => {
+                FieldState::Unread(UnreadReason::Failed(reason.clone()))
+            }
+            // The object has its default there, which a create gives again. So the
+            // field is not in the observation, and does not stop a way back.
+            form if !given && is_left_out(input, name, form) => continue,
             // A part that a source gives without its whole collection, such
             // as a minimal policy document, is kept; the collection is
             // unread.
@@ -848,17 +863,6 @@ fn observe(
                     add_part(&mut observation, kind, part_name, name, part);
                 }
                 FieldState::Unread(UnreadReason::Unsupported)
-            }
-            _ if let Some(reason) = input.failed.get(name) => {
-                FieldState::Unread(UnreadReason::Failed(reason.clone()))
-            }
-            // The object has its default there, which a create gives again. So the
-            // field is not in the observation, and does not stop a way back.
-            _ if !given
-                && input.not_given.contains(name)
-                && codec::is_unstated(&input.kind, name) =>
-            {
-                continue;
             }
             // A reply without a number does not say that the object has none.
             Form::Integer if !given && codec::is_unstated(&input.kind, name) => continue,

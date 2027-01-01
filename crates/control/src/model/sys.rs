@@ -654,9 +654,11 @@ impl<'v> ApplicationTemplate<'v> {
     }
 
     /// actions.
-    #[must_use]
-    pub fn actions(&self) -> BTreeMap<&'v str, ApplicationTemplateAction<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn actions(&self) -> Result<BTreeMap<&'v str, ApplicationTemplateAction<'v>>, Error> {
+        self.0.parts("actions")
     }
 
     /// state.
@@ -1768,9 +1770,11 @@ impl<'v> CryptoCert<'v> {
     }
 
     /// cert-validators.
-    #[must_use]
-    pub fn cert_validators(&self) -> BTreeMap<&'v str, CryptoCertCertValidator<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn cert_validators(&self) -> Result<BTreeMap<&'v str, CryptoCertCertValidator<'v>>, Error> {
+        self.0.parts("cert-validators")
     }
 
     /// fingerprint.
@@ -2977,9 +2981,13 @@ impl<'v> CryptoKey<'v> {
     }
 
     /// cert-order-manager.
-    #[must_use]
-    pub fn cert_order_manager(&self) -> BTreeMap<&'v str, CryptoKeyCertOrderManager<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn cert_order_manager(
+        &self,
+    ) -> Result<BTreeMap<&'v str, CryptoKeyCertOrderManager<'v>>, Error> {
+        self.0.parts("cert-order-manager")
     }
 
     /// key-usage.
@@ -5271,12 +5279,14 @@ impl<'v> FileApacheSslCert<'v> {
         self.0.integer("version")
     }
 
-    /// bundle-certificates. The device sets it.
+    /// Certificates of the file. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn bundle_certificates(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("bundle-certificates")
+    /// The source does not give the list, or the load did not read it.
+    pub fn bundle_certificates(
+        &self,
+    ) -> Result<BTreeMap<&'v str, FileApacheSslCertBundleCertificate<'v>>, Error> {
+        self.0.parts("bundle-certificates")
     }
 
     /// ca-file.
@@ -6721,9 +6731,13 @@ impl<'v> FileSslCert<'v> {
     }
 
     /// Certificates in the bundle. The device sets it.
-    #[must_use]
-    pub fn bundle_certificates(&self) -> BTreeMap<&'v str, FileSslCertBundleCertificate<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn bundle_certificates(
+        &self,
+    ) -> Result<BTreeMap<&'v str, FileSslCertBundleCertificate<'v>>, Error> {
+        self.0.parts("bundle-certificates")
     }
 
     /// Serial number. The device sets it.
@@ -7878,15 +7892,21 @@ impl<'v> FileSslKey<'v> {
     }
 
     /// acme-provider.
-    #[must_use]
-    pub fn acme_provider(&self) -> BTreeMap<&'v str, FileSslKeyAcmeProvider<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn acme_provider(&self) -> Result<BTreeMap<&'v str, FileSslKeyAcmeProvider<'v>>, Error> {
+        self.0.parts("acme-provider")
     }
 
     /// cert-order-manager.
-    #[must_use]
-    pub fn cert_order_manager(&self) -> BTreeMap<&'v str, FileSslKeyCertOrderManager<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn cert_order_manager(
+        &self,
+    ) -> Result<BTreeMap<&'v str, FileSslKeyCertOrderManager<'v>>, Error> {
+        self.0.parts("cert-order-manager")
     }
 }
 
@@ -8235,12 +8255,14 @@ impl<'v> FileSystemSslCert<'v> {
         self.0.integer("version")
     }
 
-    /// bundle-certificates. The device sets it.
+    /// Certificates of the file. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn bundle_certificates(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("bundle-certificates")
+    /// The source does not give the list, or the load did not read it.
+    pub fn bundle_certificates(
+        &self,
+    ) -> Result<BTreeMap<&'v str, FileSystemSslCertBundleCertificate<'v>>, Error> {
+        self.0.parts("bundle-certificates")
     }
 }
 
@@ -9993,9 +10015,13 @@ impl<'v> IcallHandlerPerpetual<'v> {
     }
 
     /// subscriptions.
-    #[must_use]
-    pub fn subscriptions(&self) -> BTreeMap<&'v str, IcallHandlerPerpetualSubscription<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn subscriptions(
+        &self,
+    ) -> Result<BTreeMap<&'v str, IcallHandlerPerpetualSubscription<'v>>, Error> {
+        self.0.parts("subscriptions")
     }
 }
 
@@ -10132,9 +10158,13 @@ impl<'v> IcallHandlerTriggered<'v> {
     }
 
     /// subscriptions.
-    #[must_use]
-    pub fn subscriptions(&self) -> BTreeMap<&'v str, IcallHandlerTriggeredSubscription<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn subscriptions(
+        &self,
+    ) -> Result<BTreeMap<&'v str, IcallHandlerTriggeredSubscription<'v>>, Error> {
+        self.0.parts("subscriptions")
     }
 }
 
@@ -12579,9 +12609,11 @@ impl<'v> Ntp<'v> {
     }
 
     /// restrict.
-    #[must_use]
-    pub fn restrict(&self) -> BTreeMap<&'v str, NtpRestrict<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn restrict(&self) -> Result<BTreeMap<&'v str, NtpRestrict<'v>>, Error> {
+        self.0.parts("restrict")
     }
 }
 
@@ -14104,21 +14136,27 @@ impl<'v> Snmp<'v> {
     }
 
     /// communities.
-    #[must_use]
-    pub fn communities(&self) -> BTreeMap<&'v str, SnmpCommunities<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn communities(&self) -> Result<BTreeMap<&'v str, SnmpCommunities<'v>>, Error> {
+        self.0.parts("communities")
     }
 
     /// traps.
-    #[must_use]
-    pub fn traps(&self) -> BTreeMap<&'v str, SnmpTraps<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn traps(&self) -> Result<BTreeMap<&'v str, SnmpTraps<'v>>, Error> {
+        self.0.parts("traps")
     }
 
     /// users.
-    #[must_use]
-    pub fn users(&self) -> BTreeMap<&'v str, SnmpUsers<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn users(&self) -> Result<BTreeMap<&'v str, SnmpUsers<'v>>, Error> {
+        self.0.parts("users")
     }
 
     /// snmpv2.

@@ -38,7 +38,7 @@ fn entry<'v>(view: &'v View, name: &str) -> Result<ltm::ProfileClientSslCertKeyC
         .of::<ltm::ProfileClientSsl>()
         .collect::<Result<_, _>>()?;
     assert_eq!(found.len(), 1);
-    let entries = found[0].cert_key_chain();
+    let entries = found[0].cert_key_chain()?;
     assert_eq!(entries.len(), 1);
     Ok(*entries.values().next().expect("one entry"))
 }
@@ -82,7 +82,7 @@ fn each_link_has_its_own_result() -> Result<(), Error> {
     assert_eq!(failed[0].problem().code, "bigip.view.not-loaded");
     let tcp = server.profiles().of::<ltm::ProfileTcp>().next();
     assert!(tcp.expect("it can only be a TCP profile").is_err());
-    let links = server.profiles_links();
+    let links = server.profiles_links()?;
     let context = links["/Shop/shop-tls"].context()?;
     assert_eq!(context, Some(ltm::VirtualProfileContext::Clientside));
     Ok(())

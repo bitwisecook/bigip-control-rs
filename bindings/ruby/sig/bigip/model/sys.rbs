@@ -2286,8 +2286,8 @@ module BigIP
         # version.
         def version: () -> Integer?
 
-        # bundle-certificates. The device sets it.
-        def bundle_certificates: () -> String?
+        # Certificates of the file. The device sets it.
+        def bundle_certificates: () -> Hash[String, ::BigIP::Model::Sys::FileApacheSslCertBundleCertificate]
 
         # ca-file.
         def ca_file: () -> (::BigIP::Model::Sys::FileSslCert)?
@@ -3411,8 +3411,8 @@ module BigIP
         # version.
         def version: () -> Integer?
 
-        # bundle-certificates. The device sets it.
-        def bundle_certificates: () -> String?
+        # Certificates of the file. The device sets it.
+        def bundle_certificates: () -> Hash[String, ::BigIP::Model::Sys::FileSystemSslCertBundleCertificate]
       end
 
       # The state of each link of a <tt>sys/file/system-ssl-cert</tt>.

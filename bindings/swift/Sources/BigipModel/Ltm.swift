@@ -43347,19 +43347,19 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _integer("vs-index") }
         }
 
-        /// fw-active. The device sets it.
-        public var fwActive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-active") }
+        /// Active firewall rules. The device sets it.
+        public var fwActive: BigipModel.Parts<BigipModel.Ltm.VirtualFwActive> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-active") }
         }
 
-        /// fw-enforced-policy-rules.
-        public var fwEnforcedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-enforced-policy-rules") }
+        /// Rules of the enforced firewall policy. The device sets it.
+        public var fwEnforcedPolicyRules: BigipModel.Parts<BigipModel.Ltm.VirtualFwEnforcedPolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-enforced-policy-rules") }
         }
 
-        /// fw-staged-policy-rules.
-        public var fwStagedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-staged-policy-rules") }
+        /// Rules of the staged firewall policy. The device sets it.
+        public var fwStagedPolicyRules: BigipModel.Parts<BigipModel.Ltm.VirtualFwStagedPolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-staged-policy-rules") }
         }
 
         /// policies.
@@ -43377,9 +43377,9 @@ extension Ltm {
             get throws(BigipErrors.BigipError) { try _parts("profiles") }
         }
 
-        /// security-nat-rules.
-        public var securityNatRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("security-nat-rules") }
+        /// Rules of the NAT policy. The device sets it.
+        public var securityNatRules: BigipModel.Parts<BigipModel.Ltm.VirtualSecurityNatRule> {
+            get throws(BigipErrors.BigipError) { try _parts("security-nat-rules") }
         }
 
         /// auth.
@@ -44075,18 +44075,6 @@ extension Ltm {
             nonmutating set { _set("vs-index", newValue) }
         }
 
-        /// fw-enforced-policy-rules.
-        public var fwEnforcedPolicyRules: Swift.String? {
-            get { _get("fw-enforced-policy-rules") }
-            nonmutating set { _set("fw-enforced-policy-rules", newValue) }
-        }
-
-        /// fw-staged-policy-rules.
-        public var fwStagedPolicyRules: Swift.String? {
-            get { _get("fw-staged-policy-rules") }
-            nonmutating set { _set("fw-staged-policy-rules", newValue) }
-        }
-
         /// The edits of the parts of `policies`, by name.
         public var policies: BigipModel.PartsEdit<BigipModel.Ltm.VirtualPolicyEdit> {
             BigipModel.PartsEdit(owner: _changes, field: "policies")
@@ -44095,12 +44083,6 @@ extension Ltm {
         /// The edits of the parts of `profiles`, by name.
         public var profiles: BigipModel.PartsEdit<BigipModel.Ltm.VirtualProfileEdit> {
             BigipModel.PartsEdit(owner: _changes, field: "profiles")
-        }
-
-        /// security-nat-rules.
-        public var securityNatRules: Swift.String? {
-            get { _get("security-nat-rules") }
-            nonmutating set { _set("security-nat-rules", newValue) }
         }
 
         /// auth.

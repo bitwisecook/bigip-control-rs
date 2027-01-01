@@ -6003,24 +6003,24 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _integer("throughput-capacity") }
         }
 
-        /// fw-active. The device sets it.
-        public var fwActive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-active") }
+        /// Active firewall rules. The device sets it.
+        public var fwActive: BigipModel.Parts<BigipModel.Net.RouteDomainFwActive> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-active") }
         }
 
-        /// fw-enforced-policy-rules.
-        public var fwEnforcedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-enforced-policy-rules") }
+        /// Rules of the enforced firewall policy. The device sets it.
+        public var fwEnforcedPolicyRules: BigipModel.Parts<BigipModel.Net.RouteDomainFwEnforcedPolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-enforced-policy-rules") }
         }
 
-        /// fw-staged-policy-rules.
-        public var fwStagedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-staged-policy-rules") }
+        /// Rules of the staged firewall policy. The device sets it.
+        public var fwStagedPolicyRules: BigipModel.Parts<BigipModel.Net.RouteDomainFwStagedPolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-staged-policy-rules") }
         }
 
-        /// security-nat-rules.
-        public var securityNatRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("security-nat-rules") }
+        /// Rules of the NAT policy. The device sets it.
+        public var securityNatRules: BigipModel.Parts<BigipModel.Net.RouteDomainSecurityNatRule> {
+            get throws(BigipErrors.BigipError) { try _parts("security-nat-rules") }
         }
 
         /// undefined.
@@ -12905,19 +12905,19 @@ extension Net {
             get throws(BigipErrors.BigipError) { try _link("vlan") }
         }
 
-        /// fw-active. The device sets it.
-        public var fwActive: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-active") }
+        /// Active firewall rules. The device sets it.
+        public var fwActive: BigipModel.Parts<BigipModel.Net.SelfFwActive> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-active") }
         }
 
-        /// fw-enforced-policy-rules.
-        public var fwEnforcedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-enforced-policy-rules") }
+        /// Rules of the enforced firewall policy. The device sets it.
+        public var fwEnforcedPolicyRules: BigipModel.Parts<BigipModel.Net.SelfFwEnforcedPolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-enforced-policy-rules") }
         }
 
-        /// fw-staged-policy-rules.
-        public var fwStagedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("fw-staged-policy-rules") }
+        /// Rules of the staged firewall policy. The device sets it.
+        public var fwStagedPolicyRules: BigipModel.Parts<BigipModel.Net.SelfFwStagedPolicyRule> {
+            get throws(BigipErrors.BigipError) { try _parts("fw-staged-policy-rules") }
         }
 
         /// undefined.

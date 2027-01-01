@@ -1014,9 +1014,11 @@ impl<'v> Policy<'v> {
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, PolicyRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 }
 
@@ -1167,9 +1169,13 @@ impl<'v> PolicyRule<'v> {
     }
 
     /// flow-info-filters.
-    #[must_use]
-    pub fn flow_info_filters(&self) -> BTreeMap<&'v str, PolicyRuleFlowInfoFilter<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn flow_info_filters(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyRuleFlowInfoFilter<'v>>, Error> {
+        self.0.parts("flow-info-filters")
     }
 
     /// dtos-tethering.

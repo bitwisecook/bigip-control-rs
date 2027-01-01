@@ -3360,8 +3360,11 @@ class FileApacheSslCert : public ::bigip::model::Typed<FileApacheSslCert> {
     }
     /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
-    /** bundle-certificates. The device sets it. */
-    ::std::optional<::std::string> bundle_certificates() const { return text_("bundle-certificates"); }
+    /** Certificates of the file. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::sys::FileApacheSslCertBundleCertificate> bundle_certificates() const {
+        return parts_<::bigip::model::sys::FileApacheSslCertBundleCertificate>(
+            "bundle-certificates", "sys/file/apache-ssl-cert/bundle-certificates");
+    }
     /** ca-file. */
     ::bigip::model::Link<::bigip::model::sys::FileSslCert> ca_file() const {
         return link_<::bigip::model::sys::FileSslCert>("ca-file");
@@ -4514,8 +4517,11 @@ class FileSystemSslCert : public ::bigip::model::Typed<FileSystemSslCert> {
     }
     /** version. */
     ::std::optional<::std::int64_t> version() const { return integer_("version"); }
-    /** bundle-certificates. The device sets it. */
-    ::std::optional<::std::string> bundle_certificates() const { return text_("bundle-certificates"); }
+    /** Certificates of the file. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::sys::FileSystemSslCertBundleCertificate> bundle_certificates() const {
+        return parts_<::bigip::model::sys::FileSystemSslCertBundleCertificate>(
+            "bundle-certificates", "sys/file/system-ssl-cert/bundle-certificates");
+    }
 };
 
 /**

@@ -615,15 +615,14 @@ fn the_model_part_gives_replacement_device_and_version_facts() {
         .find(|f| &*f.name == "address")
         .unwrap();
     assert!(address.replace_only);
-    // A field that the device sets, from the REST tables. It is captured, so
-    // the schema of the reviewed kind leaves it out.
-    let server = compiled.kind("ltm/virtual").unwrap();
-    let active = server
-        .fields
-        .iter()
-        .find(|f| &*f.name == "fw-active")
-        .unwrap();
-    assert!(active.device && !active.reviewed);
+    // A field that the device sets, from the REST tables. The schema of a
+    // reviewed kind has it only if its record says so.
+    for (kind, reviewed) in [("ltm/virtual", true), ("net/route-domain", false)] {
+        let owner = compiled.kind(kind).unwrap();
+        let mut fields = owner.fields.iter();
+        let active = fields.find(|f| &*f.name == "fw-active").unwrap();
+        assert!(active.device && active.reviewed == reviewed, "{kind}");
+    }
     assert!(!compiled.kind("net/vlan").unwrap().reviewed);
 }
 
@@ -783,6 +782,19 @@ fn a_type_that_the_lab_proves_adds_to_the_captured_fields() {
     let member = members.find(|member| *member.id == *tunnel).unwrap();
     assert_eq!(member.get("form"), Some("link"));
     assert_eq!(member.get("to"), Some("net/tunnels/tunnel"));
+}
+
+/// A reply names a collection `fwActiveReference`, and F5's page `fw-active`.
+#[test]
+fn each_collection_of_parts_has_the_name_of_its_reply() {
+    let mut pages = vec![];
+    for kind in schema().kinds() {
+        let parts = |f: &&bigip_object::Field| matches!(f.form, Form::Parts(_));
+        let wrong = kind.fields.iter().filter(parts);
+        let wrong = wrong.filter(|f| f.rest.contains('-'));
+        pages.extend(wrong.map(|f| format!("{}#{}", kind.kind, f.name)));
+    }
+    assert!(pages.is_empty(), "{pages:?}");
 }
 
 #[test]

@@ -2340,16 +2340,39 @@ static inline bigip_got bigip_wam_policy_nodes_next_matching(bigip_wam_policy_no
     return bigip_model_next_part(object.object, "matching", "wam/policy/nodes/matching", cursor,
                                  &part->object, error);
 }
-/** proxy. */
+/** Proxy settings. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_wam_policy_nodes_get_proxy(bigip_wam_policy_nodes object,
-                                                         const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "proxy", value, error);
+                                                         const char *name,
+                                                         bigip_wam_policy_nodes_proxy *part,
+                                                         bigip_error **error) {
+    return bigip_model_part(object.object, "proxy", "wam/policy/nodes/proxy", name, &part->object,
+                            error);
 }
-/** proxy-override. */
-static inline bigip_got bigip_wam_policy_nodes_get_proxy_override(bigip_wam_policy_nodes object,
-                                                                  const char **value,
-                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "proxy-override", value, error);
+/** The next part of `proxy`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_wam_policy_nodes_next_proxy(bigip_wam_policy_nodes object,
+                                                          size_t *cursor,
+                                                          bigip_wam_policy_nodes_proxy *part,
+                                                          bigip_error **error) {
+    return bigip_model_next_part(object.object, "proxy", "wam/policy/nodes/proxy", cursor,
+                                 &part->object, error);
+}
+/** Overrides of the proxy settings. This gives the part of a name, or BIGIP_GOT_EMPTY if there is
+ * none. */
+static inline bigip_got
+bigip_wam_policy_nodes_get_proxy_override(bigip_wam_policy_nodes object, const char *name,
+                                          bigip_wam_policy_nodes_proxy_override *part,
+                                          bigip_error **error) {
+    return bigip_model_part(object.object, "proxy-override", "wam/policy/nodes/proxy-override",
+                            name, &part->object, error);
+}
+/** The next part of `proxy-override`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the
+ * last. */
+static inline bigip_got
+bigip_wam_policy_nodes_next_proxy_override(bigip_wam_policy_nodes object, size_t *cursor,
+                                           bigip_wam_policy_nodes_proxy_override *part,
+                                           bigip_error **error) {
+    return bigip_model_next_part(object.object, "proxy-override", "wam/policy/nodes/proxy-override",
+                                 cursor, &part->object, error);
 }
 /** substitutions. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got
@@ -3370,11 +3393,21 @@ static inline bigip_got bigip_wam_policy_nodes_invalidations_next_cache_content(
                                  "wam/policy/nodes/invalidations/cache-content", cursor,
                                  &part->object, error);
 }
-/** request. */
-static inline bigip_got
-bigip_wam_policy_nodes_invalidations_get_request(bigip_wam_policy_nodes_invalidations object,
-                                                 const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "request", value, error);
+/** Requests that the trigger selects. This gives the part of a name, or BIGIP_GOT_EMPTY if there is
+ * none. */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_get_request(
+    bigip_wam_policy_nodes_invalidations object, const char *name,
+    bigip_wam_policy_nodes_invalidations_request *part, bigip_error **error) {
+    return bigip_model_part(object.object, "request", "wam/policy/nodes/invalidations/request",
+                            name, &part->object, error);
+}
+/** The next part of `request`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_wam_policy_nodes_invalidations_next_request(
+    bigip_wam_policy_nodes_invalidations object, size_t *cursor,
+    bigip_wam_policy_nodes_invalidations_request *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "request", "wam/policy/nodes/invalidations/request",
+                                 cursor, &part->object, error);
 }
 
 // wam/policy/nodes/invalidations/cache-content

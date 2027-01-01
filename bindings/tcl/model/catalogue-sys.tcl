@@ -618,7 +618,7 @@
         system_path {system-path text 1 {} {} 0 {}}
         updated_by {updated-by link 0 auth/user {} 0 {}}
         version {version integer 1 {} {} 0 {}}
-        bundle_certificates {bundle-certificates text 0 {} {} 0 {}}
+        bundle_certificates {bundle-certificates parts 0 sys/file/apache-ssl-cert/bundle-certificates {} 0 {}}
         ca_file {ca-file link 1 sys/file/ssl-cert {} 0 {}}
         certificate_verification {certificate-verification switch 1 {} {true false} 1 {}}
     }}
@@ -911,7 +911,7 @@
         system_path {system-path text 1 {} {} 0 {}}
         updated_by {updated-by link 0 auth/user {} 0 {}}
         version {version integer 1 {} {} 0 {}}
-        bundle_certificates {bundle-certificates text 0 {} {} 0 {}}
+        bundle_certificates {bundle-certificates parts 0 sys/file/system-ssl-cert/bundle-certificates {} 0 {}}
     }}
     FileSystemSslCertBundleCertificate {refer {
     }}

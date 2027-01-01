@@ -2639,8 +2639,8 @@ class FileApacheSslCert(Object):
     def version(self) -> int | None:
         """version."""
     @property
-    def bundle_certificates(self) -> str | None:
-        """bundle-certificates. The device sets it."""
+    def bundle_certificates(self) -> Mapping[str, FileApacheSslCertBundleCertificate]:
+        """Certificates of the file. The device sets it."""
     @property
     def ca_file(self) -> FileSslCert | None:
         """ca-file."""
@@ -3914,8 +3914,8 @@ class FileSystemSslCert(Object):
     def version(self) -> int | None:
         """version."""
     @property
-    def bundle_certificates(self) -> str | None:
-        """bundle-certificates. The device sets it."""
+    def bundle_certificates(self) -> Mapping[str, FileSystemSslCertBundleCertificate]:
+        """Certificates of the file. The device sets it."""
 
 class FileSystemSslCertBundleCertificate(Object):
     """sys/file/system-ssl-cert/bundle-certificates.

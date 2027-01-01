@@ -98,6 +98,7 @@ import io.github.bitwisecook.bigip.model.sys.Failover
 import io.github.bitwisecook.bigip.model.sys.FailoverApiRawValues
 import io.github.bitwisecook.bigip.model.sys.FeatureModule
 import io.github.bitwisecook.bigip.model.sys.FileApacheSslCert
+import io.github.bitwisecook.bigip.model.sys.FileApacheSslCertBundleCertificate
 import io.github.bitwisecook.bigip.model.sys.FileBrowserCapabilitiesDb
 import io.github.bitwisecook.bigip.model.sys.FileDashboardViewset
 import io.github.bitwisecook.bigip.model.sys.FileDataGroup
@@ -115,6 +116,7 @@ import io.github.bitwisecook.bigip.model.sys.FileSslKey
 import io.github.bitwisecook.bigip.model.sys.FileSslKeyAcmeProvider
 import io.github.bitwisecook.bigip.model.sys.FileSslKeyCertOrderManager
 import io.github.bitwisecook.bigip.model.sys.FileSystemSslCert
+import io.github.bitwisecook.bigip.model.sys.FileSystemSslCertBundleCertificate
 import io.github.bitwisecook.bigip.model.sys.FileSystemSslKey
 import io.github.bitwisecook.bigip.model.sys.FixConnection
 import io.github.bitwisecook.bigip.model.sys.Folder
@@ -2250,9 +2252,9 @@ val FileApacheSslCert.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth
 val FileApacheSslCert.version: Long?
     get() = version().orNull()
 
-/** bundle-certificates. The device sets it. */
-val FileApacheSslCert.bundleCertificates: String?
-    get() = bundleCertificates().orElse(null)
+/** Certificates of the file. The device sets it. */
+val FileApacheSslCert.bundleCertificates: Map<String, FileApacheSslCertBundleCertificate>
+    get() = bundleCertificates()
 
 /** ca-file. */
 val FileApacheSslCert.caFile: FileSslCert?
@@ -3574,9 +3576,9 @@ val FileSystemSslCert.updatedByLink: Link<io.github.bitwisecook.bigip.model.auth
 val FileSystemSslCert.version: Long?
     get() = version().orNull()
 
-/** bundle-certificates. The device sets it. */
-val FileSystemSslCert.bundleCertificates: String?
-    get() = bundleCertificates().orElse(null)
+/** Certificates of the file. The device sets it. */
+val FileSystemSslCert.bundleCertificates: Map<String, FileSystemSslCertBundleCertificate>
+    get() = bundleCertificates()
 
 /** app-service. */
 val FileSystemSslKey.appService: ApplicationService?

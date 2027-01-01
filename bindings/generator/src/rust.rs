@@ -418,8 +418,10 @@ fn read_type(out: &mut String, interface: &Interface, module: &Module, kind: &Ki
             gate(out, feature.as_deref());
             let _ = writeln!(
                 out,
-                "    #[must_use]\n    pub fn {name}{suffix}(&self) -> BTreeMap<&'v str, {path}> {{\n        \
-                 self.0.parts()\n    }}"
+                "    ///\n    /// # Errors\n    /// The source does not give the list, or the load did not read it.\n    \
+                 pub fn {name}{suffix}(&self) -> Result<BTreeMap<&'v str, {path}>, Error> {{\n        \
+                 self.0.parts(\"{}\")\n    }}",
+                field.id
             );
             continue;
         }

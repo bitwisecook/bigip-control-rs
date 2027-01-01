@@ -94,8 +94,8 @@
     PolicyNodes {read {
         invalidations {invalidations parts 1 wam/policy/nodes/invalidations {} 0 {}}
         matching {matching parts 1 wam/policy/nodes/matching {} 0 {}}
-        proxy {proxy text 1 {} {} 0 {}}
-        proxy_override {proxy-override text 1 {} {} 0 {}}
+        proxy {proxy parts 0 wam/policy/nodes/proxy {} 0 {}}
+        proxy_override {proxy-override parts 0 wam/policy/nodes/proxy-override {} 0 {}}
         substitutions {substitutions parts 1 wam/policy/nodes/substitutions {} 0 {}}
         variation {variation parts 1 wam/policy/nodes/variation {} 0 {}}
         always_proxy {always-proxy switch 1 {} {yes no} 1 {}}
@@ -196,7 +196,7 @@
         broadcast {broadcast switch 1 {} {yes no} 1 {}}
         description {description text 1 {} {} 0 {}}
         cache_content {cache-content parts 1 wam/policy/nodes/invalidations/cache-content {} 0 {}}
-        request {request text 1 {} {} 0 {}}
+        request {request parts 0 wam/policy/nodes/invalidations/request {} 0 {}}
     }}
     PolicyNodesInvalidationsCacheContent {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

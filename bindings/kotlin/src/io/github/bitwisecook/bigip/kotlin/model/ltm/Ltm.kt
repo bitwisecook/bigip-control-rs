@@ -22662,17 +22662,17 @@ val Virtual.vlansDisabled: Boolean?
 val Virtual.vsIndex: Long?
     get() = vsIndex().orNull()
 
-/** fw-active. The device sets it. */
-val Virtual.fwActive: String?
-    get() = fwActive().orElse(null)
+/** Active firewall rules. The device sets it. */
+val Virtual.fwActive: Map<String, VirtualFwActive>
+    get() = fwActive()
 
-/** fw-enforced-policy-rules. */
-val Virtual.fwEnforcedPolicyRules: String?
-    get() = fwEnforcedPolicyRules().orElse(null)
+/** Rules of the enforced firewall policy. The device sets it. */
+val Virtual.fwEnforcedPolicyRules: Map<String, VirtualFwEnforcedPolicyRule>
+    get() = fwEnforcedPolicyRules()
 
-/** fw-staged-policy-rules. */
-val Virtual.fwStagedPolicyRules: String?
-    get() = fwStagedPolicyRules().orElse(null)
+/** Rules of the staged firewall policy. The device sets it. */
+val Virtual.fwStagedPolicyRules: Map<String, VirtualFwStagedPolicyRule>
+    get() = fwStagedPolicyRules()
 
 /** policies. */
 val Virtual.policies: Map<String, VirtualPolicy>
@@ -22689,9 +22689,9 @@ val Virtual.profiles: Links<BigipObject>
 val Virtual.profilesEntries: Map<String, VirtualProfile>
     get() = profilesEntries()
 
-/** security-nat-rules. */
-val Virtual.securityNatRules: String?
-    get() = securityNatRules().orElse(null)
+/** Rules of the NAT policy. The device sets it. */
+val Virtual.securityNatRules: Map<String, VirtualSecurityNatRule>
+    get() = securityNatRules()
 
 /** auth. */
 val Virtual.auth: Links<AuthProfile>
@@ -23246,22 +23246,6 @@ var VirtualEdit.vsIndex: Long
         setVsIndex(value)
     }
 
-/** fw-enforced-policy-rules. */
-var VirtualEdit.fwEnforcedPolicyRules: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
-    get() = writeOnly("fw-enforced-policy-rules")
-    set(value) {
-        setFwEnforcedPolicyRules(value)
-    }
-
-/** fw-staged-policy-rules. */
-var VirtualEdit.fwStagedPolicyRules: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
-    get() = writeOnly("fw-staged-policy-rules")
-    set(value) {
-        setFwStagedPolicyRules(value)
-    }
-
 /** policies. */
 val VirtualEdit.policies: PartsEdit<VirtualPolicyEdit>
     get() = policies()
@@ -23272,13 +23256,6 @@ val VirtualEdit.policies: PartsEdit<VirtualPolicyEdit>
  */
 val VirtualEdit.profiles: PartsEdit<VirtualProfileEdit>
     get() = profiles()
-
-/** security-nat-rules. */
-var VirtualEdit.securityNatRules: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("security-nat-rules")
-    set(value) {
-        setSecurityNatRules(value)
-    }
 
 /** auth. */
 var VirtualEdit.auth: List<Named<AuthProfile>>

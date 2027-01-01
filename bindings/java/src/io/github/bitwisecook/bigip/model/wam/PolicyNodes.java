@@ -66,25 +66,25 @@ public final class PolicyNodes extends TypedObject implements Named<PolicyNodes>
     }
 
     /**
-     * proxy.
+     * Proxy settings.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proxy() {
-        return readText("proxy");
+    public Map<String, PolicyNodesProxy> proxy() {
+        return readParts("proxy", PolicyNodesProxy.class);
     }
 
     /**
-     * proxy-override.
+     * Overrides of the proxy settings.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> proxyOverride() {
-        return readText("proxy-override");
+    public Map<String, PolicyNodesProxyOverride> proxyOverride() {
+        return readParts("proxy-override", PolicyNodesProxyOverride.class);
     }
 
     /**

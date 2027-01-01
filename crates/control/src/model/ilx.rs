@@ -211,9 +211,11 @@ impl<'v> Plugin<'v> {
     }
 
     /// extensions.
-    #[must_use]
-    pub fn extensions(&self) -> BTreeMap<&'v str, PluginExtension<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn extensions(&self) -> Result<BTreeMap<&'v str, PluginExtension<'v>>, Error> {
+        self.0.parts("extensions")
     }
 
     /// directories.

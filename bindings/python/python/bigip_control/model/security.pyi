@@ -4267,8 +4267,8 @@ class DeviceDeviceContext(Object):
     def nat_policy(self) -> NatPolicy | None:
         """nat-policy."""
     @property
-    def nat_rules(self) -> str | None:
-        """nat-rules."""
+    def nat_rules(self) -> Mapping[str, DeviceDeviceContextNatRules]:
+        """Rules of the NAT policy. The device sets it."""
 
 class DeviceDeviceContextNatRulesLinks(ObjectLinks):
     """The state of each link of a ``security/device/device-context/nat-rules``."""
@@ -7318,14 +7318,16 @@ class FirewallGlobalRules(Object):
     def staged_policy(self) -> FirewallPolicy | None:
         """staged-policy."""
     @property
-    def active(self) -> str | None:
-        """active. The device sets it."""
+    def active(self) -> Mapping[str, FirewallGlobalRulesActive]:
+        """Active firewall rules. The device sets it."""
     @property
-    def enforced_policy_rules(self) -> str | None:
-        """enforced-policy-rules."""
+    def enforced_policy_rules(
+        self,
+    ) -> Mapping[str, FirewallGlobalRulesEnforcedPolicyRules]:
+        """Rules of the enforced firewall policy. The device sets it."""
     @property
-    def staged_policy_rules(self) -> str | None:
-        """staged-policy-rules."""
+    def staged_policy_rules(self) -> Mapping[str, FirewallGlobalRulesStagedPolicyRules]:
+        """Rules of the staged firewall policy. The device sets it."""
 
 class FirewallGlobalRulesActiveLinks(ObjectLinks):
     """The state of each link of a ``security/firewall/global-rules/active``."""

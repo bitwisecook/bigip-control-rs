@@ -37320,17 +37320,19 @@ func (o LTMVirtual) VLANsDisabled() (bool, error) { return flag(o.node, "vlans-d
 // VsIndex returns vs-index. vs-index. Unique index that the system gives to the virtual. Default: 0.
 func (o LTMVirtual) VsIndex() (int64, error) { return integer(o.node, "vs-index") }
 
-// FwActive returns fw-active. fw-active. The device sets it.
-func (o LTMVirtual) FwActive() (string, error) { return text(o.node, "fw-active") }
-
-// FwEnforcedPolicyRules returns fw-enforced-policy-rules. fw-enforced-policy-rules.
-func (o LTMVirtual) FwEnforcedPolicyRules() (string, error) {
-	return text(o.node, "fw-enforced-policy-rules")
+// FwActive returns the parts fw-active. Active firewall rules. The device sets it.
+func (o LTMVirtual) FwActive() (Parts[LTMVirtualFwActive], error) {
+	return partsOf[LTMVirtualFwActive](o.node, "fw-active")
 }
 
-// FwStagedPolicyRules returns fw-staged-policy-rules. fw-staged-policy-rules.
-func (o LTMVirtual) FwStagedPolicyRules() (string, error) {
-	return text(o.node, "fw-staged-policy-rules")
+// FwEnforcedPolicyRules returns the parts fw-enforced-policy-rules. Rules of the enforced firewall policy. The device sets it.
+func (o LTMVirtual) FwEnforcedPolicyRules() (Parts[LTMVirtualFwEnforcedPolicyRule], error) {
+	return partsOf[LTMVirtualFwEnforcedPolicyRule](o.node, "fw-enforced-policy-rules")
+}
+
+// FwStagedPolicyRules returns the parts fw-staged-policy-rules. Rules of the staged firewall policy. The device sets it.
+func (o LTMVirtual) FwStagedPolicyRules() (Parts[LTMVirtualFwStagedPolicyRule], error) {
+	return partsOf[LTMVirtualFwStagedPolicyRule](o.node, "fw-staged-policy-rules")
 }
 
 // Policies returns the parts policies. policies.
@@ -37346,8 +37348,10 @@ func (o LTMVirtual) ProfilesEntries() (Parts[LTMVirtualProfile], error) {
 	return partsOf[LTMVirtualProfile](o.node, "profiles")
 }
 
-// SecurityNATRules returns security-nat-rules. security-nat-rules.
-func (o LTMVirtual) SecurityNATRules() (string, error) { return text(o.node, "security-nat-rules") }
+// SecurityNATRules returns the parts security-nat-rules. Rules of the NAT policy. The device sets it.
+func (o LTMVirtual) SecurityNATRules() (Parts[LTMVirtualSecurityNATRule], error) {
+	return partsOf[LTMVirtualSecurityNATRule](o.node, "security-nat-rules")
+}
 
 // Auth follows the links auth. auth.
 func (o LTMVirtual) Auth() Links[LTMAuthProfile] { return linksOf[LTMAuthProfile](o.node, "auth", "") }
@@ -38138,30 +38142,6 @@ func (e LTMVirtualEdit) ClearVsIndex() LTMVirtualEdit {
 	return e
 }
 
-// SetFwEnforcedPolicyRules sets fw-enforced-policy-rules. fw-enforced-policy-rules.
-func (e LTMVirtualEdit) SetFwEnforcedPolicyRules(value string) LTMVirtualEdit {
-	e.set("fw-enforced-policy-rules", native.Text(value))
-	return e
-}
-
-// ClearFwEnforcedPolicyRules gives fw-enforced-policy-rules its default.
-func (e LTMVirtualEdit) ClearFwEnforcedPolicyRules() LTMVirtualEdit {
-	e.clear("fw-enforced-policy-rules")
-	return e
-}
-
-// SetFwStagedPolicyRules sets fw-staged-policy-rules. fw-staged-policy-rules.
-func (e LTMVirtualEdit) SetFwStagedPolicyRules(value string) LTMVirtualEdit {
-	e.set("fw-staged-policy-rules", native.Text(value))
-	return e
-}
-
-// ClearFwStagedPolicyRules gives fw-staged-policy-rules its default.
-func (e LTMVirtualEdit) ClearFwStagedPolicyRules() LTMVirtualEdit {
-	e.clear("fw-staged-policy-rules")
-	return e
-}
-
 // Policies returns the edit of the part of policies with a name.
 func (e LTMVirtualEdit) Policies(name string) LTMVirtualPolicyEdit {
 	return LTMVirtualPolicyEdit{e.part("policies", "ltm/virtual/policies", name)}
@@ -38181,18 +38161,6 @@ func (e LTMVirtualEdit) Profiles(name string) LTMVirtualProfileEdit {
 // RemoveProfiles removes the part of profiles with a name, and leaves the others.
 func (e LTMVirtualEdit) RemoveProfiles(name string) LTMVirtualEdit {
 	e.remove("ltm/virtual/profiles", name)
-	return e
-}
-
-// SetSecurityNATRules sets security-nat-rules. security-nat-rules.
-func (e LTMVirtualEdit) SetSecurityNATRules(value string) LTMVirtualEdit {
-	e.set("security-nat-rules", native.Text(value))
-	return e
-}
-
-// ClearSecurityNATRules gives security-nat-rules its default.
-func (e LTMVirtualEdit) ClearSecurityNATRules() LTMVirtualEdit {
-	e.clear("security-nat-rules")
 	return e
 }
 

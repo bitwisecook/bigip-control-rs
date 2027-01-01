@@ -470,9 +470,13 @@ impl<'v> BwcPriorityGroup<'v> {
     }
 
     /// priority-classes.
-    #[must_use]
-    pub fn priority_classes(&self) -> BTreeMap<&'v str, BwcPriorityGroupPriorityClass<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn priority_classes(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BwcPriorityGroupPriorityClass<'v>>, Error> {
+        self.0.parts("priority-classes")
     }
 }
 
@@ -1585,9 +1589,11 @@ impl<'v> FdbTunnel<'v> {
     }
 
     /// records.
-    #[must_use]
-    pub fn records(&self) -> BTreeMap<&'v str, FdbTunnelRecord<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn records(&self) -> Result<BTreeMap<&'v str, FdbTunnelRecord<'v>>, Error> {
+        self.0.parts("records")
     }
 }
 
@@ -5379,36 +5385,42 @@ impl<'v> RouteDomain<'v> {
         self.0.integer("throughput-capacity")
     }
 
-    /// fw-active. The device sets it.
+    /// Active firewall rules. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_active(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-active")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_active(&self) -> Result<BTreeMap<&'v str, RouteDomainFwActive<'v>>, Error> {
+        self.0.parts("fw-active")
     }
 
-    /// fw-enforced-policy-rules.
+    /// Rules of the enforced firewall policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_enforced_policy_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-enforced-policy-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_enforced_policy_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwEnforcedPolicyRule<'v>>, Error> {
+        self.0.parts("fw-enforced-policy-rules")
     }
 
-    /// fw-staged-policy-rules.
+    /// Rules of the staged firewall policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_staged_policy_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-staged-policy-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_staged_policy_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainFwStagedPolicyRule<'v>>, Error> {
+        self.0.parts("fw-staged-policy-rules")
     }
 
-    /// security-nat-rules.
+    /// Rules of the NAT policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn security_nat_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("security-nat-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn security_nat_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, RouteDomainSecurityNatRule<'v>>, Error> {
+        self.0.parts("security-nat-rules")
     }
 
     /// undefined.
@@ -8206,9 +8218,11 @@ impl<'v> RouterAdvertisement<'v> {
     }
 
     /// prefixes.
-    #[must_use]
-    pub fn prefixes(&self) -> BTreeMap<&'v str, RouterAdvertisementPrefix<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn prefixes(&self) -> Result<BTreeMap<&'v str, RouterAdvertisementPrefix<'v>>, Error> {
+        self.0.parts("prefixes")
     }
 }
 
@@ -8346,9 +8360,11 @@ impl<'v> RoutingAccessList<'v> {
     }
 
     /// entries.
-    #[must_use]
-    pub fn entries(&self) -> BTreeMap<&'v str, RoutingAccessListEntry<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn entries(&self) -> Result<BTreeMap<&'v str, RoutingAccessListEntry<'v>>, Error> {
+        self.0.parts("entries")
     }
 
     /// route-domain.
@@ -8453,9 +8469,11 @@ impl<'v> RoutingAsPath<'v> {
     }
 
     /// entries.
-    #[must_use]
-    pub fn entries(&self) -> BTreeMap<&'v str, RoutingAsPathEntry<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn entries(&self) -> Result<BTreeMap<&'v str, RoutingAsPathEntry<'v>>, Error> {
+        self.0.parts("entries")
     }
 
     /// route-domain.
@@ -8552,9 +8570,11 @@ impl<'v> RoutingBfd<'v> {
     }
 
     /// multihop-peer.
-    #[must_use]
-    pub fn multihop_peer(&self) -> BTreeMap<&'v str, RoutingBfdMultihopPeer<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn multihop_peer(&self) -> Result<BTreeMap<&'v str, RoutingBfdMultihopPeer<'v>>, Error> {
+        self.0.parts("multihop-peer")
     }
 
     /// notification. Default: `disabled`.
@@ -8591,9 +8611,11 @@ impl<'v> RoutingBfd<'v> {
     }
 
     /// vlan.
-    #[must_use]
-    pub fn vlan(&self) -> BTreeMap<&'v str, RoutingBfdVlan<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn vlan(&self) -> Result<BTreeMap<&'v str, RoutingBfdVlan<'v>>, Error> {
+        self.0.parts("vlan")
     }
 }
 
@@ -8754,9 +8776,11 @@ impl<'v> RoutingBgp<'v> {
     }
 
     /// distance.
-    #[must_use]
-    pub fn distance(&self) -> BTreeMap<&'v str, RoutingBgpDistance<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn distance(&self) -> Result<BTreeMap<&'v str, RoutingBgpDistance<'v>>, Error> {
+        self.0.parts("distance")
     }
 
     /// enabled. Default: `true`.
@@ -8816,21 +8840,27 @@ impl<'v> RoutingBgp<'v> {
     }
 
     /// neighbor.
-    #[must_use]
-    pub fn neighbor(&self) -> BTreeMap<&'v str, RoutingBgpNeighbor<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn neighbor(&self) -> Result<BTreeMap<&'v str, RoutingBgpNeighbor<'v>>, Error> {
+        self.0.parts("neighbor")
     }
 
     /// network.
-    #[must_use]
-    pub fn network(&self) -> BTreeMap<&'v str, RoutingBgpNetwork<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn network(&self) -> Result<BTreeMap<&'v str, RoutingBgpNetwork<'v>>, Error> {
+        self.0.parts("network")
     }
 
     /// peer-group.
-    #[must_use]
-    pub fn peer_group(&self) -> BTreeMap<&'v str, RoutingBgpPeerGroup<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn peer_group(&self) -> Result<BTreeMap<&'v str, RoutingBgpPeerGroup<'v>>, Error> {
+        self.0.parts("peer-group")
     }
 
     /// profile.
@@ -11110,9 +11140,11 @@ impl<'v> RoutingCommunityList<'v> {
     }
 
     /// entries.
-    #[must_use]
-    pub fn entries(&self) -> BTreeMap<&'v str, RoutingCommunityListEntry<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn entries(&self) -> Result<BTreeMap<&'v str, RoutingCommunityListEntry<'v>>, Error> {
+        self.0.parts("entries")
     }
 
     /// route-domain.
@@ -11340,9 +11372,11 @@ impl<'v> RoutingExtcommunityList<'v> {
     }
 
     /// entries.
-    #[must_use]
-    pub fn entries(&self) -> BTreeMap<&'v str, RoutingExtcommunityListEntry<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn entries(&self) -> Result<BTreeMap<&'v str, RoutingExtcommunityListEntry<'v>>, Error> {
+        self.0.parts("entries")
     }
 
     /// route-domain.
@@ -11463,9 +11497,11 @@ impl<'v> RoutingPrefixList<'v> {
     }
 
     /// entries.
-    #[must_use]
-    pub fn entries(&self) -> BTreeMap<&'v str, RoutingPrefixListEntry<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn entries(&self) -> Result<BTreeMap<&'v str, RoutingPrefixListEntry<'v>>, Error> {
+        self.0.parts("entries")
     }
 
     /// route-domain.
@@ -11761,9 +11797,11 @@ impl<'v> RoutingRouteMap<'v> {
     }
 
     /// entries.
-    #[must_use]
-    pub fn entries(&self) -> BTreeMap<&'v str, RoutingRouteMapEntry<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn entries(&self) -> Result<BTreeMap<&'v str, RoutingRouteMapEntry<'v>>, Error> {
+        self.0.parts("entries")
     }
 
     /// route-domain.
@@ -12957,28 +12995,32 @@ impl<'v> SelfObject<'v> {
         self.0.text("vlan")
     }
 
-    /// fw-active. The device sets it.
+    /// Active firewall rules. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_active(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-active")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_active(&self) -> Result<BTreeMap<&'v str, SelfFwActive<'v>>, Error> {
+        self.0.parts("fw-active")
     }
 
-    /// fw-enforced-policy-rules.
+    /// Rules of the enforced firewall policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_enforced_policy_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-enforced-policy-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_enforced_policy_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwEnforcedPolicyRule<'v>>, Error> {
+        self.0.parts("fw-enforced-policy-rules")
     }
 
-    /// fw-staged-policy-rules.
+    /// Rules of the staged firewall policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_staged_policy_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-staged-policy-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_staged_policy_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SelfFwStagedPolicyRule<'v>>, Error> {
+        self.0.parts("fw-staged-policy-rules")
     }
 
     /// undefined.
@@ -15356,9 +15398,11 @@ impl<'v> SfcChain<'v> {
     }
 
     /// hops.
-    #[must_use]
-    pub fn hops(&self) -> BTreeMap<&'v str, SfcChainHop<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn hops(&self) -> Result<BTreeMap<&'v str, SfcChainHop<'v>>, Error> {
+        self.0.parts("hops")
     }
 
     /// path-id. Default: `0`.
@@ -18277,9 +18321,11 @@ impl<'v> Vlan<'v> {
     }
 
     /// interfaces.
-    #[must_use]
-    pub fn interfaces(&self) -> BTreeMap<&'v str, VlanInterface<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn interfaces(&self) -> Result<BTreeMap<&'v str, VlanInterface<'v>>, Error> {
+        self.0.parts("interfaces")
     }
 
     /// dag-adjustment. Default: `xor-5mid-xor-5low`.
@@ -18710,9 +18756,11 @@ impl<'v> Wccp<'v> {
     }
 
     /// services.
-    #[must_use]
-    pub fn services(&self) -> BTreeMap<&'v str, WccpService<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn services(&self) -> Result<BTreeMap<&'v str, WccpService<'v>>, Error> {
+        self.0.parts("services")
     }
 }
 

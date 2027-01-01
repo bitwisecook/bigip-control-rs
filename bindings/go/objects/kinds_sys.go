@@ -4246,9 +4246,9 @@ func (o SysFileApacheSSLCert) UpdatedBy() (AuthUser, error) { return o.UpdatedBy
 // Version returns version. version.
 func (o SysFileApacheSSLCert) Version() (int64, error) { return integer(o.node, "version") }
 
-// BundleCertificates returns bundle-certificates. bundle-certificates. The device sets it.
-func (o SysFileApacheSSLCert) BundleCertificates() (string, error) {
-	return text(o.node, "bundle-certificates")
+// BundleCertificates returns the parts bundle-certificates. Certificates of the file. The device sets it.
+func (o SysFileApacheSSLCert) BundleCertificates() (Parts[SysFileApacheSSLCertBundleCertificate], error) {
+	return partsOf[SysFileApacheSSLCertBundleCertificate](o.node, "bundle-certificates")
 }
 
 // CAFileLink returns the link of [SysFileApacheSSLCert.CAFile] with its state.
@@ -5977,9 +5977,9 @@ func (o SysFileSystemSSLCert) UpdatedBy() (AuthUser, error) { return o.UpdatedBy
 // Version returns version. version.
 func (o SysFileSystemSSLCert) Version() (int64, error) { return integer(o.node, "version") }
 
-// BundleCertificates returns bundle-certificates. bundle-certificates. The device sets it.
-func (o SysFileSystemSSLCert) BundleCertificates() (string, error) {
-	return text(o.node, "bundle-certificates")
+// BundleCertificates returns the parts bundle-certificates. Certificates of the file. The device sets it.
+func (o SysFileSystemSSLCert) BundleCertificates() (Parts[SysFileSystemSSLCertBundleCertificate], error) {
+	return partsOf[SysFileSystemSSLCertBundleCertificate](o.node, "bundle-certificates")
 }
 
 // SysFileSystemSSLCertBundleCertificate is an object of the kind sys/file/system-ssl-cert/bundle-certificates.

@@ -2023,14 +2023,14 @@ export class RouteDomain extends $kinds.KindObject<
   get strict(): boolean | null;
   /** throughput-capacity. */
   get throughputCapacity(): number | null;
-  /** fw-active. The device sets it. */
-  get fwActive(): string | null;
-  /** fw-enforced-policy-rules. */
-  get fwEnforcedPolicyRules(): string | null;
-  /** fw-staged-policy-rules. */
-  get fwStagedPolicyRules(): string | null;
-  /** security-nat-rules. */
-  get securityNatRules(): string | null;
+  /** Active firewall rules. The device sets it. */
+  get fwActive(): $kinds.Parts<RouteDomainFwActive>;
+  /** Rules of the enforced firewall policy. The device sets it. */
+  get fwEnforcedPolicyRules(): $kinds.Parts<RouteDomainFwEnforcedPolicyRule>;
+  /** Rules of the staged firewall policy. The device sets it. */
+  get fwStagedPolicyRules(): $kinds.Parts<RouteDomainFwStagedPolicyRule>;
+  /** Rules of the NAT policy. The device sets it. */
+  get securityNatRules(): $kinds.Parts<RouteDomainSecurityNatRule>;
   /** undefined. */
   get undefined(): string | null;
   /** vlans. */
@@ -2053,6 +2053,8 @@ export class RouteDomainFwActive extends $kinds.KindObject<
 > {
   static readonly KIND: "net/route-domain/fw-active";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomain;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -2431,6 +2433,8 @@ export class RouteDomainFwEnforcedPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "net/route-domain/fw-enforced-policy-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomain;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -2834,6 +2838,8 @@ export class RouteDomainFwStagedPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "net/route-domain/fw-staged-policy-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomain;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -3232,6 +3238,8 @@ export class RouteDomainSecurityNatRule extends $kinds.KindObject<
 > {
   static readonly KIND: "net/route-domain/security-nat-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): RouteDomain;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -5591,12 +5599,12 @@ export class Self extends $kinds.KindObject<
   get vlan(): TunnelsTunnel | Vlan | VlanGroup | null;
   /** The full path that `vlan` gives, also if the load did not read the object. */
   get vlanName(): string | null;
-  /** fw-active. The device sets it. */
-  get fwActive(): string | null;
-  /** fw-enforced-policy-rules. */
-  get fwEnforcedPolicyRules(): string | null;
-  /** fw-staged-policy-rules. */
-  get fwStagedPolicyRules(): string | null;
+  /** Active firewall rules. The device sets it. */
+  get fwActive(): $kinds.Parts<SelfFwActive>;
+  /** Rules of the enforced firewall policy. The device sets it. */
+  get fwEnforcedPolicyRules(): $kinds.Parts<SelfFwEnforcedPolicyRule>;
+  /** Rules of the staged firewall policy. The device sets it. */
+  get fwStagedPolicyRules(): $kinds.Parts<SelfFwStagedPolicyRule>;
   /** undefined. */
   get undefined(): string | null;
   /** allow-service. */
@@ -5627,6 +5635,8 @@ export class SelfFwActive extends $kinds.KindObject<
 > {
   static readonly KIND: "net/self/fw-active";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Self;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -6000,6 +6010,8 @@ export class SelfFwEnforcedPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "net/self/fw-enforced-policy-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Self;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -6386,6 +6398,8 @@ export class SelfFwStagedPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "net/self/fw-staged-policy-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Self;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */

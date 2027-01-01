@@ -4408,21 +4408,25 @@ func (o NetRouteDomain) ThroughputCapacity() (int64, error) {
 	return integer(o.node, "throughput-capacity")
 }
 
-// FwActive returns fw-active. fw-active. The device sets it.
-func (o NetRouteDomain) FwActive() (string, error) { return text(o.node, "fw-active") }
-
-// FwEnforcedPolicyRules returns fw-enforced-policy-rules. fw-enforced-policy-rules.
-func (o NetRouteDomain) FwEnforcedPolicyRules() (string, error) {
-	return text(o.node, "fw-enforced-policy-rules")
+// FwActive returns the parts fw-active. Active firewall rules. The device sets it.
+func (o NetRouteDomain) FwActive() (Parts[NetRouteDomainFwActive], error) {
+	return partsOf[NetRouteDomainFwActive](o.node, "fw-active")
 }
 
-// FwStagedPolicyRules returns fw-staged-policy-rules. fw-staged-policy-rules.
-func (o NetRouteDomain) FwStagedPolicyRules() (string, error) {
-	return text(o.node, "fw-staged-policy-rules")
+// FwEnforcedPolicyRules returns the parts fw-enforced-policy-rules. Rules of the enforced firewall policy. The device sets it.
+func (o NetRouteDomain) FwEnforcedPolicyRules() (Parts[NetRouteDomainFwEnforcedPolicyRule], error) {
+	return partsOf[NetRouteDomainFwEnforcedPolicyRule](o.node, "fw-enforced-policy-rules")
 }
 
-// SecurityNATRules returns security-nat-rules. security-nat-rules.
-func (o NetRouteDomain) SecurityNATRules() (string, error) { return text(o.node, "security-nat-rules") }
+// FwStagedPolicyRules returns the parts fw-staged-policy-rules. Rules of the staged firewall policy. The device sets it.
+func (o NetRouteDomain) FwStagedPolicyRules() (Parts[NetRouteDomainFwStagedPolicyRule], error) {
+	return partsOf[NetRouteDomainFwStagedPolicyRule](o.node, "fw-staged-policy-rules")
+}
+
+// SecurityNATRules returns the parts security-nat-rules. Rules of the NAT policy. The device sets it.
+func (o NetRouteDomain) SecurityNATRules() (Parts[NetRouteDomainSecurityNATRule], error) {
+	return partsOf[NetRouteDomainSecurityNATRule](o.node, "security-nat-rules")
+}
 
 // Undefined returns undefined. undefined.
 func (o NetRouteDomain) Undefined() (string, error) { return text(o.node, "undefined") }
@@ -11001,16 +11005,20 @@ func (o NetSelf) VLANLink() Link[Object] { return linkOf[Object](o.node, "vlan")
 // VLAN follows the link vlan. vlan.
 func (o NetSelf) VLAN() (Object, error) { return o.VLANLink().Get() }
 
-// FwActive returns fw-active. fw-active. The device sets it.
-func (o NetSelf) FwActive() (string, error) { return text(o.node, "fw-active") }
-
-// FwEnforcedPolicyRules returns fw-enforced-policy-rules. fw-enforced-policy-rules.
-func (o NetSelf) FwEnforcedPolicyRules() (string, error) {
-	return text(o.node, "fw-enforced-policy-rules")
+// FwActive returns the parts fw-active. Active firewall rules. The device sets it.
+func (o NetSelf) FwActive() (Parts[NetSelfFwActive], error) {
+	return partsOf[NetSelfFwActive](o.node, "fw-active")
 }
 
-// FwStagedPolicyRules returns fw-staged-policy-rules. fw-staged-policy-rules.
-func (o NetSelf) FwStagedPolicyRules() (string, error) { return text(o.node, "fw-staged-policy-rules") }
+// FwEnforcedPolicyRules returns the parts fw-enforced-policy-rules. Rules of the enforced firewall policy. The device sets it.
+func (o NetSelf) FwEnforcedPolicyRules() (Parts[NetSelfFwEnforcedPolicyRule], error) {
+	return partsOf[NetSelfFwEnforcedPolicyRule](o.node, "fw-enforced-policy-rules")
+}
+
+// FwStagedPolicyRules returns the parts fw-staged-policy-rules. Rules of the staged firewall policy. The device sets it.
+func (o NetSelf) FwStagedPolicyRules() (Parts[NetSelfFwStagedPolicyRule], error) {
+	return partsOf[NetSelfFwStagedPolicyRule](o.node, "fw-staged-policy-rules")
+}
 
 // Undefined returns undefined. undefined.
 func (o NetSelf) Undefined() (string, error) { return text(o.node, "undefined") }

@@ -885,14 +885,14 @@ extension Wam {
             get throws(BigipErrors.BigipError) { try _parts("matching") }
         }
 
-        /// proxy.
-        public var proxy: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("proxy") }
+        /// Proxy settings.
+        public var proxy: BigipModel.Parts<BigipModel.Wam.PolicyNodesProxy> {
+            get throws(BigipErrors.BigipError) { try _parts("proxy") }
         }
 
-        /// proxy-override.
-        public var proxyOverride: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("proxy-override") }
+        /// Overrides of the proxy settings.
+        public var proxyOverride: BigipModel.Parts<BigipModel.Wam.PolicyNodesProxyOverride> {
+            get throws(BigipErrors.BigipError) { try _parts("proxy-override") }
         }
 
         /// substitutions.
@@ -2616,9 +2616,9 @@ extension Wam {
             get throws(BigipErrors.BigipError) { try _parts("cache-content") }
         }
 
-        /// request.
-        public var request: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("request") }
+        /// Requests that the trigger selects.
+        public var request: BigipModel.Parts<BigipModel.Wam.PolicyNodesInvalidationsRequest> {
+            get throws(BigipErrors.BigipError) { try _parts("request") }
         }
     }
 

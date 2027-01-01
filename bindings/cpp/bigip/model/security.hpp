@@ -5898,8 +5898,11 @@ class DeviceDeviceContext : public ::bigip::model::Typed<DeviceDeviceContext> {
     ::bigip::model::Link<::bigip::model::security::NatPolicy> nat_policy() const {
         return link_<::bigip::model::security::NatPolicy>("nat-policy");
     }
-    /** nat-rules. */
-    ::std::optional<::std::string> nat_rules() const { return text_("nat-rules"); }
+    /** Rules of the NAT policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::security::DeviceDeviceContextNatRules> nat_rules() const {
+        return parts_<::bigip::model::security::DeviceDeviceContextNatRules>(
+            "nat-rules", "security/device/device-context/nat-rules");
+    }
 };
 
 /**
@@ -9657,12 +9660,22 @@ class FirewallGlobalRules : public ::bigip::model::Typed<FirewallGlobalRules> {
     ::bigip::model::Link<::bigip::model::security::FirewallPolicy> staged_policy() const {
         return link_<::bigip::model::security::FirewallPolicy>("staged-policy");
     }
-    /** active. The device sets it. */
-    ::std::optional<::std::string> active() const { return text_("active"); }
-    /** enforced-policy-rules. */
-    ::std::optional<::std::string> enforced_policy_rules() const { return text_("enforced-policy-rules"); }
-    /** staged-policy-rules. */
-    ::std::optional<::std::string> staged_policy_rules() const { return text_("staged-policy-rules"); }
+    /** Active firewall rules. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::security::FirewallGlobalRulesActive> active() const {
+        return parts_<::bigip::model::security::FirewallGlobalRulesActive>("active",
+                                                                           "security/firewall/global-rules/active");
+    }
+    /** Rules of the enforced firewall policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::security::FirewallGlobalRulesEnforcedPolicyRules>
+    enforced_policy_rules() const {
+        return parts_<::bigip::model::security::FirewallGlobalRulesEnforcedPolicyRules>(
+            "enforced-policy-rules", "security/firewall/global-rules/enforced-policy-rules");
+    }
+    /** Rules of the staged firewall policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::security::FirewallGlobalRulesStagedPolicyRules> staged_policy_rules() const {
+        return parts_<::bigip::model::security::FirewallGlobalRulesStagedPolicyRules>(
+            "staged-policy-rules", "security/firewall/global-rules/staged-policy-rules");
+    }
 };
 
 /**

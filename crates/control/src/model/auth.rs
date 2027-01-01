@@ -1209,9 +1209,11 @@ impl<'v> RemoteRole<'v> {
     }
 
     /// role-info.
-    #[must_use]
-    pub fn role_info(&self) -> BTreeMap<&'v str, RemoteRoleRoleInfo<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn role_info(&self) -> Result<BTreeMap<&'v str, RemoteRoleRoleInfo<'v>>, Error> {
+        self.0.parts("role-info")
     }
 }
 

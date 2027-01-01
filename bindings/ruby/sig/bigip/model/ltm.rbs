@@ -20455,14 +20455,14 @@ module BigIP
         # vs-index. Unique index that the system gives to the virtual. Default: <tt>0</tt>.
         def vs_index: () -> Integer?
 
-        # fw-active. The device sets it.
-        def fw_active: () -> String?
+        # Active firewall rules. The device sets it.
+        def fw_active: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwActive]
 
-        # fw-enforced-policy-rules.
-        def fw_enforced_policy_rules: () -> String?
+        # Rules of the enforced firewall policy. The device sets it.
+        def fw_enforced_policy_rules: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwEnforcedPolicyRule]
 
-        # fw-staged-policy-rules.
-        def fw_staged_policy_rules: () -> String?
+        # Rules of the staged firewall policy. The device sets it.
+        def fw_staged_policy_rules: () -> Hash[String, ::BigIP::Model::Ltm::VirtualFwStagedPolicyRule]
 
         # policies.
         def policies: () -> Hash[String, ::BigIP::Model::Ltm::VirtualPolicy]
@@ -20470,8 +20470,8 @@ module BigIP
         # profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
         def profiles: () -> ::BigIP::Model::Links[::BigIP::Model::KindObject]
 
-        # security-nat-rules.
-        def security_nat_rules: () -> String?
+        # Rules of the NAT policy. The device sets it.
+        def security_nat_rules: () -> Hash[String, ::BigIP::Model::Ltm::VirtualSecurityNatRule]
 
         # auth.
         def auth: () -> ::BigIP::Model::Links[::BigIP::Model::Ltm::AuthProfile]
@@ -20847,26 +20847,11 @@ module BigIP
         # Gives <tt>vs-index</tt> its default.
         def clear_vs_index: () -> self
 
-        # fw-enforced-policy-rules.
-        def fw_enforced_policy_rules=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>fw-enforced-policy-rules</tt> its default.
-        def clear_fw_enforced_policy_rules: () -> self
-
-        # fw-staged-policy-rules.
-        def fw_staged_policy_rules=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>fw-staged-policy-rules</tt> its default.
-        def clear_fw_staged_policy_rules: () -> self
-
         # policies.
         def policies: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualPolicyEdit]
 
         # profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
         def profiles: () -> ::BigIP::Model::PartsEdit[::BigIP::Model::Ltm::VirtualProfileEdit]
-
-        # security-nat-rules.
-        def security_nat_rules=: ((String | ::BigIP::Model::later) value) -> void
-        # Gives <tt>security-nat-rules</tt> its default.
-        def clear_security_nat_rules: () -> self
 
         # auth.
         def auth=: ((Array[::BigIP::Model::Ltm::AuthProfile | ::BigIP::Key | String] | ::BigIP::Model::later) value) -> void

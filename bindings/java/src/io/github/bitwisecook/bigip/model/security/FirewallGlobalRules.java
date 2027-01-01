@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -128,35 +129,35 @@ public final class FirewallGlobalRules extends TypedObject implements Named<Fire
     }
 
     /**
-     * active. The device sets it.
+     * Active firewall rules. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> active() {
-        return readText("active");
+    public Map<String, FirewallGlobalRulesActive> active() {
+        return readParts("active", FirewallGlobalRulesActive.class);
     }
 
     /**
-     * enforced-policy-rules.
+     * Rules of the enforced firewall policy. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> enforcedPolicyRules() {
-        return readText("enforced-policy-rules");
+    public Map<String, FirewallGlobalRulesEnforcedPolicyRules> enforcedPolicyRules() {
+        return readParts("enforced-policy-rules", FirewallGlobalRulesEnforcedPolicyRules.class);
     }
 
     /**
-     * staged-policy-rules.
+     * Rules of the staged firewall policy. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> stagedPolicyRules() {
-        return readText("staged-policy-rules");
+    public Map<String, FirewallGlobalRulesStagedPolicyRules> stagedPolicyRules() {
+        return readParts("staged-policy-rules", FirewallGlobalRulesStagedPolicyRules.class);
     }
 }

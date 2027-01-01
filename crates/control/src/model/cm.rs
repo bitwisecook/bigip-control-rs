@@ -880,9 +880,11 @@ impl<'v> DeviceGroup<'v> {
     }
 
     /// devices.
-    #[must_use]
-    pub fn devices(&self) -> BTreeMap<&'v str, DeviceGroupDevice<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn devices(&self) -> Result<BTreeMap<&'v str, DeviceGroupDevice<'v>>, Error> {
+        self.0.parts("devices")
     }
 }
 

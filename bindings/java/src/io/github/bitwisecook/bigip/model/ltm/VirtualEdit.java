@@ -1407,48 +1407,6 @@ public final class VirtualEdit extends Edit {
     }
 
     /**
-     * Sets: fw-enforced-policy-rules.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public VirtualEdit setFwEnforcedPolicyRules(String value) {
-        change("fw-enforced-policy-rules", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>fw-enforced-policy-rules</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public VirtualEdit clearFwEnforcedPolicyRules() {
-        clearField("fw-enforced-policy-rules");
-        return this;
-    }
-
-    /**
-     * Sets: fw-staged-policy-rules.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public VirtualEdit setFwStagedPolicyRules(String value) {
-        change("fw-staged-policy-rules", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>fw-staged-policy-rules</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public VirtualEdit clearFwStagedPolicyRules() {
-        clearField("fw-staged-policy-rules");
-        return this;
-    }
-
-    /**
      * policies.
      *
      * @return the edits of the parts, by name
@@ -1465,27 +1423,6 @@ public final class VirtualEdit extends Edit {
      */
     public PartsEdit<VirtualProfileEdit> profiles() {
         return parts("profiles", VirtualProfileEdit.KIND, VirtualProfileEdit::new);
-    }
-
-    /**
-     * Sets: security-nat-rules.
-     *
-     * @param value the value
-     * @return this edit
-     */
-    public VirtualEdit setSecurityNatRules(String value) {
-        change("security-nat-rules", value);
-        return this;
-    }
-
-    /**
-     * Clears <code>security-nat-rules</code>: the field takes its default.
-     *
-     * @return this edit
-     */
-    public VirtualEdit clearSecurityNatRules() {
-        clearField("security-nat-rules");
-        return this;
     }
 
     /**

@@ -837,9 +837,11 @@ impl<'v> Policy<'v> {
     }
 
     /// nodes.
-    #[must_use]
-    pub fn nodes(&self) -> BTreeMap<&'v str, PolicyNodes<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn nodes(&self) -> Result<BTreeMap<&'v str, PolicyNodes<'v>>, Error> {
+        self.0.parts("nodes")
     }
 }
 
@@ -852,43 +854,51 @@ read_kind! {
 
 impl<'v> PolicyNodes<'v> {
     /// invalidations.
-    #[must_use]
-    pub fn invalidations(&self) -> BTreeMap<&'v str, PolicyNodesInvalidations<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn invalidations(&self) -> Result<BTreeMap<&'v str, PolicyNodesInvalidations<'v>>, Error> {
+        self.0.parts("invalidations")
     }
 
     /// matching.
-    #[must_use]
-    pub fn matching(&self) -> BTreeMap<&'v str, PolicyNodesMatching<'v>> {
-        self.0.parts()
-    }
-
-    /// proxy.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn proxy(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("proxy")
+    /// The source does not give the list, or the load did not read it.
+    pub fn matching(&self) -> Result<BTreeMap<&'v str, PolicyNodesMatching<'v>>, Error> {
+        self.0.parts("matching")
     }
 
-    /// proxy-override.
+    /// Proxy settings.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn proxy_override(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("proxy-override")
+    /// The source does not give the list, or the load did not read it.
+    pub fn proxy(&self) -> Result<BTreeMap<&'v str, PolicyNodesProxy<'v>>, Error> {
+        self.0.parts("proxy")
+    }
+
+    /// Overrides of the proxy settings.
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn proxy_override(&self) -> Result<BTreeMap<&'v str, PolicyNodesProxyOverride<'v>>, Error> {
+        self.0.parts("proxy-override")
     }
 
     /// substitutions.
-    #[must_use]
-    pub fn substitutions(&self) -> BTreeMap<&'v str, PolicyNodesSubstitutions<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn substitutions(&self) -> Result<BTreeMap<&'v str, PolicyNodesSubstitutions<'v>>, Error> {
+        self.0.parts("substitutions")
     }
 
     /// variation.
-    #[must_use]
-    pub fn variation(&self) -> BTreeMap<&'v str, PolicyNodesVariation<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn variation(&self) -> Result<BTreeMap<&'v str, PolicyNodesVariation<'v>>, Error> {
+        self.0.parts("variation")
     }
 
     /// always-proxy.
@@ -2034,17 +2044,21 @@ impl<'v> PolicyNodesInvalidations<'v> {
     }
 
     /// cache-content.
-    #[must_use]
-    pub fn cache_content(&self) -> BTreeMap<&'v str, PolicyNodesInvalidationsCacheContent<'v>> {
-        self.0.parts()
-    }
-
-    /// request.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn request(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("request")
+    /// The source does not give the list, or the load did not read it.
+    pub fn cache_content(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyNodesInvalidationsCacheContent<'v>>, Error> {
+        self.0.parts("cache-content")
+    }
+
+    /// Requests that the trigger selects.
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn request(&self) -> Result<BTreeMap<&'v str, PolicyNodesInvalidationsRequest<'v>>, Error> {
+        self.0.parts("request")
     }
 }
 

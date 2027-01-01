@@ -329,10 +329,10 @@ export class PolicyNodes extends $kinds.KindObject<
   get invalidations(): $kinds.Parts<PolicyNodesInvalidations>;
   /** matching. */
   get matching(): $kinds.Parts<PolicyNodesMatching>;
-  /** proxy. */
-  get proxy(): string | null;
-  /** proxy-override. */
-  get proxyOverride(): string | null;
+  /** Proxy settings. */
+  get proxy(): $kinds.Parts<PolicyNodesProxy>;
+  /** Overrides of the proxy settings. */
+  get proxyOverride(): $kinds.Parts<PolicyNodesProxyOverride>;
   /** substitutions. */
   get substitutions(): $kinds.Parts<PolicyNodesSubstitutions>;
   /** variation. */
@@ -596,8 +596,8 @@ export class PolicyNodesInvalidations extends $kinds.KindObject<
   get description(): string | null;
   /** cache-content. */
   get cacheContent(): $kinds.Parts<PolicyNodesInvalidationsCacheContent>;
-  /** request. */
-  get request(): string | null;
+  /** Requests that the trigger selects. */
+  get request(): $kinds.Parts<PolicyNodesInvalidationsRequest>;
 }
 
 /**
@@ -695,6 +695,8 @@ export class PolicyNodesInvalidationsRequest extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/invalidations/request";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodesInvalidations;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -805,6 +807,8 @@ export class PolicyNodesProxy extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/proxy";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodes;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -835,6 +839,8 @@ export class PolicyNodesProxyOverride extends $kinds.KindObject<
 > {
   static readonly KIND: "wam/policy/nodes/proxy-override";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): PolicyNodes;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */

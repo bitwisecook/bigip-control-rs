@@ -3369,14 +3369,25 @@ class RouteDomain : public ::bigip::model::Typed<RouteDomain> {
     ::std::optional<bool> strict() const { return flag_("strict"); }
     /** throughput-capacity. */
     ::std::optional<::std::int64_t> throughput_capacity() const { return integer_("throughput-capacity"); }
-    /** fw-active. The device sets it. */
-    ::std::optional<::std::string> fw_active() const { return text_("fw-active"); }
-    /** fw-enforced-policy-rules. */
-    ::std::optional<::std::string> fw_enforced_policy_rules() const { return text_("fw-enforced-policy-rules"); }
-    /** fw-staged-policy-rules. */
-    ::std::optional<::std::string> fw_staged_policy_rules() const { return text_("fw-staged-policy-rules"); }
-    /** security-nat-rules. */
-    ::std::optional<::std::string> security_nat_rules() const { return text_("security-nat-rules"); }
+    /** Active firewall rules. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwActive> fw_active() const {
+        return parts_<::bigip::model::net::RouteDomainFwActive>("fw-active", "net/route-domain/fw-active");
+    }
+    /** Rules of the enforced firewall policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwEnforcedPolicyRule> fw_enforced_policy_rules() const {
+        return parts_<::bigip::model::net::RouteDomainFwEnforcedPolicyRule>(
+            "fw-enforced-policy-rules", "net/route-domain/fw-enforced-policy-rules");
+    }
+    /** Rules of the staged firewall policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainFwStagedPolicyRule> fw_staged_policy_rules() const {
+        return parts_<::bigip::model::net::RouteDomainFwStagedPolicyRule>("fw-staged-policy-rules",
+                                                                          "net/route-domain/fw-staged-policy-rules");
+    }
+    /** Rules of the NAT policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::net::RouteDomainSecurityNatRule> security_nat_rules() const {
+        return parts_<::bigip::model::net::RouteDomainSecurityNatRule>("security-nat-rules",
+                                                                       "net/route-domain/security-nat-rules");
+    }
     /** undefined. */
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
     /** vlans. */
@@ -7998,12 +8009,20 @@ class Self : public ::bigip::model::Typed<Self> {
     ::std::optional<::std::int64_t> unit() const { return integer_("unit"); }
     /** vlan. */
     ::bigip::model::Link<::bigip::model::Object> vlan() const { return link_<::bigip::model::Object>("vlan"); }
-    /** fw-active. The device sets it. */
-    ::std::optional<::std::string> fw_active() const { return text_("fw-active"); }
-    /** fw-enforced-policy-rules. */
-    ::std::optional<::std::string> fw_enforced_policy_rules() const { return text_("fw-enforced-policy-rules"); }
-    /** fw-staged-policy-rules. */
-    ::std::optional<::std::string> fw_staged_policy_rules() const { return text_("fw-staged-policy-rules"); }
+    /** Active firewall rules. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwActive> fw_active() const {
+        return parts_<::bigip::model::net::SelfFwActive>("fw-active", "net/self/fw-active");
+    }
+    /** Rules of the enforced firewall policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwEnforcedPolicyRule> fw_enforced_policy_rules() const {
+        return parts_<::bigip::model::net::SelfFwEnforcedPolicyRule>("fw-enforced-policy-rules",
+                                                                     "net/self/fw-enforced-policy-rules");
+    }
+    /** Rules of the staged firewall policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::net::SelfFwStagedPolicyRule> fw_staged_policy_rules() const {
+        return parts_<::bigip::model::net::SelfFwStagedPolicyRule>("fw-staged-policy-rules",
+                                                                   "net/self/fw-staged-policy-rules");
+    }
     /** undefined. */
     ::std::optional<::std::string> undefined() const { return text_("undefined"); }
     /** allow-service. */

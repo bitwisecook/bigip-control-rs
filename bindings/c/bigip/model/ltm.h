@@ -53948,22 +53948,59 @@ static inline bigip_got bigip_ltm_virtual_get_vs_index(bigip_ltm_virtual object,
                                                        bigip_error **error) {
     return bigip_model_integer(object.object, "vs-index", value, error);
 }
-/** fw-active. The device sets it. */
-static inline bigip_got bigip_ltm_virtual_get_fw_active(bigip_ltm_virtual object,
-                                                        const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "fw-active", value, error);
+/** Active firewall rules. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY if
+ * there is none. */
+static inline bigip_got bigip_ltm_virtual_get_fw_active(bigip_ltm_virtual object, const char *name,
+                                                        bigip_ltm_virtual_fw_active *part,
+                                                        bigip_error **error) {
+    return bigip_model_part(object.object, "fw-active", "ltm/virtual/fw-active", name,
+                            &part->object, error);
 }
-/** fw-enforced-policy-rules. */
-static inline bigip_got bigip_ltm_virtual_get_fw_enforced_policy_rules(bigip_ltm_virtual object,
-                                                                       const char **value,
-                                                                       bigip_error **error) {
-    return bigip_model_text(object.object, "fw-enforced-policy-rules", value, error);
+/** The next part of `fw-active`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_ltm_virtual_next_fw_active(bigip_ltm_virtual object, size_t *cursor,
+                                                         bigip_ltm_virtual_fw_active *part,
+                                                         bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-active", "ltm/virtual/fw-active", cursor,
+                                 &part->object, error);
 }
-/** fw-staged-policy-rules. */
-static inline bigip_got bigip_ltm_virtual_get_fw_staged_policy_rules(bigip_ltm_virtual object,
-                                                                     const char **value,
-                                                                     bigip_error **error) {
-    return bigip_model_text(object.object, "fw-staged-policy-rules", value, error);
+/** Rules of the enforced firewall policy. The device sets it. This gives the part of a name, or
+ * BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_virtual_get_fw_enforced_policy_rules(bigip_ltm_virtual object, const char *name,
+                                               bigip_ltm_virtual_fw_enforced_policy_rule *part,
+                                               bigip_error **error) {
+    return bigip_model_part(object.object, "fw-enforced-policy-rules",
+                            "ltm/virtual/fw-enforced-policy-rules", name, &part->object, error);
+}
+/** The next part of `fw-enforced-policy-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_ltm_virtual_next_fw_enforced_policy_rules(bigip_ltm_virtual object, size_t *cursor,
+                                                bigip_ltm_virtual_fw_enforced_policy_rule *part,
+                                                bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-enforced-policy-rules",
+                                 "ltm/virtual/fw-enforced-policy-rules", cursor, &part->object,
+                                 error);
+}
+/** Rules of the staged firewall policy. The device sets it. This gives the part of a name, or
+ * BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_ltm_virtual_get_fw_staged_policy_rules(bigip_ltm_virtual object, const char *name,
+                                             bigip_ltm_virtual_fw_staged_policy_rule *part,
+                                             bigip_error **error) {
+    return bigip_model_part(object.object, "fw-staged-policy-rules",
+                            "ltm/virtual/fw-staged-policy-rules", name, &part->object, error);
+}
+/** The next part of `fw-staged-policy-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_ltm_virtual_next_fw_staged_policy_rules(bigip_ltm_virtual object, size_t *cursor,
+                                              bigip_ltm_virtual_fw_staged_policy_rule *part,
+                                              bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-staged-policy-rules",
+                                 "ltm/virtual/fw-staged-policy-rules", cursor, &part->object,
+                                 error);
 }
 /** policies. This gives the part of a name, or BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_ltm_virtual_get_policies(bigip_ltm_virtual object, const char *name,
@@ -54012,11 +54049,23 @@ static inline bigip_got bigip_ltm_virtual_next_profiles_entries(bigip_ltm_virtua
     return bigip_model_next_part(object.object, "profiles", "ltm/virtual/profiles", cursor,
                                  &part->object, error);
 }
-/** security-nat-rules. */
-static inline bigip_got bigip_ltm_virtual_get_security_nat_rules(bigip_ltm_virtual object,
-                                                                 const char **value,
-                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "security-nat-rules", value, error);
+/** Rules of the NAT policy. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY
+ * if there is none. */
+static inline bigip_got
+bigip_ltm_virtual_get_security_nat_rules(bigip_ltm_virtual object, const char *name,
+                                         bigip_ltm_virtual_security_nat_rule *part,
+                                         bigip_error **error) {
+    return bigip_model_part(object.object, "security-nat-rules", "ltm/virtual/security-nat-rules",
+                            name, &part->object, error);
+}
+/** The next part of `security-nat-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got
+bigip_ltm_virtual_next_security_nat_rules(bigip_ltm_virtual object, size_t *cursor,
+                                          bigip_ltm_virtual_security_nat_rule *part,
+                                          bigip_error **error) {
+    return bigip_model_next_part(object.object, "security-nat-rules",
+                                 "ltm/virtual/security-nat-rules", cursor, &part->object, error);
 }
 /** auth. It gives the links, with the name of each target. bigip_links_count() counts them. */
 static inline bigip_got bigip_ltm_virtual_get_auth(bigip_ltm_virtual object,
@@ -54849,28 +54898,6 @@ static inline bigip_result bigip_ltm_virtual_clear_vs_index(bigip_ltm_virtual_ed
                                                             bigip_error **error) {
     return bigip_model_clear(&edit.edit, "vs-index", error);
 }
-/** Sets `fw-enforced-policy-rules`. */
-static inline bigip_result
-bigip_ltm_virtual_set_fw_enforced_policy_rules(bigip_ltm_virtual_edit edit, const char *value,
-                                               bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "fw-enforced-policy-rules", value, error);
-}
-/** Gives `fw-enforced-policy-rules` back its default. */
-static inline bigip_result
-bigip_ltm_virtual_clear_fw_enforced_policy_rules(bigip_ltm_virtual_edit edit, bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "fw-enforced-policy-rules", error);
-}
-/** Sets `fw-staged-policy-rules`. */
-static inline bigip_result bigip_ltm_virtual_set_fw_staged_policy_rules(bigip_ltm_virtual_edit edit,
-                                                                        const char *value,
-                                                                        bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "fw-staged-policy-rules", value, error);
-}
-/** Gives `fw-staged-policy-rules` back its default. */
-static inline bigip_result
-bigip_ltm_virtual_clear_fw_staged_policy_rules(bigip_ltm_virtual_edit edit, bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "fw-staged-policy-rules", error);
-}
 /** The edit of the part of a name in `policies`. The edit borrows the name. */
 static inline bigip_ltm_virtual_policy_edit
 bigip_ltm_virtual_edit_policies(bigip_ltm_virtual_edit edit, const char *name) {
@@ -54884,17 +54911,6 @@ bigip_ltm_virtual_edit_profiles(bigip_ltm_virtual_edit edit, const char *name) {
     bigip_ltm_virtual_profile_edit part;
     part.edit = bigip_model_edit_part(edit.edit, "profiles", name);
     return part;
-}
-/** Sets `security-nat-rules`. */
-static inline bigip_result bigip_ltm_virtual_set_security_nat_rules(bigip_ltm_virtual_edit edit,
-                                                                    const char *value,
-                                                                    bigip_error **error) {
-    return bigip_model_set_text(&edit.edit, "security-nat-rules", value, error);
-}
-/** Gives `security-nat-rules` back its default. */
-static inline bigip_result bigip_ltm_virtual_clear_security_nat_rules(bigip_ltm_virtual_edit edit,
-                                                                      bigip_error **error) {
-    return bigip_model_clear(&edit.edit, "security-nat-rules", error);
 }
 /** Sets `auth`. Give the full path of each target. */
 static inline bigip_result bigip_ltm_virtual_set_auth(bigip_ltm_virtual_edit edit,

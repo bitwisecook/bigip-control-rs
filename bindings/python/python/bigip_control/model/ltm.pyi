@@ -24147,14 +24147,14 @@ class Virtual(Object):
     def vs_index(self) -> int | None:
         """vs-index. Unique index that the system gives to the virtual. Default: ``0``."""
     @property
-    def fw_active(self) -> str | None:
-        """fw-active. The device sets it."""
+    def fw_active(self) -> Mapping[str, VirtualFwActive]:
+        """Active firewall rules. The device sets it."""
     @property
-    def fw_enforced_policy_rules(self) -> str | None:
-        """fw-enforced-policy-rules."""
+    def fw_enforced_policy_rules(self) -> Mapping[str, VirtualFwEnforcedPolicyRule]:
+        """Rules of the enforced firewall policy. The device sets it."""
     @property
-    def fw_staged_policy_rules(self) -> str | None:
-        """fw-staged-policy-rules."""
+    def fw_staged_policy_rules(self) -> Mapping[str, VirtualFwStagedPolicyRule]:
+        """Rules of the staged firewall policy. The device sets it."""
     @property
     def policies(self) -> Mapping[str, VirtualPolicy]:
         """policies."""
@@ -24162,8 +24162,8 @@ class Virtual(Object):
     def profiles(self) -> Links[Object]:
         """profiles. Profiles associated with the virtual. REST can return these as a subcollection reference."""
     @property
-    def security_nat_rules(self) -> str | None:
-        """security-nat-rules."""
+    def security_nat_rules(self) -> Mapping[str, VirtualSecurityNatRule]:
+        """Rules of the NAT policy. The device sets it."""
     @property
     def auth(self) -> Links[AuthProfile]:
         """auth."""
@@ -24627,29 +24627,11 @@ class VirtualEdit(Edit):
     def vs_index(self, value: int) -> None: ...
     def clear_vs_index(self) -> None: ...
     @property
-    def fw_enforced_policy_rules(self) -> str | None:
-        """fw-enforced-policy-rules."""
-    @fw_enforced_policy_rules.setter
-    def fw_enforced_policy_rules(self, value: str) -> None: ...
-    def clear_fw_enforced_policy_rules(self) -> None: ...
-    @property
-    def fw_staged_policy_rules(self) -> str | None:
-        """fw-staged-policy-rules."""
-    @fw_staged_policy_rules.setter
-    def fw_staged_policy_rules(self, value: str) -> None: ...
-    def clear_fw_staged_policy_rules(self) -> None: ...
-    @property
     def policies(self) -> PartsEdit[VirtualPolicyEdit]:
         """policies."""
     @property
     def profiles(self) -> PartsEdit[VirtualProfileEdit]:
         """profiles. Profiles associated with the virtual. REST can return these as a subcollection reference."""
-    @property
-    def security_nat_rules(self) -> str | None:
-        """security-nat-rules."""
-    @security_nat_rules.setter
-    def security_nat_rules(self, value: str) -> None: ...
-    def clear_security_nat_rules(self) -> None: ...
     @property
     def auth(self) -> list[str] | None:
         """auth."""

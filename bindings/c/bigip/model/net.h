@@ -8506,29 +8506,76 @@ bigip_net_route_domain_get_throughput_capacity(bigip_net_route_domain object, in
                                                bigip_error **error) {
     return bigip_model_integer(object.object, "throughput-capacity", value, error);
 }
-/** fw-active. The device sets it. */
+/** Active firewall rules. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY if
+ * there is none. */
 static inline bigip_got bigip_net_route_domain_get_fw_active(bigip_net_route_domain object,
-                                                             const char **value,
+                                                             const char *name,
+                                                             bigip_net_route_domain_fw_active *part,
                                                              bigip_error **error) {
-    return bigip_model_text(object.object, "fw-active", value, error);
+    return bigip_model_part(object.object, "fw-active", "net/route-domain/fw-active", name,
+                            &part->object, error);
 }
-/** fw-enforced-policy-rules. */
+/** The next part of `fw-active`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
 static inline bigip_got
-bigip_net_route_domain_get_fw_enforced_policy_rules(bigip_net_route_domain object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "fw-enforced-policy-rules", value, error);
+bigip_net_route_domain_next_fw_active(bigip_net_route_domain object, size_t *cursor,
+                                      bigip_net_route_domain_fw_active *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-active", "net/route-domain/fw-active", cursor,
+                                 &part->object, error);
 }
-/** fw-staged-policy-rules. */
+/** Rules of the enforced firewall policy. The device sets it. This gives the part of a name, or
+ * BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_get_fw_enforced_policy_rules(
+    bigip_net_route_domain object, const char *name,
+    bigip_net_route_domain_fw_enforced_policy_rule *part, bigip_error **error) {
+    return bigip_model_part(object.object, "fw-enforced-policy-rules",
+                            "net/route-domain/fw-enforced-policy-rules", name, &part->object,
+                            error);
+}
+/** The next part of `fw-enforced-policy-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_net_route_domain_next_fw_enforced_policy_rules(
+    bigip_net_route_domain object, size_t *cursor,
+    bigip_net_route_domain_fw_enforced_policy_rule *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-enforced-policy-rules",
+                                 "net/route-domain/fw-enforced-policy-rules", cursor, &part->object,
+                                 error);
+}
+/** Rules of the staged firewall policy. The device sets it. This gives the part of a name, or
+ * BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got bigip_net_route_domain_get_fw_staged_policy_rules(
+    bigip_net_route_domain object, const char *name,
+    bigip_net_route_domain_fw_staged_policy_rule *part, bigip_error **error) {
+    return bigip_model_part(object.object, "fw-staged-policy-rules",
+                            "net/route-domain/fw-staged-policy-rules", name, &part->object, error);
+}
+/** The next part of `fw-staged-policy-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_net_route_domain_next_fw_staged_policy_rules(
+    bigip_net_route_domain object, size_t *cursor,
+    bigip_net_route_domain_fw_staged_policy_rule *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-staged-policy-rules",
+                                 "net/route-domain/fw-staged-policy-rules", cursor, &part->object,
+                                 error);
+}
+/** Rules of the NAT policy. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY
+ * if there is none. */
 static inline bigip_got
-bigip_net_route_domain_get_fw_staged_policy_rules(bigip_net_route_domain object, const char **value,
-                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "fw-staged-policy-rules", value, error);
+bigip_net_route_domain_get_security_nat_rules(bigip_net_route_domain object, const char *name,
+                                              bigip_net_route_domain_security_nat_rule *part,
+                                              bigip_error **error) {
+    return bigip_model_part(object.object, "security-nat-rules",
+                            "net/route-domain/security-nat-rules", name, &part->object, error);
 }
-/** security-nat-rules. */
-static inline bigip_got bigip_net_route_domain_get_security_nat_rules(bigip_net_route_domain object,
-                                                                      const char **value,
-                                                                      bigip_error **error) {
-    return bigip_model_text(object.object, "security-nat-rules", value, error);
+/** The next part of `security-nat-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got
+bigip_net_route_domain_next_security_nat_rules(bigip_net_route_domain object, size_t *cursor,
+                                               bigip_net_route_domain_security_nat_rule *part,
+                                               bigip_error **error) {
+    return bigip_model_next_part(object.object, "security-nat-rules",
+                                 "net/route-domain/security-nat-rules", cursor, &part->object,
+                                 error);
 }
 /** undefined. */
 static inline bigip_got bigip_net_route_domain_get_undefined(bigip_net_route_domain object,
@@ -16176,22 +16223,57 @@ static inline bigip_got bigip_net_self_get_vlan_name(bigip_net_self object, cons
                                                      bigip_error **error) {
     return bigip_model_link_name(object.object, "vlan", value, error);
 }
-/** fw-active. The device sets it. */
-static inline bigip_got bigip_net_self_get_fw_active(bigip_net_self object, const char **value,
+/** Active firewall rules. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY if
+ * there is none. */
+static inline bigip_got bigip_net_self_get_fw_active(bigip_net_self object, const char *name,
+                                                     bigip_net_self_fw_active *part,
                                                      bigip_error **error) {
-    return bigip_model_text(object.object, "fw-active", value, error);
+    return bigip_model_part(object.object, "fw-active", "net/self/fw-active", name, &part->object,
+                            error);
 }
-/** fw-enforced-policy-rules. */
-static inline bigip_got bigip_net_self_get_fw_enforced_policy_rules(bigip_net_self object,
-                                                                    const char **value,
-                                                                    bigip_error **error) {
-    return bigip_model_text(object.object, "fw-enforced-policy-rules", value, error);
+/** The next part of `fw-active`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_net_self_next_fw_active(bigip_net_self object, size_t *cursor,
+                                                      bigip_net_self_fw_active *part,
+                                                      bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-active", "net/self/fw-active", cursor,
+                                 &part->object, error);
 }
-/** fw-staged-policy-rules. */
-static inline bigip_got bigip_net_self_get_fw_staged_policy_rules(bigip_net_self object,
-                                                                  const char **value,
-                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "fw-staged-policy-rules", value, error);
+/** Rules of the enforced firewall policy. The device sets it. This gives the part of a name, or
+ * BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_self_get_fw_enforced_policy_rules(bigip_net_self object, const char *name,
+                                            bigip_net_self_fw_enforced_policy_rule *part,
+                                            bigip_error **error) {
+    return bigip_model_part(object.object, "fw-enforced-policy-rules",
+                            "net/self/fw-enforced-policy-rules", name, &part->object, error);
+}
+/** The next part of `fw-enforced-policy-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_net_self_next_fw_enforced_policy_rules(bigip_net_self object, size_t *cursor,
+                                             bigip_net_self_fw_enforced_policy_rule *part,
+                                             bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-enforced-policy-rules",
+                                 "net/self/fw-enforced-policy-rules", cursor, &part->object, error);
+}
+/** Rules of the staged firewall policy. The device sets it. This gives the part of a name, or
+ * BIGIP_GOT_EMPTY if there is none. */
+static inline bigip_got
+bigip_net_self_get_fw_staged_policy_rules(bigip_net_self object, const char *name,
+                                          bigip_net_self_fw_staged_policy_rule *part,
+                                          bigip_error **error) {
+    return bigip_model_part(object.object, "fw-staged-policy-rules",
+                            "net/self/fw-staged-policy-rules", name, &part->object, error);
+}
+/** The next part of `fw-staged-policy-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got
+bigip_net_self_next_fw_staged_policy_rules(bigip_net_self object, size_t *cursor,
+                                           bigip_net_self_fw_staged_policy_rule *part,
+                                           bigip_error **error) {
+    return bigip_model_next_part(object.object, "fw-staged-policy-rules",
+                                 "net/self/fw-staged-policy-rules", cursor, &part->object, error);
 }
 /** undefined. */
 static inline bigip_got bigip_net_self_get_undefined(bigip_net_self object, const char **value,

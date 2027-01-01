@@ -3955,8 +3955,8 @@ module BigIP
         # nat-policy.
         def nat_policy: () -> (::BigIP::Model::Security::NatPolicy)?
 
-        # nat-rules.
-        def nat_rules: () -> String?
+        # Rules of the NAT policy. The device sets it.
+        def nat_rules: () -> Hash[String, ::BigIP::Model::Security::DeviceDeviceContextNatRules]
       end
 
       # The state of each link of a <tt>security/device/device-context</tt>.
@@ -6471,14 +6471,14 @@ module BigIP
         # staged-policy.
         def staged_policy: () -> (::BigIP::Model::Security::FirewallPolicy)?
 
-        # active. The device sets it.
-        def active: () -> String?
+        # Active firewall rules. The device sets it.
+        def active: () -> Hash[String, ::BigIP::Model::Security::FirewallGlobalRulesActive]
 
-        # enforced-policy-rules.
-        def enforced_policy_rules: () -> String?
+        # Rules of the enforced firewall policy. The device sets it.
+        def enforced_policy_rules: () -> Hash[String, ::BigIP::Model::Security::FirewallGlobalRulesEnforcedPolicyRules]
 
-        # staged-policy-rules.
-        def staged_policy_rules: () -> String?
+        # Rules of the staged firewall policy. The device sets it.
+        def staged_policy_rules: () -> Hash[String, ::BigIP::Model::Security::FirewallGlobalRulesStagedPolicyRules]
       end
 
       # The state of each link of a <tt>security/firewall/global-rules</tt>.

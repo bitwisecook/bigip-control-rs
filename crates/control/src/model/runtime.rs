@@ -409,11 +409,12 @@ impl<'v> Fields<'v> {
             .collect())
     }
 
-    pub fn parts<T: ReadKind<'v>>(self) -> BTreeMap<&'v str, T> {
-        let parts = self.0.parts().filter(|part| is(part.kind(), T::KIND));
-        parts
+    /// The parts of a field, by name.
+    pub fn parts<T: ReadKind<'v>>(self, field: &str) -> Result<BTreeMap<&'v str, T>, Error> {
+        let parts = dynamic::parts(self.0, field, T::KIND)?.into_iter();
+        Ok(parts
             .filter_map(|part| Some((part.name()?, T::of(part))))
-            .collect()
+            .collect())
     }
 }
 

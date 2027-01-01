@@ -571,10 +571,10 @@
         service_policy {service-policy link 1 net/service-policy {} 0 {}}
         strict {strict switch 1 {} {enabled disabled} 1 {}}
         throughput_capacity {throughput-capacity integer 1 {} {} 0 {}}
-        fw_active {fw-active text 0 {} {} 0 {}}
-        fw_enforced_policy_rules {fw-enforced-policy-rules text 1 {} {} 0 {}}
-        fw_staged_policy_rules {fw-staged-policy-rules text 1 {} {} 0 {}}
-        security_nat_rules {security-nat-rules text 1 {} {} 0 {}}
+        fw_active {fw-active parts 0 net/route-domain/fw-active {} 0 {}}
+        fw_enforced_policy_rules {fw-enforced-policy-rules parts 0 net/route-domain/fw-enforced-policy-rules {} 0 {}}
+        fw_staged_policy_rules {fw-staged-policy-rules parts 0 net/route-domain/fw-staged-policy-rules {} 0 {}}
+        security_nat_rules {security-nat-rules parts 0 net/route-domain/security-nat-rules {} 0 {}}
         undefined {undefined text 1 {} {} 0 {}}
         vlans {vlans links 1 {net/tunnels/tunnel net/vlan} {} 0 {}}
         routing_protocol {routing-protocol texts 1 {} {} 0 {}}
@@ -1468,9 +1468,9 @@
         traffic_group {traffic-group link 1 cm/traffic-group {} 0 {}}
         unit {unit integer 0 {} {} 0 {}}
         vlan {vlan link 1 {net/tunnels/tunnel net/vlan net/vlan-group} {} 0 {}}
-        fw_active {fw-active text 0 {} {} 0 {}}
-        fw_enforced_policy_rules {fw-enforced-policy-rules text 1 {} {} 0 {}}
-        fw_staged_policy_rules {fw-staged-policy-rules text 1 {} {} 0 {}}
+        fw_active {fw-active parts 0 net/self/fw-active {} 0 {}}
+        fw_enforced_policy_rules {fw-enforced-policy-rules parts 0 net/self/fw-enforced-policy-rules {} 0 {}}
+        fw_staged_policy_rules {fw-staged-policy-rules parts 0 net/self/fw-staged-policy-rules {} 0 {}}
         undefined {undefined text 1 {} {} 0 {}}
         allow_service {allow-service texts 1 {} {} 0 {}}
     }}

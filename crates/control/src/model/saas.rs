@@ -292,9 +292,13 @@ impl<'v> ApAiProfile<'v> {
     }
 
     /// protected-endpoints.
-    #[must_use]
-    pub fn protected_endpoints(&self) -> BTreeMap<&'v str, ApAiProfileProtectedEndpoint<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn protected_endpoints(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ApAiProfileProtectedEndpoint<'v>>, Error> {
+        self.0.parts("protected-endpoints")
     }
 
     /// proxy-destination.
@@ -971,9 +975,11 @@ impl<'v> BdProfile<'v> {
     }
 
     /// block-responses.
-    #[must_use]
-    pub fn block_responses(&self) -> BTreeMap<&'v str, BdProfileBlockResponse<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn block_responses(&self) -> Result<BTreeMap<&'v str, BdProfileBlockResponse<'v>>, Error> {
+        self.0.parts("block-responses")
     }
 
     /// cors-support.
@@ -1233,11 +1239,13 @@ impl<'v> BdProfile<'v> {
     }
 
     /// mobile-protected-endpoints.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn mobile_protected_endpoints(
         &self,
-    ) -> BTreeMap<&'v str, BdProfileMobileProtectedEndpoint<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, BdProfileMobileProtectedEndpoint<'v>>, Error> {
+        self.0.parts("mobile-protected-endpoints")
     }
 
     /// mobile-proxy-shape-endpoint-url.
@@ -1307,9 +1315,13 @@ impl<'v> BdProfile<'v> {
     }
 
     /// protected-endpoints.
-    #[must_use]
-    pub fn protected_endpoints(&self) -> BTreeMap<&'v str, BdProfileProtectedEndpoint<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn protected_endpoints(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BdProfileProtectedEndpoint<'v>>, Error> {
+        self.0.parts("protected-endpoints")
     }
 
     /// proxy-pool.
@@ -1363,9 +1375,13 @@ impl<'v> BdProfile<'v> {
     }
 
     /// redirect-responses.
-    #[must_use]
-    pub fn redirect_responses(&self) -> BTreeMap<&'v str, BdProfileRedirectResponse<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn redirect_responses(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BdProfileRedirectResponse<'v>>, Error> {
+        self.0.parts("redirect-responses")
     }
 
     /// report-transaction-result.

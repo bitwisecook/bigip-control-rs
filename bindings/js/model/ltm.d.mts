@@ -16430,12 +16430,12 @@ export class Virtual extends $kinds.KindObject<
   get vlansDisabled(): boolean | null;
   /** vs-index. Unique index that the system gives to the virtual. Default: `0`. */
   get vsIndex(): number | null;
-  /** fw-active. The device sets it. */
-  get fwActive(): string | null;
-  /** fw-enforced-policy-rules. */
-  get fwEnforcedPolicyRules(): string | null;
-  /** fw-staged-policy-rules. */
-  get fwStagedPolicyRules(): string | null;
+  /** Active firewall rules. The device sets it. */
+  get fwActive(): $kinds.Parts<VirtualFwActive>;
+  /** Rules of the enforced firewall policy. The device sets it. */
+  get fwEnforcedPolicyRules(): $kinds.Parts<VirtualFwEnforcedPolicyRule>;
+  /** Rules of the staged firewall policy. The device sets it. */
+  get fwStagedPolicyRules(): $kinds.Parts<VirtualFwStagedPolicyRule>;
   /** policies. */
   get policies(): $kinds.Parts<VirtualPolicy>;
   /**
@@ -16444,8 +16444,8 @@ export class Virtual extends $kinds.KindObject<
    * `links.profiles` has the settings of each link.
    */
   get profiles(): $kinds.Links<VirtualProfileProfileTarget>;
-  /** security-nat-rules. */
-  get securityNatRules(): string | null;
+  /** Rules of the NAT policy. The device sets it. */
+  get securityNatRules(): $kinds.Parts<VirtualSecurityNatRule>;
   /** auth. */
   get auth(): $kinds.Links<AuthProfile>;
   /** related-rules. */
@@ -16615,12 +16615,6 @@ export interface VirtualFields {
   vlansDisabled?: boolean;
   /** vs-index. Unique index that the system gives to the virtual. Default: `0`. */
   vsIndex?: number | bigint;
-  /** fw-enforced-policy-rules. */
-  fwEnforcedPolicyRules?: string;
-  /** fw-staged-policy-rules. */
-  fwStagedPolicyRules?: string;
-  /** security-nat-rules. */
-  securityNatRules?: string;
   /** auth. */
   auth?: $kinds.LinksInput<"ltm/auth/profile">;
   /** related-rules. */
@@ -16768,6 +16762,8 @@ export class VirtualFwActive extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/virtual/fw-active";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -17156,6 +17152,8 @@ export class VirtualFwEnforcedPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/virtual/fw-enforced-policy-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -17562,6 +17560,8 @@ export class VirtualFwStagedPolicyRule extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/virtual/fw-staged-policy-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
   /** action. Default: `none`. */
   get action(): string | null;
   /** app-service. */
@@ -18083,6 +18083,8 @@ export class VirtualSecurityNatRule extends $kinds.KindObject<
 > {
   static readonly KIND: "ltm/virtual/security-nat-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): Virtual;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */

@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -82,13 +83,13 @@ public final class DeviceDeviceContext extends TypedObject implements Named<Devi
     }
 
     /**
-     * nat-rules.
+     * Rules of the NAT policy. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> natRules() {
-        return readText("nat-rules");
+    public Map<String, DeviceDeviceContextNatRules> natRules() {
+        return readParts("nat-rules", DeviceDeviceContextNatRules.class);
     }
 }

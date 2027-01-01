@@ -2368,21 +2368,21 @@ val RouteDomain.strict: Boolean?
 val RouteDomain.throughputCapacity: Long?
     get() = throughputCapacity().orNull()
 
-/** fw-active. The device sets it. */
-val RouteDomain.fwActive: String?
-    get() = fwActive().orElse(null)
+/** Active firewall rules. The device sets it. */
+val RouteDomain.fwActive: Map<String, RouteDomainFwActive>
+    get() = fwActive()
 
-/** fw-enforced-policy-rules. */
-val RouteDomain.fwEnforcedPolicyRules: String?
-    get() = fwEnforcedPolicyRules().orElse(null)
+/** Rules of the enforced firewall policy. The device sets it. */
+val RouteDomain.fwEnforcedPolicyRules: Map<String, RouteDomainFwEnforcedPolicyRule>
+    get() = fwEnforcedPolicyRules()
 
-/** fw-staged-policy-rules. */
-val RouteDomain.fwStagedPolicyRules: String?
-    get() = fwStagedPolicyRules().orElse(null)
+/** Rules of the staged firewall policy. The device sets it. */
+val RouteDomain.fwStagedPolicyRules: Map<String, RouteDomainFwStagedPolicyRule>
+    get() = fwStagedPolicyRules()
 
-/** security-nat-rules. */
-val RouteDomain.securityNatRules: String?
-    get() = securityNatRules().orElse(null)
+/** Rules of the NAT policy. The device sets it. */
+val RouteDomain.securityNatRules: Map<String, RouteDomainSecurityNatRule>
+    get() = securityNatRules()
 
 /** undefined. */
 val RouteDomain.undefined: String?
@@ -5344,17 +5344,17 @@ val Self.vlan: BigipObject?
 val Self.vlanLink: Link<BigipObject>?
     get() = vlanLink().orElse(null)
 
-/** fw-active. The device sets it. */
-val Self.fwActive: String?
-    get() = fwActive().orElse(null)
+/** Active firewall rules. The device sets it. */
+val Self.fwActive: Map<String, SelfFwActive>
+    get() = fwActive()
 
-/** fw-enforced-policy-rules. */
-val Self.fwEnforcedPolicyRules: String?
-    get() = fwEnforcedPolicyRules().orElse(null)
+/** Rules of the enforced firewall policy. The device sets it. */
+val Self.fwEnforcedPolicyRules: Map<String, SelfFwEnforcedPolicyRule>
+    get() = fwEnforcedPolicyRules()
 
-/** fw-staged-policy-rules. */
-val Self.fwStagedPolicyRules: String?
-    get() = fwStagedPolicyRules().orElse(null)
+/** Rules of the staged firewall policy. The device sets it. */
+val Self.fwStagedPolicyRules: Map<String, SelfFwStagedPolicyRule>
+    get() = fwStagedPolicyRules()
 
 /** undefined. */
 val Self.undefined: String?

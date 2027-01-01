@@ -1567,7 +1567,7 @@ export const {
     ["description", "description", "text"],
     ["tmName", "tm-name", "text"],
     ["natPolicy", "nat-policy", "link", { to: ["security/nat/policy"] }],
-    ["natRules", "nat-rules", "structure"],
+    ["natRules", "nat-rules", "parts", { to: ["security/device/device-context/nat-rules"], fixed: true }],
   ]],
   ["DeviceDeviceContextNatRules", "security/device/device-context/nat-rules", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],
@@ -2197,9 +2197,9 @@ export const {
     ["tmName", "tm-name", "text"],
     ["servicePolicy", "service-policy", "link", { to: ["net/service-policy"] }],
     ["stagedPolicy", "staged-policy", "link", { to: ["security/firewall/policy"] }],
-    ["active", "active", "structure", { fixed: true }],
-    ["enforcedPolicyRules", "enforced-policy-rules", "structure"],
-    ["stagedPolicyRules", "staged-policy-rules", "structure"],
+    ["active", "active", "parts", { to: ["security/firewall/global-rules/active"], fixed: true }],
+    ["enforcedPolicyRules", "enforced-policy-rules", "parts", { to: ["security/firewall/global-rules/enforced-policy-rules"], fixed: true }],
+    ["stagedPolicyRules", "staged-policy-rules", "parts", { to: ["security/firewall/global-rules/staged-policy-rules"], fixed: true }],
   ]],
   ["FirewallGlobalRulesActive", "security/firewall/global-rules/active", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

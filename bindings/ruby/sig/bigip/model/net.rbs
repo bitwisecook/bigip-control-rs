@@ -2215,17 +2215,17 @@ module BigIP
         # throughput-capacity.
         def throughput_capacity: () -> Integer?
 
-        # fw-active. The device sets it.
-        def fw_active: () -> String?
+        # Active firewall rules. The device sets it.
+        def fw_active: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwActive]
 
-        # fw-enforced-policy-rules.
-        def fw_enforced_policy_rules: () -> String?
+        # Rules of the enforced firewall policy. The device sets it.
+        def fw_enforced_policy_rules: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwEnforcedPolicyRule]
 
-        # fw-staged-policy-rules.
-        def fw_staged_policy_rules: () -> String?
+        # Rules of the staged firewall policy. The device sets it.
+        def fw_staged_policy_rules: () -> Hash[String, ::BigIP::Model::Net::RouteDomainFwStagedPolicyRule]
 
-        # security-nat-rules.
-        def security_nat_rules: () -> String?
+        # Rules of the NAT policy. The device sets it.
+        def security_nat_rules: () -> Hash[String, ::BigIP::Model::Net::RouteDomainSecurityNatRule]
 
         # undefined.
         def undefined: () -> String?
@@ -6006,14 +6006,14 @@ module BigIP
         # vlan.
         def vlan: () -> (::BigIP::Model::Net::TunnelsTunnel | ::BigIP::Model::Net::Vlan | ::BigIP::Model::Net::VlanGroup)?
 
-        # fw-active. The device sets it.
-        def fw_active: () -> String?
+        # Active firewall rules. The device sets it.
+        def fw_active: () -> Hash[String, ::BigIP::Model::Net::SelfFwActive]
 
-        # fw-enforced-policy-rules.
-        def fw_enforced_policy_rules: () -> String?
+        # Rules of the enforced firewall policy. The device sets it.
+        def fw_enforced_policy_rules: () -> Hash[String, ::BigIP::Model::Net::SelfFwEnforcedPolicyRule]
 
-        # fw-staged-policy-rules.
-        def fw_staged_policy_rules: () -> String?
+        # Rules of the staged firewall policy. The device sets it.
+        def fw_staged_policy_rules: () -> Hash[String, ::BigIP::Model::Net::SelfFwStagedPolicyRule]
 
         # undefined.
         def undefined: () -> String?

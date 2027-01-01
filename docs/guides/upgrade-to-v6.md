@@ -2,6 +2,36 @@
 
 This page tells what changes for a program.
 
+## Every language
+
+These fields give the objects that the owner has, by name. In v5 they gave a text, or
+an error, and a program loaded the kind of these objects by itself.
+
+| Kind | Fields |
+| --- | --- |
+| `ltm/virtual`, `net/route-domain` | `fw-active`, `fw-enforced-policy-rules`, `fw-staged-policy-rules`, `security-nat-rules` |
+| `net/self` | `fw-active`, `fw-enforced-policy-rules`, `fw-staged-policy-rules` |
+| `security/firewall/global-rules` | `active`, `enforced-policy-rules`, `staged-policy-rules` |
+| `security/device/device-context` | `nat-rules` |
+| `sys/file/apache-ssl-cert`, `sys/file/system-ssl-cert` | `bundle-certificates` |
+| `wam/policy/nodes` | `proxy`, `proxy-override` |
+| `wam/policy/nodes/invalidations` | `request` |
+
+- Load the owner, and not the kind of these objects. A load of `net/self` has them.
+- A program cannot change these objects. BIG-IP makes them, or, for a WAM policy node,
+  no lab record proves the change.
+- A saved configuration does not have them. The field is then the error
+  `bigip.view.not-provided`.
+- REST has each list of parts in a collection below its owner. If the reply does not
+  have the collection, the field is the error `bigip.view.not-provided`. In v5 some of
+  these lists were empty, such as `role-info` of `auth/remote-role`, also when the
+  device had entries.
+
+## Rust
+
+The method of each list of parts gives a `Result`, such as `pool.members()?`. In v5 it
+gave an empty map if the source did not have the list, or if the load did not read it.
+
 ## C++
 
 These methods give a struct that owns its data. In v5 they gave JSON as a

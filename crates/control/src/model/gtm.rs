@@ -1537,9 +1537,11 @@ impl<'v> Listener<'v> {
     }
 
     /// profiles.
-    #[must_use]
-    pub fn profiles(&self) -> BTreeMap<&'v str, ListenerProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn profiles(&self) -> Result<BTreeMap<&'v str, ListenerProfile<'v>>, Error> {
+        self.0.parts("profiles")
     }
 
     /// rules.
@@ -1740,9 +1742,11 @@ impl<'v> ListenerDohProxy<'v> {
     }
 
     /// profiles.
-    #[must_use]
-    pub fn profiles(&self) -> BTreeMap<&'v str, ListenerDohProxyProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn profiles(&self) -> Result<BTreeMap<&'v str, ListenerDohProxyProfile<'v>>, Error> {
+        self.0.parts("profiles")
     }
 
     /// rules.
@@ -2020,9 +2024,11 @@ impl<'v> ListenerDohServer<'v> {
     }
 
     /// profiles.
-    #[must_use]
-    pub fn profiles(&self) -> BTreeMap<&'v str, ListenerDohServerProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn profiles(&self) -> Result<BTreeMap<&'v str, ListenerDohServerProfile<'v>>, Error> {
+        self.0.parts("profiles")
     }
 
     /// rules.
@@ -7768,9 +7774,11 @@ impl<'v> PoolA<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolAMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolAMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// from.
@@ -8274,9 +8282,11 @@ impl<'v> PoolAaaa<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolAaaaMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolAaaaMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// from.
@@ -8692,9 +8702,11 @@ impl<'v> PoolCname<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolCnameMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolCnameMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// ratio.
@@ -9041,9 +9053,11 @@ impl<'v> PoolHttps<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolHttpsMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolHttpsMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// metadata.
@@ -9427,9 +9441,11 @@ impl<'v> PoolMx<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolMxMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolMxMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// ratio.
@@ -9810,9 +9826,11 @@ impl<'v> PoolNaptr<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolNaptrMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolNaptrMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// ratio.
@@ -10193,9 +10211,11 @@ impl<'v> PoolSrv<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolSrvMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolSrvMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// ratio.
@@ -10542,9 +10562,11 @@ impl<'v> PoolSvcb<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolSvcbMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolSvcbMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// metadata.
@@ -10774,9 +10796,11 @@ impl<'v> ProberPool<'v> {
     }
 
     /// members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, ProberPoolMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, ProberPoolMember<'v>>, Error> {
+        self.0.parts("members")
     }
 }
 
@@ -11505,15 +11529,19 @@ impl<'v> Server<'v> {
     }
 
     /// devices.
-    #[must_use]
-    pub fn devices(&self) -> BTreeMap<&'v str, ServerDevice<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn devices(&self) -> Result<BTreeMap<&'v str, ServerDevice<'v>>, Error> {
+        self.0.parts("devices")
     }
 
     /// virtual-servers.
-    #[must_use]
-    pub fn virtual_servers(&self) -> BTreeMap<&'v str, ServerVirtualServer<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn virtual_servers(&self) -> Result<BTreeMap<&'v str, ServerVirtualServer<'v>>, Error> {
+        self.0.parts("virtual-servers")
     }
 
     /// from.
@@ -12241,9 +12269,11 @@ impl<'v> WideipA<'v> {
     }
 
     /// pools.
-    #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipAPool<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, WideipAPool<'v>>, Error> {
+        self.0.parts("pools")
     }
 }
 
@@ -12601,9 +12631,11 @@ impl<'v> WideipAaaa<'v> {
     }
 
     /// pools.
-    #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipAaaaPool<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, WideipAaaaPool<'v>>, Error> {
+        self.0.parts("pools")
     }
 }
 
@@ -12953,9 +12985,11 @@ impl<'v> WideipCname<'v> {
     }
 
     /// pools.
-    #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipCnamePool<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, WideipCnamePool<'v>>, Error> {
+        self.0.parts("pools")
     }
 }
 
@@ -13206,9 +13240,11 @@ impl<'v> WideipHttps<'v> {
     }
 
     /// pools.
-    #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipHttpsPool<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, WideipHttpsPool<'v>>, Error> {
+        self.0.parts("pools")
     }
 }
 
@@ -13508,9 +13544,11 @@ impl<'v> WideipMx<'v> {
     }
 
     /// pools.
-    #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipMxPool<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, WideipMxPool<'v>>, Error> {
+        self.0.parts("pools")
     }
 }
 
@@ -13868,9 +13906,11 @@ impl<'v> WideipNaptr<'v> {
     }
 
     /// pools.
-    #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipNaptrPool<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, WideipNaptrPool<'v>>, Error> {
+        self.0.parts("pools")
     }
 }
 
@@ -14228,9 +14268,11 @@ impl<'v> WideipSrv<'v> {
     }
 
     /// pools.
-    #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipSrvPool<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, WideipSrvPool<'v>>, Error> {
+        self.0.parts("pools")
     }
 }
 
@@ -14532,9 +14574,11 @@ impl<'v> WideipSvcb<'v> {
     }
 
     /// pools.
-    #[must_use]
-    pub fn pools(&self) -> BTreeMap<&'v str, WideipSvcbPool<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn pools(&self) -> Result<BTreeMap<&'v str, WideipSvcbPool<'v>>, Error> {
+        self.0.parts("pools")
     }
 }
 

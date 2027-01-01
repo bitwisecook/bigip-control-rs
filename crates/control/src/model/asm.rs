@@ -4886,171 +4886,239 @@ impl<'v> Policy<'v> {
     }
 
     /// URLs.
-    #[must_use]
-    pub fn urls(&self) -> BTreeMap<&'v str, PolicyUrl<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn urls(&self) -> Result<BTreeMap<&'v str, PolicyUrl<'v>>, Error> {
+        self.0.parts("urls")
     }
 
     /// Parameters.
-    #[must_use]
-    pub fn parameters(&self) -> BTreeMap<&'v str, PolicyParameter<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn parameters(&self) -> Result<BTreeMap<&'v str, PolicyParameter<'v>>, Error> {
+        self.0.parts("parameters")
     }
 
     /// Headers.
-    #[must_use]
-    pub fn headers(&self) -> BTreeMap<&'v str, PolicyHeader<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn headers(&self) -> Result<BTreeMap<&'v str, PolicyHeader<'v>>, Error> {
+        self.0.parts("headers")
     }
 
     /// Cookies.
-    #[must_use]
-    pub fn cookies(&self) -> BTreeMap<&'v str, PolicyCookie<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn cookies(&self) -> Result<BTreeMap<&'v str, PolicyCookie<'v>>, Error> {
+        self.0.parts("cookies")
     }
 
     /// File types.
-    #[must_use]
-    pub fn filetypes(&self) -> BTreeMap<&'v str, PolicyFiletype<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn filetypes(&self) -> Result<BTreeMap<&'v str, PolicyFiletype<'v>>, Error> {
+        self.0.parts("filetypes")
     }
 
     /// Methods.
-    #[must_use]
-    pub fn methods(&self) -> BTreeMap<&'v str, PolicyMethod<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn methods(&self) -> Result<BTreeMap<&'v str, PolicyMethod<'v>>, Error> {
+        self.0.parts("methods")
     }
 
     /// Signature sets.
-    #[must_use]
-    pub fn signature_sets(&self) -> BTreeMap<&'v str, PolicySignatureSet<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn signature_sets(&self) -> Result<BTreeMap<&'v str, PolicySignatureSet<'v>>, Error> {
+        self.0.parts("signature-sets")
     }
 
     /// Host names.
-    #[must_use]
-    pub fn host_names(&self) -> BTreeMap<&'v str, PolicyHostName<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn host_names(&self) -> Result<BTreeMap<&'v str, PolicyHostName<'v>>, Error> {
+        self.0.parts("host-names")
     }
 
     /// Disallowed geolocations. Each country that is not here is allowed.
-    #[must_use]
-    pub fn disallowed_geolocations(&self) -> BTreeMap<&'v str, PolicyDisallowedGeolocation<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn disallowed_geolocations(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyDisallowedGeolocation<'v>>, Error> {
+        self.0.parts("disallowed-geolocations")
     }
 
     /// Server technologies.
-    #[must_use]
-    pub fn server_technologies(&self) -> BTreeMap<&'v str, PolicyServerTechnology<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn server_technologies(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyServerTechnology<'v>>, Error> {
+        self.0.parts("server-technologies")
     }
 
     /// XML profiles.
-    #[must_use]
-    pub fn xml_profiles(&self) -> BTreeMap<&'v str, PolicyXmlProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn xml_profiles(&self) -> Result<BTreeMap<&'v str, PolicyXmlProfile<'v>>, Error> {
+        self.0.parts("xml-profiles")
     }
 
     /// WebSocket URLs.
-    #[must_use]
-    pub fn websocket_urls(&self) -> BTreeMap<&'v str, PolicyWebsocketUrl<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn websocket_urls(&self) -> Result<BTreeMap<&'v str, PolicyWebsocketUrl<'v>>, Error> {
+        self.0.parts("websocket-urls")
     }
 
     /// Login pages.
-    #[must_use]
-    pub fn login_pages(&self) -> BTreeMap<&'v str, PolicyLoginPage<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn login_pages(&self) -> Result<BTreeMap<&'v str, PolicyLoginPage<'v>>, Error> {
+        self.0.parts("login-pages")
     }
 
     /// Brute force protection.
-    #[must_use]
-    pub fn brute_force_protections(&self) -> BTreeMap<&'v str, PolicyBruteForce<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn brute_force_protections(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyBruteForce<'v>>, Error> {
+        self.0.parts("brute-force-protections")
     }
 
     /// Navigation parameters.
-    #[must_use]
-    pub fn navigation_parameters(&self) -> BTreeMap<&'v str, PolicyNavigationParameter<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn navigation_parameters(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyNavigationParameter<'v>>, Error> {
+        self.0.parts("navigation-parameters")
     }
 
     /// Flows.
-    #[must_use]
-    pub fn flows(&self) -> BTreeMap<&'v str, PolicyFlow<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn flows(&self) -> Result<BTreeMap<&'v str, PolicyFlow<'v>>, Error> {
+        self.0.parts("flows")
     }
 
     /// Parameters of a URL.
-    #[must_use]
-    pub fn url_parameters(&self) -> BTreeMap<&'v str, PolicyUrlParameter<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn url_parameters(&self) -> Result<BTreeMap<&'v str, PolicyUrlParameter<'v>>, Error> {
+        self.0.parts("url-parameters")
     }
 
     /// Parameters of a flow.
-    #[must_use]
-    pub fn flow_parameters(&self) -> BTreeMap<&'v str, PolicyFlowParameter<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn flow_parameters(&self) -> Result<BTreeMap<&'v str, PolicyFlowParameter<'v>>, Error> {
+        self.0.parts("flow-parameters")
     }
 
     /// Access profiles.
-    #[must_use]
-    pub fn access_profiles(&self) -> BTreeMap<&'v str, PolicyAccessProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn access_profiles(&self) -> Result<BTreeMap<&'v str, PolicyAccessProfile<'v>>, Error> {
+        self.0.parts("access-profiles")
     }
 
     /// IP address exceptions.
-    #[must_use]
-    pub fn ip_exceptions(&self) -> BTreeMap<&'v str, PolicyIpException<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn ip_exceptions(&self) -> Result<BTreeMap<&'v str, PolicyIpException<'v>>, Error> {
+        self.0.parts("ip-exceptions")
     }
 
     /// Redirection domains.
-    #[must_use]
-    pub fn redirection_domains(&self) -> BTreeMap<&'v str, PolicyRedirectionDomain<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn redirection_domains(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyRedirectionDomain<'v>>, Error> {
+        self.0.parts("redirection-domains")
     }
 
     /// CSRF URLs.
-    #[must_use]
-    pub fn csrf_urls(&self) -> BTreeMap<&'v str, PolicyCsrfUrl<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn csrf_urls(&self) -> Result<BTreeMap<&'v str, PolicyCsrfUrl<'v>>, Error> {
+        self.0.parts("csrf-urls")
     }
 
     /// SSRF hosts.
-    #[must_use]
-    pub fn ssrf_hosts(&self) -> BTreeMap<&'v str, PolicySsrfHost<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn ssrf_hosts(&self) -> Result<BTreeMap<&'v str, PolicySsrfHost<'v>>, Error> {
+        self.0.parts("ssrf-hosts")
     }
 
     /// Webhooks.
-    #[must_use]
-    pub fn webhooks(&self) -> BTreeMap<&'v str, PolicyWebhook<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn webhooks(&self) -> Result<BTreeMap<&'v str, PolicyWebhook<'v>>, Error> {
+        self.0.parts("webhooks")
     }
 
     /// Response pages.
-    #[must_use]
-    pub fn response_pages(&self) -> BTreeMap<&'v str, PolicyResponsePage<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn response_pages(&self) -> Result<BTreeMap<&'v str, PolicyResponsePage<'v>>, Error> {
+        self.0.parts("response-pages")
     }
 
     /// Deception response pages.
-    #[must_use]
-    pub fn deception_response_pages(&self) -> BTreeMap<&'v str, PolicyDeceptionResponsePage<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn deception_response_pages(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyDeceptionResponsePage<'v>>, Error> {
+        self.0.parts("deception-response-pages")
     }
 
     /// Microservices.
-    #[must_use]
-    pub fn microservices(&self) -> BTreeMap<&'v str, PolicyMicroservice<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn microservices(&self) -> Result<BTreeMap<&'v str, PolicyMicroservice<'v>>, Error> {
+        self.0.parts("microservices")
     }
 
     /// Inheritance of the sections.
-    #[must_use]
-    pub fn sections(&self) -> BTreeMap<&'v str, PolicySection<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn sections(&self) -> Result<BTreeMap<&'v str, PolicySection<'v>>, Error> {
+        self.0.parts("sections")
     }
 
     /// created-datetime. Unit: seconds since 1970. The device sets it.

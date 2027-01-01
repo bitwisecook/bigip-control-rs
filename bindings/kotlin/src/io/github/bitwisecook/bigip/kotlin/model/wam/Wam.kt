@@ -374,13 +374,13 @@ val PolicyNodes.invalidations: Map<String, PolicyNodesInvalidations>
 val PolicyNodes.matching: Map<String, PolicyNodesMatching>
     get() = matching()
 
-/** proxy. */
-val PolicyNodes.proxy: String?
-    get() = proxy().orElse(null)
+/** Proxy settings. */
+val PolicyNodes.proxy: Map<String, PolicyNodesProxy>
+    get() = proxy()
 
-/** proxy-override. */
-val PolicyNodes.proxyOverride: String?
-    get() = proxyOverride().orElse(null)
+/** Overrides of the proxy settings. */
+val PolicyNodes.proxyOverride: Map<String, PolicyNodesProxyOverride>
+    get() = proxyOverride()
 
 /** substitutions. */
 val PolicyNodes.substitutions: Map<String, PolicyNodesSubstitutions>
@@ -791,9 +791,9 @@ val PolicyNodesInvalidations.description: String?
 val PolicyNodesInvalidations.cacheContent: Map<String, PolicyNodesInvalidationsCacheContent>
     get() = cacheContent()
 
-/** request. */
-val PolicyNodesInvalidations.request: String?
-    get() = request().orElse(null)
+/** Requests that the trigger selects. */
+val PolicyNodesInvalidations.request: Map<String, PolicyNodesInvalidationsRequest>
+    get() = request()
 
 /** app-service. */
 val PolicyNodesInvalidationsCacheContent.appService:

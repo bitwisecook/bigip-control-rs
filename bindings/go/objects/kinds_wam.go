@@ -1377,11 +1377,15 @@ func (o WamPolicyNodes) Matching() (Parts[WamPolicyNodesMatching], error) {
 	return partsOf[WamPolicyNodesMatching](o.node, "matching")
 }
 
-// Proxy returns proxy. proxy.
-func (o WamPolicyNodes) Proxy() (string, error) { return text(o.node, "proxy") }
+// Proxy returns the parts proxy. Proxy settings.
+func (o WamPolicyNodes) Proxy() (Parts[WamPolicyNodesProxy], error) {
+	return partsOf[WamPolicyNodesProxy](o.node, "proxy")
+}
 
-// ProxyOverride returns proxy-override. proxy-override.
-func (o WamPolicyNodes) ProxyOverride() (string, error) { return text(o.node, "proxy-override") }
+// ProxyOverride returns the parts proxy-override. Overrides of the proxy settings.
+func (o WamPolicyNodes) ProxyOverride() (Parts[WamPolicyNodesProxyOverride], error) {
+	return partsOf[WamPolicyNodesProxyOverride](o.node, "proxy-override")
+}
 
 // Substitutions returns the parts substitutions. substitutions.
 func (o WamPolicyNodes) Substitutions() (Parts[WamPolicyNodesSubstitutions], error) {
@@ -1864,8 +1868,10 @@ func (o WamPolicyNodesInvalidations) CacheContent() (Parts[WamPolicyNodesInvalid
 	return partsOf[WamPolicyNodesInvalidationsCacheContent](o.node, "cache-content")
 }
 
-// Request returns request. request.
-func (o WamPolicyNodesInvalidations) Request() (string, error) { return text(o.node, "request") }
+// Request returns the parts request. Requests that the trigger selects.
+func (o WamPolicyNodesInvalidations) Request() (Parts[WamPolicyNodesInvalidationsRequest], error) {
+	return partsOf[WamPolicyNodesInvalidationsRequest](o.node, "request")
+}
 
 // WamPolicyNodesInvalidationsCacheContentArgDirection is a word of the method ArgDirection of [WamPolicyNodesInvalidationsCacheContent]. A device of a later version
 // can give another word.

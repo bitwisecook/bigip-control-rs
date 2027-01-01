@@ -26397,12 +26397,20 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
     ::std::optional<bool> vlans_disabled() const { return flag_("vlans-disabled"); }
     /** vs-index. Unique index that the system gives to the virtual. Default: `0`. */
     ::std::optional<::std::int64_t> vs_index() const { return integer_("vs-index"); }
-    /** fw-active. The device sets it. */
-    ::std::optional<::std::string> fw_active() const { return text_("fw-active"); }
-    /** fw-enforced-policy-rules. */
-    ::std::optional<::std::string> fw_enforced_policy_rules() const { return text_("fw-enforced-policy-rules"); }
-    /** fw-staged-policy-rules. */
-    ::std::optional<::std::string> fw_staged_policy_rules() const { return text_("fw-staged-policy-rules"); }
+    /** Active firewall rules. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwActive> fw_active() const {
+        return parts_<::bigip::model::ltm::VirtualFwActive>("fw-active", "ltm/virtual/fw-active");
+    }
+    /** Rules of the enforced firewall policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwEnforcedPolicyRule> fw_enforced_policy_rules() const {
+        return parts_<::bigip::model::ltm::VirtualFwEnforcedPolicyRule>("fw-enforced-policy-rules",
+                                                                        "ltm/virtual/fw-enforced-policy-rules");
+    }
+    /** Rules of the staged firewall policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualFwStagedPolicyRule> fw_staged_policy_rules() const {
+        return parts_<::bigip::model::ltm::VirtualFwStagedPolicyRule>("fw-staged-policy-rules",
+                                                                      "ltm/virtual/fw-staged-policy-rules");
+    }
     /** policies. */
     ::bigip::model::Parts<::bigip::model::ltm::VirtualPolicy> policies() const {
         return parts_<::bigip::model::ltm::VirtualPolicy>("policies", "ltm/virtual/policies");
@@ -26415,8 +26423,11 @@ class Virtual : public ::bigip::model::Typed<Virtual> {
     ::bigip::model::Parts<::bigip::model::ltm::VirtualProfile> profiles_entries() const {
         return parts_<::bigip::model::ltm::VirtualProfile>("profiles", "ltm/virtual/profiles");
     }
-    /** security-nat-rules. */
-    ::std::optional<::std::string> security_nat_rules() const { return text_("security-nat-rules"); }
+    /** Rules of the NAT policy. The device sets it. */
+    ::bigip::model::Parts<::bigip::model::ltm::VirtualSecurityNatRule> security_nat_rules() const {
+        return parts_<::bigip::model::ltm::VirtualSecurityNatRule>("security-nat-rules",
+                                                                   "ltm/virtual/security-nat-rules");
+    }
     /** auth. */
     ::bigip::model::Links<::bigip::model::ltm::AuthProfile> auth() const {
         return links_<::bigip::model::ltm::AuthProfile>("auth");
@@ -27113,26 +27124,6 @@ class VirtualEdit : public ::bigip::model::Edit {
         unset_("vs-index");
         return *this;
     }
-    /** fw-enforced-policy-rules. */
-    VirtualEdit &fw_enforced_policy_rules(::std::string_view value) {
-        assign_("fw-enforced-policy-rules", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `fw-enforced-policy-rules` back its default. */
-    VirtualEdit &clear_fw_enforced_policy_rules() {
-        unset_("fw-enforced-policy-rules");
-        return *this;
-    }
-    /** fw-staged-policy-rules. */
-    VirtualEdit &fw_staged_policy_rules(::std::string_view value) {
-        assign_("fw-staged-policy-rules", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `fw-staged-policy-rules` back its default. */
-    VirtualEdit &clear_fw_staged_policy_rules() {
-        unset_("fw-staged-policy-rules");
-        return *this;
-    }
     /** The edits of the parts of `policies`, by name. */
     ::bigip::model::PartsEdit<::bigip::model::ltm::VirtualPolicyEdit> policies() const {
         return parts_<::bigip::model::ltm::VirtualPolicyEdit>("policies");
@@ -27140,16 +27131,6 @@ class VirtualEdit : public ::bigip::model::Edit {
     /** The edits of the parts of `profiles`, by name. */
     ::bigip::model::PartsEdit<::bigip::model::ltm::VirtualProfileEdit> profiles() const {
         return parts_<::bigip::model::ltm::VirtualProfileEdit>("profiles");
-    }
-    /** security-nat-rules. */
-    VirtualEdit &security_nat_rules(::std::string_view value) {
-        assign_("security-nat-rules", ::bigip::Value(value));
-        return *this;
-    }
-    /** Gives `security-nat-rules` back its default. */
-    VirtualEdit &clear_security_nat_rules() {
-        unset_("security-nat-rules");
-        return *this;
     }
     /** auth. */
     VirtualEdit &auth(const ::std::vector<::bigip::model::Named<::bigip::model::ltm::AuthProfile>> &targets) {

@@ -200,12 +200,12 @@ fn facts(view: &View) -> String {
 /// Goes from the virtual server to the certificate and the key, and back.
 fn walk(view: &View) -> Result<(), Error> {
     let server = model::all::<ltm::Virtual>(view)?["/Shop/checkout"];
-    let links = server.profiles_links();
+    let links = server.profiles_links()?;
     let context = links["/Shop/shop-tls"].context()?;
     assert_eq!(context, Some(ltm::VirtualProfileContext::Clientside));
     let profile = server.profiles().of::<ltm::ProfileClientSsl>().next();
     let profile = profile.expect("a client SSL profile")?;
-    let chain = profile.cert_key_chain();
+    let chain = profile.cert_key_chain()?;
     let entry = chain.values().next().expect("one entry");
     let certificate: sys::FileSslCert = entry.cert()?.expect("a certificate");
     let key: sys::FileSslKey = entry.key()?.expect("a key");
@@ -292,7 +292,7 @@ fn an_archive_keeps_its_links_behind_a_cache_and_in_a_list_of_one() -> Result<()
         let server = model::all::<ltm::Virtual>(&view)?["/Shop/checkout"];
         let profile = server.profiles().of::<ltm::ProfileClientSsl>().next();
         let profile = profile.expect("a profile")?;
-        let chain = profile.cert_key_chain();
+        let chain = profile.cert_key_chain()?;
         let entry = chain.values().next().expect("one entry");
         let (certificate, key) = (entry.cert()?.unwrap(), entry.key()?.unwrap());
         assert!(certificate.matches(&key)?);
