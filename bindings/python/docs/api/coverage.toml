@@ -1829,6 +1829,7 @@ calls = [
     { method = "load_kept", effect = "Reads the same targets and allows an answer within both cache age limits. The per-read max_age is in seconds." },
     { method = "names", effect = "Reads the key of each object of a kind, without its settings. The device answers." },
     { method = "names_kept", effect = "Reads the same keys and allows an answer within both cache age limits. max_age is in seconds." },
+    { method = "present_copy", effect = "Reads the PresentCopy that traffic uses in the place of a WAF policy or an access profile. None means that traffic uses the object itself, or neither." },
     { method = "caches", effect = "Gives the CacheStatus of each cache without a device request." },
     { method = "clear_caches", effect = "Empties each cache of the device, for example after a change by another program." },
     { method = "statistics", effect = "Reads statistics for the selected kind against the given View." },
@@ -1868,6 +1869,7 @@ manual_title = "Admit a change and wait for its outcome in the Python manual"
 calls = [
     { method = "edit", effect = "Returns a local draft object for typed changes." },
     { method = "check", effect = "Returns the detected draft blockers using evidence already loaded. It sends no device request." },
+    { method = "follow_copies", effect = "Lets an edit of an original change the copy that a switch put in its place. It makes no device request." },
     { method = "preview", effect = "Returns a Preview from evidence already held by the draft." },
     { method = "load", effect = "Reads the baseline required by the edits." },
     { method = "qualify", effect = "Reads the footprint again and returns a checked Preview without applying the edits." },
@@ -1924,6 +1926,7 @@ calls = [
     { method = "load_kept", effect = "Await a View that allows an answer within both cache age limits. The per-read max_age is in seconds." },
     { method = "names", effect = "Await the key of each object of a kind, without its settings. The device answers." },
     { method = "names_kept", effect = "Await the same keys and allow an answer within both cache age limits. max_age is in seconds." },
+    { method = "present_copy", effect = "Await the PresentCopy that traffic uses in the place of a WAF policy or an access profile. None means that traffic uses the object itself, or neither." },
     { method = "caches", effect = "Gives the CacheStatus of each cache synchronously, without a device request." },
     { method = "clear_caches", effect = "Empties each cache of the device synchronously." },
     { method = "identity", effect = "Await the device version and build read." },
@@ -2134,6 +2137,31 @@ example = "compose-python-drivers-example"
 snippet = "read_kept"
 terms = ["Driver", "Observation", "Qualification", "Fixture"]
 related = [{ action = "Read with an explicit age limit", target = "bigip_control.adaptor.Device.load_kept" }, { action = "Await a read with an explicit age limit", target = "bigip_control.adaptor.AsyncDevice.load_kept" }]
+
+[families.follow-copy]
+title = "Change the copy that traffic uses"
+source = "bindings/python/examples/adaptor/follow_copy.py"
+expected = "The change of the copy is ready: True"
+example_caption = "Change an Access profile through a copy, and then change the copy"
+diagram_caption = "The draft reads the baseline of the copy and gives a preview before the change"
+diagram_alt = "A transaction reads the baseline that its edits need, and gives a preview. Admission starts a run."
+design_title = "See the device boundary of the adaptor"
+design = "docs/design/layers.md#the-adaptor"
+manual_title = "Read what occurs after a change through a copy"
+manual = "docs/guides/object-lifecycle.html"
+related = [{ action = "Find the copy that traffic uses", target = "bigip_control.Device.present_copy" }, { action = "Let an edit change the copy", target = "bigip_control.Transaction.follow_copies" }]
+
+[entities."bigip_control.PresentCopy"]
+family = "follow-copy"
+context = "PresentCopy names the copy that traffic uses in the place of a WAF policy or an access profile, after a change through a copy."
+effect_title = "Find the object that traffic uses"
+effect = "Call Device.present_copy() or await AsyncDevice.present_copy(). The call reads the device. None means that traffic uses the object itself, or neither. The version changes with each change of the copy."
+usage = "The example changes an Access profile through a copy. It then reads the copy, and a second draft changes the copy under the name of the original."
+diagram = "python-synchronous-transaction"
+example = "follow-copy-python-example"
+snippet = "follow_copy"
+terms = ["Baseline", "Draft", "Preview"]
+primary_properties = ["key", "version"]
 
 [entities."bigip_control.driver.CacheStatus"]
 family = "driver-composition"

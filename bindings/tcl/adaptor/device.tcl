@@ -59,6 +59,14 @@ oo::class create ::bigip::adaptor::Device {
         return [my Native names [::bigip::model::kind $class] [dict get $options -timeout] $max_age_ms]
     }
 
+    # Reads the copy that traffic uses in the place of a WAF policy or an access profile, after a change
+    # through a copy: a dictionary with the key, which is a ref, and the version, which changes with each
+    # change of the copy. It is empty if traffic uses the object itself, or neither.
+    method present_copy {original args} {
+        set options [::bigip::_options $args {-timeout 0}]
+        return [my Native present_copy [::bigip::model::_ref $original] [dict get $options -timeout]]
+    }
+
     # The status of each cache in the driver, an inner cache before the outer one: a list of
     # dictionaries with entries, bytes, hits, misses and writes, the writes that run or are in doubt.
     method caches {} {return [my Native caches]}

@@ -200,6 +200,26 @@ public final class AsyncDevice {
         });
     }
 
+    /**
+     * Reads the copy that traffic uses in the place of a WAF policy or an access profile, after a change
+     * through a copy.
+     *
+     * @param original the WAF policy or the access profile
+     * @return the copy, or empty if traffic uses the object itself, or neither
+     */
+    public BigipFuture<Optional<PresentCopy>> presentCopy(Key original) {
+        var texts = ToNative.key(original);
+        return NativeCall.start(executor, call -> {
+            try {
+                Object[] copy = handle.use(pointer -> Native.devicePresentCopy(pointer, texts, call));
+                return Optional.ofNullable(copy)
+                    .map(parts -> new PresentCopy(FromNative.key(parts[0]), FromNative.text(parts[1])));
+            } finally {
+                Reference.reachabilityFence(this);
+            }
+        });
+    }
+
     /** {@return the status of each cache in the driver, an inner cache before the outer one. No I/O} */
     public List<CacheStatus> caches() {
         var numbers = handle.use(Native::deviceCaches);

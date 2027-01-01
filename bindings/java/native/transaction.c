@@ -267,6 +267,13 @@ JNIEXPORT void NATIVE(transactionActivation)(JNIEnv *env, jclass type, jlong tx,
     edit_end(env, &edit, result, error);
 }
 
+JNIEXPORT void NATIVE(transactionFollowCopies)(JNIEnv *env, jclass type, jlong tx) {
+    (void)type;
+    bigip_error *error = NULL;
+    if (bigip_transaction_follow_copies(POINTER(bigip_transaction, tx), &error) != BIGIP_SUCCEEDED)
+        throw_error(env, error);
+}
+
 JNIEXPORT void NATIVE(transactionConverge)(JNIEnv *env, jclass type, jlong tx, jlong device,
                                            jobjectArray key, jobjectArray names,
                                            jobjectArray values, jobjectArray pending,

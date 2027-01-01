@@ -334,6 +334,13 @@ wait_thread_body(Wait *wait)
                                                (bigip_view **) out, error);
         break;
     }
+    case OP_PRESENT_COPY: {
+        PresentCopy *copy = (PresentCopy *) ckalloc(sizeof *copy);
+        *copy = (PresentCopy) {0};
+        *out = copy;
+        wait->result = bigip_device_present_copy(wait->subject, wait->argument, call, &copy->key, &copy->version, error);
+        break;
+    }
     case OP_NAMES: {
         const Names *names = wait->argument;
         wait->result = bigip_device_names_kept(wait->subject, names->kind, names->max_age_ms, call,
@@ -504,6 +511,7 @@ free_output(Operation op, void *out)
     case OP_DOWNLOAD_ENCRYPTED_UCS: bigip_ucs_receipt_free(out); break;
     case OP_LOAD: bigip_view_free(out); break;
     case OP_NAMES: bigip_keys_free(out); break;
+    case OP_PRESENT_COPY: present_copy_free(out); break;
     case OP_INVENTORY_SET: bigip_inventory_set_free(out); break;
     case OP_INVENTORY_SET_SNAPSHOT: case OP_INVENTORY_SNAPSHOT: bigip_inventory_snapshot_free(out); break;
     case OP_INVENTORY_SCAN: case OP_INVENTORY_SEARCH: bigip_inventory_scan_free(out); break;

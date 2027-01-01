@@ -579,6 +579,9 @@ class Transaction:
     def add(self, key: Key[Object] | Object, fields: dict[str, Scalar]) -> None: ...
     def delete(self, key: Key[Object] | Object) -> None: ...
     def activation(self, key: Key[Object] | Object, mode: Literal["copy", "in-place"]) -> None: ...
+    def follow_copies(self) -> None:
+        """Let an edit of an original change the copy that a switch put in its place. Without it, such
+        a change is the blocker ``bigip.copy.superseded``. It does no I/O."""
     def converge(
         self,
         key: Key[Object] | Object,
@@ -671,6 +674,15 @@ class DeviceIdentity:
     def version(self) -> str: ...
     @property
     def build(self) -> str: ...
+
+class PresentCopy:
+    """The copy that traffic uses in the place of an original."""
+
+    @property
+    def key(self) -> Key[Any]: ...
+    @property
+    def version(self) -> str:
+        """The digest of its state, which changes with each change of the copy."""
 
 class Access:
     """What the account of a device can see."""
@@ -777,6 +789,11 @@ class Device:
         """As ``names``, with an answer of the cache that is less than ``max_age`` seconds old."""
     @overload
     def names_kept(self, kind: str, *, max_age: float, timeout: float | None = None) -> list[Key[Any]]: ...
+    def present_copy(
+        self, original: Key[Object] | Object, *, timeout: float | None = None
+    ) -> PresentCopy | None:
+        """Read the copy that traffic uses in the place of a WAF policy or an access profile, after a
+        change through a copy. ``None`` means that traffic uses the object itself, or neither."""
     def caches(self) -> list[CacheStatus]:
         """What each cache of the device holds, with an inner cache before the outer one."""
     def clear_caches(self) -> None:
@@ -1174,6 +1191,9 @@ class AsyncTransaction:
     def add(self, key: Key[Object] | Object, fields: dict[str, Scalar]) -> None: ...
     def delete(self, key: Key[Object] | Object) -> None: ...
     def activation(self, key: Key[Object] | Object, mode: Literal["copy", "in-place"]) -> None: ...
+    def follow_copies(self) -> None:
+        """Let an edit of an original change the copy that a switch put in its place. Without it, such
+        a change is the blocker ``bigip.copy.superseded``. It does no I/O."""
     def converge(
         self,
         key: Key[Object] | Object,
@@ -1247,6 +1267,11 @@ class AsyncDevice:
         """As ``names``, with an answer of the cache that is less than ``max_age`` seconds old."""
     @overload
     async def names_kept(self, kind: str, *, max_age: float) -> list[Key[Any]]: ...
+    async def present_copy(
+        self, original: Key[Object] | Object
+    ) -> PresentCopy | None:
+        """Read the copy that traffic uses in the place of a WAF policy or an access profile, after a
+        change through a copy. ``None`` means that traffic uses the object itself, or neither."""
     def caches(self) -> list[CacheStatus]:
         """What each cache of the device holds, with an inner cache before the outer one."""
     def clear_caches(self) -> None:

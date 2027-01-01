@@ -689,6 +689,21 @@ TmshDriver = "TmshDriver"
 "async_device.caches" = "AsyncDevice#caches"
 "status.hits" = "driver.CacheStatus#hits"
 
+[family_examples.follow-copy]
+Adaptor = "Adaptor"
+Connection = "Connection"
+FixtureDevice = "transport.fixture.FixtureDevice"
+RestDriver = "RestDriver"
+"device.present_copy" = "Device#present_copy"
+"device.transaction" = "Device#transaction"
+"copy.key" = "PresentCopy#key"
+"copy.version" = "PresentCopy#version"
+"tx.follow_copies" = "Transaction#follow_copies"
+"tx.activation" = "Transaction#activation"
+"tx.set" = "Transaction#set"
+"tx.load" = "Transaction#load"
+"tx.preview" = "Transaction#preview"
+
 [family_examples.providers-journal]
 Adaptor = "Adaptor"
 Providers = "Providers"

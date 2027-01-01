@@ -180,6 +180,15 @@ class TransactionTest < AdaptorCase
     # In place: the virtual server keeps the profile, with no copy.
     assert_equal 2, lab.virtual_profiles("/P/vs")
 
+    assert_nil device.present_copy(profile)
+
+    # An edit of an original can follow its copy.
+    assert device.transaction.activation(profile, "copy").set(item, ["caption"], "First").load.commit.committed?
+    copy = device.present_copy(profile, timeout: 10)
+    assert copy.key.name.start_with?("/P/portal_g")
+    refute_empty copy.version
+    assert device.transaction.follow_copies.set(item, ["caption"], "Second").load.preview.ready?
+
     # A kind without a choice of activation is a blocker.
     other = device.transaction.activation(device.key("ltm/pool", POOL), "copy").load
     assert_equal ["bigip.activation.kind"], other.preview.blocker_codes

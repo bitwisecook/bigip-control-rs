@@ -763,6 +763,26 @@ impl NativeKey {
     }
 }
 
+/// The copy that traffic uses in the place of an original.
+#[wasm_bindgen]
+pub struct NativePresentCopy(bigip_control::blocking::PresentCopy);
+
+#[wasm_bindgen]
+impl NativePresentCopy {
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn key(&self) -> NativeKey {
+        NativeKey(self.0.key.clone())
+    }
+
+    /// The digest of its state, which changes with each change of the copy.
+    #[wasm_bindgen(getter)]
+    #[must_use]
+    pub fn version(&self) -> String {
+        self.0.version.clone()
+    }
+}
+
 #[wasm_bindgen]
 impl NativeDevice {
     #[wasm_bindgen(getter)]
@@ -777,6 +797,20 @@ impl NativeDevice {
     /// The record of the error.
     pub fn key(&self, kind: &str, path: &str) -> Result<NativeKey, JsValue> {
         js(self.0.key(kind, path).map(NativeKey))
+    }
+
+    /// The copy that traffic uses in the place of a WAF policy or an access
+    /// profile, after a change through a copy. Undefined when traffic uses the
+    /// object itself, or neither.
+    ///
+    /// # Errors
+    /// The record of the error.
+    #[wasm_bindgen(js_name = presentCopy)]
+    pub fn present_copy(&self, original: &NativeKey) -> Result<Option<NativePresentCopy>, JsValue> {
+        js(self
+            .0
+            .present_copy(&Call::new(), &original.0)
+            .map(|copy| copy.map(NativePresentCopy)))
     }
 
     /// Loads objects. `kind` or `keys`, with `follow` and `whole`. JSON: the
@@ -1075,6 +1109,20 @@ impl NativeTransaction {
             let mode = bigip_control::Activation::parse(mode)
                 .ok_or_else(|| invalid(format!("no activation {mode}: copy or in-place")))?;
             tx.activation(&key.0, mode);
+            Ok(())
+        })
+    }
+
+    /// Lets an edit of an original change the copy that a switch put in its
+    /// place. Without it, such a change is the blocker
+    /// `bigip.copy.superseded`. No I/O.
+    ///
+    /// # Errors
+    /// The record of the error.
+    #[wasm_bindgen(js_name = followCopies)]
+    pub fn follow_copies(&self) -> Result<(), JsValue> {
+        self.edit(|tx| {
+            tx.follow_copies();
             Ok(())
         })
     }

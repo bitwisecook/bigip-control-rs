@@ -406,6 +406,24 @@ suspend fun anOwnerThatTrafficUsesChangesByCopyOrInPlace() {
             // In place: the virtual server keeps the profile, with no copy.
             check(lab.virtualProfiles("/P/vs") == 2L) { "profiles ${lab.virtualProfiles("/P/vs")}" }
 
+            check(device.presentCopy(profile) == null)
+
+            // An edit of an original can follow its copy.
+            device.transaction {
+                activation(profile, "copy")
+                set(item, listOf("caption"), "First")
+                load()
+                check(commit().committed)
+            }
+            val copy = checkNotNull(device.presentCopy(profile))
+            check(copy.key().name().startsWith("/P/portal_g") && copy.version().isNotEmpty()) { copy.toString() }
+            device.transaction {
+                followCopies()
+                set(item, listOf("caption"), "Second")
+                load()
+                check(preview().ready()) { preview().blockerCodes().toString() }
+            }
+
             // A kind without a choice of activation is a blocker.
             device.transaction {
                 activation(device.key("ltm/pool", POOL), "copy")

@@ -181,11 +181,25 @@ wait_body(void *data)
         self->result = bigip_device_names_kept(self->a, self->b, self->max_age_ms, call, (bigip_keys **) &self->out,
                                                &self->error);
         break;
+    case OP_PRESENT_COPY: {
+        present_copy *copy = self->out = calloc(1, sizeof *copy);
+        self->result = copy == NULL ? BIGIP_FAILED
+            : bigip_device_present_copy(self->a, self->b, call, &copy->key, &copy->version, &self->error);
+        break;
+    }
     default:
         self->result = BIGIP_FAILED;
     }
     current_call = self->saved;
     return NULL;
+}
+
+void
+present_copy_free(present_copy *copy)
+{
+    bigip_key_free(copy->key);
+    bigip_text_free(copy->version);
+    free(copy);
 }
 
 static void
@@ -217,6 +231,7 @@ free_output(int op, void *out)
     case OP_FAST_RENDER: bigip_fast_application_free(out); break;
     case OP_TEMPORARY_FILES: bigip_temporary_files_free(out); break;
     case OP_NAMES: bigip_keys_free(out); break;
+    case OP_PRESENT_COPY: present_copy_free(out); break;
     default: break;
     }
 }

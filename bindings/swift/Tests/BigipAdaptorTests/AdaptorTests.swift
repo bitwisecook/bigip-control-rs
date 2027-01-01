@@ -613,6 +613,21 @@ final class Counter: Sendable {
         #expect(try await tx.commit().committed)
         // In place: the virtual server keeps the profile, with no copy.
         #expect(lab.virtualProfiles("/P/vs") == 2)
+        #expect(try await device.presentCopy(of: profile) == nil)
+
+        // An edit of an original can follow its copy.
+        let first = try device.transaction()
+        try first.activation(profile, "copy")
+        try first.set(item, ["caption"], to: .text("First"))
+        try await first.load()
+        #expect(try await first.commit().committed)
+        let copy = try #require(try await device.presentCopy(of: profile))
+        #expect(copy.key.name.hasPrefix("/P/portal_g") && !copy.version.isEmpty)
+        let second = try device.transaction()
+        try second.followCopies()
+        try second.set(item, ["caption"], to: .text("Second"))
+        try await second.load()
+        #expect(try second.preview().isReady)
 
         // A kind without a choice of activation is a blocker.
         let other = try device.transaction()

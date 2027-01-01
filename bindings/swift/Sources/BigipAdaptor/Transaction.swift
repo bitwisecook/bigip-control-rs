@@ -111,6 +111,13 @@ public final class Transaction: Sendable {
         }
     }
 
+    /// Lets an edit of an original change the copy that a switch put in its place. Without it, such a
+    /// change is the blocker `bigip.copy.superseded`. `load` gives the edits the names of the copy, and
+    /// the preview has the warning `bigip.copy.followed`. No I/O.
+    public func followCopies() throws(BigipError) {
+        try attempt { bigip_transaction_follow_copies(handle.pointer, $0) }
+    }
+
     /// Makes each managed field have its desired value. A managed field with no desired value
     /// is cleared, and a field that is not managed does not change. Nil `managed` manages
     /// exactly the fields given.

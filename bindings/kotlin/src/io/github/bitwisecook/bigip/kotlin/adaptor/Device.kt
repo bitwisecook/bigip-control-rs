@@ -18,6 +18,7 @@ import io.github.bitwisecook.bigip.adaptor.OnboardingChanges
 import io.github.bitwisecook.bigip.adaptor.OnboardingExtension
 import io.github.bitwisecook.bigip.adaptor.OnboardingPreview
 import io.github.bitwisecook.bigip.adaptor.OnboardingTask
+import io.github.bitwisecook.bigip.adaptor.PresentCopy
 import io.github.bitwisecook.bigip.adaptor.RrdArchive
 import io.github.bitwisecook.bigip.adaptor.View
 import io.github.bitwisecook.bigip.model.Kinds
@@ -110,6 +111,12 @@ class Device internal constructor(private val device: AsyncDevice) {
 
     /** As [names], and permits kept answers by the rule of [loadKept]. */
     suspend fun namesKept(kind: String, maxAge: Duration): List<Key> = device.namesKept(kind, limit(maxAge)).await()
+
+    /**
+     * Reads the copy that traffic uses in the place of a WAF policy or an access profile, after a change
+     * through a copy. Null means that traffic uses the object itself, or neither.
+     */
+    suspend fun presentCopy(original: Key): PresentCopy? = device.presentCopy(original).await().orElse(null)
 
     /** Returns the status of each cache in the driver, an inner cache before the outer one. No I/O. */
     fun caches(): List<CacheStatus> = device.caches()

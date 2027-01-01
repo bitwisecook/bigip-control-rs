@@ -24,7 +24,7 @@ use pyo3::types::{PyCFunction, PyDict, PyTuple};
 
 use crate::cache::PyCacheStatus;
 use crate::connection::{PyProviders, cache_age, drivers_of};
-use crate::device::{PyClaim, read_of};
+use crate::device::{PyClaim, PyPresentCopy, read_of};
 use crate::error::{core, raise};
 use crate::key::{KindName, Kinds, PyKey};
 use crate::preview::PyPreview;
@@ -423,6 +423,16 @@ impl AsyncDevice {
                 let keys = keys.into_iter().map(PyKey).collect::<Vec<_>>();
                 Ok(keys.into_pyobject(py)?.unbind())
             },
+        )
+    }
+
+    /// The copy that traffic uses, as `Device.present_copy` does.
+    fn present_copy<'py>(&self, py: Python<'py>, original: PyKey) -> PyResult<Bound<'py, PyAny>> {
+        let device = self.0.clone();
+        spawn(
+            py,
+            move |call| device.present_copy(call, &original.0),
+            |py, copy| Ok(copy.map(PyPresentCopy).into_pyobject(py)?.unbind()),
         )
     }
 

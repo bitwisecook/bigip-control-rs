@@ -129,6 +129,15 @@ transaction_activation(VALUE self, VALUE key, VALUE mode)
 }
 
 static VALUE
+transaction_follow_copies(VALUE self)
+{
+    handle *tx = TRANSACTION(self);
+    bigip_error *error = NULL;
+    edited(bigip_transaction_follow_copies(tx->pointer, &error), &error, tx->adaptor);
+    return self;
+}
+
+static VALUE
 transaction_converge(VALUE self, VALUE key, VALUE desired, VALUE managed)
 {
     handle *tx = TRANSACTION(self);
@@ -407,6 +416,7 @@ define_transaction_methods(void)
     rb_define_private_method(cTransaction, "native_add", transaction_add, 2);
     rb_define_private_method(cTransaction, "native_delete", transaction_delete, 1);
     rb_define_private_method(cTransaction, "native_activation", transaction_activation, 2);
+    rb_define_method(cTransaction, "follow_copies", transaction_follow_copies, 0);
     rb_define_private_method(cTransaction, "native_converge", transaction_converge, 3);
     rb_define_private_method(cTransaction, "native_secret", transaction_secret, 3);
     rb_define_private_method(cTransaction, "native_stored", transaction_stored, 0);

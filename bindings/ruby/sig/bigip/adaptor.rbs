@@ -271,6 +271,11 @@ module BigIP
 
   type load_target = singleton(Model::KindObject) | String | Model::target
 
+  class PresentCopy
+    attr_reader key: Key
+    attr_reader version: String
+  end
+
   class CacheStatus
     attr_reader entries: Integer
     attr_reader bytes: Integer
@@ -350,6 +355,7 @@ module BigIP
     def load_kept: (*(load_target | Array[load_target]) targets, max_age: Numeric, ?follow: (String | Symbol | Array[String | Symbol]), ?whole: bool, ?partial: bool, ?timeout: Numeric?) -> Adaptor::View
     def names: (String | singleton(Model::KindObject) kind, ?timeout: Numeric?) -> Array[Key]
     def names_kept: (String | singleton(Model::KindObject) kind, max_age: Numeric, ?timeout: Numeric?) -> Array[Key]
+    def present_copy: (Model::target original, ?timeout: Numeric?) -> PresentCopy?
     def caches: () -> Array[CacheStatus]
     def clear_caches: () -> self
     def identity: (?timeout: Numeric?) -> DeviceIdentity
@@ -597,6 +603,7 @@ module BigIP
     def add: (Model::target key, ?Hash[String | Symbol, field_value | Pending] fields) ?{ (untyped edit) -> void } -> self
     def delete: (Model::target key) -> self
     def activation: (Model::target key, "copy" | "in-place" mode) -> self
+    def follow_copies: () -> self
     def converge: (Model::target key, Hash[String | Symbol, field_value | Pending | nil] desired, ?managed: Array[String]?) -> self
     def secret: (Model::target key, Array[String] path, SecretToken token) -> self
     def stored: () -> Hash[String, untyped]

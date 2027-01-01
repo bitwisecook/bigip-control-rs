@@ -79,6 +79,39 @@ func (device *Device) NamesKept(ctx context.Context, kind string, maxAge time.Du
 	return keys, nil
 }
 
+// PresentCopy is the copy that traffic uses in the place of an original.
+type PresentCopy struct {
+	Key Key
+	// Version is the digest of its state, which changes with each change of the
+	// copy.
+	Version string
+}
+
+// PresentCopy reads the copy that traffic uses in the place of a WAF policy or
+// an access profile, after a change through a copy. It gives nil if traffic uses
+// the object itself, or neither. The error bigip.copy.superseded tells that the
+// records of the SDK do not name the one copy that traffic uses.
+func (device *Device) PresentCopy(ctx context.Context, original Key) (*PresentCopy, error) {
+	ptr, ok := device.h.use()
+	if !ok {
+		return nil, closedError("device")
+	}
+	args := &memory{}
+	key := cKey(args, original)
+	var version *C.char
+	found, err := wait(ctx, []*handle{device.h}, args,
+		func(call *C.bigip_call, out *unsafe.Pointer, problem **C.bigip_error) C.bigip_result {
+			return C.bigip_device_present_copy((*C.bigip_device)(ptr), key, call, (**C.bigip_key)(unsafe.Pointer(out)), &version, problem)
+		})
+	if err != nil || found == nil {
+		return nil, err
+	}
+	copied := (*C.bigip_key)(found)
+	defer C.bigip_key_free(copied)
+	defer C.bigip_text_free(version)
+	return &PresentCopy{Key: goKey(copied), Version: goText(version)}, nil
+}
+
 // CacheStatus is what a cache holds now.
 type CacheStatus struct {
 	// Entries is the number of answers that it keeps, and Bytes their

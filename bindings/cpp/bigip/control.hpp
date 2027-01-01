@@ -836,6 +836,13 @@ private:
     std::shared_ptr<const bigip_key> key_;
 };
 
+/** The copy that traffic uses in the place of an original, from Device::present_copy(). */
+struct PresentCopy {
+    Key key;
+    /** The digest of its state, which changes with each change of the copy. */
+    std::string version;
+};
+
 inline Key KeyView::part(std::string_view kind, std::string_view name) const {
     const auto kind_text = detail::c_text(kind);
     const auto name_text = detail::c_text(name);
@@ -1649,6 +1656,14 @@ public:
         });
     }
     /**
+     * Lets an edit of an original change the copy that a switch put in its place. Off by default: such
+     * a change is then the blocker `bigip.copy.superseded`. load() gives the edits the names of the
+     * copy, and the preview has the warning `bigip.copy.followed`. No I/O.
+     */
+    void follow_copies() {
+        detail::control_call([&](bigip_error **error) { return bigip_transaction_follow_copies(tx_.get(), error); });
+    }
+    /**
      * Makes each managed field have its desired value. A managed field with no desired value is
      * cleared, and a field that is not managed does not change. Without `managed`, the fields given
      * are the managed fields.
@@ -2253,6 +2268,23 @@ public:
         return read_json([&](char **out, bigip_error **error) {
             return bigip_device_onboarding_changes(device_.get(), text.c_str(), call.native(), out, error);
         });
+    }
+
+    /**
+     * The copy that traffic uses in the place of a WAF policy or an access profile, after a change
+     * through a copy. It is empty if traffic uses the object itself, or neither.
+     * @throws invalid_error With the code `bigip.copy.superseded`, if the records of the SDK do not
+     * name the one copy that traffic uses.
+     */
+    std::optional<PresentCopy> present_copy(KeyView original, const Call &call = Call::none()) const {
+        bigip_key *copy = nullptr;
+        char *version = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_device_present_copy(device_.get(), original.key_, call.native(), &copy, &version, error);
+        });
+        if (!copy) return std::nullopt;
+        const detail::Owned<char, bigip_text_free> text(version);
+        return PresentCopy{Key(copy), version};
     }
 
     /**
