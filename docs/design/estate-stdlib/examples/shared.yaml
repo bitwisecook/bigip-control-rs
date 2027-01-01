@@ -1,0 +1,92 @@
+api: estate.design/v1
+kind: shared
+id: commerce/shop-waf
+revision: "12"
+owner: application-security
+requires:
+  policies: {contract: "std/artefacts@1", purpose: security-content, operations: [describe, open]}
+spec:
+  form: installed
+  content: {provider: policies, ref: security/commerce/shop-waf/r12, format: awaf-json}
+  representation: asm/policy
+  settings: {enforcement: blocking}
+  placement: {role: web, requires: [waf.enforce]}
+  release: {strategy: side-by-side, require: [content, applied, convergence]}
+exports:
+  protection: {type: WafPolicy, from: content, scope: authority, consumers: [commerce]}
+---
+api: estate.design/v1
+kind: shared
+id: platform/http
+revision: "4"
+owner: network-platform
+requires:
+  shipped: {contract: "std/vendor@1", purpose: appliance-defaults, operations: [get, resolve, match, effective]}
+values:
+  parent:
+    read: shipped.get
+    input: {family: bigip, kind: ltm/profile/http, name: /Common/http, productScope: selected-target, bundle: approved-reference}
+spec:
+  form: installed
+  representation: ltm/profile/http
+  content: {parent: {value: parent}, insertXForwardedFor: false}
+  placement: {role: web}
+  release: {strategy: side-by-side, require: [content, convergence]}
+exports:
+  profile: {type: HttpProfile, from: content, scope: authority, consumers: [commerce]}
+---
+api: estate.design/v1
+kind: shared
+id: platform/request-id
+revision: "3"
+owner: network-platform
+requires:
+  rules: {contract: "std/artefacts@1", purpose: reviewed-rules, operations: [describe, open]}
+spec:
+  form: installed
+  content: {provider: rules, ref: rules/propagate-request-id/r3, format: irule}
+  representation: ltm/rule
+  placement: {role: web}
+  release: {strategy: side-by-side, require: [content, convergence]}
+exports:
+  rule: {type: IRule, from: content, scope: authority, consumers: [commerce]}
+---
+api: estate.design/v1
+kind: shared
+id: platform/client-tls
+revision: "6"
+owner: application-security
+spec:
+  form: value
+  content: {versions: [TLS1.2, TLS1.3], cipherPolicy: approved-web, clientAuth: none}
+exports:
+  settings: {type: ClientTlsSettings, from: content, scope: assignment, consumers: [commerce]}
+---
+api: estate.design/v1
+kind: shared
+id: platform/origin-trust
+revision: "5"
+owner: application-security
+requires:
+  trust: {contract: "std/artefacts@1", purpose: security-content, operations: [describe, open]}
+spec:
+  form: installed
+  content: {provider: trust, ref: trust/platform-ca/r5, format: pem-ca-bundle}
+  representation: bigip/trust-bundle
+  placement: {role: web}
+  release: {strategy: side-by-side, require: [content, convergence]}
+exports:
+  bundle: {type: TrustBundle, from: content, scope: authority, consumers: [commerce]}
+---
+api: estate.design/v1
+kind: shared
+id: platform/health
+revision: "2"
+owner: network-platform
+parameters:
+  path: {type: HttpPath, required: false, default: /health, overrideBy: [consumer]}
+spec:
+  form: template
+  content: {path: {param: path}, intervalSeconds: 5, timeoutSeconds: 16, expect: 200}
+exports:
+  monitor: {type: HttpMonitorSettings, from: content, scope: assignment, consumers: [commerce]}

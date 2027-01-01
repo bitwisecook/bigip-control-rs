@@ -1,0 +1,271 @@
+api: estate.design/v1
+kind: estate
+id: pair
+revision: "17"
+owner: network-platform
+imports:
+  defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+spec:
+  policy: {import: defaults}
+  inventory:
+    source: siteDefaults
+    snapshot: shop-inventory@17
+    sites: [east]
+    devices:
+      east-edge-a: {site: east, physicalId: vm-pair-1, rack: east-1, management: 10.42.250.11, hostOctet: 11}
+      east-edge-b: {site: east, physicalId: vm-pair-2, rack: east-2, management: 10.42.250.12, hostOctet: 12}
+  bindings:
+    device-inventory: siteDefaults
+    estate-ids: localRegistry
+    public-web: localRange
+    private-services: localRange
+    public-service: dnsPublic
+  authorities:
+    east-edge:
+      role: web
+      members: [east-edge-a, east-edge-b]
+      writer: east-edge-a
+      delivery: manual-sync
+      serving: active-standby
+      attachments: [public, origins, shop-private]
+      syncGroup: /Common/east-edge-sync
+      trafficGroup: /Common/traffic-group-1
+  paths:
+    east:
+      edge: east-edge
+      tlsAndHttp: [east-edge]
+      private: east-edge
+  publication:
+    mode: external-a
+    eligibleSites: [east]
+    delegation: direct-zone
+  placement:
+    handoff: none
+    replicasPerSite: 1
+    assignments: fixed-roles
+  onboarding:
+    pin: {kind: onboarding, id: platform/application-delivery, revision: "7"}
+    mode: verify
+    attachments: authority-attachments
+    capabilitiesByRole:
+      web: [tcp, http, tls, waf.enforce]
+      ingress: [tcp]
+      private: [tcp]
+      dns: [dns]
+---
+api: estate.design/v1
+kind: estate
+id: gtm
+revision: "17"
+owner: network-platform
+imports:
+  defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+spec:
+  policy: {import: defaults}
+  inventory:
+    source: inventory
+    snapshot: shop-inventory@17
+    sites: [east]
+    devices:
+      east-edge-a: {site: east, physicalId: vm-gtm-1, rack: east-1, management: 10.42.250.11, hostOctet: 11}
+      east-edge-b: {site: east, physicalId: vm-gtm-2, rack: east-2, management: 10.42.250.12, hostOctet: 12}
+      east-services-a: {site: east, physicalId: vm-gtm-3, rack: east-1, management: 10.42.250.13, hostOctet: 31}
+      east-services-b: {site: east, physicalId: vm-gtm-4, rack: east-2, management: 10.42.250.14, hostOctet: 32}
+      dns-east: {site: east, physicalId: vm-gtm-5, rack: east-5, management: 10.42.250.15, hostOctet: 51}
+  bindings:
+    device-inventory: inventory
+    estate-ids: registry
+    public-web: estate-ipam
+    private-services: estate-ipam
+    public-service: bigipDns
+  authorities:
+    east-edge:
+      role: web
+      members: [east-edge-a, east-edge-b]
+      writer: east-edge-a
+      delivery: manual-sync
+      serving: active-standby
+      attachments: [public, origins, shop-private]
+      syncGroup: /Common/east-edge-sync
+      trafficGroup: /Common/traffic-group-1
+    east-services:
+      role: private
+      members: [east-services-a, east-services-b]
+      writer: east-services-a
+      delivery: manual-sync
+      serving: active-standby
+      attachments: [shop-private, origins]
+      syncGroup: /Common/east-services-sync
+      trafficGroup: /Common/traffic-group-1
+    dns-east:
+      role: dns
+      members: [dns-east]
+      writer: dns-east
+      delivery: independent
+      serving: standalone
+      attachments: [dns]
+  paths:
+    east:
+      edge: east-edge
+      tlsAndHttp: [east-edge]
+      private: east-services
+      dns: dns-east
+  publication:
+    mode: gtm-wide-ip-a
+    eligibleSites: [east]
+    delegation: verify-gtm-authority
+  placement:
+    handoff: none
+    replicasPerSite: 1
+    assignments: fixed-roles
+  onboarding:
+    pin: {kind: onboarding, id: platform/application-delivery, revision: "7"}
+    mode: verify
+    attachments: authority-attachments
+    capabilitiesByRole:
+      web: [tcp, http, tls, waf.enforce]
+      ingress: [tcp]
+      private: [tcp]
+      dns: [dns]
+---
+api: estate.design/v1
+kind: estate
+id: global
+revision: "17"
+owner: network-platform
+imports:
+  defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+spec:
+  policy: {import: defaults}
+  inventory:
+    source: inventory
+    snapshot: shop-inventory@17
+    sites: [east, west]
+    devices:
+      east-ingress-a: {site: east, physicalId: vm-global-1, rack: east-1, management: 10.42.250.11, hostOctet: 11}
+      east-ingress-b: {site: east, physicalId: vm-global-2, rack: east-2, management: 10.42.250.12, hostOctet: 12}
+      east-l7-1: {site: east, physicalId: vm-global-3, rack: east-3, management: 10.42.250.13, hostOctet: 21}
+      east-l7-2: {site: east, physicalId: vm-global-4, rack: east-4, management: 10.42.250.14, hostOctet: 22}
+      east-services-a: {site: east, physicalId: vm-global-5, rack: east-1, management: 10.42.250.15, hostOctet: 31}
+      east-services-b: {site: east, physicalId: vm-global-6, rack: east-2, management: 10.42.250.16, hostOctet: 32}
+      dns-east: {site: east, physicalId: vm-global-7, rack: east-7, management: 10.42.250.17, hostOctet: 51}
+      west-ingress-a: {site: west, physicalId: vm-global-8, rack: west-1, management: 10.43.250.18, hostOctet: 11}
+      west-ingress-b: {site: west, physicalId: vm-global-9, rack: west-2, management: 10.43.250.19, hostOctet: 12}
+      west-l7-1: {site: west, physicalId: vm-global-10, rack: west-10, management: 10.43.250.20, hostOctet: 21}
+      west-l7-2: {site: west, physicalId: vm-global-11, rack: west-11, management: 10.43.250.21, hostOctet: 22}
+      west-services-a: {site: west, physicalId: vm-global-12, rack: west-1, management: 10.43.250.22, hostOctet: 31}
+      west-services-b: {site: west, physicalId: vm-global-13, rack: west-2, management: 10.43.250.23, hostOctet: 32}
+      dns-west: {site: west, physicalId: vm-global-14, rack: west-14, management: 10.43.250.24, hostOctet: 51}
+  bindings:
+    device-inventory: inventory
+    estate-ids: registry
+    public-web: estate-ipam
+    private-services: estate-ipam
+    public-service: bigipDns
+  authorities:
+    east-ingress:
+      role: ingress
+      members: [east-ingress-a, east-ingress-b]
+      writer: east-ingress-a
+      delivery: manual-sync
+      serving: active-standby
+      attachments: [public, handoff]
+      syncGroup: /Common/east-ingress-sync
+      trafficGroup: /Common/traffic-group-1
+    east-l7-1:
+      role: web
+      members: [east-l7-1]
+      writer: east-l7-1
+      delivery: independent
+      serving: standalone
+      attachments: [handoff, origins, shop-private]
+    east-l7-2:
+      role: web
+      members: [east-l7-2]
+      writer: east-l7-2
+      delivery: independent
+      serving: standalone
+      attachments: [handoff, origins, shop-private]
+    east-services:
+      role: private
+      members: [east-services-a, east-services-b]
+      writer: east-services-a
+      delivery: manual-sync
+      serving: active-standby
+      attachments: [shop-private, origins]
+      syncGroup: /Common/east-services-sync
+      trafficGroup: /Common/traffic-group-1
+    dns-east:
+      role: dns
+      members: [dns-east]
+      writer: dns-east
+      delivery: independent
+      serving: standalone
+      attachments: [dns]
+    west-ingress:
+      role: ingress
+      members: [west-ingress-a, west-ingress-b]
+      writer: west-ingress-a
+      delivery: manual-sync
+      serving: active-standby
+      attachments: [public, handoff]
+      syncGroup: /Common/west-ingress-sync
+      trafficGroup: /Common/traffic-group-1
+    west-l7-1:
+      role: web
+      members: [west-l7-1]
+      writer: west-l7-1
+      delivery: independent
+      serving: standalone
+      attachments: [handoff, origins, shop-private]
+    west-l7-2:
+      role: web
+      members: [west-l7-2]
+      writer: west-l7-2
+      delivery: independent
+      serving: standalone
+      attachments: [handoff, origins, shop-private]
+    west-services:
+      role: private
+      members: [west-services-a, west-services-b]
+      writer: west-services-a
+      delivery: manual-sync
+      serving: active-standby
+      attachments: [shop-private, origins]
+      syncGroup: /Common/west-services-sync
+      trafficGroup: /Common/traffic-group-1
+    dns-west:
+      role: dns
+      members: [dns-west]
+      writer: dns-west
+      delivery: independent
+      serving: standalone
+      attachments: [dns]
+  paths:
+    east:
+      edge: east-ingress
+      tlsAndHttp: [east-l7-1, east-l7-2]
+      private: east-services
+      dns: dns-east
+    west:
+      edge: west-ingress
+      tlsAndHttp: [west-l7-1, west-l7-2]
+      private: west-services
+      dns: dns-west
+  publication:
+    mode: gtm-wide-ip-a
+    eligibleSites: [east, west]
+    delegation: verify-gtm-authority
+  placement:
+    handoff: verified-frontend-per-port
+    replicasPerSite: 2
+    assignments: sealed-selection
+  onboarding:
+    pin: {kind: onboarding, id: platform/application-delivery, revision: "7"}
+    mode: converge
+    attachments: authority-attachments
+    capabilitiesByRole:
+      web: [tcp, http, tls, waf.enforce]
+      ingress: [tcp]
+      private: [tcp]
+      dns: [dns]

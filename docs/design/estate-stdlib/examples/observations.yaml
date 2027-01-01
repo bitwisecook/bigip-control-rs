@@ -1,0 +1,81 @@
+snapshot: shop-inventory@17
+scope: {tenant: commerce, environment: production, domain: example}
+profiles:
+  localRegistry: {issuer: corp, namespace: services}
+  registry: {issuer: corp, namespace: services}
+  shared-certificates: {commerce/webshop: {version: r8, names: [shop.example.com], material: "handle:cert-store/shop/r8"}}
+  acme: {names: [shop.example.com], validation: dns-01, issuedExample: "handle:acme/shop/issued-r1"}
+  ec2: {tags: {Application: shop}, state: running, componentTag: Component, address: private-primary}
+  interface-address: {disposition: fixed, source: member-host-octet}
+  logSender: {role: shop-edge, addressOffset: 16, subnet: shop-edge, excludePrivateListenerLogging: true}
+sites:
+  east:
+    inventoryId: netbox-site-42
+    siteSpace: east-default
+    routeDomain: 0
+    management: {prefix: 10.42.250.0/24, resolvers: [10.42.250.53], timeServers: [10.42.250.123]}
+    attachments:
+      public: {vlan: 101, prefix: 203.0.113.0/24, port: "1.1", gateway: 203.0.113.1}
+      handoff: {vlan: 108, prefix: 10.42.8.0/24, port: "1.1"}
+      shop-private: {vlan: 109, prefix: 10.42.9.0/24, port: "1.1"}
+      origins: {vlan: 107, prefix: 10.42.7.0/24, port: "1.1", gateway: 10.42.7.1}
+      dns: {vlan: 111, prefix: 10.42.11.0/24, port: "1.1", gateway: 10.42.11.1}
+    allocationScopes:
+      public-web: {space: east-public, prefixId: 4201, vrf: public-east, range: [203.0.113.40, 203.0.113.49], heldExample: 203.0.113.40}
+      private-services: {space: east-private, prefixId: 4209, vrf: private-east, range: [10.42.9.10, 10.42.9.19], exclude: [10.42.9.11, 10.42.9.12], heldExample: 10.42.9.10}
+    sources:
+      shop-web: 10.42.1.0/24
+      shop-assets: 10.42.2.0/24
+      shop-edge: 10.42.10.0/27
+      ingress-snat: [10.42.8.11, 10.42.8.12]
+    originNetworks: [192.0.2.0/24, 10.42.1.0/24, 10.42.2.0/24, 10.42.3.0/24, 10.42.4.0/24, 10.42.5.0/24, 10.42.6.0/24]
+    ec2:
+      account: "111122223333"
+      region: us-east-1
+      vpc: fixture-east-shop
+      revision: ec2-east-17
+      instances:
+        - {id: east-web-1, component: web, private: 10.42.1.21, zone: a}
+        - {id: east-web-2, component: web, private: 10.42.1.22, zone: b}
+        - {id: east-assets-1, component: assets, private: 10.42.2.31, zone: a}
+        - {id: east-assets-2, component: assets, private: 10.42.2.32, zone: b}
+    directory:
+      commerce/shop-postgres-writer: [10.42.3.11]
+      commerce/shop-cache: [10.42.4.11]
+      platform/otel-collectors: [10.42.5.11, 10.42.5.12]
+      platform/edge-logs: [10.42.6.11]
+  west:
+    inventoryId: netbox-site-43
+    siteSpace: west-default
+    routeDomain: 0
+    management: {prefix: 10.43.250.0/24, resolvers: [10.43.250.53], timeServers: [10.43.250.123]}
+    attachments:
+      public: {vlan: 101, prefix: 198.51.100.0/24, port: "1.1", gateway: 198.51.100.1}
+      handoff: {vlan: 108, prefix: 10.43.8.0/24, port: "1.1"}
+      shop-private: {vlan: 109, prefix: 10.43.9.0/24, port: "1.1"}
+      origins: {vlan: 107, prefix: 10.43.7.0/24, port: "1.1", gateway: 10.43.7.1}
+      dns: {vlan: 111, prefix: 10.43.11.0/24, port: "1.1", gateway: 10.43.11.1}
+    allocationScopes:
+      public-web: {space: west-public, prefixId: 4301, vrf: public-west, range: [198.51.100.40, 198.51.100.49], heldExample: 198.51.100.40}
+      private-services: {space: west-private, prefixId: 4309, vrf: private-west, range: [10.43.9.10, 10.43.9.19], exclude: [10.43.9.11, 10.43.9.12], heldExample: 10.43.9.10}
+    sources:
+      shop-web: 10.43.1.0/24
+      shop-assets: 10.43.2.0/24
+      shop-edge: 10.43.10.0/27
+      ingress-snat: [10.43.8.11, 10.43.8.12]
+    originNetworks: [192.0.2.0/24, 10.43.1.0/24, 10.43.2.0/24, 10.43.3.0/24, 10.43.4.0/24, 10.43.5.0/24, 10.43.6.0/24]
+    ec2:
+      account: "111122223333"
+      region: us-west-2
+      vpc: fixture-west-shop
+      revision: ec2-west-17
+      instances:
+        - {id: west-web-1, component: web, private: 10.43.1.21, zone: a}
+        - {id: west-web-2, component: web, private: 10.43.1.22, zone: b}
+        - {id: west-assets-1, component: assets, private: 10.43.2.31, zone: a}
+        - {id: west-assets-2, component: assets, private: 10.43.2.32, zone: b}
+    directory:
+      commerce/shop-postgres-writer: [10.43.3.11]
+      commerce/shop-cache: [10.43.4.11]
+      platform/otel-collectors: [10.43.5.11, 10.43.5.12]
+      platform/edge-logs: [10.43.6.11]

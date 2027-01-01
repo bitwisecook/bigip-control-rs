@@ -1,0 +1,257 @@
+api: estate.design/v1
+kind: workload
+id: commerce/shop
+revision: "1"
+owner: commerce
+requires:
+  ids: {contract: "std/identity@1", purpose: estate-ids, operations: [lookup, ensure, inspect]}
+  publicIp: {contract: "std/capacity@1", purpose: public-web, operations: [lookup, availability, reserve, inspect, commit, release]}
+  certs: {contract: "std/certificates@1", purpose: shared-certificates, operations: [lookup]}
+imports:
+  waf: {pin: {kind: shared, id: commerce/shop-waf, revision: "12"}, export: protection, as: borrow}
+  http: {pin: {kind: shared, id: platform/http, revision: "4"}, export: profile, as: borrow}
+  tls: {pin: {kind: shared, id: platform/client-tls, revision: "6"}, export: settings, as: value}
+spec:
+  identity: {provider: ids, sourceKey: commerce/shop, children: [listeners, backends]}
+  addresses:
+    public: {source: publicIp, family: ipv4, disposition: ensure, scope: per-site, visibility: public}
+  certificates:
+    shop:
+      source: certs
+      ref: commerce/webshop
+      version: r8
+      names: [shop.example.com]
+  listeners:
+    web:
+      address: public
+      hostname: shop.example.com
+      publish: public-service
+      visibility: public
+      transport: tcp
+      port: 443
+      protocol: https
+      clientTls: {settings: {import: tls}, certKeys: [shop]}
+      httpProfile: {import: http}
+      waf: {import: waf}
+      forward: website
+  backends:
+    website:
+      endpoints: ["192.0.2.21:8080", "192.0.2.22:8080"]
+      protocol: http
+      health: {path: /readyz, status: 200, minimum: 1}
+  release:
+    onIncompleteMembership: hold
+    onEmptyMembership: hold
+    activation: verified-paths-only
+    retirement: drain-and-retain
+---
+api: estate.design/v1
+kind: workload
+id: commerce/shop
+revision: "2"
+owner: commerce
+requires:
+  ids: {contract: "std/identity@1", purpose: estate-ids, operations: [lookup, ensure, inspect]}
+  publicIp: {contract: "std/capacity@1", purpose: public-web, operations: [lookup, availability, reserve, inspect, commit, release]}
+  certs: {contract: "std/certificates@1", purpose: shared-certificates, operations: [lookup]}
+imports:
+  waf: {pin: {kind: shared, id: commerce/shop-waf, revision: "12"}, export: protection, as: borrow}
+  http: {pin: {kind: shared, id: platform/http, revision: "4"}, export: profile, as: borrow}
+  tls: {pin: {kind: shared, id: platform/client-tls, revision: "6"}, export: settings, as: value}
+spec:
+  identity: {provider: ids, sourceKey: commerce/shop, children: [listeners, backends]}
+  addresses:
+    public: {source: publicIp, family: ipv4, disposition: ensure, scope: per-site, visibility: public}
+  certificates:
+    shop:
+      source: certs
+      ref: commerce/webshop
+      version: r8
+      names: [shop.example.com]
+  listeners:
+    web:
+      address: public
+      hostname: shop.example.com
+      publish: public-service
+      visibility: public
+      transport: tcp
+      port: 443
+      protocol: https
+      clientTls: {settings: {import: tls}, certKeys: [shop]}
+      httpProfile: {import: http}
+      waf: {import: waf}
+      routes:
+        - {pathPrefix: /assets/, forward: assets}
+        - {otherwise: true, forward: website}
+    redirect:
+      address: public
+      hostname: shop.example.com
+      publish: none
+      visibility: public
+      transport: tcp
+      port: 80
+      protocol: http
+      redirect: {target: web, status: 308, host: shop.example.com, preserve: [path, query]}
+  backends:
+    website:
+      endpoints: ["192.0.2.21:8080", "192.0.2.22:8080"]
+      protocol: http
+      health: {path: /readyz, status: 200, minimum: 1}
+    assets:
+      endpoints: ["192.0.2.31:8080", "192.0.2.32:8080"]
+      protocol: http
+      health: {path: /readyz, status: 200, minimum: 1}
+  release:
+    onIncompleteMembership: hold
+    onEmptyMembership: hold
+    activation: verified-paths-only
+    retirement: drain-and-retain
+---
+api: estate.design/v1
+kind: workload
+id: commerce/shop
+revision: "3"
+owner: commerce
+requires:
+  ids: {contract: "std/identity@1", purpose: estate-ids, operations: [lookup, ensure, inspect]}
+  publicIp: {contract: "std/capacity@1", purpose: public-web, operations: [lookup, availability, reserve, inspect, commit, release]}
+  privateIp: {contract: "std/capacity@1", purpose: private-services, operations: [lookup, availability, reserve, inspect, commit, release]}
+  aws: {contract: "std/endpoints@1", purpose: commerce-production, operations: [resolve]}
+  services: {contract: "std/endpoints@1", purpose: internal-service-catalogue, operations: [resolve]}
+  issuer: {contract: "std/certificates@1", purpose: letsencrypt, operations: [lookup, order, challenge, finalise, inspect]}
+  key: {contract: "std/keys@1", purpose: shop-tls, operations: [prepare, inspect, retire]}
+  challenge: {contract: "std/dns@1", purpose: public-acme-dns, operations: [read_rrset, change, inspect]}
+imports:
+  waf: {pin: {kind: shared, id: commerce/shop-waf, revision: "12"}, export: protection, as: borrow}
+  http: {pin: {kind: shared, id: platform/http, revision: "4"}, export: profile, as: borrow}
+  tls: {pin: {kind: shared, id: platform/client-tls, revision: "6"}, export: settings, as: value}
+  requestId: {pin: {kind: shared, id: platform/request-id, revision: "3"}, export: rule, as: borrow}
+  originTrust: {pin: {kind: shared, id: platform/origin-trust, revision: "5"}, export: bundle, as: borrow}
+spec:
+  identity: {provider: ids, sourceKey: commerce/shop, children: [listeners, backends]}
+  addresses:
+    public: {source: publicIp, family: ipv4, disposition: ensure, scope: per-site, visibility: public}
+    private: {source: privateIp, family: ipv4, disposition: ensure, scope: per-site, visibility: private}
+  certificates:
+    shop:
+      issuer: issuer
+      names: [shop.example.com]
+      keyCustody: key
+      challenge: {type: dns-01, provider: challenge}
+      renewal: report-to-host
+  listeners:
+    web:
+      address: public
+      hostname: shop.example.com
+      publish: public-service
+      visibility: public
+      transport: tcp
+      port: 443
+      protocol: https
+      clientTls: {settings: {import: tls}, certKeys: [shop]}
+      httpProfile: {import: http}
+      waf: {import: waf}
+      rules: [{import: requestId}]
+      accessLog: {via: edge-logs, fields: [request-id, route, status, duration, upstream]}
+      routes:
+        - {pathPrefix: /assets/, forward: assets}
+        - {otherwise: true, forward: website}
+    redirect:
+      address: public
+      hostname: shop.example.com
+      publish: none
+      visibility: public
+      transport: tcp
+      port: 80
+      protocol: http
+      redirect: {target: web, status: 308, host: shop.example.com, preserve: [path, query]}
+    database:
+      address: private
+      hostname: db.shop.internal
+      publish: private-service
+      visibility: private
+      allowFrom: [shop-web]
+      transport: tcp
+      port: 5432
+      tls: passthrough
+      forward: postgres-writer
+    cache:
+      address: private
+      hostname: cache.shop.internal
+      publish: private-service
+      visibility: private
+      allowFrom: [shop-web]
+      transport: tcp
+      port: 6379
+      tls: passthrough
+      forward: redis
+    otlp:
+      address: private
+      hostname: otel.shop.internal
+      publish: private-service
+      visibility: private
+      allowFrom: [shop-web, shop-assets]
+      transport: tcp
+      port: 4317
+      tls: passthrough
+      forward: otel-collectors
+    edge-logs:
+      address: private
+      hostname: logs.shop.internal
+      publish: private-service
+      visibility: private
+      allowFrom: [shop-edge]
+      transport: tcp
+      port: 6514
+      tls: passthrough
+      forward: syslog-receivers
+  backends:
+    website:
+      source: aws
+      selector: {tags: {Application: shop, Component: web}, state: running, address: private-primary}
+      protocol: https
+      port: 8443
+      tls: {serverName: web.shop.internal, trust: {import: originTrust}, verify: true}
+      health: {path: /readyz, status: 200, minimum: 2}
+    assets:
+      source: aws
+      selector: {tags: {Application: shop, Component: assets}, state: running, address: private-primary}
+      protocol: https
+      port: 8443
+      tls: {serverName: assets.shop.internal, trust: {import: originTrust}, verify: true}
+      health: {path: /readyz, status: 200, minimum: 1}
+    postgres-writer:
+      source: services
+      selector: {id: commerce/shop-postgres-writer}
+      protocol: postgres-tls
+      port: 5432
+      health: {probe: authenticated-writable-primary, minimum: 1, maximum: 1}
+    redis:
+      source: services
+      selector: {id: commerce/shop-cache}
+      protocol: redis-tls
+      port: 6379
+      health: {probe: authenticated-ping, minimum: 1}
+    otel-collectors:
+      source: services
+      selector: {id: platform/otel-collectors}
+      protocol: otlp-grpc-tls
+      port: 4317
+      health: {probe: collector-readiness, minimum: 1}
+    syslog-receivers:
+      source: services
+      selector: {id: platform/edge-logs}
+      protocol: syslog-tls
+      port: 6514
+      health: {probe: tls-connect, minimum: 1}
+  consumers:
+    - {caller: website, via: database, onFailure: fail-readiness}
+    - {caller: website, via: cache, onFailure: bypass-cache}
+    - {caller: website, via: otlp, onFailure: continue-serving}
+    - {caller: assets, via: otlp, onFailure: continue-serving}
+    - {caller: web, via: edge-logs, onFailure: report-delivery-fault}
+  release:
+    onIncompleteMembership: hold
+    onEmptyMembership: hold
+    activation: verified-paths-only
+    retirement: drain-and-retain

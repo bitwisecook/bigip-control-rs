@@ -8,6 +8,8 @@ A source of truth records what the customer wants. A renderer translates that in
 
 The host can run each of these parts in a different process. It can save a result for review, or it can supply an equivalent value directly.
 
+The [estate standard library proposal](../estate-stdlib/README.md) relates these ports to portable workloads, shared resources and native onboarding. Start with the [provider interfaces](../estate-stdlib/provider-api.md) to see how a customer supplies a single operation.
+
 ## Separate rendering, planning and admission
 
 The host renders its desired resources and policy. The estate planner combines them with inventory. The caller can inspect that plan before execution admits work.

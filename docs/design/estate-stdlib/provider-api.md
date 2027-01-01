@@ -1,0 +1,155 @@
+# The provider API customers implement
+
+[Design index](README.md) · [Domain records](records.md) · [Operation reference](interfaces.md) · [Stock providers and examples](library.md)
+
+Start with the smallest useful interface. A team with a service directory needs **one function** to supply pool members. A business that allocates its own IDs needs lookup, issue and inspection. Neither needs to implement an estate, a scheduler, a device driver or the entire operation inventory.
+
+## Three things to publish
+
+| Artefact | Stability promise | Example |
+|---|---|---|
+| Interface | Stable typed request, outcome, scope, guarantees, errors and conformance cases | `EndpointSource.resolve` |
+| Stock implementation | Installable provider that works against a supported source after configuration | EC2, DNS, NetBox, Consul or Kubernetes |
+| Worked example | Replaceable customer policy assembled from those interfaces | Use AWS members in one site, Consul in another, then admit only members reachable through a private routing domain |
+
+A product integration has no privileged planner path. Switching a stock implementation for customer code should leave the consuming definition, placement logic, approval and failure semantics unchanged. A new customer-specific operation is needed only if an existing contract cannot express the result or its guarantees.
+
+## The common shape
+
+These are language-neutral signatures. The [operation reference](interfaces.md) defines the envelopes. The [domain records](records.md) define the values they carry. A language can expose a function, protocol, interface or trait for each port. Use typed methods at the public boundary. The registry does the dispatch.
+
+```text
+Function<I,O>     evaluate(input: I)                         → Result<O, Problem>
+Reader<Q,T>       read(call, question: Question<Q>)          → Answer<T>
+Command<C,R>      submit(call, effect: Effect<C>)            → Receipt<R>
+Inspector<R>      inspect(call, original: OperationRef)      → Inspection<R>
+
+Registry.describe(contractType)                             → Contract
+Registry.register(descriptor, implementation, handlers)     → Registration | Problem
+Registry.bind(purpose, scope, registration, policy)           → ProviderBinding | Problem
+Registry.select(need, suppliedBindings, grants)               → Selected | Problem
+```
+
+An implementation supplies the handlers once at the host boundary. Only the binding's ID and pinned metadata travel with the plan. A reader can be a single function. `read_many` is an optional batching optimisation with exactly one outcome per input. An effect implementation must describe inspection even if it can only return `Unknown`. Admission checks whether that guarantee suffices. Pure rules can be evaluated by the host and their inputs and answers saved like other questions. They cannot acquire permits.
+
+A provider emits typed **facts or effects**. It cannot change a different object, grant itself extra scope, select a new writer or directly attach a pool to a virtual server. A consumer projects a result into a declared input slot. The core validates its shape and the domain-specific safety rules at that boundary.
+
+## Small domain interfaces
+
+The right column lists the smallest useful operation set for the stated use. Optional capabilities are negotiated separately. Method names are local views of the operation IDs in the [inventory](interfaces.md#public-operation-inventory).
+
+| A customer wants to supply | Public interface | Minimum implementation |
+|---|---|---|
+| An already known value | `Supplied<T>` | A typed record with evidence, no callback |
+| Site or device facts | `InventorySource<Item>` | `query(scope, selector, projection, cursor) → Page<Item>` against an identified snapshot. Supply `snapshot` when the caller has none |
+| A captured inventory | [`InventorySource<Item>`](inventory.md) | Same query contract with origin, time and coverage. Add `get` for direct lookup. Expose publication only to an authorised producer |
+| Vendor-provided objects | [`VendorSource`](vendor-catalogue.md) | `coverage(scope, kinds, facets)` and `get(key, bundle)` for exact lookup. Add `list` and `describe` for discovery. Pure functions compare observed objects and explain inherited fields |
+| A workload, shared or estate document | `DefinitionSource<K>` | `fetch(key, revision) → Definition<K>` with immutable content identity |
+| A content object | `ArtefactSource` | `describe(pin) → Descriptor` and `open(pin, grant) → VerifiedStream` if bytes are required |
+| Existing addresses or units | `AllocationLookup<U>` | `lookup(slot or recordRef) → Allocation<U>` |
+| A new address or other scarce unit | `Allocator<U>` | Lookup, `availability(requirement)`, `reserve(proposal)` and `inspect(operation)`. Register commit, release and renewal as supported by its lifecycle |
+| Existing external IDs | `IdentitySource` | `lookup(subject or canonicalId) → Identity` |
+| New IDs | `IdentityIssuer` | Lookup, `ensure(subject, parent?, formatPolicy)` and `inspect(operation)` |
+| ID mappings | `AliasSource` or `AliasWriter` | `resolve_alias(scopedAlias)` or conditional `link_alias / unlink_alias` and inspection |
+| Native names | `NameRule` | `render(NameRequest) → NameProposal`. Existing-binding and collision checks stay in the planner |
+| Members from any directory | `EndpointSource<S>` | `resolve(EndpointQuery<S>) → EndpointSet` |
+| DNS records | `Resolver`, `DnsReader` or `DnsWriter` | `resolve(question)`, `read_rrset(key)` or checked `change(delta)` with inspection |
+| Existing TLS material | `CertificateSource` | `lookup(request) → CertificateDescriptor` |
+| A certificate issuer | `CertificateIssuer` | `order(request)` and `inspect(operation)`. Add challenge and finalisation only when needed |
+| Pinned secret material | `SecretSource` | `describe(reference)` and a separately granted, local-only `resolve(use)` |
+| Current time or readiness | `TimeSource` or `EvidenceSource<T>` | `sample(scope) → TimeSample` or `probe(expectation) → Evidence<T>` |
+| A business decision | `Rule<I,O>` | One bounded function of named typed inputs, returning a decision and explanation |
+
+Keep optional interfaces separate. Reading a certificate does not oblige the implementer to issue one. A supplier of sites need not know IPAM. A customer who knows every answer can populate a snapshot directly. In each case require the same scope, provenance and evidence as a provider-supplied answer.
+
+### What gets bound where
+
+| Place | Consumer example | Who chooses the implementation |
+|---|---|---|
+| Estate | Discover production sites in the bootstrap scope | Host registry and the estate's bootstrap binding |
+| Onboarding | Resolve management time sources and an interface address for each selected device | Estate maps to site inventory and the relevant address authority |
+| Shared definition | Build a permitted source group from the corporate directory | Estate maps the group owner's directory purpose. Owner publishes the projected group |
+| Workload | Resolve website targets | Estate maps the application's endpoint purpose by site |
+| Planner recipe | Assemble an ingress pool from verified producers | Estate declares the join rule and evidence contract. The host supplies the outputs |
+
+## Worked substitution with one reader
+
+Suppose Shop's platform owner wants to hide the discovery vendor from the workload. Use a selector that names a business service. The earlier [AWS-specific declaration](examples/workloads.yaml) remains useful when the application explicitly requires EC2 tags. These have different portability.
+
+```yaml
+requires:
+  origins: {contract: "std/endpoints@1", purpose: shop-origins, operations: [resolve]}
+spec:
+  backends:
+    website:
+      source: origins
+      selector: {schema: service-key@1, id: commerce/shop-web}
+      protocol: https
+      port: 8443
+```
+
+The estate can supply a typed mapping rule followed by any compatible stock reader, or a customer reader that understands `service-key@1` directly.
+
+```yaml
+purpose: shop-origins
+contract: "std/endpoints.resolve@1"
+routes:
+  - scope: {site: east}
+    selectorMap: service-to-ec2-tags@2
+    provider: ec2
+  - scope: {site: west}
+    selectorMap: service-to-consul@1
+    provider: consul-west
+```
+
+A mapping receives the service ID, authorised site and pinned directory. It yields the provider's typed selector and provenance. The estate adds the allowed account, region and VPC or Consul datacentre and namespace. A mapping cannot override those constraints. A concrete EC2 identifier has no automatic meaning in Consul. Reject an incompatible selector instead of interpreting its text as another type.
+
+**Customer replacement.** Register `company.directory@4` with `resolve` for `service-key@1`. Change only the East route to select it and remove the EC2 mapping. The question and answer below show the domain fields inside their envelopes.
+
+```yaml
+question:
+  type: "std/endpoints.resolve@1"
+  purpose: shop-origins
+  selector: {schema: service-key@1, id: commerce/shop-web}
+  scope: {tenant: commerce, environment: production, site: east, space: east-default}
+  family: ipv4
+  transport: tcp
+  portPolicy: {fixed: 8443}
+  expectedCardinality: many
+answer:
+  outcome: found
+  members:
+    - {sourceEntity: machine-51, incarnation: "4", address: 10.42.1.21, port: 8443, transport: tcp, space: east-default, site: east, health: unknown, lifecycle: active}
+    - {sourceEntity: machine-52, incarnation: "1", address: 10.42.1.22, port: 8443, transport: tcp, space: east-default, site: east, health: unknown, lifecycle: active}
+  evidence:
+    source: company-directory
+    revision: east-217
+    coverage: complete-for-requested-scope
+    consistency: pinned
+    observedAt: "2027-01-01T10:00:00Z"
+    validUntil: "2027-01-01T10:01:00Z"
+```
+
+The function author needs to validate the selector, make one bounded directory query or page walk, map rows to endpoint identities, and return coverage. If an ACL hides some rows, the result must be partial. If the directory is offline, report unavailability. Unknown health requests separate verification. The planner handles minimums, deduplication, reachability, diffs and device rendering. The customer's daemon decides when to ask again.
+
+## Worked custom allocator
+
+A customer owns a service-ID registry. It supplies `lookup`, `ensure` and `inspect`. The planner only needs this conversation.
+
+| Request | Expected result |
+|---|---|
+| `lookup(subject=commerce/shop#1)` | Proved absent in issuer `corp`, namespace `services` |
+| `ensure(subject=commerce/shop#1, operation=i-41, expected=absent)` | Issued `svc-048` with a stable record reference |
+| `ensure(parent=svc-048, child=listener/web#1, operation=i-42, expected=absent)` | Reply lost |
+| `inspect(i-42)` | Same parent and child, issued `svc-901` with proof |
+| `lookup(parent=svc-048, child=listener/web#1)` in a new session | Same `svc-901`. No issuance call |
+
+An organisation may keep its own ID syntax and never expose its registry's internal data model. Other systems map through the [alias and binding ports](identity.md). The operation and slot rules are reusable for other forms of allocation, with domain-specific rights and expiry.
+
+## When to add something new
+
+1. **Only the source differs.** Implement an existing operation, provide its declared selector types and run its conformance cases.
+2. **Only the local policy differs.** Add a named pure mapping, composition or selection rule. Keep the existing source reader.
+3. **Several existing operations must cooperate.** Write a recipe with explicit dependencies, failure policy, authority and verified outputs. A recipe must not hide an external write inside a reader.
+4. **The fact or effect has genuinely new semantics.** Register a versioned customer operation with a typed result, such as a [maintenance window](interfaces.md#adding-an-operation). Supply an explicit consumer for the new value.
+5. **The native device meaning changes.** Use the [device pack boundary](device-boundary.md). Only BIG-IP is in the initial device scope.

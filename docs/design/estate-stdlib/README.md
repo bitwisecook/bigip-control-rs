@@ -1,0 +1,95 @@
+# Estate standard library and portable definitions
+
+**Design for review · draft 1 · no implementation or release commitment**
+
+A workload describes one running application. A native onboarding definition describes what a device or group must be able to do. A shared definition describes something other owners can use. **Each is portable. The estate gives each one its meaning on particular equipment.** The same planning interfaces apply to all three.
+
+**BIG-IP is the only initial device target.** The common model leaves room for other network devices. Switches, routers and firewalls contribute observed path constraints in this design. Their configuration stays with the external owner.
+
+An operator should be able to answer five questions before allowing a change. What requested this? Which system has authority to answer? Which values are already ours? What will be written, by whom and where? If the process disappears after a write, how will another process find out what happened?
+
+## Start here
+
+**Read [the provider API](provider-api.md) first.** A customer should be able to replace one function. A stock implementation handles a common source. A recipe shows how to combine sources and policies. Neither a vendor SDK nor a particular enterprise's architecture defines the interface.
+
+| Review question | Detail |
+|---|---|
+| How much must I implement to plug in my own source? | [Small interfaces and a worked substitution](provider-api.md) |
+| What can a user define, compose and override? | [Definitions and composition](definitions.md) |
+| What belongs in the common network model and what belongs to BIG-IP? | [Device boundary](device-boundary.md) |
+| What does an application or platform team actually write? | [Shop examples and expected plans](shop.md) and [input documents](examples/README.md) |
+| What does each member receive, including the idle peers? | [All nine selections by physical device](examples/device-views.md) |
+| How would I adapt an integration for my environment? | [Provider recipe cards](examples/provider-recipes.md) |
+| What operations can any definition request? | [Interfaces, records and extensions](interfaces.md) |
+| Which fields must providers accept and return? | [Domain records and source selectors](records.md) |
+| How do I find and understand objects supplied by the vendor? | [Vendor catalogue, effective settings and lookup](vendor-catalogue.md) |
+| Can we plan against a saved inventory, a QKView or a large remote index? | [Inventory scopes, coverage, publication and retrieval](inventory.md) |
+| How does this fit the existing BIG-IP application and estate APIs? | [SDK mapping and worked integration](integration.md) |
+| Which system owns each fact? How do we keep IDs and names? | [Identity, bindings and sources of truth](identity.md) |
+| Can we reserve the last free IP safely and reuse it next month? | [Capacity, reservations and recovery](reservations.md) |
+| How does verified information from one step become an input to another? | [Planning, rendering and feedback](planning.md) |
+| How does a new or existing device become eligible? | [Native onboarding in two estates](onboarding.md) |
+| What ships, how do integrations behave, and what can customers replace? | [Standard library catalogue](library.md) |
+| What does independent support in each language require? | [Language implementations and conformance](bindings.md) |
+| Where does Control Offsite plug in? What would invalidate this design? | [Host review and acceptance scenarios](review.md) |
+
+## One planning model
+
+```text
+                     selected estate + assignments
+                inventory, authorities, rules, providers
+                                 |
+  onboarding  ----\              v
+  shared      -----+--> expand requirements --> place --> propose
+  workload    ----/         ^                     |           |
+                             \---- pinned answers --+          |
+                                                              v
+         host supplies facts or runs approved preparation operations
+                                                              |
+         verified outputs --> concrete preview --> admit --> execute
+                 ^                       |                      |
+                 +----- next stage ------+---- verify & record -+
+```
+
+Every arrow across an authority boundary carries a typed request, a scoped answer or a receipt. A review of a proposed placement can be useful with an unresolved address. An executable device change requires the exact address and a checked baseline. A host may perform the steps in one invocation when it already holds all the evidence and approvals.
+
+**The caller owns time between invocations.** BIG-IP Control can answer a question, calculate a plan, run a bounded part of an admitted operation, verify it or tell the caller what it still needs. It installs no daemon, watcher, renewal schedule or refresh loop. An AWS instance change on Tuesday has no effect until the customer's daemon, Control Offsite or a person supplies new evidence and requests work. A timer or event subscription in a host remains that host's responsibility.
+
+### The two-session test
+
+1. Shop asks for one public address at East, shared by HTTPS and the HTTP redirect. No previous allocation exists. A read suggests one address remains. Two concurrent requests could see it.
+2. The approved preparation stage claims the logical slot, records one operation and asks the selected allocator to reserve. It verifies the returned record and publishes the held address as a plan output. A lost reply leads to inspection.
+3. The next preview shows the actual listener destinations on the selected authority. The approved deployment verifies the listeners, establishes lasting allocation rights and only then permits dependent public exposure. The host retains the binding and receipts.
+4. A later invocation starts with the same logical slot. It reads the durable binding and the allocator's record. Even if the prefix now has zero free addresses, the existing listener can still be planned. A different owner or missing record blocks the change.
+5. The host reports changed AWS membership. The next plan can change only the affected pools if all other evidence is still sufficient. It neither orders another certificate nor creates another IP or identity. Stopping the host after step 3 leaves the library idle.
+
+## Decisions proposed for review
+
+| Decision | Consequence |
+|---|---|
+| One set of typed operations for every root | A site lookup, a certificate request or a name rule is defined once. The estate grants access separately for each purpose and owner. |
+| Separate definitions, assignments and observed state | An onboarding template contains no hardwired peer, switch port or device address. A service definition contains no assumed tier count. A host may supply an explicit binding for small estates. |
+| Each source has authority over a scoped fact or field | The deployment ledger remembers relationships. It cannot certify current IP ownership, device readiness or the contents of an external registry. |
+| Pure planning with explicit preparation stages | Read-only previews have no hidden reservations. Unknown values that change a write produce a subsequent exact plan. There is no mutable approved template. |
+| Immutable references and explicit ownership | A policy owner can release a policy independently. A dependent plan can wait for it and verify it. It cannot silently install, patch or delete it. |
+| Customer-defined IDs, bindings and rules | IDs can come from an existing service. Human aliases, native names, physical identity and control rights remain independently verifiable. |
+| Independent provider implementations in every binding language | Each language has usable functions, its own provider logic, tests and editable examples. Shared schemas, fixtures and planner validation keep them compatible. |
+| External scheduling | The SDK returns dependencies, evidence expiry, outstanding work and suggested wake conditions. The user decides when to run again. |
+
+## Fit with this repository
+
+This draft refines the [intent API](../api/intent.md), [estate definition](../estate-definition.md), [application schema](../application-schema.md), [planning rules](../planning.md) and [execution contracts](../execution-contracts.md). It uses the existing meanings of [identity](../naming.md), [secrets](../secrets.md), [host operations](../reconciliation.md) and [common records](../api/README.md). It is a proposal for the missing connections. The [implementation checklist](../../plan.md) remains separate.
+
+| Current seam in this checkout | Proposed addition |
+|---|---|
+| [Native document](../../../crates/application/src/native.rs) and [compiler](../../../crates/application/src/native/compile.rs) support pack expansion, binding names, literal and derived dimensions, scalar deferred inputs and compilation for sites | Supply typed collections, proof-bearing outputs, durable bindings and explicit approval boundaries. Keep existing version 1 input valid. |
+| [Native tables](../../../crates/application/src/native/tables.rs) and [bridges](../../../crates/application/src/native/bridges.rs) describe entries and particular cross-object relationships | Add separately released definitions and evidence of the exact native projection. Preserve per-kind semantics, ownership and unlisted entries. |
+| [Observed classification](../../../crates/adaptor/src/inventory/classification.rs) recognises an explicit marker on a supported kind | Add build-specific vendor lookup, field inheritance, applicability, observed deviations and coverage. Keep the existing unknown result when evidence is insufficient. |
+| [Application associations](../../../crates/application/src/association.rs) resolve in both directions with provenance and coverage | Relate service IDs to these observations. Keep issuance, linking and control rights separate from lookup. |
+| [Execution allocations](../../../crates/execution/src/allocation.rs) already support durable reservation and recovery | Resolve a stable business slot back to that journal and the authoritative allocation in a later session. |
+| [Estate calls](../../../crates/estate/src/call.rs) and [placement](../../../crates/estate/src/snapshot/place/mod.rs) support questions and selection | Typed operation descriptors, answer provenance and a durable handoff for effects. No I/O inside placement search. |
+| [Placed planning](../../../crates/orchestrator/src/estate/placed.rs) takes an already-rendered manifest | Define the expansion, placement, feedback and rendering passes which produce concrete input. Missing observations cannot count as absence or ownership. |
+| [Traffic allocation](../../../crates/orchestrator/src/estate/allocation.rs) changes weights | Keep traffic weights separate from external reservations, leases and persistent resource bindings. |
+| [Baseline planning](../../../crates/planner/src/baseline.rs) and [device onboarding](../layers.md#baseline) describe device operations | Select the required operations from a portable onboarding definition plus the estate, then qualify each capability for the actual target. |
+
+All document fields, operation names and wire examples under this directory are proposed unless identified as existing. They describe contracts, independent of packaging. They do not assert support for a vendor version, a BIG-IP write path or a Control Offsite deployment. The examples contain synthetic observations and no secrets.

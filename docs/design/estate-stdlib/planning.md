@@ -1,0 +1,151 @@
+# Planning, rendering and feedback
+
+[Design index](README.md) · [Interfaces](interfaces.md) · [Examples](shop.md)
+
+## The caller's view
+
+```text
+PlanningInput = (assignment, definitionPins, estateSnapshot, priorBindings,
+                 facts, policy, packVersions, suppliedTime, budget)
+plan(input) → NeedsInputs | NeedsDependency | Preparation | Candidate | Blocked
+resume(continuation, acceptedAnswers, verifiedOutputs, suppliedTime) → same choices
+preview(candidate, observations) → Preview
+qualify(candidate, currentProofs) → Qualified | NeedsInputs | Blocked
+admit(planRef, expectedVersions, approvals, requestId) → Run | Duplicate | Conflict
+advance(run, suppliedEvents, budget) → Progress | Waiting | Settled | Blocked
+explain(ref, scope, cursor) → Page<Decision>
+```
+
+These are the proposed high-level views of [intent planning](../api/intent.md), [host operations](../reconciliation.md#public-operations) and [work delivery](../api/runtime.md). `advance` uses the existing bounded decision and reconciliation semantics. A host can supply materialised inputs, a placed graph or an externally generated candidate. All paths face the same checks before admission.
+
+| Result | What the host gets | Possible action |
+|---|---|---|
+| NeedsInputs | Question batch and replayable continuation | Answer locally, query providers, or return missing evidence |
+| NeedsDependency | Pin, target, required representation, owner and missing proof | Ask the authorised owner for a verified projection |
+| Preparation | Exact external operations or prerequisite units, costs, possible outcomes, release rules and unresolved dependants | Review and admit this bounded stage only |
+| Candidate | Fully determined changes for the next executable stage, gate predicates and any later unresolved objectives | Review, qualify and admit |
+| Blocked | Reasons, affected scope, retained work and safe next actions | Supply proof, change the request or stop |
+| Waiting | Work references, event predicates, deadlines or expiry warnings | Host arranges the next invocation |
+| Settled | Verified state, status, remaining retention and dependency index changes | Persist and return. There is no implicit refresh |
+
+A read-only tool can collect all reachable requirements and show a partial preview without a worker, journal or provider write grant. Mark unresolved values and their downstream effects as conditional. Do not assign illustrative addresses to the executable plan.
+
+## Compilation passes
+
+1. **Resolve roots.** Authenticate scope. Pin assignments, imports, versioned policy, provider descriptors, module packs, source records and the accepted desired revision. Normalise identities or return explicit intake work.
+2. **Expand logical requirements.** Validate expressions, compose settings, expand bounded dimensions and build the service, dependency and publication graphs. Keep placements symbolic. Distinguish application behaviour, platform dependencies and device work. Reject cycles that have no qualified activation mechanism.
+3. **Request evidence.** Fetch the needed inventory slice, source answers, previous assignments, allocation and name bindings, ownership and current device projections. Carry coverage and unavailable candidates. Only the host performs I/O.
+4. **Consider placements.** Filter candidates by capabilities, observed readiness, paths in both directions, locality, visibility, constraints, permission, delivery, capacity and inverse requirements. Prefer valid prior placements. Apply the registered deterministic score and tie-break. Explain each rejection.
+5. **Expand the selected path.** A logical listener can need several linked concrete listeners. Turn inter-authority relationships into endpoints or other declared projections. An object link requiring locality cannot become a path string on another authority. Account for all generated resources and repeat bounded placement when expansion creates new demands.
+6. **Select release stages.** For a new installation, prepare dependencies before exposure. For an update, include coexistence, drain and rollback. Validate control points, intermediate capacities, failure domains and irreversibility. A shared revision and a baseline have their own owners and approvals.
+7. **Resolve reservation decisions.** Reuse bindings, record proposals or return a preparation stage. Search never performs a speculative reservation. A returned value that changes feasibility starts a new validated pass. Preserve or dispose of earlier holds explicitly.
+8. **Name and render.** Apply naming rules after selection. Derive canonical keys, claims, concrete links, pack projections, access profiles, native change units and expected values. Check collision domains, prior bindings, undeclared consumers, field ownership, engine footprints and output predicates again.
+9. **Validate and explain.** Produce a per-authority plan and a per-device view. Compare desired state with scoped evidence. Separate already satisfied, create, update, dependency, unknown, adoption, retirement and blocked outcomes. Verify effect order, exposure gates and inverses. Record rules, alternatives, evidence and source paths.
+10. **Admit, execute and observe.** Pin the exact candidate and scope. Authorise one qualified operation at a time through the existing ledger. Recheck grants, expiry, writer epoch and baselines before submission. Accept typed receipts, verify the required state and continue only through satisfied gates.
+
+Bound search by deterministic counts of assignments, expansions, graph edges, fan-out and input rounds. Keep a distinct wall-clock limit for the caller. Roll back tentative accounting when rejecting a branch. Return `incomplete` when a budget runs out and `infeasible` only when all candidates in adequate coverage were considered. Never replace a live binding merely because a different unit scores higher.
+
+### One render, two views
+
+```text
+AuthorityPlan = (authority, members, writerRule, delivery, resources,
+                 orderedUnits, claims, dependencies, gates, inverses, effects)
+DeviceView = (physicalId, incarnation, memberLocalPlan, commonProjections,
+              intendedWriterOrReceiver, requiredObservations, servingProofs)
+ResourceView = (logicalOrigins, nativeKey, management, effectiveFields,
+                references, priorProjection, change, reasons, sourceMap,
+                credentialHandles, unresolvedInputs, verification)
+```
+
+A full render includes effective managed fields and references for every generated object, the coverage of untouched fields, and scope boundaries. Show external actions, shared dependencies and prerequisites separately. A pasteable native representation is optional and must match a qualified pack. Redact handles where access requires it. Do not claim to reconstruct an entire appliance from a workload.
+
+For a synchronised HA group, show one writer, the common desired projection on both members, any local baseline changes, explicit sync if required, and separate peer, persistence and serving evidence. For independent peers show separate before-images, changes and recovery. Confirm actual delivery per scope. GTM configuration sharing is its own authority decision. Failover state does not establish configuration convergence.
+
+## Step outputs
+
+A later step may use a fact that did not exist in the original snapshot. The dependency is declared before execution. The value becomes an immutable typed observation.
+
+```text
+OutputSpec = (name, schema, producerKind, scope, sensitivity,
+              requiredFacets, cardinality, acceptPredicate, maxAge)
+OutputRef = (producerStep, outputName, projection, targetField,
+             requiredScope, joinKeys?, cardinality, reduction?, onMissing)
+OutputRecord = (planDigest, runId, stageId, stepId, operationId, attemptId,
+                placementId, assignmentRevision, authority, writerEpoch,
+                schema, valueOrRef, evidenceRefs, observedAt, expiresAt?)
+Checkpoint = (parentPlan, acceptedOutputRefs, verifiedBaselines,
+              outstandingAttempts, bindingVersions, retentionRoots)
+```
+
+- A producer must precede the consumer on every applicable path. For a conditional branch require an explicit join with a deterministic missing-branch rule. Reject untyped substitutions, forward references, cycles and implicit last-writer-wins.
+- A submitted receipt, a progress message and verified state are different. Accept only the specified state, authenticated producer, exact scope, current epoch and correlated attempt. Keep duplicates idempotent. Conflicting results quarantine the affected scope.
+- Validate a supplied address, key, site, port, family and visibility against the selected facts. Treat unexpected fields as diagnostics or reject them. Never use a returned string as code, a command, a route to another authority or a credential.
+- Seal a fan-in over a declared population or a conditionally admitted bounded set. Sort using stable typed keys. Check completeness, membership, distinctness, failure domains, freshness and required minimums. A missing result remains unknown unless an approved exclusion rule proves it can be safely omitted.
+- Recheck the live predicate before a dependent permit. A newer observation may satisfy a freshness gate for the same approved value. If it changes a material input, hold and obtain a new preview.
+
+### Two ways to consume an output
+
+**An evidence dependency.** A planned next step already contains every desired field. It needs the actual revision left by its predecessor or evidence that a specific listener is serving. Include the `VerifiedOutput` reference and predicate in the approved digest. At execution bind the observed revision in the journal and recheck it. The approved change stays identical.
+
+**A material dependency.** The address, selected member set, certificate version, generated name, target or write footprint is still unknown. The first approval covers only the preparation or discovery step. Freeze its result in a checkpoint. Derive a child candidate from the pinned parent inputs plus verified outputs. Validate, preview and approve the child's exact digest. A host with an automation policy may make that approval decision. Record the decision, scope and policy version. Never patch the original approved plan.
+
+An approval covers the canonical application, estate slice, bindings, effective projections, effects, constraints, pack and policy versions, evidence predicates, stage order and recovery commitments. Include material provider answers and the parent checkpoint in a child plan. Apply the [portable encoding](../api/README.md#interchange-and-versions). A timestamp used as a scheduling hint cannot change the desired state. An expiry predicate can invalidate permission to proceed.
+
+## T2 selection and T1 pool construction
+
+A four-tier estate lets different application devices pick up work. The estate specifies eligibility and admission. A host supplies placement results, including the outcome of random or queue-based selection. Planner replay uses the accepted set. It never picks again from live workers.
+
+1. East needs two independent L7 units in separate racks. Admit two placement slots with a selection epoch, eligible inventory snapshot, allowed site, capabilities and capacity limits. A worker claim for job delivery is separate from permission to place an application.
+2. Selected devices claim placement slots through a conditional authority. Reject late claims, duplicated physical identity, wrong site, capacity conflicts and obsolete epochs. Seal the population. Material device selection requires an exact T2 candidate before T2 writes.
+3. Each selected member obtains a local projection and proves the correct listener, service identity, port, TLS/WAF state, site, interface, reachability and readiness. Confirm the self IP belongs to the expected front-end attachment and actually receives this service. A self IP by itself is insufficient. Use a dedicated approved handoff VIP where that combination is unsupported or conflicts with another service.
+4. An accepted handoff record includes `(serviceId, cohort, placementId, siteId, targetId, attachmentId, space, family, address, transport, port, listenerKey, observedRevision, servingProof, validUntil)`, plus the output metadata above.
+5. Join on service, cohort, selection epoch, site, handoff space, address family, transport and intended listener port. Reconcile translated addresses with the T1 vantage. Deduplicate physical sockets and verify distinct eligible targets. Never use a stale result to replace a missing slot.
+6. Produce a T1 pool candidate, preview its exact members and validate the actual routes, ingress restrictions and inverse. T1 activation needs verified T2 capacity. T0 publication needs the required T1 and application path checks at every eligible receiver.
+
+| Report for East HTTPS | Disposition |
+|---|---|
+| East slot 1, `east-l7-1`, `10.42.8.21:443`, verified | Accept once |
+| Duplicate slot 1, identical evidence | Acknowledge, count once |
+| West slot 1, `10.43.8.21:443` | Exclude from East, eligible only for a matching West join |
+| East slot 2, old placement epoch | Retain as history, hold East with one of two |
+| East slot 2, `east-l7-2`, `10.42.8.22:443`, current verified listener | Seal East with two. Preview exactly `.21:443` and `.22:443` |
+
+The port 80 redirect needs its own handoff evidence where it runs at T2. A late third worker cannot silently expand either T1 pool. A failed gate preserves the last verified pool, or leaves a new listener inactive. A newly selected replacement requires a successor placement and exact preview.
+
+### A material feedback example
+
+This is the data dependency for one site and one port. The other site and the redirect each get their own join. Question and proof fields use abbreviated references for readability.
+
+```yaml
+port:
+  name: servingFrontend
+  from: verify-t2
+  type: VerifiedEndpointSet
+  subject: svc-901
+  membership: {selection: shop-web-42, epoch: 6, site: east, sealed: true}
+  require: [current-attachment, exact-listener, served-identity, enforcement, path-from-ingress]
+outputs:
+  - {slot: 1, target: east-l7-1, site: east, space: east-default, address: 10.42.8.21, port: 443, transport: tcp, evidence: proof-a}
+  - {slot: 2, target: east-l7-2, site: east, space: east-default, address: 10.42.8.22, port: 443, transport: tcp, evidence: proof-b}
+consume:
+  target: east-ingress
+  field: pools.to-web-443.members
+  from: verify-t2.servingFrontend
+  where: {site: east, space: east-default, family: ipv4, port: 443, transport: tcp}
+  require: {allSlots: true, distinctPhysicalTargets: 2}
+  project: socket-and-source-identity
+  onIncomplete: hold
+result:
+  members: ["10.42.8.21:443", "10.42.8.22:443"]
+  action: preview-child
+```
+
+The host retains the complete output envelopes and the evidence referenced by `proof-a` and `proof-b`. In this example the handoff role maps to a distinct VLAN within `east-default`. Validate that mapping and the ingress vantage before joining. The child plan depends on the sealed selection, both attachment versions and both listener proofs. If slot 2 is replaced, recompute the affected pool even if the new worker reports the same socket. The socket diff may be empty while identity and readiness still require new evidence.
+
+## Failure and supersession
+
+After a lost acknowledgement inspect the same attempt. After writer failover settle outstanding attempts and qualify the new writer. After a delayed result record the historical outcome even if it is ineligible for a current gate. A newly desired revision cannot erase an outstanding effect.
+
+Stop new exposure first. Inspect uncertain actions and preserve dependency edges. Reverse confirmed changes in reverse dependency order under the approved failure policy. Restore each peer's own baseline and sync again where required. Verify restoration and drain connections before retiring dependencies. An unqualified inverse, expired evidence or an external conflict yields a hold with recovery instructions. A disconnected site can allow an independent site to progress only if the latter's capacity, policy, routes and publication set do not depend on it.
+
+The host receives outstanding operations, affected deployments, suggested observation deadlines and protected resources. Once the call returns, further work requires another explicit invocation.

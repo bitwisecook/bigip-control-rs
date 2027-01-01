@@ -1,0 +1,10 @@
+id: shop-east
+revision: "1"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "3"}
+estate: {kind: estate, id: gtm, revision: "17"}
+subjectScope: {sites: [east]}
+arguments: {}
+overrides: []
+policyRefs: [platform/estate-policy@5]
