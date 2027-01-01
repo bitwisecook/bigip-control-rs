@@ -14,6 +14,7 @@ use bigip_estate::{
     },
 };
 use bigip_object::ObjectId;
+use bigip_orchestrator::estate::consistency::Facet;
 use bigip_orchestrator::estate::graph::{
     Class, Declaration, Dependency, Fact, Footprint, Graph, GraphError, Join, Output, Pack,
     Program, Relationship, Target, Unsupported,
@@ -40,21 +41,22 @@ fn placement(ingress_role: &str, web_role: &str) -> Qualified {
     let mut selected = BTreeMap::new();
     for (name, role) in [("front", ingress_role), ("web", web_role)] {
         let member = format!("east-{name}-a");
+        let peer = format!("east-{name}-b");
+        let target = |member: &str| MemberIdentity {
+            name: member.into(),
+            physical_id: member.into(),
+            incarnation: "test-4".into(),
+            failure_domain: format!("rack-{member}"),
+        };
         let stamp = AuthorityStamp {
             authority: format!("east-{name}"),
             target_generation: 19,
             writer_epoch: 7,
-            physical: [MemberIdentity {
-                name: member.clone(),
-                physical_id: member.clone(),
-                incarnation: "test-4".into(),
-                failure_domain: format!("rack-{name}"),
-            }]
-            .into(),
+            physical: [target(&member), target(&peer)].into(),
             layout: Authority {
                 kind: AuthorityKind::Ltm,
                 writer: member.clone(),
-                members: [member].into(),
+                members: [member, peer].into(),
             },
         };
         authorities.insert(
@@ -258,6 +260,7 @@ impl Pack for FixturePack {
             changes: BTreeSet::new(),
             references: BTreeSet::new(),
             conflicts: BTreeSet::new(),
+            required_facets: [(Facet::Running, "configuration".into())].into(),
         };
         if let Some(authority) = authority {
             let path = format!("/Commerce/{}", unit.name);
@@ -414,4 +417,194 @@ fn cycle_points_to_the_edges_and_material_type_errors_point_to_the_field() {
         Err(GraphError::Unresolved { at, reason: "material dependency has no compatible producer output" })
             if at.path == "/spec/components/ingress/backend"
     ));
+}
+
+use bigip_estate::inventory::Coverage;
+use bigip_orchestrator::estate::consistency::{
+    Contract, Cut, Desired, Expectation, FieldRef, Member, Reading, Relation, Unknown, Verdict,
+};
+use serde_json::json;
+
+fn member(name: &str) -> Member {
+    Member::Physical {
+        identity: name.into(),
+        incarnation: "test-4".into(),
+    }
+}
+
+fn consistency_fixture(per_member: bool, relation: bool) -> (Contract, Cut, Vec<Reading>) {
+    let graph =
+        Graph::compile(&fixture(), &placement("public", "web"), Some(&FixturePack)).unwrap();
+    let facets = ["waf", "web", "ingress", "dns"].into_iter().map(|unit| {
+        let wanted = if per_member && unit == "web" {
+            Desired::PerMember(BTreeMap::from([
+                ("east-web-a".into(), json!("origin-a")),
+                ("east-web-b".into(), json!("origin-b")),
+            ]))
+        } else {
+            Desired::Common(json!("blocking"))
+        };
+        Expectation {
+            unit: unit.into(),
+            facet: Facet::Running,
+            name: "configuration".into(),
+            field: "/mode".into(),
+            wanted,
+            source_instance: "fixture-reading".into(),
+            max_age_seconds: 10,
+            source: source("/comparison/mode"),
+        }
+    });
+    let field = |unit: &str, name| FieldRef {
+        unit: unit.into(),
+        member: member(name),
+        facet: Facet::Running,
+        expectation: "configuration".into(),
+        path: "/socket".into(),
+    };
+    let relations = relation.then(|| Relation {
+        name: "ingress-handoff".into(),
+        left: field("ingress", "east-front-a"),
+        right: field("web", "east-web-a"),
+        source: source("/comparison/handoff"),
+    });
+    let contract = Contract::freeze(&graph, facets, relations).unwrap();
+    let cut = Cut {
+        graph: graph.digest(),
+        accepted: digest("shop@7"),
+        fence: digest("fixture-cut-31"),
+        opened: Time(12),
+        closed: Time(14),
+    };
+    let readings = contract
+        .obligations()
+        .map(|key| {
+            let mode = if per_member && key.unit == "web" {
+                if key.subject.member == member("east-web-a") {
+                    "origin-a"
+                } else {
+                    "origin-b"
+                }
+            } else {
+                "blocking"
+            };
+            Reading {
+                key: key.clone(),
+                cut: cut.fence,
+                source: "fixture-reading".into(),
+                evidence: "report-ref".into(),
+                observed: Time(13),
+                current_until: Time(20),
+                coverage: Coverage::Complete,
+                value: json!({"mode": mode, "socket": "192.0.2.21:8443"}),
+            }
+        })
+        .collect();
+    (contract, cut, readings)
+}
+
+#[test]
+fn agreement_between_wrong_peers_does_not_match_intent() {
+    let (contract, cut, mut readings) = consistency_fixture(false, false);
+    assert_eq!(readings.len(), 7);
+    assert!(
+        contract
+            .compare(cut.clone(), Time(14), &readings)
+            .all_matched()
+    );
+    for reading in &mut readings {
+        if reading.key.unit == "web" {
+            reading.value["mode"] = json!("transparent");
+        }
+    }
+    let report = contract.compare(cut, Time(14), &readings);
+    let web: Vec<_> = report
+        .obligations()
+        .iter()
+        .filter(|(key, _)| key.unit == "web")
+        .map(|(key, result)| (key.subject.member.clone(), result.result))
+        .collect();
+    assert_eq!(
+        web,
+        vec![
+            (member("east-web-a"), Verdict::Mismatch),
+            (member("east-web-b"), Verdict::Mismatch)
+        ]
+    );
+    assert!(!report.all_matched());
+}
+
+#[test]
+fn missing_peer_and_mismatched_peer_remain_separate_obligations() {
+    let (contract, cut, mut readings) = consistency_fixture(false, false);
+    readings.retain(|reading| {
+        reading.key.unit != "web" || reading.key.subject.member == member("east-web-a")
+    });
+    readings
+        .iter_mut()
+        .find(|reading| reading.key.unit == "web")
+        .unwrap()
+        .value["mode"] = json!("transparent");
+    let report = contract.compare(cut, Time(14), &readings);
+    let web: Vec<_> = report
+        .obligations()
+        .iter()
+        .filter(|(key, _)| key.unit == "web")
+        .map(|(key, result)| (key.subject.member.clone(), result.result))
+        .collect();
+    assert_eq!(
+        web,
+        vec![
+            (member("east-web-a"), Verdict::Mismatch),
+            (member("east-web-b"), Verdict::Unknown(Unknown::Missing))
+        ]
+    );
+    assert!(!report.all_matched());
+}
+
+#[test]
+fn declared_per_member_values_match_but_undeclared_variations_fail() {
+    let (contract, cut, mut readings) = consistency_fixture(true, false);
+    assert!(
+        contract
+            .compare(cut.clone(), Time(14), &readings)
+            .all_matched()
+    );
+    readings
+        .iter_mut()
+        .find(|reading| {
+            reading.key.unit == "web" && reading.key.subject.member == member("east-web-b")
+        })
+        .unwrap()
+        .value["mode"] = json!("origin-c");
+    assert!(!contract.compare(cut, Time(14), &readings).all_matched());
+}
+
+#[test]
+fn consistent_local_facets_cannot_hide_a_wrong_site_handoff() {
+    let (contract, cut, mut readings) = consistency_fixture(false, true);
+    assert!(
+        contract
+            .compare(cut.clone(), Time(14), &readings)
+            .all_matched()
+    );
+    readings
+        .iter_mut()
+        .find(|reading| {
+            reading.key.unit == "ingress" && reading.key.subject.member == member("east-front-a")
+        })
+        .unwrap()
+        .value["socket"] = json!("198.51.100.35:8443");
+    let report = contract.compare(cut, Time(14), &readings);
+    assert!(
+        report
+            .obligations()
+            .values()
+            .all(|finding| finding.result == Verdict::Match)
+    );
+    assert_eq!(
+        report.relations()["ingress-handoff"].result,
+        Verdict::Mismatch
+    );
+    assert!(!report.all_matched());
 }

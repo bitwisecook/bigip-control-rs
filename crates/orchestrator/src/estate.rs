@@ -10,6 +10,7 @@
 //! - A [`VirtualTransaction`] makes the changes, and can restore them.
 
 pub(crate) mod allocation;
+pub mod consistency;
 mod coordinator;
 #[cfg(unix)]
 mod durable;
@@ -31,6 +32,9 @@ pub use bigip_estate::{
     Link, LinkBy, Listener, Lookup, Management, Member, Nat, Network, Over, Part, Placement,
     Prefix, Question, Role, RoleBy, Route, Rule, Site, Snapshot, Snat, Space, Step, SyncMode, Tls,
     Unit, Use, Violation, Zone,
+};
+pub use bigip_estate::{
+    composition, contracts, definitions, inventory, placement::qualification, vendor,
 };
 
 pub use allocation::{Allocation, WeightedTarget};

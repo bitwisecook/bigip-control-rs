@@ -176,3 +176,28 @@ This graph uses a registered fixture pack. It makes no external calls. A
 real compiler must supply resolved imports and joins, while runtime still
 has to prove each prerequisite and reserve the reported conflict domains.
 T07 is eligible.
+
+## T07 scoped configuration comparison
+
+T04 at `efe91df39` and T06 at `d336220fd` are the prerequisites.
+The fixture covers I00, I06, I09 and I12 for C01–C04. With the cross-target
+relation check omitted from the aggregate, the handoff test incorrectly
+returned a complete match even though the ingress pool used another site's
+socket. The restored check rejects that result independently of the local
+facet verdicts.
+
+The SDK preview freezes the configured peer set and mandatory pack facets
+before reading results. The native pair fixture uses the example WAF
+declaration. It records a match for the visible active member and unknown for
+the missing peer. The graph fixtures also reject equal but incorrect peers,
+and distinguish an explicitly authorised member-local difference from an
+unexpected variation.
+
+| Check | Result |
+|---|---|
+| `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph -p bigip-control --test estate_pilot` | 9 graph and consistency tests and 1 SDK pilot test passed. |
+
+The SDK test is a fixture-only preview. It sends zero device or service writes.
+It does not certify the live Gate 1 run or a complete Shop projection. Exact
+settlement, real pack qualification, captured inventory and lab runs remain
+separate. T08 is eligible for the conditional history foundation.

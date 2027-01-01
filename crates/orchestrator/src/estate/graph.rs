@@ -17,6 +17,8 @@ use bigip_object::ObjectId;
 use serde::Serialize;
 use thiserror::Error;
 
+use super::consistency::Facet;
+
 /// Unit type determines the reference serial tie-break among ready units.
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
 pub enum Class {
@@ -153,6 +155,7 @@ pub struct Footprint {
     pub changes: BTreeSet<ObjectId>,
     pub references: BTreeSet<ObjectId>,
     pub conflicts: BTreeSet<String>,
+    pub required_facets: BTreeSet<(Facet, String)>,
 }
 
 /// Pure renderer backed by independently qualified native capabilities.

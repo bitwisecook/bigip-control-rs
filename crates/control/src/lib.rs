@@ -36,6 +36,7 @@ mod adaptor;
 mod bash;
 pub mod blocking;
 mod connection;
+mod estate_preview;
 pub mod model;
 mod pool;
 pub mod record;
@@ -305,6 +306,7 @@ pub mod journal {
 pub use bigip_planner::order::{self, DraftPreview};
 /// Workload documents and release planning.
 pub mod application {
+    pub use crate::estate_preview::{EstatePreview, EstatePreviewError};
     pub use bigip_application::association;
     /// Native workload documents and their checked device placement.
     pub mod native {
