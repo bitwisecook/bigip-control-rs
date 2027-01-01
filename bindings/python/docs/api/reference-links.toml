@@ -734,6 +734,7 @@ destination = "model.addresses.destination"
 d4 = "model.addresses.IPv4Destination"
 d6 = "model.addresses.IPv6Destination"
 network = "model.addresses.Network"
+probe = "model.addresses.ProbeTarget"
 
 [family_examples.address-values]
 Address = "model.addresses.Address"

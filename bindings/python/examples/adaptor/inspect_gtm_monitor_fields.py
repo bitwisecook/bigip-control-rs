@@ -124,7 +124,7 @@ def inspect_nntp(view: View, name: str) -> None:
 def inspect_pop3(view: View, name: str) -> None:
     pop3 = view.get(gtm.MonitorPop3, name)
     assert pop3 is not None
-    assert (pop3.destination, pop3.probe_timeout) == ("192.0.2.34:110", 4)
+    assert (str(pop3.destination), pop3.probe_timeout) == ("192.0.2.34:110", 4)
     print(f"POP3: destination {pop3.destination}; probe timeout {pop3.probe_timeout}")
 
 
@@ -184,7 +184,7 @@ def inspect_postgresql(view: View, name: str) -> None:
 def inspect_gateway_icmp(view: View, name: str) -> None:
     icmp = view.get(gtm.MonitorGatewayIcmp, name)
     assert icmp is not None
-    assert (icmp.destination, icmp.probe_attempts, icmp.probe_interval) == ("192.0.2.41:0", 3, 4)
+    assert (str(icmp.destination), icmp.probe_attempts, icmp.probe_interval) == ("192.0.2.41:0", 3, 4)
     print(f"Gateway ICMP: destination {icmp.destination}; attempts {icmp.probe_attempts}; "
           f"probe interval {icmp.probe_interval}")
 
@@ -207,7 +207,7 @@ def inspect_snmp(view: View, name: str) -> None:
 def inspect_snmp_link(view: View, name: str) -> None:
     snmp_link = view.get(gtm.MonitorSnmpLink, name)
     assert snmp_link is not None
-    assert (snmp_link.destination, snmp_link.probe_attempts, snmp_link.probe_interval) == ("192.0.2.44:161", 4, 6)
+    assert (str(snmp_link.destination), snmp_link.probe_attempts, snmp_link.probe_interval) == ("192.0.2.44:161", 4, 6)
     print(f"SNMP Link: destination {snmp_link.destination}; attempts {snmp_link.probe_attempts}; "
           f"probe interval {snmp_link.probe_interval}")
 
@@ -216,7 +216,7 @@ def inspect_bigip(view: View, name: str) -> None:
     bigip = view.get(gtm.MonitorBigip, name)
     assert bigip is not None
     assert bigip.aggregate_dynamic_ratios is gtm.MonitorBigipAggregateDynamicRatios.SUM_MEMBERS
-    assert (bigip.destination, bigip.interval) == ("192.0.2.55:0", 8)
+    assert (str(bigip.destination), bigip.interval) == ("192.0.2.55:0", 8)
     print(f"BIG-IP: policy {bigip.aggregate_dynamic_ratios}; destination {bigip.destination}; "
           f"interval {bigip.interval}")
 
@@ -224,7 +224,7 @@ def inspect_bigip(view: View, name: str) -> None:
 def inspect_bigip_link(view: View, name: str) -> None:
     bigip_link = view.get(gtm.MonitorBigipLink, name)
     assert bigip_link is not None
-    assert (bigip_link.destination, bigip_link.interval, bigip_link.timeout) == ("192.0.2.56:0", 9, 27)
+    assert (str(bigip_link.destination), bigip_link.interval, bigip_link.timeout) == ("192.0.2.56:0", 9, 27)
     print(f"BIG-IP Link: destination {bigip_link.destination}; interval {bigip_link.interval}; "
           f"timeout {bigip_link.timeout}")
 
@@ -251,7 +251,7 @@ def inspect_scripted(view: View, name: str) -> None:
 def inspect_radius(view: View, name: str) -> None:
     radius = view.get(gtm.MonitorRadius, name)
     assert radius is not None
-    assert (radius.destination, radius.probe_timeout) == ("192.0.2.60:1812", 12)
+    assert (str(radius.destination), radius.probe_timeout) == ("192.0.2.60:1812", 12)
     print(f"RADIUS: destination {radius.destination}; probe timeout {radius.probe_timeout}")
 
 
@@ -292,7 +292,7 @@ def inspect_real_server(view: View, name: str) -> None:
     real_server = view.get(gtm.MonitorRealServer, name)
     assert real_server is not None
     assert (real_server.agent, real_server.metrics) == ("agent.example.test", "health")
-    assert real_server.destination == "192.0.2.75:80"
+    assert str(real_server.destination) == "192.0.2.75:80"
     print(f"RealServer: agent {real_server.agent}; metrics {real_server.metrics}; "
           f"destination {real_server.destination}")
 

@@ -176,7 +176,7 @@ def inspect_udp_probe(device: Device) -> ltm.MonitorUdp:
     view = device.load(ltm.MonitorUdp, UDP_MONITOR, follow=[])
     udp = view.get(ltm.MonitorUdp, UDP_MONITOR)
     assert isinstance(udp, ltm.MonitorUdp)
-    assert udp.destination == "*:9001" and (udp.send, udp.recv) == ("status", "ready")
+    assert str(udp.destination) == "*:9001" and (udp.send, udp.recv) == ("status", "ready")
     assert (udp.interval, udp.timeout) == (8, 25)
     print(f"UDP: {udp.destination} {udp.send} -> {udp.recv}; interval {udp.interval} s, timeout {udp.timeout} s")
     return udp
