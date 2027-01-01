@@ -1,0 +1,131 @@
+snapshot: pair-inventory@17
+base: shop-inventory@17
+scope: {environment: production, domain: example}
+population: pair
+family: bigip
+devices:
+  east-edge-a: {site: east, physicalId: vm-pair-1, rack: east-1, management: 10.42.250.11, hostOctet: 11, incarnation: 1, authority: east-edge, role: web}
+  east-edge-b: {site: east, physicalId: vm-pair-2, rack: east-2, management: 10.42.250.12, hostOctet: 12, incarnation: 1, authority: east-edge, role: web}
+authorities:
+  east-edge:
+    members: [east-edge-a, east-edge-b]
+    writer: east-edge-a
+    epoch: 7
+    trafficOwner: east-edge-a
+    syncGroup: /Common/east-edge-sync
+    trafficGroup: /Common/traffic-group-1
+---
+claimSet: shop-pair-claims@8
+assignment: shop-pair
+assignmentRevision: "9"
+inventory: pair-inventory@17
+selectionEpoch: 8
+exampleOnly: true
+placements:
+  east: {sealed: true, private: east-edge, web: [east-edge]}
+---
+snapshot: gtm-inventory@17
+base: shop-inventory@17
+scope: {environment: production, domain: example}
+population: gtm
+family: bigip
+devices:
+  east-edge-a: {site: east, physicalId: vm-gtm-1, rack: east-1, management: 10.42.250.11, hostOctet: 11, incarnation: 1, authority: east-edge, role: web}
+  east-edge-b: {site: east, physicalId: vm-gtm-2, rack: east-2, management: 10.42.250.12, hostOctet: 12, incarnation: 1, authority: east-edge, role: web}
+  east-services-a: {site: east, physicalId: vm-gtm-3, rack: east-1, management: 10.42.250.13, hostOctet: 31, incarnation: 1, authority: east-services, role: private}
+  east-services-b: {site: east, physicalId: vm-gtm-4, rack: east-2, management: 10.42.250.14, hostOctet: 32, incarnation: 1, authority: east-services, role: private}
+  dns-east: {site: east, physicalId: vm-gtm-5, rack: east-5, management: 10.42.250.15, hostOctet: 51, incarnation: 1, authority: dns-east, role: dns}
+authorities:
+  east-edge:
+    members: [east-edge-a, east-edge-b]
+    writer: east-edge-a
+    epoch: 7
+    trafficOwner: east-edge-a
+    syncGroup: /Common/east-edge-sync
+    trafficGroup: /Common/traffic-group-1
+  east-services:
+    members: [east-services-a, east-services-b]
+    writer: east-services-a
+    epoch: 7
+    trafficOwner: east-services-a
+    syncGroup: /Common/east-services-sync
+    trafficGroup: /Common/traffic-group-1
+  dns-east: {members: [dns-east], writer: dns-east, epoch: 7, trafficOwner: dns-east}
+---
+claimSet: shop-gtm-claims@8
+assignment: shop-gtm
+assignmentRevision: "9"
+inventory: gtm-inventory@17
+selectionEpoch: 8
+exampleOnly: true
+placements:
+  east: {sealed: true, private: east-services, dns: dns-east, web: [east-edge]}
+---
+snapshot: global-inventory@17
+base: shop-inventory@17
+scope: {environment: production, domain: example}
+population: global
+family: bigip
+devices:
+  east-ingress-a: {site: east, physicalId: vm-global-1, rack: east-1, management: 10.42.250.11, hostOctet: 11, incarnation: 1, authority: east-ingress, role: ingress}
+  east-ingress-b: {site: east, physicalId: vm-global-2, rack: east-2, management: 10.42.250.12, hostOctet: 12, incarnation: 1, authority: east-ingress, role: ingress}
+  east-l7-1: {site: east, physicalId: vm-global-3, rack: east-3, management: 10.42.250.13, hostOctet: 21, incarnation: 1, authority: east-l7-1, role: web}
+  east-l7-2: {site: east, physicalId: vm-global-4, rack: east-4, management: 10.42.250.14, hostOctet: 22, incarnation: 1, authority: east-l7-2, role: web}
+  east-services-a: {site: east, physicalId: vm-global-5, rack: east-1, management: 10.42.250.15, hostOctet: 31, incarnation: 1, authority: east-services, role: private}
+  east-services-b: {site: east, physicalId: vm-global-6, rack: east-2, management: 10.42.250.16, hostOctet: 32, incarnation: 1, authority: east-services, role: private}
+  dns-east: {site: east, physicalId: vm-global-7, rack: east-7, management: 10.42.250.17, hostOctet: 51, incarnation: 1, authority: dns-east, role: dns}
+  west-ingress-a: {site: west, physicalId: vm-global-8, rack: west-1, management: 10.43.250.18, hostOctet: 11, incarnation: 1, authority: west-ingress, role: ingress}
+  west-ingress-b: {site: west, physicalId: vm-global-9, rack: west-2, management: 10.43.250.19, hostOctet: 12, incarnation: 1, authority: west-ingress, role: ingress}
+  west-l7-1: {site: west, physicalId: vm-global-10, rack: west-10, management: 10.43.250.20, hostOctet: 21, incarnation: 1, authority: west-l7-1, role: web}
+  west-l7-2: {site: west, physicalId: vm-global-11, rack: west-11, management: 10.43.250.21, hostOctet: 22, incarnation: 1, authority: west-l7-2, role: web}
+  west-services-a: {site: west, physicalId: vm-global-12, rack: west-1, management: 10.43.250.22, hostOctet: 31, incarnation: 1, authority: west-services, role: private}
+  west-services-b: {site: west, physicalId: vm-global-13, rack: west-2, management: 10.43.250.23, hostOctet: 32, incarnation: 1, authority: west-services, role: private}
+  dns-west: {site: west, physicalId: vm-global-14, rack: west-14, management: 10.43.250.24, hostOctet: 51, incarnation: 1, authority: dns-west, role: dns}
+authorities:
+  east-ingress:
+    members: [east-ingress-a, east-ingress-b]
+    writer: east-ingress-a
+    epoch: 7
+    trafficOwner: east-ingress-a
+    syncGroup: /Common/east-ingress-sync
+    trafficGroup: /Common/traffic-group-1
+  east-l7-1: {members: [east-l7-1], writer: east-l7-1, epoch: 7, trafficOwner: east-l7-1}
+  east-l7-2: {members: [east-l7-2], writer: east-l7-2, epoch: 7, trafficOwner: east-l7-2}
+  east-services:
+    members: [east-services-a, east-services-b]
+    writer: east-services-a
+    epoch: 7
+    trafficOwner: east-services-a
+    syncGroup: /Common/east-services-sync
+    trafficGroup: /Common/traffic-group-1
+  dns-east: {members: [dns-east], writer: dns-east, epoch: 7, trafficOwner: dns-east}
+  west-ingress:
+    members: [west-ingress-a, west-ingress-b]
+    writer: west-ingress-a
+    epoch: 7
+    trafficOwner: west-ingress-a
+    syncGroup: /Common/west-ingress-sync
+    trafficGroup: /Common/traffic-group-1
+  west-l7-1: {members: [west-l7-1], writer: west-l7-1, epoch: 7, trafficOwner: west-l7-1}
+  west-l7-2: {members: [west-l7-2], writer: west-l7-2, epoch: 7, trafficOwner: west-l7-2}
+  west-services:
+    members: [west-services-a, west-services-b]
+    writer: west-services-a
+    epoch: 7
+    trafficOwner: west-services-a
+    syncGroup: /Common/west-services-sync
+    trafficGroup: /Common/traffic-group-1
+  dns-west: {members: [dns-west], writer: dns-west, epoch: 7, trafficOwner: dns-west}
+verifiedPools:
+  east: {owner: network-platform, sources: [10.42.8.61, 10.42.8.62], attachment: handoff, trafficGroup: /Common/traffic-group-1}
+  west: {owner: network-platform, sources: [10.43.8.61, 10.43.8.62], attachment: handoff, trafficGroup: /Common/traffic-group-1}
+---
+claimSet: shop-global-claims@8
+assignment: shop-global
+assignmentRevision: "9"
+inventory: global-inventory@17
+selectionEpoch: 8
+exampleOnly: true
+placements:
+  east: {sealed: true, private: east-services, dns: dns-east, web: [east-l7-1, east-l7-2], ingress: east-ingress}
+  west: {sealed: true, private: west-services, dns: dns-west, web: [west-l7-1, west-l7-2], ingress: west-ingress}

@@ -1,0 +1,68 @@
+id: branch-baseline
+revision: "1"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: netops}
+incarnation: "1"
+definition: {kind: onboarding, id: platform/application-delivery, revision: "7"}
+estate: {kind: estate, id: branch-pair, revision: "1"}
+subjectScope: {sites: [east], roles: [edge], units: all-members}
+arguments: {mode: verify, attachments: [public, origins], capabilities: [tcp, http, tls, waf.enforce]}
+purposeMap:
+  device-inventory: branch-inventory
+  management-time: siteDefaults
+  management-resolvers: siteDefaults
+  platform-access: secrets
+overrides: []
+policyRefs: [platform-bootstrap@1]
+---
+id: branch-protection
+revision: "1"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: security}
+incarnation: "1"
+definition: {kind: shared, id: security/public-web, revision: "1"}
+estate: {kind: estate, id: branch-pair, revision: "1"}
+subjectScope: {sites: [east], roles: [edge], units: per-authority}
+arguments: {}
+purposeMap: {policy-source: reviewed-content}
+overrides: []
+policyRefs: [security-release@1]
+---
+id: branch-store
+revision: "1"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: commerce-01}
+incarnation: "1"
+definition: {kind: workload, id: commerce/store, revision: "1"}
+estate: {kind: estate, id: branch-pair, revision: "1"}
+subjectScope: {sites: [east], classes: [public-web]}
+arguments: {}
+purposeMap: {public-address: local-range, server-identity: approved-acme, published-name: authorised-dns, origin-members: branch-directory}
+overrides: []
+policyRefs: [zone-store@1, web-profile@1, commerce-grant@1]
+---
+id: branch-help
+revision: "1"
+deployment: {tenant: support, domain: example, environment: production, ownerIdentity: support-01}
+incarnation: "1"
+definition: {kind: workload, id: support/help, revision: "1"}
+estate: {kind: estate, id: branch-pair, revision: "1"}
+subjectScope: {sites: [east], classes: [public-web]}
+arguments: {}
+purposeMap: {public-address: local-range, server-identity: approved-acme, published-name: authorised-dns}
+overrides: []
+policyRefs: [zone-help@1, web-profile@1, support-grant@1]
+---
+snapshot: branch-inventory@8
+base: shop-inventory@17
+scope: {domain: example, environment: production, sites: [east]}
+authorities:
+  branch-edge: {epoch: 19, writer: branch-b, members: [branch-a, branch-b], delivery: manual-sync, trafficOwner: branch-a}
+devices:
+  branch-a: {physicalId: member-13, incarnation: 2, site: east, hypervisor: hv-1, management: 10.42.250.11, hostOctet: 11}
+  branch-b: {physicalId: member-24, incarnation: 1, site: east, hypervisor: hv-2, management: 10.42.250.12, hostOctet: 12}
+---
+claimSet: branch-ledger@12
+population: branch-inventory@8
+bindings:
+  branch-baseline: {targets: [member-13, member-24], epoch: 19}
+  branch-protection: {authority: branch-edge, definitionRevision: "1", projectionRevision: "14", generation: 1}
+  branch-store: {authority: branch-edge, vip: 203.0.113.40, projection: branch-protection@14, generation: 4}
+  branch-help: {authority: branch-edge, vip: 203.0.113.41, projection: branch-protection@14, generation: 1}

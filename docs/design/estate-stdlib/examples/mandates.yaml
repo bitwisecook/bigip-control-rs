@@ -1,0 +1,56 @@
+id: platform/bootstrap
+revision: "1"
+subjects: [network-platform]
+landingAreas: [/Commerce]
+role: platform-admin
+permitted: [verify, converge]
+exclude: [external-authority]
+---
+id: platform/release
+revision: "1"
+subjects: [network-platform, application-security]
+role: shared
+folder: /Common
+require: [definition-owner, selected-authority, verified-consumer-policy]
+---
+id: commerce/shop-access
+revision: "1"
+subjects: [shop-source-1]
+tenant: commerce
+folder: /Commerce
+principal: commerce-worker
+publicNames: [shop.example.com]
+publicClass: public-web
+allowedPorts: [80, 443]
+certificateLookup: [commerce/webshop@r8]
+minimumServingPerSite: 1
+---
+id: commerce/shop-services
+revision: "1"
+subjects: [shop-source-1]
+tenant: commerce
+privateNames: [db.shop.internal, cache.shop.internal, otel.shop.internal, logs.shop.internal]
+privateClass: private-services
+privateViews: selected-site-only
+allowedPorts: [5432, 6379, 4317, 6514]
+certificate:
+  provider: acme
+  issuer: letsencrypt
+  names: [shop.example.com]
+  custody: keys
+  keyScope: shop-tls
+  challenge: {type: dns-01, provider: dnsChallenges, name: _acme-challenge.shop.example.com, rrtype: TXT, operation: own-values-only}
+selectorMap:
+  shop-web:
+    schema: ec2-query@1
+    tags: {Application: shop, Component: web}
+    state: running
+    address: private-primary
+  shop-assets:
+    schema: ec2-query@1
+    tags: {Application: shop, Component: assets}
+    state: running
+    address: private-primary
+selectorScope: {namespace: commerce, source: selected-site, require: [account, region, vpc]}
+proofAccess: {postgres-readiness: postgres-monitor-by-site, redis-readiness: redis-monitor-by-site}
+logForwarder: {sourceClass: shop-edge, via: edge-logs, require: verified-delivery}
