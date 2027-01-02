@@ -173,6 +173,12 @@ impl PyTrafficPlan {
 }
 
 /// Many devices with one transaction surface, and the rules of the estate.
+///
+/// Each method that reads or changes devices waits on the thread of the caller, and
+/// raises `RuntimeError` in a thread with a running event loop. In asyncio, call it
+/// with `asyncio.to_thread()`: a cancellation then ends the wait and not the work.
+/// `AsyncEstate` has only the lookup of workloads. `timeout` is a limit in seconds
+/// on the wait. At the limit the method raises `TimeoutError`.
 #[pyclass(frozen, module = "bigip_control._native", name = "Estate")]
 pub(crate) struct PyEstate(Estate);
 
@@ -231,9 +237,11 @@ impl PyEstate {
     /// The transaction of one stage of a release. Each participant has the
     /// request ID `release/stage/authority`. No I/O.
     fn transaction(&self, release: &str, stage: &PyStage) -> PyEstateTransaction {
+        let tx = self.0.transaction(release, &stage.0);
         PyEstateTransaction {
             adaptor: self.0.adaptor().clone(),
-            tx: Arc::new(Mutex::new(self.0.transaction(release, &stage.0))),
+            id: tx.id(),
+            tx: Arc::new(Mutex::new(tx)),
         }
     }
 
@@ -318,7 +326,9 @@ impl PyEstate {
 
     /// Takes each estate transaction of the journal that has no final state:
     /// without a decision it aborts every participant; with one it resolves
-    /// each switch and continues.
+    /// each switch and continues. So it can change the devices. Call it after a
+    /// restart, and after a `TimeoutError` of `prepare` or `commit`. If this call
+    /// reaches its own limit, call it again.
     #[pyo3(signature = (*, timeout = None))]
     fn recover(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Vec<PyEstateStatus>> {
         let estate = self.0.clone();
@@ -388,7 +398,8 @@ impl PyEstate {
         Ok(found)
     }
 
-    /// The status of an estate transaction, from the journal.
+    /// The status of an estate transaction. It reads only the journal, so it answers
+    /// while a device does not.
     fn status(&self, py: Python<'_>, id: &str) -> PyResult<PyEstateStatus> {
         core(py, self.0.status(id)).map(PyEstateStatus)
     }
@@ -571,8 +582,13 @@ impl PyPreparedEstate {
     }
 
     /// Records the decision, then switches each participant in the order
-    /// of the release. A refusal after the decision raises `PartialError`,
-    /// after the release policy acted.
+    /// of the release. It uses up the handle. A refusal after the decision raises
+    /// `PartialError`, after the release policy acted.
+    ///
+    /// A `TimeoutError` before the decision asks the stage to abort at its next step.
+    /// After the decision it ends only the wait, and the stage goes on. Read
+    /// `estate.status()` for the result, with the ID of the stage. After a restart,
+    /// `estate.recover()` continues the stage.
     #[pyo3(signature = (*, timeout = None))]
     fn commit<'py>(&self, py: Python<'py>, timeout: Option<f64>) -> PyResult<Bound<'py, PyDict>> {
         let prepared = taken(&self.0)?;
@@ -591,10 +607,11 @@ impl PyPreparedEstate {
     }
 
     /// Aborts before the decision: each participant removes what it staged
-    /// and gives up its locks.
+    /// and gives up its locks. It uses up the handle, and waits without a limit.
+    /// If a device does not answer, `estate.recover()` goes on with the abort.
     fn stop(&self, py: Python<'_>) -> PyResult<PyEstateStatus> {
         let prepared = taken(&self.0)?;
-        core(py, prepared.stop()).map(PyEstateStatus)
+        wait(py, None, false, || None, move |_| prepared.stop()).map(PyEstateStatus)
     }
 }
 
@@ -602,6 +619,8 @@ impl PyPreparedEstate {
 #[pyclass(frozen, module = "bigip_control._native", name = "EstateTransaction")]
 pub(crate) struct PyEstateTransaction {
     adaptor: blocking::Adaptor,
+    /// Apart from the draft, so it answers while a call that reached its limit still works.
+    id: String,
     tx: Arc<Mutex<EstateTransaction>>,
 }
 
@@ -641,8 +660,8 @@ impl PyEstateTransaction {
 
     /// The release and stage identifier in the estate journal.
     #[getter]
-    fn id(&self) -> String {
-        self.tx.lock().unwrap_or_else(PoisonError::into_inner).id()
+    fn id(&self) -> &str {
+        &self.id
     }
 
     /// Reads the matching scoped workload stage from the journal.
@@ -742,7 +761,8 @@ impl PyEstateTransaction {
     }
 
     /// Loads each baseline, previews each device, and checks the rules of the
-    /// estate. A violation raises `InvalidError` with each reason.
+    /// estate. A violation raises `InvalidError` with each reason. It changes no
+    /// device and writes no stage to the journal, so you can call it again.
     #[pyo3(signature = (*, timeout = None))]
     fn preview<'py>(&self, py: Python<'py>, timeout: Option<f64>) -> PyResult<Bound<'py, PyDict>> {
         self.preview_with_sync(py, timeout).map(|(plans, _)| plans)
@@ -829,8 +849,12 @@ impl PyEstateTransaction {
         Ok(())
     }
 
-    /// Prepares each participant in parallel. A failure aborts every
-    /// participant, with no effect on traffic.
+    /// Prepares each participant in parallel. This stages changes on the devices and
+    /// takes their locks. A failure aborts every participant, with no effect on
+    /// traffic.
+    ///
+    /// A `TimeoutError` gives no handle, and asks the stage to end at its next step.
+    /// Call `estate.recover()`: it aborts a stage without a decision.
     #[pyo3(signature = (*, timeout = None))]
     fn prepare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyPreparedEstate> {
         let tx = Arc::clone(&self.tx);
@@ -852,6 +876,11 @@ impl PyEstateTransaction {
     /// participant in the order of the stage. A refusal after the decision
     /// raises `PartialError` with each outcome, after the release policy
     /// acted.
+    ///
+    /// A `TimeoutError` before the decision asks the stage to abort at its next step.
+    /// After the decision it ends only the wait, and the stage goes on. Read
+    /// `estate.status(tx.id)` for the result. After a restart, `estate.recover()`
+    /// continues the stage.
     #[pyo3(signature = (*, timeout = None))]
     fn commit<'py>(&self, py: Python<'py>, timeout: Option<f64>) -> PyResult<Bound<'py, PyDict>> {
         let tx = Arc::clone(&self.tx);

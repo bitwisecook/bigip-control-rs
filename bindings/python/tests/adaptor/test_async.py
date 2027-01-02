@@ -113,6 +113,8 @@ class AsyncFormTest(unittest.TestCase):
                     tx.set(item, ["caption"], "Begin")
                     prepared = await tx.prepare()
                 self.assertEqual((await prepared.run.status()).state, "prepared")
+                self.assertEqual(tx.run.id, prepared.run.id)
+                self.assertEqual((await adaptor.run_for_request(tx.request_id)).id, prepared.run.id)
                 self.assertEqual((device.ratio(POOL, WEB1), device.locks), (2, 6))
                 self.assertTrue((await prepared.commit()).committed)
                 async with east.transaction() as tx:

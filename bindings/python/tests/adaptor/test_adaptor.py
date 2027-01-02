@@ -1147,6 +1147,7 @@ components:
         prepared = tx.prepare()
         self.assertEqual(len(prepared.preview.units), 3)
         self.assertEqual(prepared.run.status().state, "prepared")
+        self.assertEqual(tx.run.id, prepared.run.id)
         self.assertEqual((device.ratio(POOL, WEB1), device.locks), (2, 6))
         self.assertTrue(prepared.commit().committed)
         self.assertEqual((device.ratio(POOL, WEB1), device.locks), (7, 0))

@@ -82,18 +82,22 @@ impl PyAdaptor {
         core(py, self.0.device(authority)).map(PyDevice)
     }
 
-    /// Finds a run by its ID, from this or another process.
+    /// Finds a run by its ID, from this or another process. It reads only the journal.
     fn run(&self, py: Python<'_>, id: &str) -> PyResult<PyRun> {
         core(py, self.0.run(id)).map(PyRun)
     }
 
-    /// Finds the durable run for a request ID previously given to a transaction.
+    /// Finds the durable run for a request ID previously given to a transaction. It
+    /// reads only the journal. Use it when a `TimeoutError` left no handle.
     fn run_for_request(&self, py: Python<'_>, request_id: &str) -> PyResult<PyRun> {
         core(py, self.0.run_for_request(request_id)).map(PyRun)
     }
 
     /// Continues each run without a final outcome, and removes the fences of
-    /// ended runs once no late commit can use them.
+    /// ended runs once no late commit can use them. This can change the device: a run
+    /// that was admitted and not sent goes on. Call it after a restart. It can take a
+    /// minute or more while a device still works on a commit. A `TimeoutError` ends
+    /// this pass at its next step, and a later call goes on.
     #[pyo3(signature = (*, timeout = None))]
     fn recover(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Vec<PyRunStatus>> {
         let adaptor = self.0.clone();

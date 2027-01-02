@@ -224,6 +224,12 @@ impl PyBaselineReadiness {
 }
 
 /// One device. Every verb for one device is on it.
+///
+/// A method that reads the device waits on the thread of the caller. In a thread
+/// with a running event loop it raises `RuntimeError` and sends nothing: use
+/// `AsyncDevice` there. `timeout` is a limit in seconds on the wait. At the limit,
+/// the method raises `TimeoutError` and the read stops at its next step. A read
+/// makes no run, so you can call it again. The methods that make a draft do no I/O.
 #[pyclass(frozen, module = "bigip_control._native", name = "Device")]
 pub(crate) struct PyDevice(pub(crate) blocking::Device);
 

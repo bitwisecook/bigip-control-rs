@@ -26,6 +26,7 @@ stops the caller's wait or requests a stop of the admitted run.
    - The waiter sees the usual cancellation of its language at once. The library never holds it and never changes it into another error, because Python, Kotlin and JavaScript need it as it is.
    - The core keeps the run, with its own deadline, and records its outcome in the journal. The handle is on the transaction: `tx.run`, from admission. A native cancellation does not carry it, because JavaScript rejects with the `signal.reason` of the caller and the Swift `CancellationError` has no fields. Where the binding gives its own `CancelledError`, the field `run` has it too. `run.status()` and `run.outcome()` find the outcome later, and `adaptor.run(id)` finds the run from another process.
    - A timeout of a wait, such as `asyncio.timeout` or `AbortSignal.timeout`, is a cancellation of the wait, with the native timeout error of the language. It says nothing about the run. A retry helper that catches it and submits again is safe, because the second submit has the same request ID and finds the same run.
+   - A stage of an estate has a decision in the place of the admission. Before the decision, the end of a wait also makes the stage abort. After it, the stage goes on, because a stop between two switches would leave the devices with different versions.
    - Before admission, nothing was sent, and `tx.run` is absent. A cancellation then also ends the request.
    - To stop a run, the program calls `run.stop()`. Before the switch, the core aborts and removes what it staged. After a possible submission, the core cannot undo it. It records the request and the outcome, and the program can revert.
    - When the deadline of a run passes after an effect was possibly delivered, the run is in doubt, and its wait gives `InDoubtError`.
@@ -139,7 +140,10 @@ python bindings/python/examples/adaptor/async_commit.py
 Use Python's asyncio APIs for cancellation and time limits. With Trio, call
 the blocking API in `trio.to_thread.run_sync`. A blocking API call in a thread
 with a running asyncio loop refuses. The async stubs identify awaitable calls
-with `async def`. The current Python estate transaction interface is blocking.
+with `async def`. The current Python estate transaction interface is blocking:
+call it with `asyncio.to_thread()`, and read the stage with `estate.status()` if
+you cancel that wait. The docstring of each method says what it reads or changes,
+and what the end of its wait means.
 
 ## Java
 

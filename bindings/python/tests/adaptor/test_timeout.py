@@ -6,13 +6,18 @@
 import threading
 import time
 import unittest
+from collections.abc import Callable
 
 from bigip_control import (
     Adaptor,
     BigipError,
     Place,
     Connection,
+    Estate,
+    Providers,
     RestDriver,
+    Stage,
+    Transaction,
     UnsupportedError,
     pool,
 )
@@ -65,6 +70,18 @@ def ratio(device: FixtureDevice) -> int:
     return value
 
 
+def ratio_of_six(_authority: str, tx: Transaction) -> None:
+    tx.edit(pool(POOL)).members["web1:8443"].ratio = 6
+
+
+def wait_for(read: Callable[[], str], done: Callable[[str], bool]) -> str:
+    deadline = time.monotonic() + 20
+    while not done(value := read()):
+        assert time.monotonic() < deadline, value
+        time.sleep(0.05)
+    return value
+
+
 class TimeoutTest(unittest.TestCase):
     def test_a_limit_ends_the_wait_and_the_run_continues(self) -> None:
         device = fixture()
@@ -106,6 +123,67 @@ class TimeoutTest(unittest.TestCase):
         driver.release.set()
         self.assertTrue(resubmitted.outcome(timeout=5).committed)
         self.assertEqual(device.commits, 1)
+
+    def test_a_request_id_finds_a_preparation_that_reached_its_limit(self) -> None:
+        device = fixture()
+        device.add_portal("/P/portal")
+        driver = HeldDriver(device)
+        adaptor = Adaptor.open(
+            {"east-a": RestDriver(Connection.exchange(driver))}, providers=Providers.in_memory()
+        )
+        east = adaptor.device("east-a")
+        tx = east.transaction("late-3")
+        tx.edit(pool(POOL)).members["web1:8443"].ratio = 6
+        tx.set(east.key("apm/policy/policy-item", "/P/portal_ent"), ["caption"], "Begin")
+        with self.assertRaises(TimeoutError) as raised:
+            tx.prepare(timeout=3)
+        self.assertIsNone(raised.exception.run)  # type: ignore[attr-defined]
+        self.assertTrue(driver.held.is_set())
+        run = adaptor.run_for_request("late-3")
+        driver.release.set()
+        state = wait_for(lambda: run.stop().state, lambda state: state != "admitted")
+        self.assertIn(state, ("stopped", "not-committed"))
+        adaptor.recover()
+        self.assertEqual((ratio(device), device.locks), (2, 0))
+
+    def test_recover_aborts_a_stage_that_reached_its_limit_in_prepare(self) -> None:
+        device = fixture()
+        driver = HeldDriver(device)
+        adaptor = Adaptor.open(
+            {"east-a": RestDriver(Connection.exchange(driver))}, providers=Providers.in_memory()
+        )
+        estate = Estate(adaptor)
+        stage = estate.transaction("late", Stage("one", ["east-a"]))
+        stage.edit_each(ratio_of_six)
+        with self.assertRaises(TimeoutError):
+            stage.prepare(timeout=3)
+        self.assertTrue(driver.held.is_set())
+        # The worker still has the draft, and the ID answers.
+        self.assertEqual(estate.status(stage.id).state, "preparing")
+        driver.release.set()
+        wait_for(lambda: [estate.recover(), estate.status(stage.id).state][1], lambda state: state == "aborted")
+        self.assertEqual((ratio(device), device.locks), (2, 0))
+
+    def test_a_limit_after_the_decision_ends_the_wait_and_the_stage_continues(self) -> None:
+        device = fixture()
+        driver = HeldDriver(device)
+        driver.release.set()
+        adaptor = Adaptor.open(
+            {"east-a": RestDriver(Connection.exchange(driver))}, providers=Providers.in_memory()
+        )
+        estate = Estate(adaptor)
+        stage = estate.transaction("late", Stage("two", ["east-a"]))
+        stage.edit_each(ratio_of_six)
+        prepared = stage.prepare()
+        driver.release.clear()
+        driver.held.clear()
+        with self.assertRaises(TimeoutError):
+            prepared.commit(timeout=3)
+        self.assertTrue(driver.held.is_set())
+        self.assertTrue(estate.status(stage.id).decided)
+        driver.release.set()
+        wait_for(lambda: estate.status(stage.id).state, lambda state: state == "committed")
+        self.assertEqual((ratio(device), device.locks), (6, 0))
 
     def test_a_limit_on_a_read_ends_it(self) -> None:
         device = fixture()

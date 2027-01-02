@@ -148,10 +148,9 @@ the outcome of the original committed run. The fixture verifies exactly
 one commit.
 
 {% if asynchronous %}
-Use :meth:`AsyncAdaptor.run` with the saved run ID and await the lookup.
-The async adaptor currently exposes lookup by run ID. If you have only
-the original request ID, the blocking :meth:`Adaptor.run_for_request`
-can resolve it from the same journal outside the event-loop thread.
+Await :meth:`AsyncAdaptor.run` with the saved run ID, or
+:meth:`AsyncAdaptor.run_for_request` with the original :term:`Request ID`.
+Both load an existing entry from the journal.
 {% else %}
 Use :meth:`Adaptor.run` with the saved run ID, or
 :meth:`Adaptor.run_for_request` with the original :term:`Request ID`.

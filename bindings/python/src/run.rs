@@ -54,12 +54,19 @@ impl PyRun {
         self.0.id().into()
     }
 
-    /// The status. It reads only the journal.
+    /// The status. It reads only the journal, so it answers while the device does not.
+    /// The status is the record of this moment, and a run that goes on can change it.
     fn status(&self, py: Python<'_>) -> PyResult<PyRunStatus> {
         core(py, self.0.status()).map(PyRunStatus)
     }
 
-    /// Continues the run until it has an outcome or is in doubt.
+    /// Returns the recorded outcome, or continues the run until it has one. This can
+    /// send the change for the first time, or read the device to find what an earlier
+    /// attempt did. It never sends again a change that the device possibly has.
+    ///
+    /// A `TimeoutError` ends only the wait: the run goes on, and you can call `outcome`
+    /// again. A run without a known result raises `InDoubtError`. A later call can
+    /// settle it.
     #[pyo3(signature = (*, timeout = None))]
     fn outcome(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyCommitOutcome> {
         let run = self.0.clone();
@@ -79,9 +86,13 @@ impl PyRun {
         core(py, self.0.temporary_files()).map(crate::as3::temporary_files)
     }
 
-    /// Stops the run at the next safe point.
+    /// Stops the run if nothing of it possibly reached traffic, and returns the
+    /// status. A prepared run removes what it staged and gives up its locks, which
+    /// changes the device. If the device possibly has the change, this stops nothing:
+    /// read the state, and call `outcome`. It waits for the device without a limit.
     fn stop(&self, py: Python<'_>) -> PyResult<PyRunStatus> {
-        core(py, self.0.stop()).map(PyRunStatus)
+        let run = self.0.clone();
+        wait(py, None, false, || None, move |_| run.stop()).map(PyRunStatus)
     }
 }
 
@@ -142,7 +153,10 @@ impl PyCommitOutcome {
         self.get().accept_ordered();
     }
 
-    /// A new transaction that restores the values before the run.
+    /// Commits a new transaction that restores the values from before the run, and
+    /// waits for its outcome. It has its own request ID and run. After a
+    /// `TimeoutError`, the revert can still go on, so read the device or call
+    /// `adaptor.recover()` before you change the same objects.
     #[pyo3(signature = (*, timeout = None))]
     fn revert(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<Self> {
         let outcome = self.get().clone();

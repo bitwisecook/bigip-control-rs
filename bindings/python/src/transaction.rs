@@ -280,39 +280,54 @@ draft_methods!(PyTransaction {
         self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::load))
     }
 
-    /// Compares each AS3 tenant with the device, and reads the baselines.
+    /// Compares each AS3 tenant with the device, and reads the baselines. This is
+    /// not only a read: AS3 makes and removes objects of its own and keeps a record
+    /// of the comparison. Call it only with permission to change the device. A
+    /// `TimeoutError` does not undo what AS3 already did.
     #[pyo3(signature = (*, timeout = None))]
     fn compare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<()> {
         self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::compare))
     }
 
-    /// Reads the footprint again and checks it. No effect.
+    /// Reads the footprint again and checks it. It changes nothing on the device
+    /// and admits no run. A baseline that changed raises `StaleError`.
     #[pyo3(signature = (*, timeout = None))]
     fn qualify(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyPreview> {
         self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::qualify))
             .map(PyPreview)
     }
 
-    /// Qualifies, admits with the request ID, and returns the run without a
-    /// wait.
+    /// Qualifies, records the run in the journal with the request ID, and returns
+    /// its handle. It sends no change: `run.outcome()` starts the run or continues
+    /// it. After a `TimeoutError`, look at `tx.run` or call
+    /// `adaptor.run_for_request(tx.request_id)`. A second `submit` with the same
+    /// request ID and preview gives the same run.
     #[pyo3(signature = (*, timeout = None))]
     fn submit(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyRun> {
         self.io(py, timeout, submit).map(PyRun)
     }
 
-    /// Submits, then waits for the outcome. After the limit, `tx.run` has
-    /// the run, which continues.
+    /// Submits, then waits for the outcome. A limit that passes before the
+    /// admission ends the request, and no change is sent. After the admission it ends
+    /// only the wait: the run continues, and `tx.run` and the `run` of the
+    /// `TimeoutError` have its handle. Call `outcome` on it to wait again. A lost reply
+    /// that the run cannot resolve raises `InDoubtError` with the run.
     #[pyo3(signature = (*, timeout = None))]
     fn commit(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyCommitOutcome> {
         self.io(py, timeout, commit).map(PyCommitOutcome::new)
     }
 
-    /// Locks, runs each step before the switch, and stops before it. The
+    /// Locks, runs each step before the switch, and stops before it. This changes
+    /// the device, such as the staged copies, but not what traffic uses. The
     /// handle renews the locks until `commit`, `stop`, its release or the
     /// hold limit.
+    ///
+    /// A `TimeoutError` asks the preparation to end at its next step, and you get no
+    /// handle. Find the run with `adaptor.run_for_request(tx.request_id)`, read its
+    /// status, and call its `stop` if the state is `prepared`.
     #[pyo3(signature = (*, timeout = None))]
     fn prepare(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyPrepared> {
-        self.io(py, timeout, |tx, call| with_draft(tx, call, blocking::Transaction::prepare))
+        self.io(py, timeout, prepare)
             .map(PyPrepared::new)
     }
 
@@ -397,6 +412,15 @@ pub(crate) fn commit(tx: &Shared, call: &Call) -> Result<blocking::CommitOutcome
     submit(tx, call)?.outcome(&Call::new())
 }
 
+/// Prepares, and keeps the run also when a step before the switch failed.
+pub(crate) fn prepare(tx: &Shared, call: &Call) -> Result<blocking::Prepared, CoreError> {
+    let mut guard = draft(tx)?;
+    let prepared = guard.prepare(call);
+    let run = guard.run().cloned();
+    *tx.run.lock().unwrap_or_else(PoisonError::into_inner) = run;
+    prepared
+}
+
 /// Runs I/O on the draft and keeps it locked for the call.
 pub(crate) fn with_draft<T>(
     tx: &Shared,
@@ -455,7 +479,9 @@ impl PyPrepared {
         PyPreview(self.preview.clone())
     }
 
-    /// Sends the switch, then waits for the outcome.
+    /// Sends the switch, then waits for the outcome. It uses up the handle. A
+    /// `TimeoutError` ends only the wait: call `prepared.run.outcome()` to wait for the
+    /// same run again.
     #[pyo3(signature = (*, timeout = None))]
     fn commit(&self, py: Python<'_>, timeout: Option<f64>) -> PyResult<PyCommitOutcome> {
         let prepared = core(py, self.take())?;
@@ -470,9 +496,11 @@ impl PyPrepared {
         .map(PyCommitOutcome::new)
     }
 
-    /// Aborts before the switch and gives up the locks.
+    /// Aborts before the switch, removes what was staged and gives up the locks. It
+    /// uses up the handle. Traffic sees no change. It waits for the device without a
+    /// limit.
     fn stop(&self, py: Python<'_>) -> PyResult<PyRunStatus> {
         let prepared = core(py, self.take())?;
-        core(py, prepared.stop()).map(PyRunStatus)
+        wait(py, None, false, || None, move |_| prepared.stop()).map(PyRunStatus)
     }
 }

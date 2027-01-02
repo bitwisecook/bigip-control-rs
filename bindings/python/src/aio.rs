@@ -33,7 +33,9 @@ use crate::rrd_archive;
 use crate::run::PyRunStatus;
 use crate::source::{PyPlace, add_source};
 use crate::statistics::PyStatistics;
-use crate::transaction::{PyPrepared, Shared, draft_methods, run_of, shared, submit, with_draft};
+use crate::transaction::{
+    PyPrepared, Shared, draft_methods, prepare, run_of, shared, submit, with_draft,
+};
 use crate::ucs_download::{self, Request, Staging};
 use crate::view::PyView;
 
@@ -178,7 +180,7 @@ impl AsyncAdaptor {
         core(py, self.0.device(authority)).map(AsyncDevice)
     }
 
-    /// Finds a run by its ID, from this or another process.
+    /// Finds a run by its ID, from this or another process. It reads only the journal.
     fn run<'py>(&self, py: Python<'py>, id: String) -> PyResult<Bound<'py, PyAny>> {
         let adaptor = self.0.clone();
         spawn(
@@ -188,7 +190,25 @@ impl AsyncAdaptor {
         )
     }
 
-    /// Finds the runs that have no outcome and continues them.
+    /// Finds the durable run for a request ID that a transaction had before. It
+    /// reads only the journal. Use it when a cancelled wait left no handle.
+    fn run_for_request<'py>(
+        &self,
+        py: Python<'py>,
+        request_id: String,
+    ) -> PyResult<Bound<'py, PyAny>> {
+        let adaptor = self.0.clone();
+        spawn(
+            py,
+            move |_| adaptor.run_for_request(&request_id),
+            |py, run| object(py, AsyncRun(run)),
+        )
+    }
+
+    /// Finds the runs that have no outcome and continues them. This can change the
+    /// device: a run that was admitted and not sent goes on. Await it after a restart.
+    /// It can take a minute or more while a device still works on a commit. A
+    /// cancellation ends this pass at its next step, and a later call goes on.
     fn recover<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let adaptor = self.0.clone();
         spawn(
@@ -259,6 +279,12 @@ impl AsyncEstate {
 }
 
 /// The device of an authority in the async form.
+///
+/// A method that reads the device starts at the call and returns an awaitable. The
+/// event loop is free while the read runs on a thread of the library. Limit the wait
+/// with `asyncio.timeout()`. A cancellation raises `asyncio.CancelledError` at once,
+/// and the read stops at its next step. A read makes no run, so you can call it
+/// again. The methods that make a draft do no I/O and are not awaited.
 #[pyclass(frozen, module = "bigip_control._native", name = "AsyncDevice")]
 pub(crate) struct AsyncDevice(blocking::Device);
 
@@ -1075,8 +1101,12 @@ impl AsyncDevice {
     }
 }
 
-/// A transaction in the async form. The edits are the same as in
-/// `Transaction`, and each method that does I/O returns an awaitable.
+/// A transaction in the async form. The edits are the same as in `Transaction`, and
+/// each method that does I/O returns an awaitable. Await one such method at a time: a
+/// second one raises `ConflictError` with the code `bigip.transaction.busy`.
+///
+/// Before admission, a cancellation ends the request and no change is sent. After
+/// admission, it ends only the wait, and the durable run goes on.
 #[pyclass(frozen, module = "bigip_control._native", name = "AsyncTransaction")]
 pub(crate) struct AsyncTransaction(Shared);
 
@@ -1099,7 +1129,9 @@ draft_methods!(AsyncTransaction {
         run_of(&self.0).map(AsyncRun)
     }
 
-    /// Reads the baseline of each object that the edits name.
+    /// Reads the baseline of each object that the edits name. It changes nothing
+    /// on the device. A cancellation leaves the draft, so you can await `load`
+    /// again.
     fn load<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.io(
             py,
@@ -1108,7 +1140,10 @@ draft_methods!(AsyncTransaction {
         )
     }
 
-    /// Compares each AS3 tenant with the device, and reads the baselines.
+    /// Compares each AS3 tenant with the device, and reads the baselines. This is
+    /// not only a read: AS3 makes and removes objects of its own and keeps a record
+    /// of the comparison. Await it only with permission to change the device. A
+    /// cancellation does not undo what AS3 already did.
     fn compare<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.io(
             py,
@@ -1117,7 +1152,8 @@ draft_methods!(AsyncTransaction {
         )
     }
 
-    /// Reads the footprint again and checks it. No effect.
+    /// Reads the footprint again and checks it. It changes nothing on the device
+    /// and admits no run. A baseline that changed raises `StaleError`.
     fn qualify<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.io(
             py,
@@ -1126,8 +1162,11 @@ draft_methods!(AsyncTransaction {
         )
     }
 
-    /// Qualifies, admits with the request ID, and returns the run without a
-    /// wait.
+    /// Qualifies, records the run in the journal with the request ID, and returns
+    /// its handle. It sends no change: `await run.outcome()` starts the run or
+    /// continues it. After a cancellation, look at `tx.run` or call
+    /// `adaptor.run_for_request(tx.request_id)`. A second `submit` with the same
+    /// request ID and preview gives the same run.
     fn submit<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.io(py, submit, |py, run| object(py, AsyncRun(run)))
     }
@@ -1135,6 +1174,8 @@ draft_methods!(AsyncTransaction {
     /// Submits, then waits for the outcome. A cancellation before the
     /// admission ends the request. After it, the cancellation stops only the
     /// wait: the run continues on its own call, and `tx.run` has its handle.
+    /// Await `tx.run.outcome()` to wait for the same run again. A lost reply that
+    /// the run cannot resolve raises `InDoubtError` with the run.
     fn commit<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.io(
             py,
@@ -1143,11 +1184,17 @@ draft_methods!(AsyncTransaction {
         )
     }
 
-    /// Locks, runs each step before the switch, and stops before it.
+    /// Locks, runs each step before the switch, and stops before it. This changes
+    /// the device, such as the staged copies, but not what traffic uses. End it with
+    /// `commit` or `stop` of the handle.
+    ///
+    /// A cancellation asks the preparation to end at its next step, and you get no
+    /// handle. Find the run with `adaptor.run_for_request(tx.request_id)`, read its
+    /// status, and call its `stop` if the state is `prepared`.
     fn prepare<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         self.io(
             py,
-            |tx, call| with_draft(tx, call, blocking::Transaction::prepare),
+            prepare,
             |py, prepared| object(py, AsyncPrepared(PyPrepared::new(prepared))),
         )
     }
@@ -1179,7 +1226,8 @@ impl AsyncRun {
         self.0.id().into()
     }
 
-    /// The status. It reads only the journal.
+    /// The status. It reads only the journal, so it answers while the device does not.
+    /// The status is the record of this moment, and a run that goes on can change it.
     fn status<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let run = self.0.clone();
         spawn(
@@ -1189,7 +1237,13 @@ impl AsyncRun {
         )
     }
 
-    /// Continues the run until it has an outcome or is in doubt.
+    /// Returns the recorded outcome, or continues the run until it has one. This can
+    /// send the change for the first time, or read the device to find what an earlier
+    /// attempt did. It never sends again a change that the device possibly has.
+    ///
+    /// A cancellation ends only the wait: the run goes on, and you can await `outcome`
+    /// again. A run without a known result raises `InDoubtError`. A later call can
+    /// settle it.
     fn outcome<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let run = self.0.clone();
         spawn(
@@ -1213,7 +1267,11 @@ impl AsyncRun {
         )
     }
 
-    /// Stops the run at the next safe point.
+    /// Stops the run if nothing of it possibly reached traffic, and returns the
+    /// status. A prepared run removes what it staged and gives up its locks, which
+    /// changes the device. If the device possibly has the change, this stops nothing:
+    /// read the state, and await `outcome`. A cancellation of the wait does not take the
+    /// request back.
     fn stop<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let run = self.0.clone();
         spawn(
@@ -1242,8 +1300,9 @@ impl AsyncPrepared {
         PyPreview(self.0.preview.clone())
     }
 
-    /// Sends the switch, then waits for the outcome. A cancellation stops
-    /// the wait, never the run.
+    /// Sends the switch, then waits for the outcome. It uses up the handle. A
+    /// cancellation ends only the wait: await `prepared.run.outcome()` to wait for the
+    /// same run again.
     fn commit<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let prepared = core(py, self.0.take())?;
         spawn(
@@ -1253,7 +1312,9 @@ impl AsyncPrepared {
         )
     }
 
-    /// Aborts before the switch and gives up the locks.
+    /// Aborts before the switch, removes what was staged and gives up the locks. It
+    /// uses up the handle. Traffic sees no change. A cancellation of the wait does not
+    /// take the request back.
     fn stop<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let prepared = core(py, self.0.take())?;
         spawn(
@@ -1322,7 +1383,10 @@ impl AsyncOutcome {
         self.get().accept_ordered();
     }
 
-    /// A new transaction that restores the values before the run.
+    /// Commits a new transaction that restores the values from before the run, and
+    /// waits for its outcome. It has its own request ID and run. After a cancellation,
+    /// the revert can still go on, so read the device or call `adaptor.recover()` before
+    /// you change the same objects.
     fn revert<'py>(&self, py: Python<'py>) -> PyResult<Bound<'py, PyAny>> {
         let outcome = self.get().clone();
         spawn(
