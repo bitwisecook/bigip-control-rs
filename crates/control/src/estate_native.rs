@@ -250,14 +250,18 @@ pub fn direct_https_document(
 /// One native stage's source document and its resolved inputs.
 #[derive(Debug)]
 pub struct DirectHttpsStageSource {
+    /// The kind of component being staged.
     pub component: &'static str,
+    /// The distinct native and graph unit name. Each backend node has its
+    /// own unit even when several belong to one pool.
+    pub unit_name: String,
     pub document: String,
     pub supplies: BTreeMap<String, Value>,
 }
 
 /// Lower a direct HTTPS workload into stages whose managed objects are
-/// disjoint. The graph derives the monitor-to-pool and pool/TLS-to-listener
-/// dependencies from native references. A stage that changes a policy may
+/// disjoint. The graph derives node and monitor dependencies for the pool,
+/// and pool and TLS dependencies for the listener. A stage that changes a policy may
 /// still require multiple bounded native effects when it is qualified.
 ///
 /// # Errors
@@ -268,16 +272,16 @@ pub fn direct_https_stages(
 ) -> Result<Vec<DirectHttpsStageSource>, Problem> {
     let (native, supplies) = direct_https_material(definition, bindings)?;
     let components = &native["components"];
-    [
-        ("monitor", &[][..], &[][..]),
-        ("tls", &["certificate", "private-key"][..], &[][..]),
-        ("pool", &[][..], &["monitor"][..]),
-        ("listener", &["http", "waf"][..], &["pool", "tls"][..]),
-    ]
-    .into_iter()
-    .map(|(component, imports, predecessors)| {
+    let node_names: Vec<_> = components
+        .as_object()
+        .into_iter()
+        .flatten()
+        .filter(|(_, component)| component["kind"] == "ltm/node")
+        .map(|(name, _)| name.as_str())
+        .collect();
+    let stage_source = |component, unit_name: &str, imports: &[&str], predecessors: &[&str]| {
         let mut stage = serde_json::Map::new();
-        stage.insert(component.into(), components[component].clone());
+        stage.insert(unit_name.to_owned(), components[unit_name].clone());
         stage.extend(
             imports
                 .iter()
@@ -300,6 +304,7 @@ pub fn direct_https_stages(
         });
         Ok(DirectHttpsStageSource {
             component,
+            unit_name: unit_name.to_owned(),
             document: serde_json::to_string(&document)
                 .map_err(|_| invalid("the native stage could not be encoded"))?,
             supplies: if component == "listener" {
@@ -308,8 +313,22 @@ pub fn direct_https_stages(
                 BTreeMap::new()
             },
         })
-    })
-    .collect()
+    };
+    let mut stages = node_names
+        .iter()
+        .map(|name| stage_source("node", name, &[], &[]))
+        .collect::<Result<Vec<_>, Problem>>()?;
+    let mut pool_predecessors = vec!["monitor"];
+    pool_predecessors.extend(node_names);
+    for (component, imports, predecessors) in [
+        ("monitor", &[][..], &[][..]),
+        ("tls", &["certificate", "private-key"][..], &[][..]),
+        ("pool", &[][..], pool_predecessors.as_slice()),
+        ("listener", &["http", "waf"][..], &["pool", "tls"][..]),
+    ] {
+        stages.push(stage_source(component, component, imports, predecessors)?);
+    }
+    Ok(stages)
 }
 
 fn direct_https_material(
@@ -340,15 +359,20 @@ fn direct_https_material(
             "the HTTP monitor or TLS options are incomplete",
         ));
     }
-    let partition = bindings
+    let pool_scope = bindings
         .pool_name
         .rsplit_once('/')
         .filter(|(folder, name)| folder.starts_with('/') && !name.is_empty())
-        .map(|(folder, _)| folder)
         .ok_or_else(|| unsupported("the selected pool needs a fully qualified name"))?;
-    let members = direct_members(&backend["endpoints"], partition, health)?;
+    let origins = direct_origins(&backend["endpoints"], pool_scope, health, bindings.role)?;
     let port = service_port(&listener["port"])?;
-    let native = direct_https_components(value, bindings, (host, path, status), &members);
+    let mut native =
+        direct_https_components(value, bindings, (host, path, status), &origins.members);
+    native["components"]
+        .as_object_mut()
+        .expect("the native document has a component map")
+        .extend(origins.nodes);
+    let (partition, _) = pool_scope;
     let supplies = [(
         "listener-destination".into(),
         format!("{partition}/{}:{port}", bindings.address).into(),
@@ -418,11 +442,17 @@ fn service_port(value: &Value) -> Result<u16, Problem> {
         .ok_or_else(|| unsupported("a native endpoint requires an explicit service port"))
 }
 
-fn direct_members(
+struct DirectOrigins {
+    members: serde_json::Map<String, Value>,
+    nodes: serde_json::Map<String, Value>,
+}
+
+fn direct_origins(
     endpoints: &Value,
-    folder: &str,
+    (folder, pool): (&str, &str),
     health: &Value,
-) -> Result<serde_json::Map<String, Value>, Problem> {
+    role: &str,
+) -> Result<DirectOrigins, Problem> {
     let endpoints = endpoints
         .as_array()
         .filter(|endpoints| !endpoints.is_empty())
@@ -431,6 +461,7 @@ fn direct_members(
         return Err(unsupported("this native stage requires one healthy origin"));
     }
     let mut members = serde_json::Map::new();
+    let mut nodes = serde_json::Map::new();
     for endpoint in endpoints {
         let address: std::net::Ipv4Addr = endpoint["address"]
             .as_str()
@@ -438,15 +469,19 @@ fn direct_members(
             .filter(|_| endpoint["space"] == "site-default")
             .ok_or_else(|| unsupported("the backend requires site-local IPv4 endpoints"))?;
         let port = service_port(&endpoint["port"])?;
-        let prior = members.insert(
-            format!("{folder}/{address}:{port}"),
-            serde_json::json!({"address": address}),
-        );
+        let suffix = address.to_string().replace('.', "-");
+        let node_name = format!("{folder}/origin-{pool}-{suffix}");
+        nodes.entry(format!("origin-{suffix}")).or_insert_with(|| {
+            serde_json::json!({
+                "role": role, "kind": "ltm/node", "name": node_name, "spec": {"address": address},
+            })
+        });
+        let prior = members.insert(format!("{node_name}:{port}"), serde_json::json!({}));
         if prior.is_some() {
             return Err(unsupported("the backend lists the same origin twice"));
         }
     }
-    Ok(members)
+    Ok(DirectOrigins { members, nodes })
 }
 
 fn direct_https_components(

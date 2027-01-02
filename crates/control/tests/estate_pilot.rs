@@ -329,7 +329,7 @@ fn shop_one_lowers_through_sdk_placement_and_owns_only_its_native_edits() {
     let mut phases = BTreeMap::new();
     for phase in direct_https_stages(shop, &bindings).unwrap() {
         let staged = NativeStage::compile(&NativeStageInput {
-            name: phase.component,
+            name: &phase.unit_name,
             slot: "pair",
             document: &phase.document,
             definition: shop.digest(),
@@ -340,9 +340,9 @@ fn shop_one_lowers_through_sdk_placement_and_owns_only_its_native_edits() {
         })
         .unwrap();
         let mut unit = declaration.clone();
-        unit.name = phase.component.into();
+        unit.name = phase.unit_name.clone();
         phases.insert(
-            phase.component,
+            phase.unit_name,
             staged.footprint(&unit, Some(stamp)).unwrap(),
         );
     }
@@ -359,7 +359,7 @@ fn shop_one_lowers_through_sdk_placement_and_owns_only_its_native_edits() {
 }
 
 fn assert_staged_shop_footprint(
-    phases: &BTreeMap<&str, Footprint>,
+    phases: &BTreeMap<String, Footprint>,
     combined: &Footprint,
     stamp: &AuthorityStamp,
     bindings: &DirectHttpsBindings<'_>,
@@ -375,6 +375,20 @@ fn assert_staged_shop_footprint(
     references.retain(|object| !changes.contains(object));
     assert_eq!(changes, combined.changes);
     assert_eq!(references, combined.references);
+    for (unit, native) in [
+        (
+            "origin-192-0-2-21",
+            "/Commerce/origin-shop-origin-192-0-2-21",
+        ),
+        (
+            "origin-192-0-2-22",
+            "/Commerce/origin-shop-origin-192-0-2-22",
+        ),
+    ] {
+        let node = ObjectId::new(&stamp.authority, "ltm/node", native);
+        assert!(phases[unit].changes.contains(&node));
+        assert!(phases["pool"].references.contains(&node));
+    }
     for (consumer, kind, object) in [
         ("pool", "ltm/monitor/http", bindings.monitor_name),
         ("listener", "ltm/pool", bindings.pool_name),
@@ -425,6 +439,16 @@ fn assert_shop_footprint(
             .count(),
         2
     );
+    for edit in stage
+        .workload()
+        .edits()
+        .iter()
+        .filter(|edit| edit.key().kind.path() == "ltm/pool/members")
+    {
+        assert!(
+            matches!(edit, bigip_planner::Edit::Converge { desired, .. } if !desired.contains_key("address"))
+        );
+    }
     for (kind, name) in [
         ("asm/policy", bindings.waf_policy),
         ("ltm/profile/http", bindings.http_profile),

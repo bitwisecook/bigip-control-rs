@@ -929,3 +929,10 @@ save, independent running and saved reads confirmed both exact members, the
 monitor, the fence and the absence of listener attachments. The session
 accepted eight obligations in report
 `f55af1a88e96a062df4562db9fe6c0af521851db2b8e11fa3b74257ce08a6c2f`.
+
+Shop 1 now lowers its two static origins into distinct owned node stages.
+Its pool references those native names without supplying an address that
+could create an implicit node. Combined and staged compilation produce the
+same write footprint and derive the dependencies on both nodes and the
+monitor. The fixture compares the complete Shop projection, while the live
+rehearsal above qualifies the node and pool effects separately.

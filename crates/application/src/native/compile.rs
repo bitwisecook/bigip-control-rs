@@ -703,6 +703,13 @@ impl Links<'_> {
         {
             self.names(&kinds, name);
         }
+        let ltm_node = [Kind::new("ltm/node")];
+        for node in entries
+            .iter()
+            .filter_map(super::tables::referenced_ltm_node)
+        {
+            self.names(&ltm_node, node);
+        }
     }
 
     /// The edits after the requirements of the component, and what it needs first.
