@@ -232,20 +232,32 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
         "edge".into(),
         BTreeMap::from([("east-pair".into(), stamp.authority.clone())]),
     )]);
-    let stage = NativeStage::compile(&NativeStageInput { name: "origin-pool", slot: "pair", definition: digest("shop@1"),
+    let stage = || {
+        NativeStage::compile(&NativeStageInput { name: "origin-pool", slot: "pair", definition: digest("shop@1"),
         document: "version: 1\napplication: commerce/shop\nowner: commerce\ncomponents:\n  pool: {kind: ltm/pool, role: edge, name: /P/shop, spec: {load-balancing-mode: round-robin}}\n",
-        supplies: &BTreeMap::new(), placement: &placement, qualified: &selected, authorities: &authorities }).unwrap();
+        supplies: &BTreeMap::new(), placement: &placement, qualified: &selected, authorities: &authorities }).unwrap()
+    };
     let fixture = Fixture::with_pool("/P/shared", &[]);
     let adaptor = Adaptor::open(
-        [(
-            "east-edge-a",
-            RestDriver::new(Connection::exchange(fixture.clone())),
-        )],
+        [
+            (
+                "east-edge-a",
+                RestDriver::new(Connection::exchange(fixture.clone())),
+            ),
+            (
+                "east-edge",
+                RestDriver::new(Connection::exchange(Fixture::with_pool("/P/shared", &[]))),
+            ),
+        ],
         Providers::in_memory(),
     )
     .unwrap();
     let call = Call::new();
+    let group_alias = adaptor.device("east-edge").unwrap();
+    let error = ReviewedNativeStage::preview(stage(), &group_alias, &call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.preview.path");
     let writer = adaptor.device("east-edge-a").unwrap();
+    let stage = stage();
     assert!(writer.workload(stage.workload(), None).is_err());
     let review = ReviewedNativeStage::preview(stage, &writer, &call).unwrap();
     let compiled = preview(&review, &selected);

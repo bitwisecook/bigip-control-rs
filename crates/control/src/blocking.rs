@@ -2408,9 +2408,7 @@ impl Device {
         selected: &crate::estate::qualification::AuthorityStamp,
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
-        if workload.authority() != selected.authority
-            || self.authority != selected.authority && self.authority != selected.layout.writer
-        {
+        if workload.authority() != selected.authority || self.authority != selected.layout.writer {
             return Err(Problem::new(
                 Class::Invalid,
                 "bigip.preview.path",
@@ -3441,18 +3439,22 @@ impl Transaction {
         if let Some(problem) = self.claimed.first() {
             return Err(problem.clone().into());
         }
+        if self.approved.is_some() || self.baseline.is_none() {
+            self.load(call)?;
+        } else {
+            self.partitions =
+                appliance.as3_partitions(call, &bigip_execution::changed_partitions(&self.edits));
+        }
+        if let Some(problem) = self.claimed.iter().chain(&self.partitions.blockers).next() {
+            return Err(problem.clone().into());
+        }
         let Some(approved) = &self.approved else {
-            if self.baseline.is_none() {
-                self.load(call)?;
-            }
             let preview = self.preview();
             let qualified = appliance.qualify(call, &preview, &self.edits)?;
             return Ok(self.attach_intent(qualified));
         };
+        // After a change, preview() gives the new preview from the fresh read.
         let stored = Preview::from_units(approved.clone());
-        // A stored preview always qualifies against a fresh read. After a
-        // change, `preview()` gives the new preview from that read.
-        self.load(call)?;
         match appliance.qualify(call, &stored, &self.edits) {
             Ok(fresh) => match self.absent_deletes(&fresh).pop() {
                 Some(problem) => Err(problem.into()),

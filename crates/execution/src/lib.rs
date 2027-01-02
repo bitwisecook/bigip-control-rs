@@ -1896,7 +1896,14 @@ impl<'a> Executor<'a> {
         };
         let authority = self.appliance.authority();
         let claimed = claims_against(self.store, authority, &edits, owner.as_deref(), Some(&run))?;
-        if let Some(cause) = claimed.into_iter().next() {
+        let blocker = claimed.into_iter().next().or_else(|| {
+            self.appliance
+                .as3_partitions(call, &changed_partitions(&edits))
+                .blockers
+                .into_iter()
+                .next()
+        });
+        if let Some(cause) = blocker {
             return Ok(Err(Outcome::NotCommitted {
                 proof: Proof::NotSent,
                 cause,

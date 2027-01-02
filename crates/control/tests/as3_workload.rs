@@ -126,6 +126,12 @@ impl HttpExchange for Exchange {
             ("GET", path) if path.starts_with("/mgmt/tm/ltm/pool/") => {
                 missing("01020036:3: The requested Pool (/Shop/other) was not found.")
             }
+            ("GET", "/mgmt/tm/ltm/data-group/internal?$filter=partition+eq+Shop&$select=name") => {
+                (200, json!({"items": []}))
+            }
+            ("GET", "/mgmt/tm/ltm/data-group/internal/~Shop~bigip_fences") => {
+                missing("01020036:3: The requested data group (/Shop/bigip_fences) was not found.")
+            }
             ("GET", path) if path.starts_with(OWN) && state.refusal.is_some() => {
                 let (code, message) = state.refusal.unwrap();
                 (code, json!({"code": code, "message": message}))
@@ -366,6 +372,38 @@ fn a_native_change_stops_in_a_partition_that_as3_has() {
         assert_eq!(found("/Shop/other"), nothing);
     }
     exchange.edit(|state| assert_eq!(state.folder_reads, 1, "one read for all plans"));
+}
+
+#[test]
+fn a_reviewed_native_change_rechecks_a_new_as3_owner() {
+    let exchange = Exchange::default();
+    exchange.edit(|state| state.native_partition = true);
+    let device = device(&exchange);
+    let call = Call::new();
+    let mut native = device.transaction(Some("review-native-shop"));
+    native.push(bigip_planner::Edit::Add {
+        key: ObjectRef::new("ltm/pool", "/Shop/other"),
+        fields: std::collections::BTreeMap::default(),
+    });
+    native.load(&call).unwrap();
+    assert!(native.preview().is_ready());
+    let mut restored = device.restore(&native.stored()).unwrap();
+
+    exchange.deploy(80);
+    for transaction in [&mut restored, &mut native] {
+        let error = transaction.submit(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.ownership.other");
+    }
+
+    exchange.edit(|state| state.tenant = None);
+    let run = native.submit(&call).unwrap();
+    assert_eq!(run.status().unwrap().attempts, 0);
+    exchange.deploy(80);
+    let error = run.outcome(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.ownership.other");
+    let status = run.status().unwrap();
+    assert_eq!(status.state, "not-committed");
+    assert_eq!(status.attempts, 0);
 }
 
 fn rendered(device: &Device, port: u16) -> Rendered {
