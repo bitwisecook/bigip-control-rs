@@ -681,8 +681,10 @@ TTL across the alias and address responses after subtracting their HTTP ages.
 A negative answer with a scoped SOA has its own expiry. A resolver failure
 supplies no endpoint observation. A separate verified HTTPS session with
 Google Public DNS resolved both address families for `example.com.` and
-returned usable lifetimes. SRV and DNS publication coverage remain open.
-The transport follows
+returned usable lifetimes. The SRV fixture preserves published priority,
+weight and port, resolves targets only in the authorised scope, and rejects
+an incompatible fixed port before target lookups. Live SRV and DNS
+publication coverage remain open. The transport follows
 [RFC 8484](https://www.rfc-editor.org/rfc/rfc8484.html) and uses the wire codec
 from [Hickory DNS 0.26.4](https://github.com/hickory-dns/hickory-dns/releases/tag/v0.26.4).
 

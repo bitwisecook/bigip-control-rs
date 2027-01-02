@@ -14,7 +14,7 @@ use bigip_orchestrator::estate::{
     definitions::Digest,
     endpoints::{
         Entity, Family, Health, Lifecycle, Page, Port, Profile, Query, Reader, Row, Socket,
-        SourceError, Visibility,
+        SourceError, Transport, Visibility,
     },
     inventory::Time,
 };
@@ -23,7 +23,7 @@ use hickory_proto::{
     rr::{DNSClass, Name, RData, RecordType},
     serialize::binary::{BinDecodable, BinDecoder},
 };
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use super::read_http;
 use crate::{
@@ -33,6 +33,7 @@ use crate::{
 
 const MEDIA: &str = "application/dns-message";
 const MAX_ALIASES: u8 = 8;
+const MAX_SERVICE_TARGETS: usize = 16;
 
 /// One exact record selection and its resolver vantage. Alias targets must
 /// lie within a configured suffix in this view.
@@ -57,6 +58,7 @@ pub struct DnsHttp<'a> {
     exchange: &'a dyn HttpExchange,
     scope: DnsScope,
     name: Name,
+    service_transport: Option<Transport>,
     zones: Vec<Name>,
 }
 
@@ -91,7 +93,7 @@ impl<'a> DnsHttp<'a> {
         {
             return Err(SourceError::Denied);
         }
-        let name = fqdn(&scope.name)?;
+        let (name, service_transport) = selection_name(&scope.name)?;
         let zones = scope
             .alias_zones
             .iter()
@@ -102,6 +104,7 @@ impl<'a> DnsHttp<'a> {
             exchange,
             scope,
             name,
+            service_transport,
             zones,
         })
     }
@@ -147,16 +150,21 @@ impl<'a> DnsHttp<'a> {
         Ok((answer, age))
     }
 
-    fn resolve(&self, family: Family, max_rows: usize) -> Result<Resolution, SourceError> {
+    fn resolve(
+        &self,
+        mut name: Name,
+        family: Family,
+        max_rows: usize,
+        max_aliases: u8,
+    ) -> Result<Resolution, SourceError> {
         let kind = match family {
             Family::V4 => RecordType::A,
             Family::V6 => RecordType::AAAA,
         };
         let mut visited = BTreeSet::new();
-        let mut name = self.name.clone();
         let mut ceiling = u32::MAX;
         let mut aliases = Vec::new();
-        for depth in 0..=self.scope.max_aliases {
+        for depth in 0..=max_aliases {
             if !visited.insert(name.clone()) {
                 return Err(SourceError::Unsupported);
             }
@@ -191,7 +199,7 @@ impl<'a> DnsHttp<'a> {
             if !targets.is_empty() {
                 if targets.len() != 1
                     || !addresses.is_empty()
-                    || depth == self.scope.max_aliases
+                    || depth == max_aliases
                     || status != ResponseCode::NoError
                 {
                     return Err(SourceError::Unsupported);
@@ -222,11 +230,148 @@ impl<'a> DnsHttp<'a> {
         }
         Err(SourceError::Unsupported)
     }
+
+    fn address_records(&self, query: &Query, limit: usize) -> Result<AnswerSet, SourceError> {
+        let Port::Fixed(port) = query.port else {
+            return Err(SourceError::Unsupported);
+        };
+        let resolved = self.resolve(
+            self.name.clone(),
+            query.family,
+            limit,
+            self.scope.max_aliases,
+        )?;
+        let records = resolved
+            .records
+            .into_iter()
+            .map(|address| AnswerSocket {
+                target: resolved.final_name.clone(),
+                address,
+                port,
+                priority: None,
+                weight: None,
+            })
+            .collect();
+        Ok(AnswerSet {
+            records,
+            aliases: resolved.aliases,
+            status: resolved.status,
+            ttl: resolved.ttl,
+        })
+    }
+
+    fn service_records(&self, query: &Query, limit: usize) -> Result<AnswerSet, SourceError> {
+        let (answer, age) = self.fetch(Question::query(self.name.clone(), RecordType::SRV))?;
+        let status = answer.metadata.response_code;
+        if !matches!(status, ResponseCode::NoError | ResponseCode::NXDomain) {
+            return Err(SourceError::Unavailable);
+        }
+        let mut targets = BTreeSet::new();
+        let mut ttl = u32::MAX;
+        for record in answer
+            .answers
+            .iter()
+            .filter(|record| record.name == self.name)
+        {
+            if record.dns_class != DNSClass::IN || matches!(record.data, RData::CNAME(_)) {
+                return Err(SourceError::Unsupported);
+            }
+            let RData::SRV(service) = &record.data else {
+                continue;
+            };
+            if !targets.insert((
+                service.target.to_lowercase(),
+                service.port,
+                service.priority,
+                service.weight,
+            )) || targets.len() > limit.min(MAX_SERVICE_TARGETS)
+            {
+                return Err(SourceError::Unsupported);
+            }
+            ttl = ttl.min(record.ttl.saturating_sub(age));
+        }
+        if targets.is_empty() {
+            return Ok(AnswerSet {
+                records: vec![],
+                aliases: vec![],
+                status,
+                ttl: negative_ttl(&self.name, &answer, age)?,
+            });
+        }
+        if status != ResponseCode::NoError {
+            return Err(SourceError::Unavailable);
+        }
+        if targets.iter().any(|(target, _, _, _)| target.is_root()) {
+            if targets.len() != 1 {
+                return Err(SourceError::Unsupported);
+            }
+            return Ok(AnswerSet {
+                records: vec![],
+                aliases: vec![],
+                status,
+                ttl,
+            });
+        }
+        for (target, port, _, _) in &targets {
+            if *port == 0
+                || !matches!(query.port, Port::Reported) && query.port != Port::Fixed(*port)
+            {
+                return Err(SourceError::Unsupported);
+            }
+            if !self.zones.iter().any(|zone| zone.zone_of(target)) {
+                return Err(SourceError::Denied);
+            }
+        }
+        let mut records = Vec::new();
+        let mut resolved = BTreeMap::new();
+        for (target, port, priority, weight) in targets {
+            let remaining = limit - records.len();
+            let child = match resolved.entry(target.clone()) {
+                std::collections::btree_map::Entry::Occupied(entry) => entry.into_mut(),
+                std::collections::btree_map::Entry::Vacant(entry) => {
+                    entry.insert(self.resolve(target.clone(), query.family, remaining, 0)?)
+                }
+            };
+            if child.records.is_empty() || child.records.len() > remaining {
+                return Err(SourceError::Unavailable);
+            }
+            ttl = ttl.min(child.ttl);
+            records.extend(child.records.iter().copied().map(|address| AnswerSocket {
+                target: target.to_ascii(),
+                address,
+                port,
+                priority: Some(priority),
+                weight: Some(weight),
+            }));
+        }
+        Ok(AnswerSet {
+            records,
+            aliases: vec![],
+            status,
+            ttl,
+        })
+    }
 }
 
 struct Resolution {
     records: Vec<IpAddr>,
     final_name: String,
+    aliases: Vec<String>,
+    status: ResponseCode,
+    ttl: u32,
+}
+
+#[derive(Serialize)]
+struct AnswerSocket {
+    target: String,
+    address: IpAddr,
+    port: u16,
+    priority: Option<u16>,
+    weight: Option<u16>,
+}
+
+struct AnswerSet {
+    records: Vec<AnswerSocket>,
     aliases: Vec<String>,
     status: ResponseCode,
     ttl: u32,
@@ -242,7 +387,12 @@ impl Reader for DnsHttp<'_> {
         max_rows: usize,
     ) -> Result<Page, SourceError> {
         let binding = question.binding();
-        if query.profile != Profile::Dns
+        let profile_matches = match (query.profile, self.service_transport) {
+            (Profile::Dns, None) => true,
+            (Profile::Srv, Some(transport)) => transport == query.transport,
+            _ => false,
+        };
+        if !profile_matches
             || binding.scope != query.scope
             || next.is_some()
             || query.scope.get("view") != Some(&self.scope.view)
@@ -252,55 +402,51 @@ impl Reader for DnsHttp<'_> {
         }
         let selection: Selector =
             serde_json::from_value(query.selector.clone()).map_err(|_| SourceError::Unsupported)?;
-        if fqdn(&selection.name)? != self.name || selection.space != self.scope.space {
+        if selection_name(&selection.name)?.0 != self.name || selection.space != self.scope.space {
             return Err(SourceError::Denied);
         }
         let space = query
             .spaces
             .get(&selection.space)
             .ok_or(SourceError::Denied)?;
-        let Port::Fixed(port) = query.port else {
-            return Err(SourceError::Unsupported);
+        let limit = max_rows.min(query.maximum);
+        let resolved = if self.service_transport.is_some() {
+            self.service_records(query, limit)?
+        } else {
+            self.address_records(query, limit)?
         };
-        let resolved = self.resolve(query.family, max_rows.min(query.maximum))?;
         if resolved.ttl == 0 {
             return Err(SourceError::Unavailable);
         }
         let status: u16 = resolved.status.into();
         let generation = Digest::of(
             "estate.doh-answer",
-            &(
-                identity,
-                status,
-                &resolved.aliases,
-                &resolved.final_name,
-                &resolved.records,
-            ),
+            &(identity, status, &resolved.aliases, &resolved.records),
         )
         .map_err(|_| SourceError::Unsupported)?
         .to_string();
         let rows = resolved
             .records
             .into_iter()
-            .map(|address| Row {
+            .map(|answer| Row {
                 entity: Entity {
-                    id: resolved.final_name.clone(),
+                    id: answer.target,
                     incarnation: self.name.to_ascii(),
-                    attachment: address.to_string(),
+                    attachment: format!("{}:{}", answer.address, answer.port),
                 },
                 socket: Socket {
                     space: selection.space.clone(),
                     route_domain: space.route_domain,
-                    address,
-                    port,
+                    address: answer.address,
+                    port: answer.port,
                     transport: query.transport,
                 },
                 health: Health::Unknown,
                 lifecycle: Lifecycle::Serving,
                 site: query.scope.get("site").cloned(),
                 zone: None,
-                priority: None,
-                weight: None,
+                priority: answer.priority,
+                weight: answer.weight,
                 evidence: generation.clone(),
             })
             .collect();
@@ -322,6 +468,34 @@ impl Reader for DnsHttp<'_> {
             rows,
         })
     }
+}
+
+fn selection_name(input: &str) -> Result<(Name, Option<Transport>), SourceError> {
+    if !input.starts_with('_') {
+        return Ok((fqdn(input)?, None));
+    }
+    let (service, rest) = input.split_once('.').ok_or(SourceError::Denied)?;
+    let (protocol, owner) = rest.split_once('.').ok_or(SourceError::Denied)?;
+    if !service.as_bytes().get(1..).is_some_and(|label| {
+        !label.is_empty()
+            && label
+                .iter()
+                .all(|byte| byte.is_ascii_alphanumeric() || *byte == b'-')
+    }) {
+        return Err(SourceError::Denied);
+    }
+    fqdn(owner)?;
+    let transport = match protocol.to_ascii_lowercase().as_str() {
+        "_tcp" => Transport::Tcp,
+        "_udp" => Transport::Udp,
+        _ => return Err(SourceError::Denied),
+    };
+    Ok((
+        Name::from_ascii(input)
+            .map_err(|_| SourceError::Denied)?
+            .to_lowercase(),
+        Some(transport),
+    ))
 }
 
 fn fqdn(name: &str) -> Result<Name, SourceError> {
@@ -399,7 +573,7 @@ mod tests {
             assert!(dns.metadata.recursion_desired);
             let expected = Message::from_vec(&reply.body).unwrap();
             assert_eq!(dns.queries, expected.queries);
-            assert_eq!(&dns.queries[0].name, &fqdn(&name).unwrap());
+            assert_eq!(dns.queries[0].name, selection_name(&name).unwrap().0);
             Ok(reply)
         }
 
@@ -448,11 +622,19 @@ mod tests {
     }
 
     fn query(routes: &Resolver, selected: &Query) -> Result<EndpointSet, ReadError> {
+        query_with_scope(routes, selected, scope())
+    }
+
+    fn query_with_scope(
+        routes: &Resolver,
+        selected: &Query,
+        scope: DnsScope,
+    ) -> Result<EndpointSet, ReadError> {
         let call = Call::new();
-        let mut reader = DnsHttp::new(&call, routes, scope()).unwrap();
+        let mut reader = DnsHttp::new(&call, routes, scope).unwrap();
         let operation = OperationKey {
             contract: "std/endpoints@1".into(),
-            operation: "dns".into(),
+            operation: selected.profile.operation().into(),
         };
         let binding = Binding {
             pin: "fixture/doh@1".into(),
@@ -673,5 +855,87 @@ mod tests {
             Err(ReadError::Source(SourceError::Unsupported))
         ));
         assert!(looped.0.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn doh_resolves_qualified_srv_targets_and_keeps_priority_weight_and_expiry() {
+        use hickory_proto::rr::rdata::SRV;
+
+        let mut service_scope = scope();
+        service_scope.name = "_https._tcp.shop.test.".into();
+        let owner = selection_name(&service_scope.name).unwrap().0;
+        let mut selected = selection();
+        selected.profile = Profile::Srv;
+        selected.selector["name"] = json!(service_scope.name);
+        selected.port = Port::Reported;
+        let (key, mut first) = response(
+            "shop.test.",
+            ResponseCode::NoError,
+            2,
+            vec![
+                Record::from_rdata(
+                    owner.clone(),
+                    20,
+                    RData::SRV(SRV::new(10, 7, 443, fqdn("blue.test.").unwrap())),
+                ),
+                Record::from_rdata(
+                    owner.clone(),
+                    35,
+                    RData::SRV(SRV::new(20, 1, 8443, fqdn("green.test.").unwrap())),
+                ),
+            ],
+            None,
+        );
+        assert_eq!(key, "shop.test.");
+        let mut frame = Message::from_vec(&first.body).unwrap();
+        frame.queries[0] = Question::query(owner, RecordType::SRV);
+        first.body = frame.to_vec().unwrap();
+        let resolver = Resolver(Mutex::new(VecDeque::from([
+            (service_scope.name.clone(), first.clone()),
+            response(
+                "blue.test.",
+                ResponseCode::NoError,
+                3,
+                vec![Record::from_rdata(
+                    fqdn("blue.test.").unwrap(),
+                    60,
+                    RData::A(A::new(10, 42, 1, 7)),
+                )],
+                None,
+            ),
+            response(
+                "green.test.",
+                ResponseCode::NoError,
+                2,
+                vec![Record::from_rdata(
+                    fqdn("green.test.").unwrap(),
+                    55,
+                    RData::A(A::new(10, 42, 1, 8)),
+                )],
+                None,
+            ),
+        ])));
+        let result = query_with_scope(&resolver, &selected, service_scope.clone()).unwrap();
+        assert_eq!(result.valid_until, Time(118));
+        assert_eq!(result.members.len(), 2);
+        for (socket, member) in result.members {
+            let expected = if socket.port == 443 {
+                (Some(10), Some(7))
+            } else {
+                assert_eq!(socket.port, 8443);
+                (Some(20), Some(1))
+            };
+            assert_eq!((member.priority, member.weight), expected);
+        }
+        selected.port = Port::Fixed(443);
+        let resolver = Resolver(Mutex::new(VecDeque::from([(
+            service_scope.name.clone(),
+            first,
+        )])));
+        assert!(matches!(
+            query_with_scope(&resolver, &selected, service_scope),
+            Err(ReadError::Source(SourceError::Unsupported))
+        ));
+        assert!(resolver.0.lock().unwrap().is_empty());
     }
 }
