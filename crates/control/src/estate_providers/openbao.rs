@@ -146,7 +146,7 @@ impl SecretResolver for OpenBaoKv {
     }
 }
 
-fn segment(text: &str) -> bool {
+pub(super) fn segment(text: &str) -> bool {
     !text.is_empty()
         && !matches!(text, "." | "..")
         && text

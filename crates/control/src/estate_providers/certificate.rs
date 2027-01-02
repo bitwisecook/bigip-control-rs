@@ -16,7 +16,9 @@ use x509_parser::{certificate::X509Certificate, extensions::GeneralName, parse_x
 use crate::secret::SecretValue;
 
 mod request;
+mod revocation;
 pub use request::CertificateRequestEvidence;
+pub use revocation::{CompleteCrl, validate_complete_crl};
 
 /// Trust anchors enrolled for one approved issuer binding.
 #[derive(Debug)]
@@ -44,6 +46,7 @@ pub enum CertificateValidationError {
     Names,
     Trust,
     Key,
+    Revocation,
 }
 
 impl fmt::Display for CertificateValidationError {
@@ -60,6 +63,7 @@ impl fmt::Display for CertificateValidationError {
             Self::Key => {
                 "the private key and approved public key do not correspond to the certificate"
             }
+            Self::Revocation => "the certificate revocation list cannot establish current status",
         })
     }
 }
@@ -126,11 +130,7 @@ pub fn validate_imported_certificate(
         Duration::from_secs(now.0),
     )
     .map_err(|_| CertificateValidationError::Trust)?;
-    let chain = Digest::of(
-        "estate.certificate-chain",
-        &(supplied.leaf_der, supplied.intermediates_der),
-    )
-    .map_err(|_| CertificateValidationError::Encoding)?;
+    let chain = chain_digest(supplied.leaf_der, supplied.intermediates_der)?;
     let proof = Digest::of(
         "estate.certificate-import-proof",
         &(
@@ -168,6 +168,28 @@ pub fn validate_imported_certificate(
 
 fn material(domain: &str, der: &[u8]) -> Result<Digest, CertificateValidationError> {
     Digest::of(domain, &der).map_err(|_| CertificateValidationError::Encoding)
+}
+
+fn chain_digest(
+    leaf: &[u8],
+    intermediates: &[Vec<u8>],
+) -> Result<Digest, CertificateValidationError> {
+    Digest::of("estate.certificate-chain", &(leaf, intermediates))
+        .map_err(|_| CertificateValidationError::Encoding)
+}
+
+pub(super) fn verify_direct_issuer(
+    leaf_der: &[u8],
+    issuer_der: &[u8],
+) -> Result<(), CertificateValidationError> {
+    let subject = leaf(leaf_der)?;
+    let issuer = leaf(issuer_der)?;
+    if subject.issuer() != issuer.subject() {
+        return Err(CertificateValidationError::Trust);
+    }
+    subject
+        .verify_signature(Some(issuer.public_key()))
+        .map_err(|_| CertificateValidationError::Trust)
 }
 
 fn leaf(der: &[u8]) -> Result<X509Certificate<'_>, CertificateValidationError> {
@@ -212,7 +234,11 @@ fn dns_name(name: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use rcgen::{BasicConstraints, CertificateParams, CertifiedIssuer, IsCa, KeyPair};
+    use bigip_orchestrator::estate::history::certificates::Revocation;
+    use rcgen::{
+        BasicConstraints, CertificateParams, CertificateRevocationListParams, CertifiedIssuer,
+        IsCa, KeyPair, RevocationReason, RevokedCertParams, date_time_ymd,
+    };
 
     use super::*;
 
@@ -224,6 +250,100 @@ mod tests {
 
     fn pin(label: &str) -> Digest {
         Digest::of("estate.certificate-fixture", &label).unwrap()
+    }
+
+    #[test]
+    fn full_revocation_list_binds_the_issued_chain_and_freshness() {
+        let ca = root();
+        let mut params = CertificateParams::new(vec!["shop.example.test".into()]).unwrap();
+        params.serial_number = Some(42u64.into());
+        let issued_leaf = params
+            .signed_by(&KeyPair::generate().unwrap(), &ca)
+            .unwrap();
+        let this_update = date_time_ymd(2027, 1, 1);
+        let next_update = date_time_ymd(2027, 1, 2);
+        let now = Time(u64::try_from(this_update.unix_timestamp()).unwrap() + 1);
+        let version = Version {
+            issuer: pin("ca"),
+            names: ["shop.example.test.".into()].into(),
+            order: pin("order"),
+            csr: pin("csr"),
+            public_key: certificate_public_key(issued_leaf.der()).unwrap(),
+            key_version: pin("key"),
+            chain: chain_digest(issued_leaf.der(), &[]).unwrap(),
+            serial: "2a".into(),
+            valid_from: Time(now.0 - 1000),
+            valid_until: Time(now.0 + 100_000),
+            proof: pin("version"),
+        };
+        let mut list = CertificateRevocationListParams {
+            this_update,
+            next_update,
+            crl_number: 1u64.into(),
+            issuing_distribution_point: None,
+            revoked_certs: vec![],
+            key_identifier_method: rcgen::KeyIdMethod::Sha256,
+        };
+        let good = list.signed_by(&ca).unwrap();
+        let evidence = CompleteCrl {
+            issuer: version.issuer,
+            issuer_certificate: CompleteCrl::issuer_fingerprint(ca.der()).unwrap(),
+            issuer_der: ca.der(),
+            leaf_der: issued_leaf.der(),
+            intermediates_der: &[],
+            crl_der: good.der(),
+            maximum_age_seconds: 900,
+        };
+        let accepted = validate_complete_crl(&version, &evidence, now).unwrap();
+        assert_eq!(accepted.status, Revocation::Good);
+        assert_eq!(accepted.observed, Time(now.0 - 1));
+        assert_eq!(accepted.valid_until, Time(now.0 + 899));
+        assert!(validate_complete_crl(&version, &evidence, accepted.valid_until).is_err());
+        list.crl_number = 2u64.into();
+        list.revoked_certs.push(RevokedCertParams {
+            serial_number: 42u64.into(),
+            revocation_time: this_update,
+            reason_code: Some(RevocationReason::KeyCompromise),
+            invalidity_date: None,
+        });
+        let revoked = list.signed_by(&ca).unwrap();
+        let checked = validate_complete_crl(
+            &version,
+            &CompleteCrl {
+                crl_der: revoked.der(),
+                ..evidence
+            },
+            now,
+        )
+        .unwrap();
+        assert_eq!(checked.status, Revocation::Revoked);
+        assert_ne!(checked.evidence, accepted.evidence);
+
+        let unrelated = list.signed_by(&root()).unwrap();
+        assert!(
+            validate_complete_crl(
+                &version,
+                &CompleteCrl {
+                    crl_der: unrelated.der(),
+                    ..evidence
+                },
+                now
+            )
+            .is_err()
+        );
+        list.revoked_certs[0].reason_code = Some(RevocationReason::RemoveFromCrl);
+        let partial = list.signed_by(&ca).unwrap();
+        assert!(
+            validate_complete_crl(
+                &version,
+                &CompleteCrl {
+                    crl_der: partial.der(),
+                    ..evidence
+                },
+                now
+            )
+            .is_err()
+        );
     }
 
     #[test]

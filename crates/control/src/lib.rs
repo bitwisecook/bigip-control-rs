@@ -408,10 +408,14 @@ pub mod estate {
     pub mod providers {
         pub use crate::estate_providers::{
             CertificateRequestEvidence, CertificateValidationError, CloudMapHttp, CloudMapScope,
-            ConsulHttp, ConsulScope, DnsHttp, DnsScope, DockerHttp, DockerScope, Ec2Http, Ec2Scope,
-            ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope, NetBoxHttp,
-            NetBoxScope, OpenBaoKv, OpenBaoScope, Rfc2136Scope, Rfc2136Tcp, TargetGroupHttp,
-            TargetGroupScope, certificate_public_key, validate_imported_certificate,
+            CompleteCrl, ConsulHttp, ConsulScope, DnsHttp, DnsScope, DockerHttp, DockerScope,
+            Ec2Http, Ec2Scope, ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope,
+            NetBoxHttp, NetBoxScope, OpenBaoKv, OpenBaoPki, OpenBaoPkiScope, OpenBaoScope,
+            Rfc2136Scope, Rfc2136Tcp, TargetGroupHttp, TargetGroupScope, certificate_public_key,
+            validate_complete_crl, validate_imported_certificate,
+        };
+        pub use crate::estate_providers::{
+            OpenBaoIssue, OpenBaoIssued, OpenBaoPkiSigner, OpenBaoSignRequest,
         };
     }
 }

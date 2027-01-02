@@ -14,11 +14,12 @@ mod docker;
 mod ec2;
 mod netbox;
 mod openbao;
+mod pki;
 mod rfc2136;
 mod target_group;
 pub use certificate::{
-    CertificateRequestEvidence, CertificateValidationError, ImportedCertificate, IssuerTrust,
-    certificate_public_key, validate_imported_certificate,
+    CertificateRequestEvidence, CertificateValidationError, CompleteCrl, ImportedCertificate,
+    IssuerTrust, certificate_public_key, validate_complete_crl, validate_imported_certificate,
 };
 pub use cloud_map::{CloudMapHttp, CloudMapScope};
 pub use consul::{ConsulHttp, ConsulScope};
@@ -27,6 +28,9 @@ pub use docker::{DockerHttp, DockerScope};
 pub use ec2::{Ec2Http, Ec2Scope};
 pub use netbox::{NetBoxHttp, NetBoxScope};
 pub use openbao::{OpenBaoKv, OpenBaoScope};
+pub use pki::{
+    OpenBaoIssue, OpenBaoIssued, OpenBaoPki, OpenBaoPkiScope, OpenBaoPkiSigner, OpenBaoSignRequest,
+};
 pub use rfc2136::{Rfc2136Scope, Rfc2136Tcp};
 pub use target_group::{TargetGroupHttp, TargetGroupScope};
 

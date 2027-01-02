@@ -445,8 +445,30 @@ under the allowed fields, while the fixed release remains available.
 The stock certificate parser verifies the signature of a DER PKCS#10 server
 request and binds its full bytes, exact DNS names and public key to the
 reviewed request. The fixture refuses a changed signature, a changed name
-set, a foreign common name and a CA signing request. The issuer tests still
-use fixtures.
+set, a foreign common name and a CA signing request. A full CRL signed by the
+pinned direct issuer produces a bounded status proof for the exact issued
+chain. The fixture exercises revocation, expiration, an unrelated signer
+and an invalid removal entry in a full list.
+[RFC 5280 certificate revocation lists](https://www.rfc-editor.org/rfc/rfc5280.html#section-5)
+
+The stock OpenBao PKI reader checks the configured cluster around its
+issuer-specific CRL read. An isolated TLS OpenBao 2.7.3 instance signed a
+disposable CSR. The SDK independently verified the exact CSR and issued
+chain. The journal admitted one precise signing attempt and the server
+issued one certificate. A fresh process reopened the accepted attempt with
+zero requests. The harness also dropped the response after a separate
+successful signing send. The original attempt remained outstanding, and a
+fresh process reopened it with zero requests. The server independently
+showed one certificate per original send.
+
+The reader proved good status and then verified revocation of the exact
+accepted version in proof
+`217cceff8f324edb036b1d72d40276fc9b9def4545dca743c7e0d75c90e9dbf8`.
+The harness removed the process, keys and temporary files. This qualifies
+the pinned role and single-cluster read. A lost signing response still
+requires authoritative recovery evidence before the issued version can
+be admitted.
+[OpenBao PKI API](https://openbao.org/api-docs/secret/pki/)
 
 | Check | Result |
 |---|---|
@@ -1175,12 +1197,19 @@ explicit component read. An authorized temporary SCF export on both peers
 included those addresses and left the selected saved files and HA revision
 unchanged. The export wrote an SCF and asset archive under `/var/tmp`.
 The attempts with `/dev/shm` and a private in-memory mount failed on both
-peers. The live rehearsals above used an explicit partition save with
+peers. A one-file `config-diff` included running state in its comparison.
+File-event observation confirmed that this command created and deleted a
+temporary SCF on each member. The live rehearsals used an explicit partition save with
 independent scoped readback. The graph preview still requires a provider
 that can read the entire persistence scope without a device mutation.
 The graph save tests use independently authored whole-scope fixtures.
 [F5 BIG-IP 21.1 list command reference](https://docs.f5.com/cli/tmsh-reference/21.1.0/commands/list/)
 [F5 BIG-IP sys config reference](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/sys/sys_config/)
+
+A separate read-only save preview on lab2 refused an existing tenant held
+by AS3 3.56.0 with `bigip.ownership.other`. It opened neither partition
+snapshot and sent zero mutations. Independent reads verified the same AS3
+declaration and HA revision after the test.
 
 One direct invocation verified the existing enabled listener at
 `192.0.2.67` on both appliances after ASM policy restoration. Its exact
