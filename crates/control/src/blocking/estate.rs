@@ -882,7 +882,8 @@ impl PreparedEstate {
     /// Checks that each participant still holds its locks, records the
     /// decision `commit`, and switches each participant in the order of
     /// the release. After the decision, a participant that refuses goes to
-    /// the release policy.
+    /// the release policy, and the deadline and the cancellation of `call` no
+    /// longer stop the stage.
     ///
     /// # Errors
     /// `conflict` when a participant lost a lock before the decision, after
@@ -1325,7 +1326,9 @@ fn sources_before_switch(
 
 /// Switches each participant that has not switched, in the order of the
 /// release. A switch in doubt stops the coordinator; a refusal goes to
-/// the release policy.
+/// the release policy. The decision is recorded, so the deadline and the
+/// cancellation of the caller do not apply: a switch that they stop would
+/// leave the stage half-way, and the policy would act on it.
 fn switch_all(
     adaptor: &Adaptor,
     record: &mut EstateRecord,
@@ -1339,6 +1342,7 @@ fn switch_all(
         )
         .into());
     }
+    let call = &call.detached();
     let store = Arc::clone(&adaptor.0.store);
     let mut done: Vec<(String, CommitOutcome)> = Vec::new();
     for index in 0..record.participants.len() {

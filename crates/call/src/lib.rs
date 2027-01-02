@@ -188,6 +188,18 @@ impl Call {
         call
     }
 
+    /// The call with its policies, but without the deadline and the
+    /// cancellation of the caller. It is for work that must not stop half-way,
+    /// after the caller's wait ended.
+    #[must_use]
+    pub fn detached(&self) -> Self {
+        Self {
+            deadline: None,
+            cancelled: Arc::default(),
+            ..self.clone()
+        }
+    }
+
     /// This call, with a longer limit for one exchange. It is for a command
     /// that the device answers only when it is ready, such as a save.
     #[must_use]
@@ -989,6 +1001,15 @@ mod tests {
         assert_eq!(problem("replied 400").explained(), "the device replied 400");
         let long = problem(&"é".repeat(600)).explained();
         assert!(long.ends_with('…') && long.chars().count() < 530);
+    }
+
+    #[test]
+    fn a_detached_call_keeps_the_policies_and_not_the_limit() {
+        let caller = Call::within(Duration::ZERO).forbid_irreversible();
+        caller.cancel();
+        let detached = caller.detached();
+        assert!(caller.check().is_err() && detached.check().is_ok());
+        assert!(detached.forbids_irreversible());
     }
 
     #[test]
