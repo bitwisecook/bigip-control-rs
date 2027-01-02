@@ -8,11 +8,12 @@ use bigip_orchestrator::estate::{
     decision::{Action, Blocker, Candidate, Limits, State},
     history::{
         Accept, Attempt, Claim, Command, ConditionalStore, Event, History, HistoryError, Outcome,
-        Release, SettlementRequest, StorageError, Work,
+        Progress, Release, RunView, SettlementRequest, StorageError, Work,
     },
     session::{
-        Access, Authorizer, Cursor, DriverMode, Executor, Qualification, RoutedExecutor, Session,
-        SessionError,
+        Access, Approval, Authorizer, Cursor, DirectNegotiator, DirectPlan, DirectRevision,
+        DriverMode, Executor, Qualification, RoutedExecutor, Session, SessionError,
+        SuccessorReason,
     },
 };
 
@@ -68,6 +69,7 @@ struct FixtureExecutor {
     sends: Vec<Digest>,
     inspected: Vec<Digest>,
     lose_reply: bool,
+    supply_comparison: bool,
 }
 
 impl Executor for FixtureExecutor {
@@ -104,6 +106,22 @@ impl Executor for FixtureExecutor {
     ) -> Result<Event, Error> {
         self.inspected.push(attempt.id);
         Ok(verified(work, attempt))
+    }
+
+    fn comparison(
+        &mut self,
+        _: &Call,
+        _: Digest,
+        contract: &Contract,
+    ) -> Result<Option<bigip_orchestrator::estate::session::Comparison>, Error> {
+        Ok(self.supply_comparison.then(|| {
+            let (mut cut, mut readings) = cut_and_readings(contract);
+            cut.opened = cut.closed;
+            for reading in &mut readings {
+                reading.observed = cut.closed;
+            }
+            bigip_orchestrator::estate::session::Comparison { cut, readings }
+        }))
     }
 }
 
@@ -546,6 +564,132 @@ fn staged_configuration_requires_a_separately_approved_convergence() {
         runner.inspect(cursor.run).unwrap().work[&operation],
         old.work[&operation]
     );
+}
+
+struct StagedSync {
+    approvals: Vec<Digest>,
+    defer: bool,
+    reasons: Vec<SuccessorReason>,
+}
+
+impl DirectNegotiator<FixtureExecutor> for StagedSync {
+    fn approve(&mut self, candidate: Digest) -> Approval {
+        self.approvals.push(candidate);
+        if self.defer && self.approvals.len() == 2 {
+            Approval::Deferred
+        } else {
+            Approval::Granted {
+                evidence: digest("approved exact revision"),
+                valid_until: 95,
+            }
+        }
+    }
+
+    fn successor(
+        &mut self,
+        _: &Call,
+        checkpoint: &RunView,
+        _: &Graph,
+        reason: SuccessorReason,
+        _: &mut FixtureExecutor,
+    ) -> Result<Option<DirectRevision>, Error> {
+        self.reasons.push(reason.clone());
+        let SuccessorReason::Material(Blocker::StagedRevision(stage)) = reason else {
+            assert_eq!(reason, SuccessorReason::BeforeSettlement);
+            return Ok(None);
+        };
+        let Progress::Succeeded { outputs, .. } = &checkpoint.work[&stage].progress else {
+            panic!("a successor requires the retained writer receipt");
+        };
+        let (graph, contract) = staged_rules(true);
+        let values = [(
+            "sync-pool".into(),
+            [(
+                "stage-pool".into(),
+                [("revision".into(), outputs["revision"])].into(),
+            )]
+            .into(),
+        )]
+        .into();
+        Ok(Some(DirectRevision {
+            graph,
+            contract,
+            shared_projections: BTreeSet::new(),
+            values,
+        }))
+    }
+}
+
+#[test]
+fn a_negotiated_direct_call_approves_the_sync_successor_and_settles_without_resending() {
+    for defer in [true, false] {
+        let (graph, contract) = staged_rules(false);
+        let memory = Memory::default();
+        let mut runner = session(memory.clone(), "operator", 14);
+        let mut appliance = FixtureExecutor {
+            supply_comparison: true,
+            ..FixtureExecutor::default()
+        };
+        let plan = DirectPlan {
+            request: &accepted(),
+            graph: &graph,
+            contract: &contract,
+            shared_projections: BTreeSet::new(),
+            values: &BTreeMap::new(),
+        };
+        let mut negotiator = StagedSync {
+            approvals: Vec::new(),
+            defer,
+            reasons: Vec::new(),
+        };
+        let limits = Limits {
+            transitions_left: 32,
+            ..limits()
+        };
+        let call = Call::new();
+        let result = runner
+            .plan_and_deploy_negotiated(
+                &plan,
+                limits.clone(),
+                12,
+                &call,
+                &mut appliance,
+                &mut negotiator,
+            )
+            .unwrap();
+        assert_eq!(negotiator.approvals.len(), 2);
+        assert_ne!(negotiator.approvals[0], negotiator.approvals[1]);
+        let run = runner.inspect(result.cursor.run).unwrap();
+        assert!(matches!(
+            negotiator.reasons[0],
+            SuccessorReason::Material(Blocker::StagedRevision(_))
+        ));
+        if defer {
+            assert_eq!(result.decision.state, State::NeedsApproval);
+            assert_eq!(appliance.sends.len(), 1);
+            assert_eq!(run.graph, Some(graph.digest()));
+            assert!(run.settlement.is_none());
+        } else {
+            assert!(matches!(result.decision.state, State::Succeeded { .. }));
+            assert_eq!(appliance.sends.len(), 2);
+            assert_ne!(appliance.sends[0], appliance.sends[1]);
+            assert_eq!(negotiator.reasons[1], SuccessorReason::BeforeSettlement);
+            let mut reopened = session(memory, "operator", 15);
+            let repeat = reopened
+                .plan_and_deploy_negotiated(
+                    &plan,
+                    limits,
+                    0,
+                    &call,
+                    &mut appliance,
+                    &mut negotiator,
+                )
+                .unwrap();
+            assert_eq!(repeat.decision.state, result.decision.state);
+            assert_eq!(appliance.sends.len(), 2);
+            assert_eq!(negotiator.approvals.len(), 2);
+        }
+    }
 }
 
 #[test]

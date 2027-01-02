@@ -11,7 +11,7 @@ use thiserror::Error;
 
 use super::{
     consistency::{Contract, Cut, Reading},
-    decision::{self, Action, BoundValues, Candidate, Decision, Limits},
+    decision::{self, Action, Blocker, BoundValues, Candidate, Decision, Limits},
     graph::Graph,
     history::{
         Accept, Admission, Attempt, Claim, Command, Committed, ConditionalStore, Event, History,
@@ -146,6 +146,53 @@ pub struct DirectPlan<'a> {
     pub values: &'a BoundValues,
 }
 
+/// The next graph and comparison after new material became available.
+#[derive(Debug)]
+pub struct DirectRevision {
+    pub graph: Graph,
+    pub contract: Contract,
+    pub shared_projections: BTreeSet<Digest>,
+    pub values: BoundValues,
+}
+
+/// The sealed graph and comparison of a previously admitted direct checkpoint.
+#[derive(Clone, Copy, Debug)]
+pub struct DirectCheckpoint<'a> {
+    pub cursor: Cursor,
+    pub graph: &'a Graph,
+    pub contract: &'a Contract,
+}
+
+/// The checkpoint at which a direct invocation can request a new candidate.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum SuccessorReason {
+    Material(Blocker),
+    BeforeSettlement,
+}
+
+/// Read-only successor planning and exact approval in the calling process.
+/// The application can configure new executor routes while producing a
+/// successor. The session owns dispatch and conditional ledger transitions.
+pub trait DirectNegotiator<E: Executor> {
+    /// Review the exact candidate digest for a new approval.
+    fn approve(&mut self, candidate: Digest) -> Approval;
+
+    /// Derive the next sealed graph and its material from the durable checkpoint.
+    /// Returning `None` leaves an unresolved dependency at its checkpoint and
+    /// allows final comparison when every admitted effect has completed.
+    ///
+    /// # Errors
+    /// An independent input or a route for the next graph cannot be qualified.
+    fn successor(
+        &mut self,
+        call: &Call,
+        checkpoint: &RunView,
+        graph: &Graph,
+        reason: SuccessorReason,
+        executor: &mut E,
+    ) -> Result<Option<DirectRevision>, bigip_call::Error>;
+}
+
 /// The host's explicit decision for a candidate. Deferral yields no device
 /// calls. The session authorizer validates the approval before admission.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -175,6 +222,11 @@ pub enum SessionError {
     History(#[from] HistoryError),
     #[error(transparent)]
     Execution(#[from] bigip_call::Error),
+}
+
+enum DirectStart {
+    Admitted(Cursor),
+    Deferred { cursor: Cursor, candidate: Digest },
 }
 
 /// One caller's bounded driver. All forward effects use the same durable
@@ -569,7 +621,173 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
         executor: &mut impl Executor,
         approve: impl FnOnce(Digest) -> Approval,
     ) -> Result<DirectResult, SessionError> {
-        let mut cursor = self.accept(plan.request, DriverMode::Direct)?;
+        let cursor = self.accept(plan.request, DriverMode::Direct)?;
+        let cursor = match self.start_direct(cursor, plan, approve)? {
+            DirectStart::Admitted(cursor) => cursor,
+            DirectStart::Deferred { cursor, candidate } => return Ok(deferred(cursor, candidate)),
+        };
+        self.continue_with(
+            cursor,
+            limits,
+            external_calls,
+            call,
+            executor,
+            Some(plan.contract),
+        )
+    }
+
+    /// Drive an approved local deployment across late material and verified
+    /// stages. Each successor uses the same conditional admission and effect
+    /// protocol as an individually driven run. Outstanding effects return to
+    /// the caller before any further dispatch or polling.
+    ///
+    /// # Errors
+    /// Access denied, conflicting checkpoint, or failure of a read or effect.
+    pub fn plan_and_deploy_negotiated<E: Executor>(
+        &mut self,
+        plan: &DirectPlan<'_>,
+        limits: Limits,
+        external_calls: usize,
+        call: &Call,
+        executor: &mut E,
+        negotiator: &mut impl DirectNegotiator<E>,
+    ) -> Result<DirectResult, SessionError> {
+        let cursor = self.accept(plan.request, DriverMode::Direct)?;
+        let work = self.inspect(cursor.run)?;
+        if work.settlement.is_some() {
+            let decision = self.advance(cursor, &limits)?;
+            return Ok(DirectResult { cursor, decision });
+        }
+        let cursor = match self.start_direct(cursor, plan, |digest| negotiator.approve(digest))? {
+            DirectStart::Admitted(cursor) => cursor,
+            DirectStart::Deferred { cursor, candidate } => return Ok(deferred(cursor, candidate)),
+        };
+        self.continue_deployment_negotiated(
+            DirectCheckpoint {
+                cursor,
+                graph: plan.graph,
+                contract: plan.contract,
+            },
+            limits,
+            external_calls,
+            call,
+            executor,
+            negotiator,
+        )
+    }
+
+    /// Reopen an admitted direct checkpoint with its current sealed graph.
+    /// A pending original attempt is inspected through the standard driver.
+    ///
+    /// # Errors
+    /// The checkpoint no longer matches the admitted graph and comparison, or
+    /// a read, effect, approval or history transition fails.
+    pub fn continue_deployment_negotiated<E: Executor>(
+        &mut self,
+        checkpoint: DirectCheckpoint<'_>,
+        mut limits: Limits,
+        mut external_calls: usize,
+        call: &Call,
+        executor: &mut E,
+        negotiator: &mut impl DirectNegotiator<E>,
+    ) -> Result<DirectResult, SessionError> {
+        let DirectCheckpoint {
+            mut cursor,
+            graph: admitted_graph,
+            contract: admitted_contract,
+        } = checkpoint;
+        self.authorize(Access::Advance(cursor.run))?;
+        let admitted = self.read(cursor)?;
+        if admitted.graph != Some(admitted_graph.digest())
+            || admitted.contract != Some(admitted_contract.digest())
+        {
+            return Err(HistoryError::Conflict.into());
+        }
+        let mut revision = None::<DirectRevision>;
+        loop {
+            let (graph, contract) = revision
+                .as_ref()
+                .map_or((admitted_graph, admitted_contract), |current| {
+                    (&current.graph, &current.contract)
+                });
+            let result = self.drive(
+                cursor,
+                &mut limits,
+                &mut external_calls,
+                call,
+                executor,
+                None,
+            )?;
+            cursor = result.cursor;
+            let reason = match &result.decision {
+                Decision {
+                    state: decision::State::NeedsSuccessor(blocker),
+                    ..
+                } => SuccessorReason::Material(blocker.clone()),
+                Decision {
+                    action: Some(Action::Settle),
+                    ..
+                } => SuccessorReason::BeforeSettlement,
+                _ => return Ok(result),
+            };
+            if limits.transitions_left == 0 || external_calls == 0 {
+                return Ok(budget(result));
+            }
+            external_calls -= 1;
+            self.authorize(Access::Read(cursor.run))?;
+            call.check().map_err(bigip_call::Error::from)?;
+            let current = self.read(cursor)?;
+            let settling = reason == SuccessorReason::BeforeSettlement;
+            let next = negotiator.successor(call, &current, graph, reason, executor)?;
+            let Some(next) = next else {
+                return if settling {
+                    self.drive(
+                        cursor,
+                        &mut limits,
+                        &mut external_calls,
+                        call,
+                        executor,
+                        Some(contract),
+                    )
+                } else {
+                    Ok(result)
+                };
+            };
+            let prior = current.candidate.ok_or(HistoryError::Ineligible)?;
+            let candidate = Candidate::from_successor(
+                &current,
+                graph,
+                &next.graph,
+                &next.contract,
+                next.shared_projections.clone(),
+                &next.values,
+            )?;
+            let digest = candidate.digest();
+            match negotiator.approve(digest) {
+                Approval::Deferred => return Ok(deferred(cursor, digest)),
+                Approval::Denied => return Err(SessionError::Denied),
+                Approval::Granted {
+                    evidence,
+                    valid_until,
+                } => {
+                    cursor = self.admit_successor(
+                        cursor,
+                        prior,
+                        candidate.admit(digest, evidence, valid_until)?,
+                    )?;
+                    limits.transitions_left -= 1;
+                    revision = Some(next);
+                }
+            }
+        }
+    }
+
+    fn start_direct(
+        &mut self,
+        mut cursor: Cursor,
+        plan: &DirectPlan<'_>,
+        approve: impl FnOnce(Digest) -> Approval,
+    ) -> Result<DirectStart, SessionError> {
         self.authorize(Access::Advance(cursor.run))?;
         let view = self.read(cursor)?;
         let candidate = Candidate::from_contract(
@@ -583,15 +801,9 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
         if view.candidate.is_none() {
             match approve(exact) {
                 Approval::Deferred => {
-                    return Ok(DirectResult {
+                    return Ok(DirectStart::Deferred {
                         cursor,
-                        decision: Decision {
-                            version: cursor.version,
-                            candidate: Some(exact),
-                            eligible: Vec::new(),
-                            action: None,
-                            state: decision::State::NeedsApproval,
-                        },
+                        candidate: exact,
                     });
                 }
                 Approval::Denied => return Err(SessionError::Denied),
@@ -605,14 +817,7 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
         } else if view.candidate != Some(exact) {
             return Err(HistoryError::Conflict.into());
         }
-        self.continue_with(
-            cursor,
-            limits,
-            external_calls,
-            call,
-            executor,
-            Some(plan.contract),
-        )
+        Ok(DirectStart::Admitted(cursor))
     }
 
     /// Drive an admitted direct run until one bounded stop condition. This
@@ -636,9 +841,28 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
 
     fn continue_with(
         &mut self,
-        mut cursor: Cursor,
+        cursor: Cursor,
         mut limits: Limits,
         mut external_calls: usize,
+        call: &Call,
+        executor: &mut impl Executor,
+        contract: Option<&Contract>,
+    ) -> Result<DirectResult, SessionError> {
+        self.drive(
+            cursor,
+            &mut limits,
+            &mut external_calls,
+            call,
+            executor,
+            contract,
+        )
+    }
+
+    fn drive(
+        &mut self,
+        mut cursor: Cursor,
+        limits: &mut Limits,
+        external_calls: &mut usize,
         call: &Call,
         executor: &mut impl Executor,
         contract: Option<&Contract>,
@@ -652,7 +876,7 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
             return Err(HistoryError::Conflict.into());
         }
         loop {
-            let decision = self.advance(cursor, &limits)?;
+            let decision = self.advance(cursor, limits)?;
             if limits.transitions_left == 0 {
                 return Ok(DirectResult { cursor, decision });
             }
@@ -690,30 +914,28 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
                 }
                 Some(Action::Qualify {
                     operation, worker, ..
-                }) if external_calls >= 2 => {
-                    external_calls -= 2;
+                }) if *external_calls >= 2 => {
+                    *external_calls -= 2;
                     cursor = self.dispatch(cursor, *operation, worker, call, executor)?;
-                    if let Some(wait) = self.stop_on_pending(cursor, *operation, &limits)? {
+                    if let Some(wait) = self.stop_on_pending(cursor, *operation, limits)? {
                         return Ok(wait);
                     }
                 }
-                Some(Action::Inspect { attempt, .. }) if external_calls >= 1 => {
-                    external_calls -= 1;
+                Some(Action::Inspect { attempt, .. }) if *external_calls >= 1 => {
+                    *external_calls -= 1;
                     cursor = self.inspect_attempt(cursor, attempt.operation, call, executor)?;
-                    if let Some(wait) = self.stop_on_pending(cursor, attempt.operation, &limits)? {
+                    if let Some(wait) = self.stop_on_pending(cursor, attempt.operation, limits)? {
                         return Ok(wait);
                     }
                 }
                 Some(Action::Qualify { .. } | Action::Inspect { .. }) => {
-                    let mut decision = decision;
-                    decision.action = None;
-                    decision.state = decision::State::Budget;
-                    return Ok(DirectResult { cursor, decision });
+                    return Ok(budget(DirectResult { cursor, decision }));
                 }
                 Some(Action::Settle)
                     if let Some(contract) = contract
-                        && external_calls > 0 =>
+                        && *external_calls > 0 =>
                 {
+                    *external_calls -= 1;
                     self.authorize(Access::Read(cursor.run))?;
                     call.check().map_err(bigip_call::Error::from)?;
                     let Some(comparison) = executor.comparison(call, cursor.run, contract)? else {
@@ -730,7 +952,7 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
                             now: Time(self.authorizer.now()),
                         },
                     )?;
-                    let decision = self.advance(cursor, &limits)?;
+                    let decision = self.advance(cursor, limits)?;
                     return Ok(DirectResult { cursor, decision });
                 }
                 Some(Action::Settle) | None => return Ok(DirectResult { cursor, decision }),
@@ -814,4 +1036,23 @@ fn transition(cursor: Cursor, command: &Command, now: u64) -> Result<Digest, His
         &(cursor.run, cursor.version, command, now),
     )
     .map_err(|_| HistoryError::Image)
+}
+
+fn deferred(cursor: Cursor, candidate: Digest) -> DirectResult {
+    DirectResult {
+        cursor,
+        decision: Decision {
+            version: cursor.version,
+            candidate: Some(candidate),
+            eligible: Vec::new(),
+            action: None,
+            state: decision::State::NeedsApproval,
+        },
+    }
+}
+
+fn budget(mut result: DirectResult) -> DirectResult {
+    result.decision.action = None;
+    result.decision.state = decision::State::Budget;
+    result
 }
