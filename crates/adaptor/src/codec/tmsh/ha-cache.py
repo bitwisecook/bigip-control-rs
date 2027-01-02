@@ -92,7 +92,9 @@ proc native_fields {action} {
             value_list class_string_item
         }} { exit 1 }
     } elseif {$action eq {waf-draft}} {
-        if {$verb ne {create} || $kind ni {folder policy_base policy_rule policy_action}} { exit 1 }
+        if {$verb ne {create} || $kind ni {
+            folder policy_base policy_rule policy_action value_list class_string_item
+        }} { exit 1 }
     } elseif {$action in {waf-publish-create waf-publish-delete}} {
         set expected [expr {$action eq {waf-publish-create} ? {create} : {obj_delete_if}}]
         if {$verb ne $expected || $kind ni {policy_base policy_rule policy_action}} { exit 1 }
@@ -644,37 +646,55 @@ proc checked_waf_policy {source object status child_transaction} {
 }
 proc checked_bridge_draft {source group} {
     upvar 1 $source roots
-    if {[lsort [array names roots]] ne {folder policy_action policy_base policy_rule}} { exit 1 }
+    set kinds [lsort [array names roots]]
+    if {$kinds ni {
+        {folder policy_action policy_base policy_rule}
+        {class_string_item policy_action policy_base policy_rule value_list}
+        {class_string_item folder policy_action policy_base policy_rule value_list}
+    }} { exit 1 }
     set base $roots(policy_base)
-    set folder $roots(folder)
     set object [dict get $base policy_base_name]
     if {![regexp {^/([A-Za-z0-9_-]+)/Drafts/([A-Za-z0-9_-]+)$} $object all partition leaf]} { exit 1 }
     set draft_folder [file dirname $object]
     set transaction [dict get $base policy_base_transaction_id]
-    if {![regexp {^[0-9]{1,20}$} [dict get $folder folder_parent_oid]]} { exit 1 }
-    set folder_fixed {
-        folder_app_id {} folder_strict_app_updates 0 folder_folder_name {} folder_leaf_name {}
-        folder_description {} folder_inherited_traffic_group 1 folder_traffic_group /Common/traffic-group-local-only
-        folder_inherited_devicegroup 1 folder_hidden 0 folder_no_ref_check 0
+    if {[info exists roots(folder)]} {
+        set folder $roots(folder)
+        if {![regexp {^[0-9]{1,20}$} [dict get $folder folder_parent_oid]]} { exit 1 }
+        set folder_fixed {
+            folder_app_id {} folder_strict_app_updates 0 folder_folder_name {} folder_leaf_name {}
+            folder_description {} folder_inherited_traffic_group 1 folder_traffic_group /Common/traffic-group-local-only
+            folder_inherited_devicegroup 1 folder_hidden 0 folder_no_ref_check 0
+        }
+        dict set folder_fixed folder_name $draft_folder
+        dict set folder_fixed folder_devicegroup $group
+        dict set folder_fixed folder_transaction_id $transaction
+        checked_fields $folder $folder_fixed {folder_parent_oid folder_object_id}
     }
-    dict set folder_fixed folder_name $draft_folder
-    dict set folder_fixed folder_devicegroup $group
-    dict set folder_fixed folder_transaction_id $transaction
-    checked_fields $folder $folder_fixed {folder_parent_oid folder_object_id}
     lassign [checked_waf_policy roots $object 2 $transaction] rule_name waf
     return [list $object $draft_folder $rule_name $waf $transaction]
 }
-proc waf_draft_create {group} {
-    read_waf_roots waf-draft 4 roots
-    lassign [checked_bridge_draft roots $group] object draft_folder rule_name waf
+proc bridge_fence {source draft transaction emit} {
+    upvar 1 $source roots
+    if {[info exists roots(value_list)]} {
+        set published [file join [file dirname [file dirname $draft]] [file tail $draft]]
+        transaction_fence_create $published $transaction $roots(value_list) $roots(class_string_item) $emit
+    }
+}
+proc waf_draft_create {group count} {
+    read_waf_roots waf-draft $count roots
+    lassign [checked_bridge_draft roots $group] object draft_folder rule_name waf transaction
     puts "object waf-draft $object"
     puts "create-waf-draft $rule_name $waf"
-    puts "object draft-folder $draft_folder"
-    puts "create-draft-folder $group"
+    if {[info exists roots(folder)]} {
+        puts "object draft-folder $draft_folder"
+        puts "create-draft-folder $group"
+    }
+    bridge_fence roots $object $transaction 1
 }
-proc waf_publish {group} {
-    read_waf_roots waf-draft 4 prior
+proc waf_publish {group count} {
+    read_waf_roots waf-draft $count prior
     lassign [checked_bridge_draft prior $group] draft draft_folder rule_name waf draft_transaction
+    bridge_fence prior $draft $draft_transaction 0
     read_waf_roots waf-publish-delete 3 removed
     read_waf_roots waf-publish-create 3 published
     if {[lsort [array names removed]] ne {policy_action policy_base policy_rule}
@@ -861,12 +881,12 @@ proc listener_activation {count} {
     emit_change enabled disabled enabled
 }
 if {[gets stdin count] < 1} { exit 1 }
-if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count == -4} {
-    waf_draft_create [lindex $argv 1]
+if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count in {-4 -5 -6}} {
+    waf_draft_create [lindex $argv 1] [expr {-$count}]
     exit 0
 }
-if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-publish} && $count == 4} {
-    waf_publish [lindex $argv 1]
+if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-publish} && $count in {4 5 6}} {
+    waf_publish [lindex $argv 1] $count
     exit 0
 }
 if {$argv eq {listener-activation} && $count in {8 10}} {
@@ -1057,7 +1077,7 @@ def native_fields(before, after, scope=()):
                 material = b"estate-reviewed-floating-listener-address-v1" + ipaddress.IPv4Address(address).packed
                 material += sha(group.encode("ascii"))
                 records[-1]["changes"].append(dict(field="floating-address", before=None, after=list(sha(material))))
-            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 4, 5, 9, 10):
+            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 4, 5, 6, 9, 10):
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
                 material = b"estate-reviewed-native-fence-v1" + sha(bytes.fromhex(attempt)) + sha(bytes.fromhex(run))
@@ -1077,7 +1097,8 @@ def native_fields(before, after, scope=()):
             2: (("client-ssl",),),
             3: (("pool", "fence"), ("pool", "node"), ("node", "fence"), ("pool",)),
             4: (("client-ssl", "fence"), ("waf-draft", "draft-folder")),
-            5: (("pool", "fence"),),
+            5: (("pool", "fence"), ("waf-draft", "fence")),
+            6: (("waf-draft", "draft-folder", "fence"),),
             7: (("monitor",),),
             8: (("disabled-listener", "floating-address"),),
             9: (("monitor", "fence"),),
@@ -1091,8 +1112,12 @@ def native_fields(before, after, scope=()):
             native_kind = {
                 "monitor": "monitor http", "pool": "pool", "node": "node",
                 "client-ssl": "profile client-ssl", "disabled-listener": "virtual",
+                "waf-draft": "policy",
             }[resource["kind"]]
-            label = "ltm " + native_kind + " " + resource["object"]
+            object_name = resource["object"]
+            if resource["kind"] == "waf-draft":
+                object_name = object_name.replace("/Drafts/", "/", 1)
+            label = "ltm " + native_kind + " " + object_name
             prefix = "bigip_fence_" + hashlib.sha256(label.encode()).hexdigest()[:12] + "_"
             if not fence["object"].rsplit("/", 1)[-1].startswith(prefix):
                 return None
@@ -1212,8 +1237,10 @@ def compare_native(cache, configuration, intent):
         return native_fields([], after_messages)
     if len(after_messages) in (8, 10) and has(b"type sync-failover") and has(b"network-failover enabled"):
         return native_fields([], after_messages, ("disabled-listener",))
-    if len(before_messages) == 4 and len(after_messages) == 6:
-        return native_fields(before_messages, after_messages, ("waf-publish", group))
+    if len(before_messages) in (4, 5, 6) and len(after_messages) == 6:
+        published = native_fields(before_messages, after_messages, ("waf-publish", group))
+        if published is not None:
+            return published
     if len(after_messages) in (7, 9):
         created = native_fields([], after_messages)
         if created is not None and monitor_has_no_credentials(created[0]["object"]):
@@ -1225,8 +1252,10 @@ def compare_native(cache, configuration, intent):
             if tls_chain_has_no_passphrase(created[0]["object"], created[0].pop("tls_chain")):
                 return created
             return None
-    if len(after_messages) == 4:
-        return native_fields([], after_messages, ("waf-draft", group))
+    if len(after_messages) in (4, 5, 6):
+        draft = native_fields([], after_messages, ("waf-draft", group))
+        if draft is not None:
+            return draft
     if len(after_messages) in (3, 5):
         return native_fields([], after_messages)
     if len(before_messages) not in (1, 2) or len(before_messages) != len(after_messages):

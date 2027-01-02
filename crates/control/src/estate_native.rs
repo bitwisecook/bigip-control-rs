@@ -164,17 +164,48 @@ fn native_footprint(
     authority: &AuthorityStamp,
     material: Digest,
 ) -> Result<Footprint, Problem> {
+    let drafts = workload
+        .edits()
+        .iter()
+        .filter_map(|edit| {
+            let Edit::Activation {
+                key,
+                mode: bigip_planner::Activation::Draft,
+            } = edit
+            else {
+                return None;
+            };
+            Some((
+                key,
+                bigip_adaptor::cycle::cycle_of(&key.kind).and_then(|cycle| cycle.draft_of(key)),
+            ))
+        })
+        .map(|(key, draft)| {
+            draft
+                .map(|draft| (key, draft))
+                .ok_or_else(|| invalid("the routing policy requires a native draft name"))
+        })
+        .collect::<Result<BTreeMap<_, _>, _>>()?;
     let mut changes = BTreeSet::new();
     let mut references = BTreeSet::new();
     for edit in workload.edits() {
-        let object = ObjectId {
+        let mut object = ObjectId {
             authority: authority.authority.clone(),
             object: edit.key().clone(),
         };
         match edit {
             Edit::RequirePresent { .. } | Edit::RequireLink { .. } => references.insert(object),
             Edit::Pending { .. } => return Err(invalid("the native stage has unresolved fields")),
-            _ => changes.insert(object),
+            _ => {
+                if let Some(draft) = drafts.get(bigip_planner::root(edit.key())) {
+                    let mut root = &mut object.object;
+                    while let Some(ref mut parent) = root.parent {
+                        root = parent;
+                    }
+                    *root = draft.clone();
+                }
+                changes.insert(object)
+            }
         };
     }
     references.retain(|reference| !changes.contains(reference));
@@ -643,7 +674,7 @@ impl ReviewedNativeStage {
                 &stage.authority,
                 preview.units_for_execution(),
             )?;
-            stored["config_sync"] = serde_json::to_value(baseline)
+            stored["config_sync"] = serde_json::to_value(&baseline)
                 .map_err(|_| invalid("the group baseline cannot be encoded"))?;
             if !nodes.is_empty() {
                 stored["config_sync_nodes"] = serde_json::to_value(nodes)
@@ -656,6 +687,15 @@ impl ReviewedNativeStage {
                 preview.units_for_execution(),
             )? {
                 stored["config_sync_listener_waf"] = waf.into();
+            }
+            if let Some(exists) = staging::GroupStage::read_draft_folder(
+                call,
+                adaptor,
+                &stage.authority,
+                preview.units_for_execution(),
+                &baseline.group,
+            )? {
+                stored["config_sync_draft_folder_exists"] = exists.into();
             }
         }
         Self::from_review(
@@ -744,12 +784,21 @@ impl ReviewedNativeStage {
                             .ok_or_else(|| invalid("the saved WAF binding is invalid"))
                     })
                     .transpose()?;
+                let draft_folder_exists = stored
+                    .get("config_sync_draft_folder_exists")
+                    .map(|exists| {
+                        exists
+                            .as_bool()
+                            .ok_or_else(|| invalid("the saved draft folder observation is invalid"))
+                    })
+                    .transpose()?;
                 staging::GroupStage::from_review(
                     baseline,
                     &stage.authority,
                     units,
                     nodes,
                     listener_waf,
+                    draft_folder_exists,
                 )
             })
             .transpose()?;

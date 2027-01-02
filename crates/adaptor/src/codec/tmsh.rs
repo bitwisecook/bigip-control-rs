@@ -988,8 +988,14 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
                         | "ltm/virtual-address",
                         true,
                     ) => Some(ha::PredecessorObject::Absent),
-                    ("ltm/policy", true) if !entry.object.contains("/Drafts/") => {
-                        Some(ha::PredecessorObject::Absent)
+                    ("ltm/policy", true) => {
+                        let parent = entry.object.rsplit_once('/').map(|(folder, _)| folder);
+                        let folder_is_created = delta.entries.iter().any(|other| {
+                            other.kind == "sys/folder"
+                                && other.before.is_none()
+                                && Some(other.object.as_str()) == parent
+                        });
+                        (!folder_is_created).then_some(ha::PredecessorObject::Absent)
                     }
                     ("ltm/virtual", false) if entry.path.as_slice() == ["enabled"] => {
                         Some(ha::PredecessorObject::DisabledListener)
@@ -1083,18 +1089,39 @@ fn fenced_single_creation(evidence: &[NativeChanges]) -> bool {
             .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none())
 }
 
-fn first_waf_draft_creation(evidence: &[NativeChanges]) -> bool {
-    let [draft, folder] = evidence else {
+fn waf_draft_creation(evidence: &[NativeChanges]) -> bool {
+    let [draft, rest @ ..] = evidence else {
         return false;
     };
-    draft.kind == NativeKind::WafDraft
-        && folder.kind == NativeKind::DraftFolder
-        && draft.object.rsplit_once('/').map(|(folder, _)| folder) == Some(folder.object.as_str())
-        && folder.object.ends_with("/Drafts")
-        && matches!(draft.changes.as_slice(),
+    let Some((folder, _)) = draft.object.rsplit_once('/') else {
+        return false;
+    };
+    let Some(partition) = folder.strip_suffix("/Drafts") else {
+        return false;
+    };
+    if draft.kind != NativeKind::WafDraft
+        || !matches!(draft.changes.as_slice(),
             [change] if change.field == NativeField::WafDraft && change.before.is_none())
-        && matches!(folder.changes.as_slice(),
-            [change] if change.field == NativeField::DraftFolder && change.before.is_none())
+    {
+        return false;
+    }
+    let new_folder = |root: &NativeChanges| {
+        root.kind == NativeKind::DraftFolder
+            && root.object == folder
+            && matches!(root.changes.as_slice(),
+                [change] if change.field == NativeField::DraftFolder && change.before.is_none())
+    };
+    let new_fence = |root: &NativeChanges| {
+        root.kind == NativeKind::Fence
+            && root.object.rsplit_once('/').map(|(folder, _)| folder) == Some(partition)
+            && matches!(root.changes.as_slice(),
+                [change] if change.field == NativeField::TransactionFence && change.before.is_none())
+    };
+    match rest {
+        [root] => new_folder(root) || new_fence(root),
+        [folder, fence] => new_folder(folder) && new_fence(fence),
+        _ => false,
+    }
 }
 
 fn waf_publication(evidence: &[NativeChanges]) -> bool {
@@ -1202,7 +1229,7 @@ impl NativeDeltaShape {
             Self::Fenced
         } else if implicit_member_pool_creation(evidence) {
             Self::PoolAndNode
-        } else if first_waf_draft_creation(evidence) {
+        } else if waf_draft_creation(evidence) {
             Self::WafDraft
         } else if waf_publication(evidence) {
             Self::WafPublication
@@ -1291,7 +1318,9 @@ fn native_delta_subject(
         (NativeKind::Fence, NativeField::TransactionFence, None)
             if matches!(
                 shape,
-                NativeDeltaShape::Fenced | NativeDeltaShape::DisabledListener
+                NativeDeltaShape::Fenced
+                    | NativeDeltaShape::DisabledListener
+                    | NativeDeltaShape::WafDraft
             ) =>
         {
             ("ltm/data-group/internal", Vec::new())
@@ -1315,7 +1344,12 @@ fn decode_pending_native_delta(
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
     let shape = NativeDeltaShape::for_records(&evidence);
-    if evidence.len() == 3 && shape != NativeDeltaShape::DisabledListener {
+    if evidence.len() == 3
+        && !matches!(
+            shape,
+            NativeDeltaShape::DisabledListener | NativeDeltaShape::WafDraft
+        )
+    {
         return Err(ha::incomplete());
     }
     for root in evidence {
@@ -4017,8 +4051,29 @@ fn the_first_waf_draft_includes_its_implicitly_created_folder() {
     };
     assert_eq!(
         read(&wire).unwrap().unwrap().entries,
-        [draft, folder].into()
+        [draft.clone(), folder.clone()].into()
     );
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let receipt = json!({"kind": "fence", "object": fence.object,
+        "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]});
+    assert_eq!(
+        read(&json!([wire[0], receipt])).unwrap().unwrap().entries,
+        [draft.clone(), fence.clone()].into(),
+    );
+    assert_eq!(
+        read(&json!([wire[0], wire[1], receipt]))
+            .unwrap()
+            .unwrap()
+            .entries,
+        [draft, folder, fence].into(),
+    );
+    let mut foreign_receipt = receipt;
+    foreign_receipt["object"] = json!("/Other/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb");
+    assert!(read(&json!([wire[0], foreign_receipt])).is_err());
     assert!(read(&json!([wire[0]])).is_err());
     wire[1]["object"] = json!("/Other/Drafts");
     assert!(read(&wire).is_err());

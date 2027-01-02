@@ -19,8 +19,10 @@ use crate::{
 
 mod existing_pool;
 mod listener;
+mod waf_draft;
 use existing_pool::{ExistingPool, NodeAddresses, node_addresses};
 use listener::DisabledListener;
+use waf_draft::WafDraft;
 
 /// Output of one verified writer operation, ready for a separate group review.
 pub const STAGED_REVISION: &str = "staged-revision";
@@ -120,6 +122,7 @@ pub(super) struct GroupStage {
     baseline: GroupAudit,
     changes: BTreeSet<DeltaEntry>,
     listener: Option<(DisabledListener, String)>,
+    draft: Option<(WafDraft, bool)>,
     fence: String,
     partition: String,
     nodes: NodeAddresses,
@@ -132,6 +135,7 @@ impl GroupStage {
         units: &[Unit],
         nodes: NodeAddresses,
         listener_waf: Option<&str>,
+        draft_folder_exists: Option<bool>,
     ) -> Result<Self, Problem> {
         let [unit] = units else { return Err(scope()) };
         let Fence::Group(fence) = unit.fence_form() else {
@@ -156,8 +160,17 @@ impl GroupStage {
             (None, None) => None,
             _ => return Err(scope()),
         };
+        let draft = match (WafDraft::from_unit(unit)?, draft_folder_exists) {
+            (Some(draft), Some(exists)) if listener.is_none() && nodes.is_empty() => {
+                Some((draft, exists))
+            }
+            (None, None) => None,
+            _ => return Err(scope()),
+        };
         let changes = if let Some((listener, waf)) = &listener {
             listener.delta(waf)?.into()
+        } else if let Some((draft, exists)) = &draft {
+            draft.delta(*exists, &baseline.group)?.into_iter().collect()
         } else {
             let change = match ExistingPool::from_unit(unit)? {
                 Some(pool) => pool.delta(&nodes)?,
@@ -170,6 +183,7 @@ impl GroupStage {
             baseline,
             changes,
             listener,
+            draft,
             fence: format!("/{partition}/{fence}"),
             partition: partition.into(),
             nodes,
@@ -237,17 +251,51 @@ impl GroupStage {
         Ok(Some(expected.ok_or_else(scope)?))
     }
 
-    pub(super) fn hidden_changes(&self) -> Result<Vec<ObjectRef>, Problem> {
-        let Some((listener, waf)) = &self.listener else {
-            return Ok(Vec::new());
+    pub(super) fn read_draft_folder(
+        call: &Call,
+        adaptor: &Adaptor,
+        selected: &AuthorityStamp,
+        units: &[Unit],
+        group: &str,
+    ) -> Result<Option<bool>, Error> {
+        let [unit] = units else {
+            return Err(scope().into());
         };
-        Ok(listener.hidden_changes(waf)?.into())
+        let Some(draft) = WafDraft::from_unit(unit)? else {
+            return Ok(None);
+        };
+        let mut expected = None;
+        for authority in &selected.layout.members {
+            let exists = draft.folder_exists(call, &adaptor.device(authority)?, group)?;
+            if expected.is_some_and(|expected| expected != exists) {
+                return Err(baseline_changed(
+                    authority,
+                    "the group peers disagree on the draft folder",
+                )
+                .into());
+            }
+            expected = Some(exists);
+        }
+        Ok(Some(expected.ok_or_else(scope)?))
+    }
+
+    pub(super) fn hidden_changes(&self) -> Result<Vec<ObjectRef>, Problem> {
+        if let Some((listener, waf)) = &self.listener {
+            return Ok(listener.hidden_changes(waf)?.into());
+        }
+        Ok(self
+            .draft
+            .as_ref()
+            .and_then(|(draft, exists)| (!exists).then(|| draft.folder().clone()))
+            .into_iter()
+            .collect())
     }
 
     pub(super) fn waf_reference(&self) -> Option<ObjectRef> {
         self.listener
             .as_ref()
             .map(|(_, waf)| ObjectRef::new("asm/policy", waf))
+            .or_else(|| self.draft.as_ref().map(|(draft, _)| draft.waf().clone()))
     }
 
     pub(super) fn node_references(&self) -> impl Iterator<Item = ObjectRef> {
@@ -299,6 +347,13 @@ impl GroupStage {
                     return Err(baseline_changed(
                         authority,
                         "the partition does not prove its exact group assignment",
+                    )
+                    .into());
+                }
+                if self.draft.is_some() && status.kind != Some(GroupKind::SyncOnly) {
+                    return Err(baseline_changed(
+                        authority,
+                        "the draft stage requires its qualified sync-only group",
                     )
                     .into());
                 }
@@ -354,6 +409,19 @@ impl GroupStage {
                     return Err(baseline_changed(
                         authority,
                         "the listener's reviewed WAF policy changed",
+                    )
+                    .into());
+                }
+            }
+        }
+        if let Some((draft, expected)) = &self.draft {
+            for authority in self.baseline.peers.keys() {
+                if draft.folder_exists(call, &adaptor.device(authority)?, &self.baseline.group)?
+                    != *expected
+                {
+                    return Err(baseline_changed(
+                        authority,
+                        "the draft folder changed after review",
                     )
                     .into());
                 }
@@ -626,7 +694,7 @@ fn scope() -> Problem {
     Problem::new(
         Class::Unsupported,
         "bigip.qualify.capability",
-        "the stock writer stage requires a fenced pool, HTTP monitor, static IPv4 node, client SSL profile or disabled listener with qualified fields and references",
+        "the stock writer stage requires a fenced pool, HTTP monitor, static IPv4 node, client SSL profile, disabled listener or WAF routing draft with qualified fields and references",
     )
 }
 
