@@ -683,8 +683,8 @@ supplies no endpoint observation. A separate verified HTTPS session with
 Google Public DNS resolved both address families for `example.com.` and
 returned usable lifetimes. The SRV fixture preserves published priority,
 weight and port, resolves targets only in the authorised scope, and rejects
-an incompatible fixed port before target lookups. Live SRV and DNS
-publication coverage remain open. The transport follows
+an incompatible fixed port before target lookups. Live SRV coverage remains
+open. The transport follows
 [RFC 8484](https://www.rfc-editor.org/rfc/rfc8484.html) and uses the wire codec
 from [Hickory DNS 0.26.4](https://github.com/hickory-dns/hickory-dns/releases/tag/v0.26.4).
 
@@ -695,9 +695,21 @@ With the first response discarded, independent authoritative reads found both
 the exact A record and its operation receipt. An incorrect predecessor receipt
 caused the server to refuse the replacement and preserve both values. The
 admitted replacement changed the record and receipt together. The test process,
-TSIG key and temporary zone files were removed after qualification. Stock
-transport integration and the complete deployment publication trace remain
-open.
+TSIG key and temporary zone files were removed after qualification.
+
+The stock Rust TCP provider was also exercised against an isolated BIND
+primary on lab2. The first run exposed an overly strict readback check for
+authoritative answers that also carry authority records. With that check
+corrected, the Rust provider read back an exact A record and its receipt
+after the update reply was discarded. A concurrent update elsewhere in the
+zone advanced its SOA serial after the provider's final read and before
+submission. The primary rejected the old SOA prerequisite and kept the
+original address and TTL. The next reviewed update changed only the TTL.
+A separate AAAA update was verified authoritatively. The four submitted
+updates included one rejected prerequisite and three applied effects. The
+read-only inspection path sent zero updates. The temporary server and its
+files were removed. Stock TXT challenge custody and the complete application
+deployment publication trace remain open.
 
 The floating handoff fixture keeps its two public port projections on the
 same authority across a writer change, updates the receiver views, and

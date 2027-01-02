@@ -83,6 +83,39 @@ impl Witness {
     }
 }
 
+/// The exact authoritative SOA data that identifies the zone revision.
+/// A value-dependent SOA prerequisite also fences changes to record TTLs
+/// when the selected server advances its serial for each dynamic update.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ZoneRevision {
+    pub primary: String,
+    pub mailbox: String,
+    pub serial: u32,
+    pub refresh: i32,
+    pub retry: i32,
+    pub expire: i32,
+    pub minimum: u32,
+}
+
+/// Encode one witnessed update conditioned on both the exact selected records
+/// and the complete authoritative SOA record observed for this zone.
+/// # Errors
+/// The selected zone revision changed or an update prerequisite is invalid.
+pub fn update_witnessed_at_zone(
+    id: u16,
+    change: &Change,
+    actual: &Readback,
+    now: Time,
+    witness: &Witness,
+    revision: &ZoneRevision,
+    txt: impl FnMut(Digest) -> Result<Vec<Vec<u8>>, PublicationError>,
+) -> Result<Vec<u8>, PublicationError> {
+    if change.identity()? != witness.change || actual.revision != revision.serial.to_string() {
+        return Err(PublicationError::Scope);
+    }
+    update_message(id, change, actual, now, Some(witness), Some(revision), txt)
+}
+
 /// Encode the reviewed `RRset` change and its operation receipt in one DNS
 /// update. The message must be sent through the independently authorised
 /// backend for both names. The receipt precondition protects the observed
@@ -100,7 +133,7 @@ pub fn update_witnessed(
     if change.identity()? != witness.change {
         return Err(PublicationError::Scope);
     }
-    update_message(id, change, actual, now, Some(witness), txt)
+    update_message(id, change, actual, now, Some(witness), None, txt)
 }
 
 /// Encode one update exactly against the precondition of the read. The caller
@@ -119,7 +152,7 @@ pub fn update(
     now: Time,
     txt: impl FnMut(Digest) -> Result<Vec<Vec<u8>>, PublicationError>,
 ) -> Result<Vec<u8>, PublicationError> {
-    update_message(id, change, actual, now, None, txt)
+    update_message(id, change, actual, now, None, None, txt)
 }
 
 fn update_message(
@@ -128,6 +161,7 @@ fn update_message(
     actual: &Readback,
     now: Time,
     witness: Option<&Witness>,
+    revision: Option<&ZoneRevision>,
     mut txt: impl FnMut(Digest) -> Result<Vec<Vec<u8>>, PublicationError>,
 ) -> Result<Vec<u8>, PublicationError> {
     change.precondition(actual, now)?;
@@ -197,6 +231,9 @@ fn update_message(
     if let Some(witness) = witness {
         witness_records(witness, &mut prereq, &mut updates)?;
     }
+    if let Some(revision) = revision {
+        prereq.rr(&change.key.zone, 6, IN, 0, &zone_revision_data(revision)?)?;
+    }
     let mut out = Vec::new();
     for number in [id, 5 << 11, 1, prereq.count, updates.count, 0] {
         out.extend(number.to_be_bytes());
@@ -210,6 +247,18 @@ fn update_message(
         return Err(PublicationError::Encoding);
     }
     Ok(out)
+}
+
+fn zone_revision_data(revision: &ZoneRevision) -> Result<Vec<u8>, PublicationError> {
+    let mut data = Vec::new();
+    encode_name(&mut data, &revision.primary)?;
+    encode_name(&mut data, &revision.mailbox)?;
+    data.extend(revision.serial.to_be_bytes());
+    data.extend(revision.refresh.to_be_bytes());
+    data.extend(revision.retry.to_be_bytes());
+    data.extend(revision.expire.to_be_bytes());
+    data.extend(revision.minimum.to_be_bytes());
+    Ok(data)
 }
 
 fn witness_records(

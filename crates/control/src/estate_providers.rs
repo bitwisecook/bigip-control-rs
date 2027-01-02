@@ -11,6 +11,7 @@ mod dns;
 mod docker;
 mod netbox;
 mod openbao;
+mod rfc2136;
 pub use certificate::{
     CertificateValidationError, ImportedCertificate, IssuerTrust, certificate_public_key,
     validate_imported_certificate,
@@ -20,6 +21,7 @@ pub use dns::{DnsHttp, DnsScope};
 pub use docker::{DockerHttp, DockerScope};
 pub use netbox::{NetBoxHttp, NetBoxScope};
 pub use openbao::{OpenBaoKv, OpenBaoScope};
+pub use rfc2136::{Rfc2136Scope, Rfc2136Tcp};
 
 use bigip_driver_rest::encode;
 use bigip_orchestrator::estate::{

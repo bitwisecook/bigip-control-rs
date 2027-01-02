@@ -271,6 +271,71 @@ fn a_dns_update_can_write_its_bound_receipt_in_the_same_conditional_message() {
     ));
 }
 
+#[test]
+fn a_witnessed_dns_update_can_fence_the_authoritative_soa_serial() {
+    let key = Key {
+        zone: "example.com.".into(),
+        view: "public".into(),
+        name: "shop.example.com.".into(),
+        kind: Kind::A,
+    };
+    let before = publication_read(key.clone());
+    let desired = Delta::Replace {
+        values: [Record::A("192.0.2.33".parse().unwrap())].into(),
+        ttl: 30,
+    };
+    let Proposal::Change(change) =
+        qualify("commerce", &grant(key), &before, desired, Time(12)).unwrap()
+    else {
+        panic!("expected a reviewed record creation");
+    };
+    let witness = rfc2136::Witness::new(
+        &change,
+        digest("attempt with zone revision"),
+        "_receipts.example.com.",
+        None,
+        60,
+    )
+    .unwrap();
+    let mut soa = rfc2136::ZoneRevision {
+        primary: "dns.example.com.".into(),
+        mailbox: "hostmaster.example.com.".into(),
+        serial: 7,
+        refresh: 60,
+        retry: 30,
+        expire: 900,
+        minimum: 60,
+    };
+    let fenced =
+        rfc2136::update_witnessed_at_zone(17, &change, &before, Time(12), &witness, &soa, |_| {
+            panic!("the receipt needs no private TXT value")
+        })
+        .unwrap();
+    assert_eq!(&fenced[..12], &[0, 17, 40, 0, 0, 1, 0, 3, 0, 2, 0, 0]);
+    let serial = [
+        7u32.to_be_bytes(),
+        60u32.to_be_bytes(),
+        30u32.to_be_bytes(),
+        900u32.to_be_bytes(),
+        60u32.to_be_bytes(),
+    ]
+    .concat();
+    assert!(fenced.windows(serial.len()).any(|field| field == serial));
+    soa.serial = 8;
+    assert!(matches!(
+        rfc2136::update_witnessed_at_zone(
+            17,
+            &change,
+            &before,
+            Time(12),
+            &witness,
+            &soa,
+            |_| unreachable!()
+        ),
+        Err(PublicationError::Scope)
+    ));
+}
+
 fn certificate_request(owner: bigip_estate::definitions::Digest) -> Request {
     Request {
         owner,

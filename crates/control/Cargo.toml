@@ -76,7 +76,7 @@ bigip-profiler.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
 hex.workspace = true
-hickory-proto = { version = "0.26.4", default-features = false }
+hickory-proto = { version = "0.26.4", default-features = false, features = ["dnssec-ring", "std"] }
 x509-parser = "0.18"
 bigip-transport-https.workspace = true
 bigip-transport-shell-over-rest.workspace = true
