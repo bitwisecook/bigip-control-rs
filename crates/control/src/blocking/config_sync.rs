@@ -168,6 +168,21 @@ impl Estate {
         self.apply_group(call, request_id, intent, PushScope::Reviewed(approved))
     }
 
+    pub(crate) fn qualify_reviewed_config_sync(
+        &self,
+        call: &Call,
+        intent: &GroupSync,
+        approved: &Delta,
+    ) -> Result<bigip_adaptor::baseline::ha::SyncPreview, Error> {
+        let peers = self.participants(intent)?;
+        let appliances = appliances(&peers);
+        let mut backend = Peers {
+            appliances: &appliances,
+            writer: None,
+        };
+        config_sync::qualify_reviewed_delta(&mut backend, call, intent, approved)
+    }
+
     /// Reconcile an existing exact push by reading the participating peers.
     /// A missing execution record remains unknown and sends nothing.
     ///

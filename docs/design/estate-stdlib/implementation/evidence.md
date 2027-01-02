@@ -771,3 +771,12 @@ pair refused a different reviewed timeout and preserved the receiver's
 predecessor. The approved monitor converged and had a 5-second interval,
 a 19-second timeout and no credentials in both running and saved
 configuration on each peer after the scoped writer save.
+
+The group executor can now run an already staged, reviewed delta as a unit
+of the durable Rust estate session. Qualification reads the independently
+selected authority, the exact before-image on both peers, and the complete
+pending writer delta. The live rehearsal discarded the push response. A
+fresh process reopened the encrypted estate history, inspected the same
+attempt through a send-blocking carrier, and settled a comparison of the
+actual group revision separately read on each peer. The complete Shop 1
+deployment with all native stages and publication remains unqualified.

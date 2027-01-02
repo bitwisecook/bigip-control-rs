@@ -3,7 +3,7 @@
 
 //! Group-wide admission and readback for manual `ConfigSync`.
 
-use bigip_adaptor::baseline::ha::{Convergence, GroupStatus, GroupSync};
+use bigip_adaptor::baseline::ha::{Convergence, GroupStatus, GroupSync, SyncPreview};
 pub use bigip_adaptor::baseline::ha::{Delta, DeltaEntry};
 use bigip_call::{Call, Class, Delivery, Error, InDoubt, Problem, RunRef};
 use serde::{Deserialize, Serialize};
@@ -245,6 +245,34 @@ pub fn apply_reviewed_delta(
     )
 }
 
+/// Qualify the exact pending writer delta and peer precondition using only
+/// reads. The sender must qualify again under its execution locks.
+///
+/// # Errors
+/// Invalid or changed review, unsupported writer, or incomplete peer evidence.
+pub fn qualify_reviewed_delta(
+    backend: &mut impl Backend,
+    call: &Call,
+    intent: &GroupSync,
+    approved: &Delta,
+) -> Result<SyncPreview, Error> {
+    if !approved.matches(intent) {
+        return Err(delta_changed().into());
+    }
+    if call.forbids_irreversible() {
+        return Err(receiving_save().into());
+    }
+    call.check()?;
+    // Validate the target before handing any declared authority to the carrier.
+    let before = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    check_preview(before.ready())?;
+    backend.qualify(call, &intent.writer)?;
+    let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    check_preview(preview.ready())?;
+    check_delta(backend, call, intent, approved)?;
+    Ok(preview)
+}
+
 /// Reconcile a recorded exact push using only independent peer reads. A
 /// request without an execution record remains unproved and sends nothing.
 ///
@@ -428,12 +456,7 @@ fn submit(
     }
     check_preview(preview.ready())?;
     if matches!(scope, Scope::Group(false)) || call.forbids_irreversible() {
-        return Err(Problem::new(
-            Class::Invalid,
-            "bigip.preview.irreversible",
-            "the receiving ConfigSync peers can save their configuration",
-        )
-        .into());
+        return Err(receiving_save().into());
     }
     backend.qualify(call, &intent.writer)?;
     let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
@@ -446,10 +469,8 @@ fn submit(
         return Ok(record);
     }
     check_preview(preview.ready())?;
-    if let Some(approved) = scope.delta()
-        && &backend.observe_delta(call, intent)? != approved
-    {
-        return Err(delta_changed().into());
+    if let Some(approved) = scope.delta() {
+        check_delta(backend, call, intent, approved)?;
     }
     call.check()?;
 
@@ -473,6 +494,26 @@ fn submit(
         }
         Err(error) => settle(store, backend, call, record, Some(error)),
     }
+}
+
+fn receiving_save() -> Problem {
+    Problem::new(
+        Class::Invalid,
+        "bigip.preview.irreversible",
+        "the receiving ConfigSync peers can save their configuration",
+    )
+}
+
+fn check_delta(
+    backend: &mut impl Backend,
+    call: &Call,
+    intent: &GroupSync,
+    approved: &Delta,
+) -> Result<(), Error> {
+    if &backend.observe_delta(call, intent)? != approved {
+        return Err(delta_changed().into());
+    }
+    Ok(())
 }
 
 fn check_preview(ready: bool) -> Result<(), Problem> {

@@ -3,6 +3,9 @@
 
 //! Native workload lowering bound to a selected configuration authority.
 
+mod group;
+pub use group::{CONFIG_SYNC_CONVERGENCE, ConfigSyncExecutor, ReviewedConfigSync};
+
 use std::{
     collections::{BTreeMap, BTreeSet},
     fmt,

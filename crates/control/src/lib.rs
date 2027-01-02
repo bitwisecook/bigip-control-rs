@@ -322,9 +322,10 @@ pub mod application {
     /// Native workload documents and their checked device placement.
     pub mod native {
         pub use crate::estate_native::{
-            DirectHttpsBindings, DirectHttpsStageSource, NativeEvidence, NativeExecutor,
-            NativeReceipt, NativeStage, NativeStageInput, ReviewedNativeStage,
-            direct_https_document, direct_https_stages,
+            CONFIG_SYNC_CONVERGENCE, ConfigSyncExecutor, DirectHttpsBindings,
+            DirectHttpsStageSource, NativeEvidence, NativeExecutor, NativeReceipt, NativeStage,
+            NativeStageInput, ReviewedConfigSync, ReviewedNativeStage, direct_https_document,
+            direct_https_stages,
         };
         pub use crate::workload_content::Artefacts;
         pub use crate::workload_placement::{
