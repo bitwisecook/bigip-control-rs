@@ -60,6 +60,8 @@ These pages specify the new behaviour. The linked domain chapters give field def
 | Concurrent operation | Competing demands, reservations, workers, maintenance and replacement providers with bounded reads | Distinguish SDK conflict protection from host service continuity |
 | Mixed engines and distribution | Tenant and native overlap tests plus independently qualified providers and binding packages | Publish a capability matrix with gaps and tested versions |
 
+The [qualification matrix](implementation/qualification.md) records tested versions, verified operations and remaining gates.
+
 Apply the [five evidence gates](review.md#implementation-gates). In a local pilot, one person can own both sides of an integration test. Core tests require no private controller source. Test optional host behaviour using a public deterministic test driver. Keep host-specific findings in the private review.
 
 ## Handoff for a coding session

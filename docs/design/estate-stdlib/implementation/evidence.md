@@ -653,8 +653,17 @@ It reads a pinned datacentre and service without a server-side health filter,
 projects stable node and service identity plus registration epoch, and marks
 ACL-filtered results partial even when empty. An older Consul index cannot
 remove membership. Node address fallback requires an explicit selector. The
-endpoint fixtures passed eight cases. Consul and Kubernetes wire handling
-is exercised against injected responses. Live vendor versions are unqualified.
+endpoint fixtures passed eight cases. Injected replies cover additional
+wire failures. Live qualifications are scoped to the versions below.
+
+An isolated Consul 1.21.4 server qualified the stock TLS reader against its
+actual ACL response. An unfiltered consistent read retained two registrations
+with distinct health. A node-limited token returned one member and native
+filtered coverage, which withheld readiness. A replacement at the same socket
+changed the registration incarnation and Consul index. The other member
+retained its identity and health. A foreign datacentre was refused before
+transport. The offsite index includes `estate-consul-endpoints-live-proof.json`.
+[Consul Health API](https://developer.hashicorp.com/consul/api-docs/health)
 
 The Docker Engine v1.45 reader inspects one pinned local bridge network and
 selects addresses for one fixed service port. It preserves the full container
