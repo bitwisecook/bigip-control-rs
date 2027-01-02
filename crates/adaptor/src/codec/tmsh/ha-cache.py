@@ -230,22 +230,11 @@ proc empty_pool_create {pool object} {
     puts "object pool $object"
     puts "create $description_hex $mode"
 }
-proc fenced_pool_create {} {
-    set records [record_set 3 create]
-    foreach key [dict keys $records] {
-        lassign $key kind object
-        if {[info exists names($kind)]} { exit 1 }
-        set names($kind) $object
-    }
-    set pool $names(pool)
-    set fence $names(value_list)
-    if {$names(class_string_item) ne $fence ||
+proc transaction_fence_create {object transaction group item} {
+    set fence [dict get $group value_list_name]
+    if {[dict get $item class_string_item_name] ne $fence ||
         ![regexp {^bigip_fence_[0-9a-f]{12}_[0-9a-f]{16}$} [file tail $fence]] ||
-        [file dirname $pool] ne [file dirname $fence]} { exit 1 }
-    set pool_fields [dict get $records [list pool $pool]]
-    set group [dict get $records [list value_list $fence]]
-    set item [dict get $records [list class_string_item $fence]]
-    set transaction [dict get $pool_fields pool_transaction_id]
+        [file dirname $object] ne [file dirname $fence]} { exit 1 }
     set partition [lindex [split $fence /] 1]
     foreach {kind fields fixed changed} [list value_list $group {
         value_list_read_only 0 value_list_file_changed 0 value_list_file_name {}
@@ -265,15 +254,23 @@ proc fenced_pool_create {} {
     set run [dict get $item class_string_item_data]
     if {![regexp {^(run-[0-9a-f]{16})[.][1-9][0-9]{0,5}$} $attempt ignored owner] ||
         $run ne $owner} { exit 1 }
-    empty_pool_create $pool_fields $pool
     binary scan [encoding convertto utf-8 $attempt] H* attempt_hex
     binary scan [encoding convertto utf-8 $run] H* run_hex
     puts "object fence $fence"
     puts "create-fence $attempt_hex $run_hex"
 }
-proc default_http_monitor_create {} {
-    lassign [native_fields create] kind monitor
-    if {$kind ne {monitor}} { exit 1 }
+proc fenced_pool_create {} {
+    set records [record_set 3 create]
+    foreach key [dict keys $records] {
+        lassign $key kind object
+        if {[info exists roots($kind)]} { exit 1 }
+        set roots($kind) [dict get $records $key]
+    }
+    set object [dict get $roots(pool) pool_name]
+    empty_pool_create $roots(pool) $object
+    transaction_fence_create $object [dict get $roots(pool) pool_transaction_id] $roots(value_list) $roots(class_string_item)
+}
+proc default_http_monitor_create {monitor} {
     set object [dict get $monitor monitor_name]
     if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $object]} { exit 1 }
     set folder [file dirname $object]
@@ -347,7 +344,7 @@ proc default_http_monitor_create {} {
     puts "object monitor $object"
     puts "create-monitor $interval $timeout"
 }
-if {[gets stdin count] < 1 || $count ni {-7 -3 -1 1 2}} { exit 1 }
+if {[gets stdin count] < 1 || $count ni {-9 -7 -3 -1 1 2}} { exit 1 }
 if {$count == -1} {
     set records [record_set 1 create]
     lassign [lindex [dict keys $records] 0] kind object
@@ -359,8 +356,22 @@ if {$count == -3} {
     fenced_pool_create
     exit 0
 }
-if {$count == -7} {
-    default_http_monitor_create
+if {$count in {-9 -7}} {
+    if {$count == -9} {
+        lassign [native_fields create] group_kind group
+        if {$group_kind ne {value_list}} { exit 1 }
+    }
+    lassign [native_fields create] kind monitor
+    if {$kind ne {monitor}} { exit 1 }
+    if {$count == -9} {
+        # MCP inserts the monitor root between the fence group and its item.
+        lassign [native_fields create] item_kind item
+        if {$item_kind ne {class_string_item}} { exit 1 }
+    }
+    default_http_monitor_create $monitor
+    if {$count == -9} {
+        transaction_fence_create [dict get $monitor monitor_name] [dict get $monitor monitor_transaction_id] $group $item
+    }
     exit 0
 }
 set prior [record_set $count create_if]
@@ -429,19 +440,20 @@ def native_fields(before, after):
                 records[0]["changes"].append(dict(
                     field="default-http-monitor", before=None, after=list(hashlib.sha256(material).digest()),
                 ))
-            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) == 3 and len(records) == 2:
+            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 9) and len(records) == 2:
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
                 material = b"estate-reviewed-native-fence-v1" + sha(bytes.fromhex(attempt)) + sha(bytes.fromhex(run))
                 records[-1]["changes"].append(dict(field="transaction-fence", before=None, after=list(sha(material))))
             else:
                 return None
-        expected_objects = len(after) if before else (2 if len(after) == 3 else 1)
+        expected_objects = len(after) if before else (2 if len(after) in (3, 9) else 1)
         if len(records) != expected_objects or not all(item["changes"] for item in records):
             return None
-        if not before and len(after) == 3:
-            pool, fence = records
-            label = "ltm pool " + pool["object"]
+        if not before and len(after) in (3, 9):
+            resource, fence = records
+            native_kind = "pool" if len(after) == 3 else "monitor http"
+            label = "ltm " + native_kind + " " + resource["object"]
             prefix = "bigip_fence_" + hashlib.sha256(label.encode()).hexdigest()[:12] + "_"
             if not fence["object"].rsplit("/", 1)[-1].startswith(prefix):
                 return None
@@ -535,7 +547,7 @@ def compare_native(cache, configuration, intent):
         # A full predecessor leaves no incremental message for that commit.
         # An own create plus the exact baseline header proves prior absence.
         return native_fields([], after_messages)
-    if len(after_messages) == 7:
+    if len(after_messages) in (7, 9):
         created = native_fields([], after_messages)
         if created is not None and monitor_has_no_credentials(created[0]["object"]):
             return created

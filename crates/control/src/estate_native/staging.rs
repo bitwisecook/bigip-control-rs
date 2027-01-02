@@ -3,6 +3,8 @@
 
 //! An exact native writer effect and the revision it stages for `ConfigSync`.
 
+use std::collections::BTreeMap;
+
 use bigip_adaptor::port::{Fence, Guarantee, Unit};
 use bigip_execution::RunState;
 use bigip_object::{ObjectRef, Value};
@@ -111,7 +113,7 @@ impl StagedNativeRevision {
 #[derive(Debug)]
 pub(super) struct GroupStage {
     baseline: GroupAudit,
-    pool: DeltaEntry,
+    change: DeltaEntry,
     fence: String,
     partition: String,
 }
@@ -132,42 +134,30 @@ impl GroupStage {
         let Fence::Group(fence) = unit.fence_form() else {
             return Err(scope());
         };
-        let Some(pool) = unit.key.name.as_deref() else {
+        let Some(object) = unit.key.name.as_deref() else {
             return Err(scope());
         };
         let partition = unit.partition();
         let folder = format!("/{partition}");
         if unit.route != "route:rest-object:1"
             || unit.guarantee != Guarantee::AtomicFenced
-            || unit.key.kind.path() != "ltm/pool"
             || unit.key != operation.target
             || !unit.joined.is_empty()
             || !unit.guard.is_empty()
-            || fields.len() != 2
             || baseline.peers.keys().ne(selected.layout.members.iter())
             || baseline.peers.get(&selected.layout.writer) != Some(&baseline.expected.originator)
-            || pool.rsplit_once('/').map(|(folder, _)| folder) != Some(folder.as_str())
+            || object.rsplit_once('/').map(|(folder, _)| folder) != Some(folder.as_str())
         {
             return Err(scope());
         }
-        let Some(Value::Text(description)) = fields.get("description") else {
-            return Err(scope());
-        };
-        if description.is_empty() {
-            return Err(scope());
-        }
-        let balancing = match fields.get("load-balancing-mode") {
-            Some(Value::Text(mode)) if mode.as_ref() == "round-robin" => {
-                ReviewedPoolBalancing::RoundRobin
-            }
-            Some(Value::Text(mode)) if mode.as_ref() == "least-connections-member" => {
-                ReviewedPoolBalancing::LeastConnectionsMember
-            }
+        let change = match unit.key.kind.path().as_str() {
+            "ltm/pool" => empty_pool(object, fields)?,
+            "ltm/monitor/http" => default_http_monitor(object, fields)?,
             _ => return Err(scope()),
         };
         Ok(Self {
             baseline,
-            pool: DeltaEntry::empty_pool_created(pool, description, balancing),
+            change,
             fence: format!("/{partition}/{fence}"),
             partition: partition.into(),
         })
@@ -304,7 +294,7 @@ impl GroupStage {
             previous: self.baseline.expected.clone(),
             pending,
             complete: true,
-            entries: [self.pool.clone(), fence].into(),
+            entries: [self.change.clone(), fence].into(),
         };
         Estate::new(adaptor.clone(), vec![]).qualify_reviewed_config_sync(call, &intent, &delta)?;
         let receipt = revision_digest(
@@ -323,6 +313,50 @@ impl GroupStage {
             receipt,
         })
     }
+}
+
+fn empty_pool(object: &str, fields: &BTreeMap<Box<str>, Value>) -> Result<DeltaEntry, Problem> {
+    let Some(Value::Text(description)) = fields.get("description") else {
+        return Err(scope());
+    };
+    if fields.len() != 2 || description.is_empty() {
+        return Err(scope());
+    }
+    let balancing = match fields.get("load-balancing-mode") {
+        Some(Value::Text(mode)) if mode.as_ref() == "round-robin" => {
+            ReviewedPoolBalancing::RoundRobin
+        }
+        Some(Value::Text(mode)) if mode.as_ref() == "least-connections-member" => {
+            ReviewedPoolBalancing::LeastConnectionsMember
+        }
+        _ => return Err(scope()),
+    };
+    Ok(DeltaEntry::empty_pool_created(
+        object,
+        description,
+        balancing,
+    ))
+}
+
+fn default_http_monitor(
+    object: &str,
+    fields: &BTreeMap<Box<str>, Value>,
+) -> Result<DeltaEntry, Problem> {
+    let seconds = |name| match fields.get(name) {
+        Some(Value::Integer(number)) if (1..=4_294_967).contains(number) => {
+            u32::try_from(*number).map_err(|_| scope())
+        }
+        _ => Err(scope()),
+    };
+    let interval = seconds("interval")?;
+    let timeout = seconds("timeout")?;
+    let standard_parent = fields.get("defaults-from") == Some(&Value::from("/Common/http"));
+    if fields.len() != 2 + usize::from(standard_parent) {
+        return Err(scope());
+    }
+    Ok(DeltaEntry::default_http_monitor_created(
+        object, interval, timeout,
+    ))
 }
 
 fn revision_digest(
@@ -364,7 +398,7 @@ fn scope() -> Problem {
     Problem::new(
         Class::Unsupported,
         "bigip.qualify.capability",
-        "the stock writer stage requires one reviewed, fenced creation of an empty native pool",
+        "the stock writer stage requires a reviewed, fenced empty pool or default HTTP monitor create",
     )
 }
 
@@ -388,4 +422,25 @@ fn a_short_group_name_only_binds_the_exact_common_group() {
     assert!(!group_assignment(Some(&short), "/Other/proof"));
     assert!(!group_assignment(None, "/Common/proof"));
     assert!(!policy_flag(Some(&Value::from("unknown")), false));
+}
+
+#[cfg(test)]
+#[test]
+fn a_default_monitor_stage_checks_the_exact_parent_and_fields() {
+    let path = "/P/probe";
+    let mut fields = [
+        ("interval".into(), Value::Integer(5)),
+        ("timeout".into(), Value::Integer(19)),
+        ("defaults-from".into(), Value::from("/Common/http")),
+    ]
+    .into();
+    assert_eq!(
+        default_http_monitor(path, &fields).unwrap(),
+        DeltaEntry::default_http_monitor_created(path, 5, 19)
+    );
+    fields.insert("recv".into(), Value::from("custom"));
+    assert!(default_http_monitor(path, &fields).is_err());
+    fields.remove("recv");
+    fields.insert("defaults-from".into(), Value::from("/P/custom"));
+    assert!(default_http_monitor(path, &fields).is_err());
 }

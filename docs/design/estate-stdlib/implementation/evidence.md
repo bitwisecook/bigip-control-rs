@@ -842,3 +842,13 @@ obligations after an explicit scoped writer save and independent running,
 unattached, and saved reads on both peers. The report matched the exact
 accepted desired head. This rehearsal covers an unattached empty pool; the
 scoped writer save was issued separately from the graph.
+
+The same stock path created a default HTTP monitor and its fence in one writer
+transaction. The first inspection could not match the cache message ordering
+and left the estate attempt outstanding with lab3 on its predecessor. The
+qualified decoder accounted for all nine messages, including each monitor
+parameter and the fence receipt. A fresh read-only process verified the
+original writer attempt without repeating it, and the separately approved
+group effect converged. The final Rust report accepted eight obligations after
+independent running and saved reads on both peers confirmed a 5-second interval,
+a 19-second timeout, no credentials, and no pool attachment.

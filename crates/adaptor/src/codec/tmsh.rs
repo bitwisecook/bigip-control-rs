@@ -1027,9 +1027,11 @@ fn decode_pending_native_delta(
     let mut roots = BTreeSet::new();
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
-    let fenced_pool = evidence.len() == 2
+    let fenced_create = evidence.len() == 2
         && evidence.iter().any(|root| root.kind == NativeKind::Fence)
-        && evidence.iter().any(|root| root.kind == NativeKind::Pool)
+        && evidence
+            .iter()
+            .any(|root| matches!(root.kind, NativeKind::Pool | NativeKind::Monitor))
         && evidence
             .iter()
             .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none());
@@ -1052,15 +1054,17 @@ fn decode_pending_native_delta(
                 (NativeKind::Monitor, NativeField::Timeout, Some(_)) => {
                     ("ltm/monitor/http", vec!["timeout".into()])
                 }
-                (NativeKind::Monitor, NativeField::DefaultHttpMonitor, None) if single_create => {
+                (NativeKind::Monitor, NativeField::DefaultHttpMonitor, None)
+                    if single_create || fenced_create =>
+                {
                     ("ltm/monitor/http", Vec::new())
                 }
                 (NativeKind::Pool, NativeField::EmptyPool, None)
-                    if single_create || fenced_pool =>
+                    if single_create || fenced_create =>
                 {
                     ("ltm/pool", Vec::new())
                 }
-                (NativeKind::Fence, NativeField::TransactionFence, None) if fenced_pool => {
+                (NativeKind::Fence, NativeField::TransactionFence, None) if fenced_create => {
                     ("ltm/data-group/internal", Vec::new())
                 }
                 _ => return Err(ha::incomplete()),
@@ -3565,7 +3569,16 @@ fn stock_created_pool_requires_one_whole_object_change() {
     let mut fenced = json!([wire[0], fence_wire]);
     assert_eq!(
         read(&fenced).unwrap().unwrap().entries,
-        [expected, fence].into()
+        [expected, fence.clone()].into()
+    );
+    let monitor = DeltaEntry::default_http_monitor_created("/Test/probe", 5, 19);
+    let fenced_monitor = json!([{
+        "kind": "monitor", "object": monitor.object,
+        "changes": [{"field": "default-http-monitor", "before": null, "after": monitor.after}]
+    }, fenced[1]]);
+    assert_eq!(
+        read(&fenced_monitor).unwrap().unwrap().entries,
+        [monitor, fence].into()
     );
     fenced[1]["changes"][0]["before"] = json!(vec![0; 32]);
     assert!(read(&fenced).is_err());
