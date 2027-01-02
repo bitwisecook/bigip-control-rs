@@ -613,6 +613,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             guarantee: Guarantee::Atomic,
             baseline: object.provenance.revision,
             baseline_digest: digest,
+            additional_baseline: None,
             fence: String::new(),
             guard: vec![],
             joined: vec![],

@@ -58,6 +58,7 @@ pub fn access_apply_unit(profile: ObjectRef, active: Option<u64>) -> Unit {
         guarantee: Guarantee::AtomicFenced,
         baseline: active,
         baseline_digest: digest,
+        additional_baseline: None,
         expect: vec![],
         needs: vec![],
         operations: vec![],

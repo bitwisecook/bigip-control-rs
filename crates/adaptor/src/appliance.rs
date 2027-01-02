@@ -1672,7 +1672,15 @@ impl Appliance {
                 let baseline = observations
                     .get(&unit.key)
                     .filter(|o| o.presence == Presence::Present);
-                unit.fence = crate::port::scope_fence_at(&unit.key, baseline, epoch, position);
+                let separate_publication = edits.iter().any(|edit| {
+                    matches!(edit, Edit::Activation { key, mode: bigip_planner::Activation::PublishDraft } if key == &unit.key)
+                });
+                unit.fence = crate::port::scope_fence_at(
+                    &unit.key,
+                    baseline,
+                    epoch,
+                    position + usize::from(separate_publication),
+                );
             }
         }
         Ok(preview)
@@ -2357,7 +2365,7 @@ fn activations(
             cycle.owner == key.kind
                 && matches!(
                     (mode, cycle.apply),
-                    (Activation::Draft, Apply::Publish)
+                    (Activation::Draft | Activation::PublishDraft, Apply::Publish)
                         | (
                             Activation::Copy | Activation::InPlace,
                             Apply::Task | Apply::Increment

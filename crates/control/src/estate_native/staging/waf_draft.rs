@@ -4,7 +4,8 @@
 //! A new catch-all routing draft with one ASM action and its native folder.
 
 use bigip_adaptor::port::{Step, Unit};
-use bigip_object::{ObjectRef, Presence, Value};
+use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
+use bigip_planner::{Change, policy_text};
 use serde_json::json;
 
 use crate::{Call, Error, Problem, Read, baseline::ha::DeltaEntry, blocking::Device};
@@ -26,7 +27,7 @@ impl WafDraft {
             return Ok(None);
         }
         let published = unit.key.name.as_deref().ok_or_else(scope)?;
-        let (partition, leaf) = published.rsplit_once('/').ok_or_else(scope)?;
+        let (_, leaf) = published.rsplit_once('/').ok_or_else(scope)?;
         let partition_name = unit.partition();
         let [Step::Rest { method, path, body }] = unit.steps.as_slice() else {
             return Err(scope());
@@ -44,12 +45,6 @@ impl WafDraft {
             || !unit.expect.is_empty()
             || method != "POST"
             || path != "/mgmt/tm/ltm/policy"
-            || !rooted_native_name(published)
-            || !rooted_native_name(waf)
-            || rule_name.is_empty()
-            || !rule_name
-                .bytes()
-                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
             || body
                 != &json!({
                     "name": leaf, "partition": partition_name, "subPath": "Drafts",
@@ -62,14 +57,66 @@ impl WafDraft {
         {
             return Err(scope());
         }
+        Ok(Some(Self::bridge(&unit.key, rule_name, waf)?))
+    }
+
+    pub(super) fn from_publication(unit: &Unit) -> Result<Self, Problem> {
+        let [base, rule] = unit.operations.as_slice() else {
+            return Err(scope());
+        };
+        let Change::Create(fields) = &rule.change else {
+            return Err(scope());
+        };
+        let rule_name = rule.target.name.as_deref().ok_or_else(scope)?;
+        let Some(Value::Text(actions)) = fields.get(policy_text::ACTIONS) else {
+            return Err(scope());
+        };
+        let terms = policy_text::parse(policy_text::ACTIONS, actions).map_err(|_| scope())?;
+        let [term] = terms.as_slice() else {
+            return Err(scope());
+        };
+        let Some([waf]) = term.settings().get("policy").map(Vec::as_slice) else {
+            return Err(scope());
+        };
+        let draft = Self::bridge(&unit.key, rule_name, waf)?;
+        let [Step::Rest { method, path, body }] = unit.steps.as_slice() else {
+            return Err(scope());
+        };
+        if unit.key.kind.path() != "ltm/policy"
+            || base.target != unit.key
+            || rule.target.parent.as_deref() != Some(&unit.key)
+            || rule.target.kind.path() != policy_text::RULE
+            || term.flags() != ["asm", "enable"]
+            || term.settings().len() != 1
+            || method != "POST"
+            || path != "/mgmt/tm/ltm/policy"
+            || body != &json!({"command":"publish", "name":draft.draft.name})
+        {
+            return Err(scope());
+        }
+        Ok(draft)
+    }
+
+    fn bridge(published: &ObjectRef, rule: &str, waf: &str) -> Result<Self, Problem> {
+        let name = published.name.as_deref().ok_or_else(scope)?;
+        let (partition, leaf) = name.rsplit_once('/').ok_or_else(scope)?;
+        if !rooted_native_name(name)
+            || !rooted_native_name(waf)
+            || rule.is_empty()
+            || !rule
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+        {
+            return Err(scope());
+        }
         let folder = format!("{partition}/Drafts");
-        Ok(Some(Self {
-            published: unit.key.clone(),
+        Ok(Self {
+            published: published.clone(),
             draft: ObjectRef::new("ltm/policy", &format!("{folder}/{leaf}")),
             folder: ObjectRef::new("sys/folder", &folder),
-            rule: rule_name.to_owned(),
+            rule: rule.to_owned(),
             waf: ObjectRef::new("asm/policy", waf),
-        }))
+        })
     }
 
     pub(super) fn folder_exists(
@@ -77,6 +124,32 @@ impl WafDraft {
         call: &Call,
         device: &Device,
         group: &str,
+    ) -> Result<bool, Error> {
+        self.check_before(call, device, group, false)
+    }
+
+    pub(super) fn check_publication(
+        &self,
+        call: &Call,
+        device: &Device,
+        group: &str,
+    ) -> Result<(), Error> {
+        if !self.check_before(call, device, group, true)? {
+            return Err(baseline_changed(
+                device.authority(),
+                "the reviewed draft folder is absent",
+            )
+            .into());
+        }
+        Ok(())
+    }
+
+    fn check_before(
+        &self,
+        call: &Call,
+        device: &Device,
+        group: &str,
+        publication: bool,
     ) -> Result<bool, Error> {
         let unavailable = |message| baseline_changed(device.authority(), message);
         let view = device.config_sync_read(
@@ -88,13 +161,22 @@ impl WafDraft {
                 self.waf.clone(),
             ]),
         )?;
-        if [&self.published, &self.draft].into_iter().any(|key| {
-            !view
-                .observation(key)
-                .is_some_and(|seen| seen.presence == Presence::Absent)
-        }) {
+        if !view
+            .observation(&self.published)
+            .is_some_and(|seen| seen.presence == Presence::Absent)
+        {
+            return Err(unavailable("the new routing policy is not proven absent").into());
+        }
+        let draft_matches = view.observation(&self.draft).is_some_and(|seen| {
+            if publication {
+                self.matches_draft(seen)
+            } else {
+                seen.presence == Presence::Absent
+            }
+        });
+        if !draft_matches {
             return Err(
-                unavailable("the new routing policy and its draft must both be absent").into(),
+                unavailable("the routing draft does not match the reviewed predecessor").into(),
             );
         }
         if !view.observation(&self.waf).is_some_and(|policy| {
@@ -126,6 +208,43 @@ impl WafDraft {
             .into());
         }
         Ok(true)
+    }
+
+    fn matches_draft(&self, draft: &Observation) -> bool {
+        let mut rules = draft.parts.values();
+        let (Some(rule), None) = (rules.next(), rules.next()) else {
+            return false;
+        };
+        let Some(waf) = self.waf.name.as_deref() else {
+            return false;
+        };
+        let actions = rule.field(policy_text::ACTIONS);
+        draft.presence == Presence::Present
+            && draft.field("status").value() == Some(&Value::from("draft"))
+            && draft.field("strategy").value() == Some(&Value::from("/Common/first-match"))
+            && rule.presence == Presence::Present
+            && rule.key.kind.path() == policy_text::RULE
+            && rule.key.name.as_deref() == Some(self.rule.as_str())
+            && rule.field(policy_text::CONDITIONS) == FieldState::Unset
+            && matches!(actions.value(), Some(Value::Text(actual))
+                if policy_text::same(policy_text::ACTIONS, actual, &format!("asm enable policy {waf}")))
+    }
+
+    pub(super) fn publication_delta(&self) -> Result<[DeltaEntry; 2], Problem> {
+        let draft = self.draft.name.as_deref().ok_or_else(scope)?;
+        let published = self.published.name.as_deref().ok_or_else(scope)?;
+        let waf = self.waf.name.as_deref().ok_or_else(scope)?;
+        Ok([
+            DeltaEntry::waf_policy_draft_removed(draft, &self.rule, waf),
+            DeltaEntry::waf_policy_published(published, &self.rule, waf),
+        ])
+    }
+
+    pub(super) fn consumed(&self) -> [ObjectRef; 2] {
+        [
+            self.draft.clone(),
+            self.draft.clone().part(policy_text::RULE, &self.rule),
+        ]
     }
 
     pub(super) fn delta(
@@ -164,6 +283,7 @@ fn a_waf_draft_binds_its_exact_rule_and_accounts_for_a_new_folder() {
         guarantee: Guarantee::AtomicFenced,
         baseline: None,
         baseline_digest: String::new(),
+        additional_baseline: None,
         fence: String::new(),
         guard: Vec::new(),
         joined: Vec::new(),

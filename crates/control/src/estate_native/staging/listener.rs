@@ -272,6 +272,7 @@ fn a_disabled_listener_binds_the_generated_address_and_asm_attachment() {
         guarantee: Guarantee::AtomicFenced,
         baseline: None,
         baseline_digest: String::new(),
+        additional_baseline: None,
         fence: String::new(),
         guard: Vec::new(),
         joined: Vec::new(),

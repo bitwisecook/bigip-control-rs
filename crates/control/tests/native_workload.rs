@@ -4376,3 +4376,14 @@ fn a_native_workload_can_prepare_a_policy_draft_without_a_publish_step() {
     assert!(policy.native.contains(r#""subPath":"Drafts""#));
     assert!(!policy.native.contains(r#""command":"publish""#));
 }
+
+#[test]
+fn a_policy_publication_requires_its_original_native_draft_attempt() {
+    let (device, _) = fixture();
+    let mut transaction = device.transaction(Some("publish-without-draft-proof"));
+    let policy = ObjectRef::new("ltm/policy", "/P/routing");
+    transaction.activation(&policy, bigip_control::Activation::PublishDraft);
+    let failure = transaction.qualify(&Call::new()).unwrap_err();
+    assert_eq!(failure.problem().code, "bigip.preview.incomplete-baseline");
+    assert_eq!(failure.problem().delivery, bigip_control::Delivery::NotSent);
+}

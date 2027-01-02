@@ -31,7 +31,7 @@ use serde_json::Value;
 
 use crate::{
     Call, Class, Error, Problem,
-    baseline::ha::GroupAudit,
+    baseline::ha::{DeltaEntry, GroupAudit},
     blocking::{Adaptor, Run, RunStatus},
     workload_placement::compile_for_placement,
 };
@@ -619,6 +619,55 @@ pub struct ReviewedNativeStage {
 
 const NATIVE_REVIEW_REQUEST: &str = "estate-native-review";
 
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StoredDraftPublication {
+    source: String,
+    receipt: Digest,
+    staged: Value,
+}
+
+impl StoredDraftPublication {
+    fn original(&self, stage: &NativeStage) -> Result<StagedNativeRevision, Error> {
+        let staged = StagedNativeRevision::reopen(&self.staged, self.receipt, &stage.authority)?;
+        if staged.owner != stage.workload.owner() || self.source.is_empty() {
+            return Err(invalid(
+                "the draft publication belongs to a different owner or native attempt",
+            )
+            .into());
+        }
+        Ok(staged)
+    }
+
+    fn published(&self, stage: &NativeStage) -> Result<ObjectRef, Error> {
+        let staged = self.original(stage)?;
+        let mut policies = staged.delta.entries.iter().filter(|entry| {
+            entry.kind == "ltm/policy"
+                && entry.before.is_none()
+                && entry.after.is_some()
+                && entry.path.is_empty()
+        });
+        let (Some(draft), None) = (policies.next(), policies.next()) else {
+            return Err(invalid("the original revision does not contain one routing draft").into());
+        };
+        let (partition, name) = draft
+            .object
+            .split_once("/Drafts/")
+            .ok_or_else(|| invalid("the original object is not a native routing draft"))?;
+        Ok(ObjectRef::new("ltm/policy", &format!("{partition}/{name}")))
+    }
+}
+
+fn stored_publication(stored: &Value) -> Result<Option<StoredDraftPublication>, Problem> {
+    stored
+        .get("config_sync_draft_publication")
+        .map(|publication| {
+            serde_json::from_value(publication.clone())
+                .map_err(|_| invalid("the saved draft publication is invalid"))
+        })
+        .transpose()
+}
+
 impl ReviewedNativeStage {
     /// Check the native effect, including its qualified before-image, before
     /// putting it in the candidate. A bounded stage admits at most one native
@@ -631,7 +680,7 @@ impl ReviewedNativeStage {
         device: &crate::blocking::Device,
         call: &crate::Call,
     ) -> Result<Self, crate::Error> {
-        Self::preview_with_group(stage, device, call, None)
+        Self::preview_with_group(stage, device, call, None, None)
     }
 
     /// Qualify a bounded local write that leaves a new revision for a separate
@@ -646,8 +695,70 @@ impl ReviewedNativeStage {
         baseline: GroupAudit,
     ) -> Result<Self, Error> {
         let device = adaptor.device(&stage.authority.layout.writer)?;
-        let review = Self::preview_with_group(stage, &device, call, Some((adaptor, baseline)))?;
-        review.check_group_baseline(call, adaptor)?;
+        let review =
+            Self::preview_with_group(stage, &device, call, Some((adaptor, baseline)), None)?;
+        review.check_group_baseline(call, adaptor, None)?;
+        Ok(review)
+    }
+
+    /// Qualify publication of the exact native routing draft from a completed writer attempt.
+    /// Both peers must report the converged revision of that draft before publication.
+    ///
+    /// # Errors
+    /// The original attempt, its fence, or the physical group predecessor cannot be proven.
+    pub fn preview_waf_publication(
+        stage: NativeStage,
+        adaptor: &Adaptor,
+        call: &Call,
+        draft: &StagedNativeRevision,
+        draft_request: &str,
+    ) -> Result<Self, Error> {
+        let source = StoredDraftPublication {
+            source: draft_request.to_owned(),
+            receipt: draft.receipt(),
+            staged: draft.stored()?,
+        };
+        let published = source.published(&stage)?;
+        let run = adaptor.run_for_request(draft_request)?;
+        let record = run.record()?;
+        let [unit] = record.units.as_slice() else {
+            return Err(invalid("the original draft attempt has no single native unit").into());
+        };
+        let unit = Unit::from_json(unit)?;
+        let Fence::Group(fence) = unit.fence_form() else {
+            return Err(
+                invalid("the original draft attempt has no native transaction fence").into(),
+            );
+        };
+        let winning = record
+            .winner
+            .as_deref()
+            .ok_or_else(|| invalid("the original draft attempt has no committed winner"))?;
+        let fence = DeltaEntry::transaction_fence_created(
+            format!("/{}/{fence}", unit.partition()),
+            &record.id,
+            winning,
+        );
+        if record.state != bigip_execution::RunState::Committed
+            || record.authority != stage.authority.layout.writer
+            || record.owner.as_deref() != Some(stage.workload.owner())
+            || !record.exact_fences
+            || unit.key != published
+            || !draft.delta.entries.contains(&fence)
+        {
+            return Err(
+                invalid("the native attempt does not match the reviewed draft revision").into(),
+            );
+        }
+        let device = adaptor.device(&stage.authority.layout.writer)?;
+        let review = Self::preview_with_group(
+            stage,
+            &device,
+            call,
+            Some((adaptor, draft.intent.target.clone())),
+            Some(&source),
+        )?;
+        review.check_group_baseline(call, adaptor, None)?;
         Ok(review)
     }
 
@@ -656,12 +767,16 @@ impl ReviewedNativeStage {
         device: &crate::blocking::Device,
         call: &Call,
         group: Option<(&Adaptor, GroupAudit)>,
+        publication: Option<&StoredDraftPublication>,
     ) -> Result<Self, Error> {
         let mut transaction = device.workload_for_writer(
             &stage.workload,
             &stage.authority,
             Some(NATIVE_REVIEW_REQUEST),
         )?;
+        if let Some(publication) = publication {
+            transaction.publish_owned_draft(&publication.published(&stage)?, &publication.source);
+        }
         let preview = transaction.qualify_native(call, true)?;
         check_bounded(&preview)?;
         let mut stored = transaction.stored();
@@ -688,7 +803,10 @@ impl ReviewedNativeStage {
             )? {
                 stored["config_sync_listener_waf"] = waf.into();
             }
-            if let Some(exists) = staging::GroupStage::read_draft_folder(
+            if let Some(publication) = publication {
+                stored["config_sync_draft_publication"] = serde_json::to_value(publication)
+                    .map_err(|_| invalid("the reviewed draft publication cannot be encoded"))?;
+            } else if let Some(exists) = staging::GroupStage::read_draft_folder(
                 call,
                 adaptor,
                 &stage.authority,
@@ -724,15 +842,19 @@ impl ReviewedNativeStage {
         device: &crate::blocking::Device,
         stored: &Value,
     ) -> Result<Self, crate::Error> {
-        let draft = device.workload_for_writer(
+        let mut draft = device.workload_for_writer(
             &stage.workload,
             &stage.authority,
             Some(NATIVE_REVIEW_REQUEST),
         )?;
+        if let Some(publication) = stored_publication(stored)? {
+            draft.publish_owned_draft(&publication.published(&stage)?, &publication.source);
+        }
         device.restore(stored)?;
         let expected = draft.stored();
         let preview = &stored["preview"];
         if stored["request_id"] != NATIVE_REVIEW_REQUEST
+            || stored["draft_source"] != expected["draft_source"]
             || preview["typed_intent"] != expected["preview"]["typed_intent"]
             || !preview["blockers"].as_array().is_some_and(Vec::is_empty)
             || !preview["irreversible"]
@@ -792,14 +914,21 @@ impl ReviewedNativeStage {
                             .ok_or_else(|| invalid("the saved draft folder observation is invalid"))
                     })
                     .transpose()?;
-                staging::GroupStage::from_review(
-                    baseline,
-                    &stage.authority,
-                    units,
+                let publication = stored_publication(&stored)?
+                    .map(|publication| publication.original(&stage))
+                    .transpose()?;
+                let bindings = staging::GroupBindings {
                     nodes,
                     listener_waf,
                     draft_folder_exists,
-                )
+                    publication: publication.as_ref(),
+                };
+                Ok::<_, Error>(staging::GroupStage::from_review(
+                    baseline,
+                    &stage.authority,
+                    units,
+                    bindings,
+                )?)
             })
             .transpose()?;
         if let Some(group) = &group {
@@ -856,9 +985,17 @@ impl ReviewedNativeStage {
         })
     }
 
-    fn check_group_baseline(&self, call: &Call, adaptor: &Adaptor) -> Result<(), Error> {
+    fn check_group_baseline(
+        &self,
+        call: &Call,
+        adaptor: &Adaptor,
+        work: Option<&Work>,
+    ) -> Result<(), Error> {
         if let Some(group) = &self.group {
-            group.check_baseline(call, adaptor, &self.writer)?;
+            let baseline = group.check_baseline(call, adaptor, &self.writer)?;
+            if let Some(work) = work {
+                group::check_predecessor(work, &baseline)?;
+            }
         }
         Ok(())
     }
@@ -1063,7 +1200,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
             )
             .into());
         }
-        review.check_group_baseline(call, &self.adaptor)?;
+        review.check_group_baseline(call, &self.adaptor, Some(work))?;
         let device = self.adaptor.device(&review.writer)?;
         let mut transaction = device.restore(&review.stored)?;
         let qualified = transaction.qualify_native(call, true)?;
@@ -1092,7 +1229,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
         attempt: &bigip_orchestrator::estate::history::Attempt,
     ) -> Result<bigip_orchestrator::estate::history::Event, crate::Error> {
         let review = selected_review(&self.approved, work)?;
-        review.check_group_baseline(call, &self.adaptor)?;
+        review.check_group_baseline(call, &self.adaptor, Some(work))?;
         let mut stored = review.stored.clone();
         stored["request_id"] = attempt.id.to_string().into();
         let device = self.adaptor.device(&review.writer)?;

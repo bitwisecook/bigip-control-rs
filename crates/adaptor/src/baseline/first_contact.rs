@@ -243,6 +243,7 @@ pub(crate) fn units(change: &crate::port::ChangeSet) -> Result<Vec<Unit>, Proble
         guarantee: Guarantee::PerStep,
         baseline: None,
         baseline_digest: String::new(),
+        additional_baseline: None,
         fence: String::new(),
         guard: vec![],
         joined: vec![],

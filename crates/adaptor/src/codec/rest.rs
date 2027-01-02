@@ -1572,6 +1572,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             guard: vec![],
             joined: vec![],
             baseline_digest: digest,
+            additional_baseline: None,
             steps,
             footprint,
             expect: ops.iter().map(|op| expect(op)).collect(),

@@ -367,6 +367,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             guarantee: Guarantee::Atomic,
             baseline: None,
             baseline_digest: facts(item, base),
+            additional_baseline: None,
             fence: String::new(),
             guard: vec![],
             joined: vec![],

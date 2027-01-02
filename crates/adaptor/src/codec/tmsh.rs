@@ -1125,10 +1125,22 @@ fn waf_draft_creation(evidence: &[NativeChanges]) -> bool {
 }
 
 fn waf_publication(evidence: &[NativeChanges]) -> bool {
-    let [draft, published] = evidence else {
+    let [draft, published, rest @ ..] = evidence else {
         return false;
     };
-    draft.kind == NativeKind::WafDraft
+    let scoped_fence = match rest {
+        [] => true,
+        [fence] => {
+            fence.kind == NativeKind::Fence
+                && published.object.rsplit_once('/').map(|(folder, _)| folder)
+                    == fence.object.rsplit_once('/').map(|(folder, _)| folder)
+                && matches!(fence.changes.as_slice(),
+                    [change] if change.field == NativeField::TransactionFence && change.before.is_none())
+        }
+        _ => false,
+    };
+    scoped_fence
+        && draft.kind == NativeKind::WafDraft
         && published.kind == NativeKind::WafPublished
         && draft
             .object
@@ -1321,6 +1333,7 @@ fn native_delta_subject(
                 NativeDeltaShape::Fenced
                     | NativeDeltaShape::DisabledListener
                     | NativeDeltaShape::WafDraft
+                    | NativeDeltaShape::WafPublication
             ) =>
         {
             ("ltm/data-group/internal", Vec::new())
@@ -1347,7 +1360,9 @@ fn decode_pending_native_delta(
     if evidence.len() == 3
         && !matches!(
             shape,
-            NativeDeltaShape::DisabledListener | NativeDeltaShape::WafDraft
+            NativeDeltaShape::DisabledListener
+                | NativeDeltaShape::WafDraft
+                | NativeDeltaShape::WafPublication
         )
     {
         return Err(ha::incomplete());
@@ -2482,6 +2497,7 @@ fn provision_unit(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         guarantee: Guarantee::PerStep,
         baseline: object.provenance.revision,
         baseline_digest: crate::port::baseline_digest(object),
+        additional_baseline: None,
         fence: String::new(),
         guard: vec![],
         joined: vec![],
@@ -2598,6 +2614,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             guard: vec![],
             joined: vec![],
             baseline_digest: digest,
+            additional_baseline: None,
             steps,
             footprint,
             expect: ops.iter().map(|op| expect(op)).collect(),
@@ -4100,8 +4117,22 @@ fn waf_publication_pairs_the_exact_draft_removal_with_the_created_policy() {
     };
     assert_eq!(
         read(&wire).unwrap().unwrap().entries,
-        [draft, policy].into()
+        [draft.clone(), policy.clone()].into()
     );
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let mut fenced = json!([wire[0], wire[1], {"kind": "fence", "object": fence.object,
+        "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]}]);
+    assert_eq!(
+        read(&fenced).unwrap().unwrap().entries,
+        [draft, policy, fence].into(),
+    );
+    assert!(read(&json!([fenced[1], fenced[2]])).is_err());
+    fenced[2]["object"] = json!("/Other/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb");
+    assert!(read(&fenced).is_err());
     assert!(read(&json!([wire[1]])).is_err());
     wire[0]["changes"][0]
         .as_object_mut()

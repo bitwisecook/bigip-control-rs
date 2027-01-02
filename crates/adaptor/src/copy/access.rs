@@ -94,6 +94,7 @@ pub fn access_copy_unit(source: &ObjectRef, copy: &ObjectRef) -> Unit {
         guarantee: Guarantee::Atomic,
         baseline: None,
         baseline_digest: name.into(),
+        additional_baseline: None,
         fence: String::new(),
         guard: vec![],
         joined: vec![],

@@ -197,6 +197,7 @@ fn a_reviewed_pool_binds_both_existing_nodes_and_refuses_implicit_creation() {
         guarantee: Guarantee::AtomicFenced,
         baseline: None,
         baseline_digest: String::new(),
+        additional_baseline: None,
         fence: String::new(),
         guard: Vec::new(),
         joined: Vec::new(),

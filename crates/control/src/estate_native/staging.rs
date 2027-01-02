@@ -13,7 +13,9 @@ use bigip_planner::Change;
 
 use crate::{
     Call, Class, Error, Problem,
-    baseline::ha::{Delta, DeltaEntry, GroupAudit, GroupKind, GroupSync, ReviewedPoolBalancing},
+    baseline::ha::{
+        Convergence, Delta, DeltaEntry, GroupAudit, GroupKind, GroupSync, ReviewedPoolBalancing,
+    },
     blocking::{Adaptor, Estate, Run},
 };
 
@@ -117,12 +119,20 @@ impl StagedNativeRevision {
     }
 }
 
+pub(super) struct GroupBindings<'a> {
+    pub nodes: NodeAddresses,
+    pub listener_waf: Option<&'a str>,
+    pub draft_folder_exists: Option<bool>,
+    pub publication: Option<&'a StagedNativeRevision>,
+}
+
 #[derive(Debug)]
 pub(super) struct GroupStage {
     baseline: GroupAudit,
     changes: BTreeSet<DeltaEntry>,
     listener: Option<(DisabledListener, String)>,
     draft: Option<(WafDraft, bool)>,
+    publication: Option<WafDraft>,
     fence: String,
     partition: String,
     nodes: NodeAddresses,
@@ -133,10 +143,14 @@ impl GroupStage {
         baseline: GroupAudit,
         selected: &AuthorityStamp,
         units: &[Unit],
-        nodes: NodeAddresses,
-        listener_waf: Option<&str>,
-        draft_folder_exists: Option<bool>,
+        bindings: GroupBindings<'_>,
     ) -> Result<Self, Problem> {
+        let GroupBindings {
+            nodes,
+            listener_waf,
+            draft_folder_exists,
+            publication,
+        } = bindings;
         let [unit] = units else { return Err(scope()) };
         let Fence::Group(fence) = unit.fence_form() else {
             return Err(scope());
@@ -160,17 +174,45 @@ impl GroupStage {
             (None, None) => None,
             _ => return Err(scope()),
         };
-        let draft = match (WafDraft::from_unit(unit)?, draft_folder_exists) {
-            (Some(draft), Some(exists)) if listener.is_none() && nodes.is_empty() => {
-                Some((draft, exists))
+        let draft = if publication.is_some() {
+            if draft_folder_exists.is_some() || listener.is_some() || !nodes.is_empty() {
+                return Err(scope());
             }
-            (None, None) => None,
-            _ => return Err(scope()),
+            None
+        } else {
+            match (WafDraft::from_unit(unit)?, draft_folder_exists) {
+                (Some(draft), Some(exists)) if listener.is_none() && nodes.is_empty() => {
+                    Some((draft, exists))
+                }
+                (None, None) => None,
+                _ => return Err(scope()),
+            }
         };
+        let publication = publication
+            .map(|previous| {
+                let draft = WafDraft::from_publication(unit)?;
+                let original = draft.delta(true, &baseline.group)?;
+                if previous.intent.target != baseline
+                    || original
+                        .iter()
+                        .any(|entry| !previous.delta.entries.contains(entry))
+                    || !previous
+                        .delta
+                        .entries
+                        .iter()
+                        .any(|entry| entry.kind == "ltm/data-group/internal")
+                {
+                    return Err(scope());
+                }
+                Ok(draft)
+            })
+            .transpose()?;
         let changes = if let Some((listener, waf)) = &listener {
             listener.delta(waf)?.into()
         } else if let Some((draft, exists)) = &draft {
             draft.delta(*exists, &baseline.group)?.into_iter().collect()
+        } else if let Some(draft) = &publication {
+            draft.publication_delta()?.into()
         } else {
             let change = match ExistingPool::from_unit(unit)? {
                 Some(pool) => pool.delta(&nodes)?,
@@ -184,6 +226,7 @@ impl GroupStage {
             changes,
             listener,
             draft,
+            publication,
             fence: format!("/{partition}/{fence}"),
             partition: partition.into(),
             nodes,
@@ -283,6 +326,9 @@ impl GroupStage {
         if let Some((listener, waf)) = &self.listener {
             return Ok(listener.hidden_changes(waf)?.into());
         }
+        if let Some(draft) = &self.publication {
+            return Ok(draft.consumed().into());
+        }
         Ok(self
             .draft
             .as_ref()
@@ -296,6 +342,7 @@ impl GroupStage {
             .as_ref()
             .map(|(_, waf)| ObjectRef::new("asm/policy", waf))
             .or_else(|| self.draft.as_ref().map(|(draft, _)| draft.waf().clone()))
+            .or_else(|| self.publication.as_ref().map(|draft| draft.waf().clone()))
     }
 
     pub(super) fn node_references(&self) -> impl Iterator<Item = ObjectRef> {
@@ -309,7 +356,7 @@ impl GroupStage {
         call: &Call,
         adaptor: &Adaptor,
         writer: &str,
-    ) -> Result<(), Error> {
+    ) -> Result<Convergence, Error> {
         let device = adaptor.device(writer)?;
         let identity = device.identity(&call.fresh())?;
         if identity.version != "21.1.0.4" || identity.build != "0.0.3" {
@@ -350,7 +397,9 @@ impl GroupStage {
                     )
                     .into());
                 }
-                if self.draft.is_some() && status.kind != Some(GroupKind::SyncOnly) {
+                if (self.draft.is_some() || self.publication.is_some())
+                    && status.kind != Some(GroupKind::SyncOnly)
+                {
                     return Err(baseline_changed(
                         authority,
                         "the draft stage requires its qualified sync-only group",
@@ -399,7 +448,8 @@ impl GroupStage {
             )
             .into());
         }
-        self.check_references(call, adaptor)
+        self.check_references(call, adaptor)?;
+        Ok(evidence)
     }
 
     fn check_references(&self, call: &Call, adaptor: &Adaptor) -> Result<(), Error> {
@@ -425,6 +475,11 @@ impl GroupStage {
                     )
                     .into());
                 }
+            }
+        }
+        if let Some(draft) = &self.publication {
+            for authority in self.baseline.peers.keys() {
+                draft.check_publication(call, &adaptor.device(authority)?, &self.baseline.group)?;
             }
         }
         if !self.nodes.is_empty() {

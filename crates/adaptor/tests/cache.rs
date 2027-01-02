@@ -247,6 +247,7 @@ fn unit() -> Unit {
         guarantee: Guarantee::AtomicFenced,
         baseline: None,
         baseline_digest: String::new(),
+        additional_baseline: None,
         fence: String::new(),
         guard: vec![],
         joined: vec![],

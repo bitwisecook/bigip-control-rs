@@ -186,7 +186,73 @@ fn a_review_can_store_a_new_policy_draft_without_publishing() {
     baselines.get_mut(&draft).unwrap().presence = Presence::Present;
     let preview = crate::appliance::preview(&baselines, &edits, None);
     assert_eq!(preview.blockers[0].code, "bigip.cycle.pending");
-    assert!(preview.units_for_execution().is_empty());
+    assert_eq!(preview.units_for_execution(), []);
+}
+
+#[test]
+fn publication_plans_only_the_exact_observed_routing_draft() {
+    let (key, mut owner) = present("ltm/policy", "/P/new-policy", &[]);
+    owner.presence = Presence::Absent;
+    let (draft, mut stored) = present(
+        "ltm/policy",
+        "/P/Drafts/new-policy",
+        &[
+            ("status", text("draft")),
+            ("strategy", text("/Common/first-match")),
+        ],
+    );
+    let rule = key.clone().part("ltm/policy/rules", "protect");
+    let action = text("asm enable policy /Common/shop-waf");
+    let mut existing = Observation::present(
+        "lab",
+        draft.clone().part("ltm/policy/rules", "protect"),
+        stored.provenance.clone(),
+    );
+    existing
+        .fields
+        .insert("actions".into(), FieldState::explicit(action.clone()));
+    existing
+        .fields
+        .insert("conditions".into(), FieldState::Unset);
+    stored.parts.insert("protect".into(), existing);
+    let mut baselines = BTreeMap::from([(key.clone(), owner), (draft.clone(), stored)]);
+    let edits = [
+        Edit::Add {
+            key: key.clone(),
+            fields: BTreeMap::from([("strategy".into(), text("/Common/first-match"))]),
+        },
+        Edit::Add {
+            key: rule,
+            fields: BTreeMap::from([
+                ("ordinal".into(), Value::Integer(0)),
+                ("actions".into(), action),
+            ]),
+        },
+        Edit::Activation {
+            key,
+            mode: Mode::PublishDraft,
+        },
+    ];
+    let units = rest_units(&baselines, &edits);
+    assert_eq!(
+        natives(&units),
+        [[r#"POST /mgmt/tm/ltm/policy {"command":"publish","name":"/P/Drafts/new-policy"}"#]]
+    );
+    assert_eq!(units[0].guarantee, Guarantee::AtomicFenced);
+    baselines
+        .get_mut(&draft)
+        .unwrap()
+        .parts
+        .get_mut("protect")
+        .unwrap()
+        .fields
+        .insert(
+            "actions".into(),
+            FieldState::explicit(text("asm enable policy /Common/other-waf")),
+        );
+    let rejected = crate::appliance::preview(&baselines, &edits, None);
+    assert_eq!(rejected.blockers[0].code, "bigip.cycle.pending");
+    assert_eq!(rejected.units_for_execution(), []);
 }
 
 /// A profile, its access policy and two items, as a REST load gives them.

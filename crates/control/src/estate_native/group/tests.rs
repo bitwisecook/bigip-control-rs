@@ -78,7 +78,7 @@ fn group_receipts_keep_missing_or_incomplete_native_evidence_unsettled() {
         class: UnitClass::Service,
         emits_convergence: true,
     };
-    let work = Work {
+    let mut work = Work {
         name: "group".into(),
         class: UnitClass::Service,
         authority: "edge".into(),
@@ -138,10 +138,20 @@ fn group_receipts_keep_missing_or_incomplete_native_evidence_unsettled() {
             })
         })
         .unwrap();
-    record.evidence = Some(reports);
+    record.evidence = Some(reports.clone());
     let verified = observed(&route, &work, &attempt, Some(record)).unwrap();
     assert_eq!(verified.outcome, Outcome::Verified);
-    assert!(verified.outputs.contains_key(CONFIG_SYNC_CONVERGENCE));
+    let output = verified.outputs[CONFIG_SYNC_CONVERGENCE];
+    let producer = digest("converged-stage");
+    work.consumes
+        .insert(producer, [CONFIG_SYNC_CONVERGENCE.into()].into());
+    assert!(check_predecessor(&work, &reports).is_err());
+    work.approved_values
+        .insert(producer, [(CONFIG_SYNC_CONVERGENCE.into(), output)].into());
+    check_predecessor(&work, &reports).unwrap();
+    let mut different = reports;
+    different.expected.id += 1;
+    assert!(check_predecessor(&work, &different).is_err());
 }
 
 #[test]

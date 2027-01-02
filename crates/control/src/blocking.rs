@@ -1012,6 +1012,7 @@ impl Device {
             owner: stored["owner"].as_str().map(str::to_owned),
             typed_intent,
             creation_claims,
+            draft_source: stored["draft_source"].as_str().map(str::to_owned),
             claimed: vec![],
             is_repeat: false,
             partitions: bigip_adaptor::As3Partitions::default(),
@@ -2471,6 +2472,7 @@ impl Device {
             hold_limit: HOLD_LIMIT,
             typed_intent: None,
             creation_claims: None,
+            draft_source: None,
             owner: None,
             claimed: vec![],
             is_repeat: false,
@@ -2969,6 +2971,8 @@ pub struct Transaction {
     /// The edits and owner supplied together by a typed onboarding or workload entry point.
     typed_intent: Option<String>,
     creation_claims: Option<bigip_adaptor::CreationClaims>,
+    /// The request ID of the exact native run that committed this draft.
+    draft_source: Option<String>,
     /// When the run audits a commit.
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
@@ -3028,6 +3032,7 @@ impl Transaction {
         self.owner.clone_from(&draft.owner);
         self.typed_intent.clone_from(&draft.typed_intent);
         self.creation_claims.clone_from(&draft.creation_claims);
+        self.draft_source.clone_from(&draft.draft_source);
         self.audit = draft.audit;
     }
 
@@ -3046,6 +3051,97 @@ impl Transaction {
             &self.edits,
             self.creation_claims.as_ref(),
         )
+    }
+
+    pub(crate) fn publish_owned_draft(&mut self, key: &ObjectRef, source: &str) {
+        self.activation(key, crate::Activation::PublishDraft);
+        self.draft_source = Some(source.to_owned());
+        self.bind_intent();
+    }
+
+    fn verify_draft_source(&self, call: &Call) -> Result<(), Error> {
+        let mut publications = self.edits.iter().filter_map(|edit| {
+            let Edit::Activation {
+                key,
+                mode: crate::Activation::PublishDraft,
+            } = edit
+            else {
+                return None;
+            };
+            Some(key)
+        });
+        let Some(key) = publications.next() else {
+            return Ok(());
+        };
+        let unproven = || {
+            Problem::new(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                "the publication needs the original committed native draft and its live fence",
+            )
+            .target(key.to_string())
+        };
+        let source = self
+            .draft_source
+            .as_deref()
+            .filter(|id| !id.is_empty())
+            .ok_or_else(unproven)?;
+        if publications.next().is_some()
+            || self.owner().is_none_or(str::is_empty)
+            || self.typed_intent.is_none()
+        {
+            return Err(unproven().into());
+        }
+        let run = self.device.adaptor.run_for_request(source)?;
+        let record = run.record()?;
+        if record.state != RunState::Committed
+            || !record.exact_fences
+            || record.cause.is_some()
+            || record.typed_intent.is_none()
+            || record.authority != self.device.authority
+            || record.owner.as_deref() != self.owner()
+            || !record.edits.iter().any(|edit| {
+                matches!(bigip_execution::json_edit(edit), Some(Edit::Activation { key: original, mode: crate::Activation::Draft }) if original == *key)
+            })
+        {
+            return Err(unproven().into());
+        }
+        let [original] = record.units.as_slice() else {
+            return Err(unproven().into());
+        };
+        let original = Unit::from_json(original)?;
+        let bigip_adaptor::port::Fence::Group(fence) = original.fence_form() else {
+            return Err(unproven().into());
+        };
+        if original.key != *key || bigip_adaptor::copy::made_draft(&original).is_none() {
+            return Err(unproven().into());
+        }
+        let winner = record.winner.as_deref().ok_or_else(unproven)?;
+        let fence = ObjectRef::new(
+            "ltm/data-group/internal",
+            &format!("/{}/{fence}", original.partition()),
+        );
+        let view = self
+            .device
+            .load_fresh(&call.fresh(), Read::key(fence.clone()))?;
+        let fence_entry = fence
+            .clone()
+            .part("ltm/data-group/internal/records", winner);
+        let recorded = view.observation(&fence).and_then(|seen| {
+            (seen.presence == bigip_object::Presence::Present
+                && seen.parts.len() == 1
+                && seen.field("type").value() == Some(&Value::from("string")))
+            .then(|| seen.parts.values().next())
+            .flatten()
+        });
+        if !recorded.is_some_and(|entry| {
+            entry.key == fence_entry
+                && entry.presence == bigip_object::Presence::Present
+                && entry.field("data").value() == Some(&Value::from(record.id.as_str()))
+        }) {
+            return Err(unproven().into());
+        }
+        Ok(())
     }
 
     fn attach_intent(&self, mut preview: Preview) -> Preview {
@@ -3473,6 +3569,7 @@ impl Transaction {
 
     pub(crate) fn qualify_native(&mut self, call: &Call, exact: bool) -> Result<Preview, Error> {
         self.check_typed_intent()?;
+        self.verify_draft_source(call)?;
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
         // Ownership is read again at each qualify, so a claim that another
         // owner made after the preview stops the write.
@@ -3522,7 +3619,7 @@ impl Transaction {
             None => self.preview(),
         }
         .to_json();
-        json!({
+        let mut stored = json!({
             "version": STORED_VERSION,
             "authority": self.device.authority,
             "request_id": self.request_id,
@@ -3531,7 +3628,11 @@ impl Transaction {
             "edits": self.edits.iter().map(bigip_execution::edit_json).collect::<Vec<_>>(),
             "digest": preview_digest(&preview),
             "preview": preview,
-        })
+        });
+        if let Some(source) = &self.draft_source {
+            stored["draft_source"] = source.as_str().into();
+        }
+        stored
     }
 
     /// Qualifies the preview and records the admitted run with the request

@@ -8,7 +8,7 @@ use std::{
     fmt,
 };
 
-use bigip_adaptor::baseline::ha::{Delta, GroupSync};
+use bigip_adaptor::baseline::ha::{Convergence, Delta, GroupSync};
 use bigip_execution::config_sync::{Record, State, id_for};
 use bigip_object::{ObjectId, ObjectRef};
 use bigip_orchestrator::estate::{
@@ -412,13 +412,38 @@ fn observed(
             if route.emits_convergence {
                 outputs.insert(
                     CONFIG_SYNC_CONVERGENCE.into(),
-                    Digest::of("estate.group-convergence", &evidence).map_err(|_| scope())?,
+                    convergence_receipt(&evidence)?,
                 );
             }
             Outcome::Verified
         }
     };
     event(work, attempt, outcome, proof, outputs)
+}
+
+fn convergence_receipt(evidence: &Convergence) -> Result<Digest, Problem> {
+    Digest::of("estate.group-convergence", evidence).map_err(|_| scope())
+}
+
+pub(super) fn check_predecessor(work: &Work, evidence: &Convergence) -> Result<(), Problem> {
+    let mut producers = work
+        .consumes
+        .iter()
+        .filter(|(_, outputs)| outputs.contains(CONFIG_SYNC_CONVERGENCE));
+    let Some((producer, _)) = producers.next() else {
+        return Ok(());
+    };
+    if !evidence.converged
+        || producers.next().is_some()
+        || work
+            .approved_values
+            .get(producer)
+            .and_then(|outputs| outputs.get(CONFIG_SYNC_CONVERGENCE))
+            != Some(&convergence_receipt(evidence)?)
+    {
+        return Err(scope());
+    }
+    Ok(())
 }
 
 fn event(

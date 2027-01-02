@@ -405,6 +405,7 @@ pub(crate) fn apply_unit(kind: &Kind, automatic: bool, tmsh: bool) -> Unit {
         guard: vec![],
         joined: vec![],
         baseline_digest: String::new(),
+        additional_baseline: None,
         steps: if automatic {
             vec![]
         } else {

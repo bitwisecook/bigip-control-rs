@@ -95,9 +95,10 @@ proc native_fields {action} {
         if {$verb ne {create} || $kind ni {
             folder policy_base policy_rule policy_action value_list class_string_item
         }} { exit 1 }
-    } elseif {$action in {waf-publish-create waf-publish-delete}} {
-        set expected [expr {$action eq {waf-publish-create} ? {create} : {obj_delete_if}}]
-        if {$verb ne $expected || $kind ni {policy_base policy_rule policy_action}} { exit 1 }
+    } elseif {$action eq {waf-publication}} {
+        if {$kind in {value_list class_string_item}} {
+            if {$verb ne {create}} { exit 1 }
+        } elseif {$verb ni {create obj_delete_if} || $kind ni {policy_base policy_rule policy_action}} { exit 1 }
     } elseif {$action eq {ssl-create}} {
         if {$kind eq {profile_clientssl}} {
             if {$verb ne {create_if}} { exit 1 }
@@ -111,7 +112,7 @@ proc native_fields {action} {
         if {![string match ${kind}_* $key] || ![regexp {^[a-z0-9_]+$} $key] || [dict exists $fields $key]} { exit 1 }
         dict set fields $key $value
     }
-    return [list $kind $fields]
+    return [list $kind $fields $verb]
 }
 proc emit_change {field previous pending} {
     binary scan [encoding convertto utf-8 $previous] H* before_hex
@@ -691,14 +692,25 @@ proc waf_draft_create {group count} {
     }
     bridge_fence roots $object $transaction 1
 }
-proc waf_publish {group count} {
+proc waf_publish {group count pending_count} {
     read_waf_roots waf-draft $count prior
     lassign [checked_bridge_draft prior $group] draft draft_folder rule_name waf draft_transaction
     bridge_fence prior $draft $draft_transaction 0
-    read_waf_roots waf-publish-delete 3 removed
-    read_waf_roots waf-publish-create 3 published
+    for {set index 0} {$index < $pending_count} {incr index} {
+        lassign [native_fields waf-publication] kind fields verb
+        set family published
+        if {$kind in {value_list class_string_item}} {
+            set family fence
+        } elseif {$verb eq {obj_delete_if}} {
+            set family removed
+        }
+        if {[info exists ${family}($kind)]} { exit 1 }
+        set ${family}($kind) $fields
+        native_identifiers $kind $fields
+    }
     if {[lsort [array names removed]] ne {policy_action policy_base policy_rule}
         || [lsort [array names published]] ne {policy_action policy_base policy_rule}} { exit 1 }
+    if {$pending_count == 8 && [lsort [array names fence]] ne {class_string_item value_list}} { exit 1 }
     set object [file join [file dirname $draft_folder] [file tail $draft]]
     set publication [dict get $published(policy_base) policy_base_transaction_id]
     if {$publication eq $draft_transaction} { exit 1 }
@@ -721,6 +733,9 @@ proc waf_publish {group count} {
     puts "remove-waf-draft $rule_name $waf"
     puts "object waf-published $object"
     puts "create-waf-published $rule_name $waf"
+    if {$pending_count == 8} {
+        transaction_fence_create $object $publication $fence(value_list) $fence(class_string_item)
+    }
 }
 proc listener_scope {kind folder leaf transaction} {
     return [dict create \
@@ -885,8 +900,10 @@ if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count in {-4 -5 
     waf_draft_create [lindex $argv 1] [expr {-$count}]
     exit 0
 }
-if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-publish} && $count in {4 5 6}} {
-    waf_publish [lindex $argv 1] $count
+if {[llength $argv] == 3 && [lindex $argv 0] eq {waf-publish} && $count in {4 5 6}} {
+    set pending_count [lindex $argv 2]
+    if {$pending_count ni {6 8}} { exit 1 }
+    waf_publish [lindex $argv 1] $count $pending_count
     exit 0
 }
 if {$argv eq {listener-activation} && $count in {8 10}} {
@@ -976,9 +993,10 @@ def native_fields(before, after, scope=()):
             return None
         data = str(len(before) or -len(after)).encode("ascii") + b"\n"
         data += b"".join(str(len(entry)).encode("ascii") + b"\n" + entry for entry in inputs)
+        arguments = (*scope, str(len(after))) if scope[:1] == ("waf-publish",) else scope
         with open("/dev/null", "wb") as diagnostics:
             interpreter = subprocess.Popen(
-                ["/bin/tclsh", "/dev/fd/" + str(read_end), *scope],
+                ["/bin/tclsh", "/dev/fd/" + str(read_end), *arguments],
                 pass_fds=(read_end,),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
@@ -1077,7 +1095,10 @@ def native_fields(before, after, scope=()):
                 material = b"estate-reviewed-floating-listener-address-v1" + ipaddress.IPv4Address(address).packed
                 material += sha(group.encode("ascii"))
                 records[-1]["changes"].append(dict(field="floating-address", before=None, after=list(sha(material))))
-            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 4, 5, 6, 9, 10):
+            elif record[0] == "create-fence" and len(record) == 3 and (
+                not before and len(after) in (3, 4, 5, 6, 9, 10)
+                or scope[:1] == ("waf-publish",) and len(after) == 8
+            ):
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
                 material = b"estate-reviewed-native-fence-v1" + sha(bytes.fromhex(attempt)) + sha(bytes.fromhex(run))
@@ -1089,7 +1110,12 @@ def native_fields(before, after, scope=()):
         if scope == ("listener-activation",):
             return records if [item["kind"] for item in records] == ["listener-activation"] else None
         if scope[:1] == ("waf-publish",):
-            return records if [item["kind"] for item in records] == ["waf-draft", "waf-published"] else None
+            kinds = [item["kind"] for item in records]
+            if len(after) == 6 and kinds == ["waf-draft", "waf-published"]:
+                return records
+            if len(after) == 8 and kinds == ["waf-draft", "waf-published", "fence"]:
+                return records if fence_matches(records[1]["object"], "policy", records[2]["object"]) else None
+            return None
         if before:
             return records if len(records) == len(after) else None
         expected = {
@@ -1117,13 +1143,17 @@ def native_fields(before, after, scope=()):
             object_name = resource["object"]
             if resource["kind"] == "waf-draft":
                 object_name = object_name.replace("/Drafts/", "/", 1)
-            label = "ltm " + native_kind + " " + object_name
-            prefix = "bigip_fence_" + hashlib.sha256(label.encode()).hexdigest()[:12] + "_"
-            if not fence["object"].rsplit("/", 1)[-1].startswith(prefix):
+            if not fence_matches(object_name, native_kind, fence["object"]):
                 return None
         return records
     finally:
         os.close(read_end)
+
+
+def fence_matches(object_name, kind, fence):
+    label = "ltm " + kind + " " + object_name
+    prefix = "bigip_fence_" + hashlib.sha256(label.encode()).hexdigest()[:12] + "_"
+    return fence.rsplit("/", 1)[-1].startswith(prefix)
 
 
 def cached_messages(root):
@@ -1236,8 +1266,10 @@ def compare_native(cache, configuration, intent):
         # An own create plus the exact baseline header proves prior absence.
         return native_fields([], after_messages)
     if len(after_messages) in (8, 10) and has(b"type sync-failover") and has(b"network-failover enabled"):
-        return native_fields([], after_messages, ("disabled-listener",))
-    if len(before_messages) in (4, 5, 6) and len(after_messages) == 6:
+        listener = native_fields([], after_messages, ("disabled-listener",))
+        if listener is not None:
+            return listener
+    if len(before_messages) in (4, 5, 6) and len(after_messages) in (6, 8):
         published = native_fields(before_messages, after_messages, ("waf-publish", group))
         if published is not None:
             return published

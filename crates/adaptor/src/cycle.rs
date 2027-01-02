@@ -36,7 +36,7 @@ use bigip_object::{
 use bigip_planner::Activation as Mode;
 use serde_json::{Value as Json, json};
 
-use crate::port::{Guarantee, Need, Step, Unit, fence_name};
+use crate::port::{BeforeImage, Guarantee, Need, Step, Unit, baseline_digest, fence_name};
 
 /// How the device keeps a stored change.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -237,7 +237,7 @@ pub fn draft_reads(edits: &[bigip_planner::Edit]) -> Vec<ObjectRef> {
         .filter_map(|edit| {
             let bigip_planner::Edit::Activation {
                 key,
-                mode: Mode::Draft,
+                mode: Mode::Draft | Mode::PublishDraft,
             } = edit
             else {
                 return None;
@@ -469,8 +469,8 @@ pub fn arrange_with(
         match cycle.apply {
             Apply::Publish => {
                 rules.write(&mut unit);
-                let draft_only = choices.activations.get(&unit.key) == Some(&Mode::Draft);
-                out.extend(drafted(baselines, cycle, unit, draft_only)?);
+                let mode = choices.activations.get(&unit.key).copied();
+                out.extend(drafted(baselines, cycle, unit, mode)?);
             }
             // The WAF service takes the apply as the last request of the
             // bulk task of the stores, so both commit together.
@@ -846,6 +846,7 @@ fn access_switch(
                 guard: vec![],
                 joined: vec![],
                 baseline_digest: digest,
+                additional_baseline: None,
                 expect: vec![],
                 needs: vec![Need {
                     kind: server.kind.path(),
@@ -948,6 +949,7 @@ fn waf_switch(
             guard: vec![],
             joined: vec![],
             baseline_digest: digest,
+            additional_baseline: None,
             steps,
             footprint: vec![policy.to_string()],
             expect: vec![],
@@ -959,7 +961,7 @@ fn waf_switch(
             operations: vec![],
         };
         match ltm {
-            Some(cycle) => out.extend(drafted(baselines, cycle, retarget, false)?),
+            Some(cycle) => out.extend(drafted(baselines, cycle, retarget, None)?),
             None => out.push(retarget),
         }
     }
@@ -1093,13 +1095,15 @@ fn drafted(
     baselines: &BTreeMap<ObjectRef, Observation>,
     cycle: &Cycle,
     mut unit: Unit,
-    draft_only: bool,
+    mode: Option<Mode>,
 ) -> Result<Vec<Unit>, Problem> {
+    let draft_only = mode == Some(Mode::Draft);
+    let publication = mode == Some(Mode::PublishDraft);
     let owner = unit.key.clone();
     let deletes = unit.operations.iter().any(|op| {
         op.change == bigip_planner::Change::Delete && op.target == owner && op.field.is_none()
     });
-    if deletes && !draft_only {
+    if deletes && !(draft_only || publication) {
         return Ok(vec![unit]);
     }
     let draft = cycle.draft_of(&owner).ok_or_else(|| {
@@ -1109,6 +1113,9 @@ fn drafted(
             &owner,
         )
     })?;
+    if publication {
+        return Ok(vec![publish_exact_draft(baselines, &owner, &draft, unit)?]);
+    }
     let present = baselines
         .get(&owner)
         .is_some_and(|o| o.presence == Presence::Present);
@@ -1167,16 +1174,7 @@ fn drafted(
     if !present && has_rules(&unit) {
         out.push(stored_draft(&mut unit));
     }
-    unit.steps.push(match driver {
-        Driver::Rest => Step::Rest {
-            method: "POST".into(),
-            path: format!("/mgmt/tm/{}", owner.kind.path()),
-            body: json!({"command": "publish", "name": draft_name}),
-        },
-        Driver::Tmsh => Step::Tmsh {
-            command: format!("publish {} {}", owner.kind.as_str(), quote(&draft_name)),
-        },
-    });
+    unit.steps.push(publish_step(driver, &owner, &draft_name));
     unit.needs.push(Need {
         kind: owner.kind.path(),
         operation: "publish".into(),
@@ -1186,6 +1184,112 @@ fn drafted(
     unit.needs.dedup();
     out.push(unit);
     Ok(out)
+}
+
+fn publish_step(driver: Driver, owner: &ObjectRef, draft_name: &str) -> Step {
+    match driver {
+        Driver::Rest => Step::Rest {
+            method: "POST".into(),
+            path: format!("/mgmt/tm/{}", owner.kind.path()),
+            body: json!({"command": "publish", "name": draft_name}),
+        },
+        Driver::Tmsh => Step::Tmsh {
+            command: format!("publish {} {}", owner.kind.as_str(), quote(draft_name)),
+        },
+    }
+}
+
+fn publish_exact_draft(
+    baselines: &BTreeMap<ObjectRef, Observation>,
+    owner: &ObjectRef,
+    draft: &ObjectRef,
+    mut unit: Unit,
+) -> Result<Unit, Problem> {
+    let changed = || {
+        blocker(
+            "bigip.cycle.pending",
+            format!("the draft of {owner} must contain exactly the reviewed WAF routing rule"),
+            owner,
+        )
+    };
+    if !baselines
+        .get(owner)
+        .is_some_and(|seen| seen.presence == Presence::Absent)
+    {
+        return Err(changed());
+    }
+    let before = baselines.get(draft).ok_or_else(changed)?;
+    if !waf_draft_matches(before, &unit.operations, owner) {
+        return Err(changed());
+    }
+    let driver = driver_of(&unit);
+    let draft_name = draft.name.as_deref().ok_or_else(changed)?;
+    unit.steps = vec![publish_step(driver, owner, draft_name)];
+    unit.needs = vec![Need {
+        kind: owner.kind.path(),
+        operation: "publish".into(),
+        route: object_route(driver).into(),
+    }];
+    let digest = baseline_digest(before);
+    unit.fence = fence_name(owner, &format!("publish-draft {digest}"));
+    unit.additional_baseline = Some(BeforeImage {
+        key: draft.clone(),
+        revision: before.provenance.revision,
+        digest,
+    });
+    Ok(unit)
+}
+
+fn waf_draft_matches(
+    draft: &Observation,
+    operations: &[bigip_planner::Operation],
+    owner: &ObjectRef,
+) -> bool {
+    use bigip_planner::{Change, policy_text};
+
+    let [base, rule] = operations else {
+        return false;
+    };
+    let (Change::Create(base_fields), Change::Create(rule_fields)) = (&base.change, &rule.change)
+    else {
+        return false;
+    };
+    let Some(Value::Text(actions)) = rule_fields.get(policy_text::ACTIONS) else {
+        return false;
+    };
+    let shape = policy_text::parse(policy_text::ACTIONS, actions).is_ok_and(|terms| {
+        matches!(terms.as_slice(), [term] if term.flags() == ["asm", "enable"]
+        && term.settings().len() == 1 && term.settings().get("policy").is_some_and(|values| {
+            matches!(values.as_slice(), [name] if name.starts_with('/'))
+        }))
+    });
+    let mut parts = draft.parts.values();
+    let (Some(actual), None) = (parts.next(), parts.next()) else {
+        return false;
+    };
+    let specified_strategy = Value::from("/Common/first-match");
+    let actual_actions = actual.field(policy_text::ACTIONS);
+    base.target == *owner
+        && base.field.is_none()
+        && rule.target.parent.as_deref() == Some(owner)
+        && rule.target.kind.path() == policy_text::RULE
+        && rule.target.name == actual.key.name
+        && rule.field.is_none()
+        && base_fields.len() == 1
+        && base_fields.get("strategy") == Some(&specified_strategy)
+        && rule_fields
+            .keys()
+            .all(|field| matches!(field.as_ref(), "ordinal" | policy_text::ACTIONS))
+        && rule_fields
+            .get("ordinal")
+            .is_none_or(|value| *value == Value::Integer(0))
+        && shape
+        && draft.presence == Presence::Present
+        && draft.field("status").value() == Some(&Value::from("draft"))
+        && draft.field("strategy").value() == Some(&specified_strategy)
+        && actual.presence == Presence::Present
+        && actual.field(policy_text::CONDITIONS) == FieldState::Unset
+        && matches!(actual_actions.value(), Some(Value::Text(text)) if policy_text::same(policy_text::ACTIONS, text, actions))
 }
 
 /// Takes the steps that make a draft into a unit with a fence of its own. The
@@ -1245,6 +1349,7 @@ fn create_draft(unit: &Unit, driver: Driver, owner_name: &str) -> Unit {
         guard: vec![],
         joined: vec![],
         baseline_digest: unit.baseline_digest.clone(),
+        additional_baseline: None,
         steps: vec![step],
         footprint: unit.footprint.clone(),
         expect: vec![],
@@ -1314,6 +1419,7 @@ fn tmsh_increment(owner: ObjectRef, active: Option<u64>) -> Unit {
         guarantee: Guarantee::AtomicFenced,
         baseline: active,
         baseline_digest: digest,
+        additional_baseline: None,
         expect: vec![],
         needs: vec![Need {
             kind: owner.kind.path(),
