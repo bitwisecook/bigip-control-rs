@@ -84,7 +84,9 @@ proc native_fields {action} {
     set object [lindex $command 1]
     if {[llength $object] != 2} { exit 1 }
     set kind [lindex $object 0]
-    if {$action eq {disabled-listener}} {
+    if {$action eq {listener-activation}} {
+        if {$verb ne {create_if} || $kind ne {virtual_server}} { exit 1 }
+    } elseif {$action eq {disabled-listener}} {
         if {$verb ne {create} || $kind ni {
             virtual_address virtual_server virtual_server_profile virtual_server_policy
         }} { exit 1 }
@@ -712,7 +714,7 @@ proc known_listener_status {status enabled} {
         || [string length [dict get $status generic_status_status_reason]] > 128
         || [string length [dict get $status generic_status_disabled_parent_type]] != 3} { exit 1 }
 }
-proc disabled_listener_create {} {
+proc disabled_listener_create {{emit 1}} {
     set profiles [dict create]
     for {set index 0} {$index < 8} {incr index} {
         lassign [native_fields disabled-listener] kind fields
@@ -823,10 +825,30 @@ proc disabled_listener_create {} {
     set policy_fixed [listener_scope virtual_server_policy $folder $leaf $transaction]
     dict set policy_fixed virtual_server_policy_vs_name $object
     checked_fields $policy $policy_fixed {virtual_server_policy_policy_name virtual_server_policy_object_id}
+    if {!$emit} { return $listener }
     puts "object disabled-listener $object"
     puts "create-disabled-listener $ip $pool $route $tls $asm"
     puts "object floating-address $address"
     puts "create-floating-address $ip $traffic_group"
+}
+proc listener_activation {} {
+    set previous [disabled_listener_create 0]
+    lassign [native_fields listener-activation] kind pending
+    native_identifiers $kind $pending
+    known_listener_status [dict get $pending virtual_server_status] 1
+    set transaction [dict get $pending virtual_server_transaction_id]
+    set modified [dict get $pending virtual_server_modified_time]
+    if {$transaction eq [dict get $previous virtual_server_transaction_id]
+        || ![regexp {^[0-9]{1,12}$} $modified]
+        || $modified < [dict get $previous virtual_server_modified_time]} { exit 1 }
+    set expected $previous
+    dict set expected virtual_server_modified_time $modified
+    dict set expected virtual_server_enabled 1
+    dict set expected virtual_server_transaction_id $transaction
+    dict set expected virtual_server_status [dict get $pending virtual_server_status]
+    checked_fields $pending $expected {}
+    puts "object listener-activation [dict get $pending virtual_server_name]"
+    emit_change enabled disabled enabled
 }
 if {[gets stdin count] < 1} { exit 1 }
 if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count == -4} {
@@ -835,6 +857,10 @@ if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count == -4} {
 }
 if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-publish} && $count == 4} {
     waf_publish [lindex $argv 1]
+    exit 0
+}
+if {$argv eq {listener-activation} && $count == 8} {
+    listener_activation
     exit 0
 }
 if {$argv eq {disabled-listener} && $count == -8} {
@@ -1030,6 +1056,8 @@ def native_fields(before, after, scope=()):
                 return None
         if not all(item["changes"] for item in records):
             return None
+        if scope == ("listener-activation",):
+            return records if [item["kind"] for item in records] == ["listener-activation"] else None
         if scope[:1] == ("waf-publish",):
             return records if [item["kind"] for item in records] == ["waf-draft", "waf-published"] else None
         if before:
@@ -1162,6 +1190,8 @@ def compare_native(cache, configuration, intent):
         before, before_messages = entries[-2]
         if not matches(revision(before.find("commit_id")), previous):
             return None
+    if len(before_messages) == 8 and len(after_messages) == 1 and has(b"type sync-failover") and has(b"network-failover enabled"):
+        return native_fields(before_messages, after_messages, ("listener-activation",))
     if len(after_messages) == 1 and after_messages[0].split(None, 1)[:1] == ["create"]:
         # A full predecessor leaves no incremental message for that commit.
         # An own create plus the exact baseline header proves prior absence.

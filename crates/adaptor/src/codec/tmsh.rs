@@ -915,14 +915,17 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         call: &Call,
         intent: &crate::baseline::ha::GroupSync,
     ) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
-        self.pending_delta_with_predecessor(call, intent, &mut |_| Ok(false))
+        self.pending_delta_with_predecessor(call, intent, &mut |_, _| Ok(false))
     }
 
     fn pending_delta_with_predecessor(
         &self,
         call: &Call,
         intent: &crate::baseline::ha::GroupSync,
-        absent_at_predecessor: &mut dyn FnMut(&ObjectRef) -> Result<bool, Problem>,
+        read_predecessor: &mut dyn FnMut(
+            &ObjectRef,
+            crate::baseline::ha::PredecessorObject,
+        ) -> Result<bool, Problem>,
     ) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
         use crate::baseline::ha;
         use crate::codec::zonerunner::Shell as _;
@@ -977,14 +980,27 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         let delta = decode_pending_native_delta(&reply.stdout, intent)?;
         if let Some(delta) = &delta {
             for entry in &delta.entries {
-                let needs_absence = matches!(
-                    entry.kind.as_str(),
-                    "ltm/profile/client-ssl" | "sys/folder" | "ltm/virtual" | "ltm/virtual-address"
-                ) || entry.kind == "ltm/policy"
-                    && entry.before.is_none()
-                    && !entry.object.contains("/Drafts/");
-                if needs_absence
-                    && !absent_at_predecessor(&ObjectRef::new(entry.kind.as_str(), &entry.object))?
+                let expected = match (entry.kind.as_str(), entry.before.is_none()) {
+                    (
+                        "ltm/profile/client-ssl"
+                        | "sys/folder"
+                        | "ltm/virtual"
+                        | "ltm/virtual-address",
+                        true,
+                    ) => Some(ha::PredecessorObject::Absent),
+                    ("ltm/policy", true) if !entry.object.contains("/Drafts/") => {
+                        Some(ha::PredecessorObject::Absent)
+                    }
+                    ("ltm/virtual", false) if entry.path.as_slice() == ["enabled"] => {
+                        Some(ha::PredecessorObject::DisabledListener)
+                    }
+                    _ => None,
+                };
+                if let Some(expected) = expected
+                    && !read_predecessor(
+                        &ObjectRef::new(entry.kind.as_str(), &entry.object),
+                        expected,
+                    )?
                 {
                     return Err(ha::incomplete());
                 }
@@ -1018,6 +1034,7 @@ struct NativeChange {
 #[derive(Clone, Copy, Eq, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeField {
+    Enabled,
     DisabledListener,
     FloatingAddress,
     DraftFolder,
@@ -1039,6 +1056,7 @@ enum NativeField {
 #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeKind {
+    ListenerActivation,
     DisabledListener,
     FloatingAddress,
     DraftFolder,
@@ -1156,6 +1174,117 @@ fn native_delta_records(bytes: &[u8]) -> Result<Option<Vec<NativeChanges>>, Prob
     Ok(evidence)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum NativeDeltaShape {
+    Ordinary,
+    Fenced,
+    PoolAndNode,
+    WafDraft,
+    WafPublication,
+    DisabledListener,
+}
+
+impl NativeDeltaShape {
+    fn for_records(evidence: &[NativeChanges]) -> Self {
+        if fenced_single_creation(evidence) {
+            Self::Fenced
+        } else if implicit_member_pool_creation(evidence) {
+            Self::PoolAndNode
+        } else if first_waf_draft_creation(evidence) {
+            Self::WafDraft
+        } else if waf_publication(evidence) {
+            Self::WafPublication
+        } else if disabled_listener_creation(evidence) {
+            Self::DisabledListener
+        } else {
+            Self::Ordinary
+        }
+    }
+}
+
+fn native_delta_subject(
+    kind: NativeKind,
+    change: &NativeChange,
+    single_create: bool,
+    shape: NativeDeltaShape,
+) -> Result<(&'static str, Vec<String>), Problem> {
+    use crate::baseline::ha;
+
+    Ok(match (kind, change.field, change.before) {
+        (NativeKind::DisabledListener, NativeField::DisabledListener, None)
+            if shape == NativeDeltaShape::DisabledListener =>
+        {
+            ("ltm/virtual", Vec::new())
+        }
+        (NativeKind::FloatingAddress, NativeField::FloatingAddress, None)
+            if shape == NativeDeltaShape::DisabledListener =>
+        {
+            ("ltm/virtual-address", Vec::new())
+        }
+        (NativeKind::WafDraft, NativeField::WafDraft, Some(_))
+        | (NativeKind::WafPublished, NativeField::WafPublished, None)
+            if shape == NativeDeltaShape::WafPublication =>
+        {
+            ("ltm/policy", Vec::new())
+        }
+        (NativeKind::WafDraft, NativeField::WafDraft, None)
+            if shape == NativeDeltaShape::WafDraft =>
+        {
+            ("ltm/policy", Vec::new())
+        }
+        (NativeKind::DraftFolder, NativeField::DraftFolder, None)
+            if shape == NativeDeltaShape::WafDraft =>
+        {
+            ("sys/folder", Vec::new())
+        }
+        (NativeKind::ListenerActivation, NativeField::Enabled, Some(_)) if single_create => {
+            ("ltm/virtual", vec!["enabled".into()])
+        }
+        (NativeKind::Pool, NativeField::Description, Some(_)) => {
+            ("ltm/pool", vec!["description".into()])
+        }
+        (NativeKind::Pool, NativeField::LoadBalancingMode, Some(_)) => {
+            ("ltm/pool", vec!["load-balancing-mode".into()])
+        }
+        (NativeKind::Monitor, NativeField::Timeout, Some(_)) => {
+            ("ltm/monitor/http", vec!["timeout".into()])
+        }
+        (NativeKind::ClientSsl, NativeField::ClientSslProfile, None)
+            if single_create || shape == NativeDeltaShape::Fenced =>
+        {
+            ("ltm/profile/client-ssl", Vec::new())
+        }
+        (
+            NativeKind::Monitor,
+            NativeField::DefaultHttpMonitor | NativeField::HttpRequestMonitor,
+            None,
+        ) if single_create || shape == NativeDeltaShape::Fenced => ("ltm/monitor/http", Vec::new()),
+        (NativeKind::Pool, NativeField::EmptyPool | NativeField::ExistingNodesPool, None)
+            if single_create || shape == NativeDeltaShape::Fenced =>
+        {
+            ("ltm/pool", Vec::new())
+        }
+        (NativeKind::Pool, NativeField::SingleMemberPool, None)
+            if shape == NativeDeltaShape::PoolAndNode =>
+        {
+            ("ltm/pool", Vec::new())
+        }
+        (NativeKind::Node, NativeField::StaticIpv4Node, None)
+            if shape == NativeDeltaShape::PoolAndNode
+                || single_create
+                || shape == NativeDeltaShape::Fenced =>
+        {
+            ("ltm/node", Vec::new())
+        }
+        (NativeKind::Fence, NativeField::TransactionFence, None)
+            if shape == NativeDeltaShape::Fenced =>
+        {
+            ("ltm/data-group/internal", Vec::new())
+        }
+        _ => return Err(ha::incomplete()),
+    })
+}
+
 fn decode_pending_native_delta(
     bytes: &[u8],
     intent: &crate::baseline::ha::GroupSync,
@@ -1170,11 +1299,7 @@ fn decode_pending_native_delta(
     let mut roots = BTreeSet::new();
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
-    let fenced_single = fenced_single_creation(&evidence);
-    let waf_draft = first_waf_draft_creation(&evidence);
-    let waf_publish = waf_publication(&evidence);
-    let listener_create = disabled_listener_creation(&evidence);
-    let member_pool = implicit_member_pool_creation(&evidence);
+    let shape = NativeDeltaShape::for_records(&evidence);
     for root in evidence {
         if !ha::full_name(&root.object)
             || root.changes.is_empty()
@@ -1184,70 +1309,12 @@ fn decode_pending_native_delta(
         }
         let single_create = one_root && root.changes.len() == 1;
         for change in root.changes {
-            let removed = waf_publish && root.kind == NativeKind::WafDraft;
+            let removed =
+                shape == NativeDeltaShape::WafPublication && root.kind == NativeKind::WafDraft;
             if removed != change.after.is_none() {
                 return Err(ha::incomplete());
             }
-            let (kind, path) = match (root.kind, change.field, change.before) {
-                (NativeKind::DisabledListener, NativeField::DisabledListener, None)
-                    if listener_create =>
-                {
-                    ("ltm/virtual", Vec::new())
-                }
-                (NativeKind::FloatingAddress, NativeField::FloatingAddress, None)
-                    if listener_create =>
-                {
-                    ("ltm/virtual-address", Vec::new())
-                }
-                (NativeKind::WafDraft, NativeField::WafDraft, Some(_))
-                | (NativeKind::WafPublished, NativeField::WafPublished, None)
-                    if waf_publish =>
-                {
-                    ("ltm/policy", Vec::new())
-                }
-                (NativeKind::WafDraft, NativeField::WafDraft, None) if waf_draft => {
-                    ("ltm/policy", Vec::new())
-                }
-                (NativeKind::DraftFolder, NativeField::DraftFolder, None) if waf_draft => {
-                    ("sys/folder", Vec::new())
-                }
-                (NativeKind::Pool, NativeField::Description, Some(_)) => {
-                    ("ltm/pool", vec!["description".into()])
-                }
-                (NativeKind::Pool, NativeField::LoadBalancingMode, Some(_)) => {
-                    ("ltm/pool", vec!["load-balancing-mode".into()])
-                }
-                (NativeKind::Monitor, NativeField::Timeout, Some(_)) => {
-                    ("ltm/monitor/http", vec!["timeout".into()])
-                }
-                (NativeKind::ClientSsl, NativeField::ClientSslProfile, None)
-                    if single_create || fenced_single =>
-                {
-                    ("ltm/profile/client-ssl", Vec::new())
-                }
-                (
-                    NativeKind::Monitor,
-                    NativeField::DefaultHttpMonitor | NativeField::HttpRequestMonitor,
-                    None,
-                ) if single_create || fenced_single => ("ltm/monitor/http", Vec::new()),
-                (
-                    NativeKind::Pool,
-                    NativeField::EmptyPool | NativeField::ExistingNodesPool,
-                    None,
-                ) if single_create || fenced_single => ("ltm/pool", Vec::new()),
-                (NativeKind::Pool, NativeField::SingleMemberPool, None) if member_pool => {
-                    ("ltm/pool", Vec::new())
-                }
-                (NativeKind::Node, NativeField::StaticIpv4Node, None)
-                    if member_pool || single_create || fenced_single =>
-                {
-                    ("ltm/node", Vec::new())
-                }
-                (NativeKind::Fence, NativeField::TransactionFence, None) if fenced_single => {
-                    ("ltm/data-group/internal", Vec::new())
-                }
-                _ => return Err(ha::incomplete()),
-            };
+            let (kind, path) = native_delta_subject(root.kind, &change, single_create, shape)?;
             if !entries.insert(ha::DeltaEntry {
                 kind: kind.into(),
                 object: root.object.clone(),
@@ -3897,7 +3964,8 @@ fn the_client_ssl_conditional_create_requires_receiver_absence() {
     assert!(codec.pending_delta(&call, &intent).is_err());
     let mut observed = None;
     let pending = codec
-        .pending_delta_with_predecessor(&call, &intent, &mut |object| {
+        .pending_delta_with_predecessor(&call, &intent, &mut |object, expected| {
+            assert_eq!(expected, crate::baseline::ha::PredecessorObject::Absent);
             assert!(observed.replace(object.clone()).is_none());
             Ok(true)
         })

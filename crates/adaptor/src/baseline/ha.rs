@@ -20,6 +20,15 @@ pub const PUSH_KIND: &str = "cm/device-group";
 /// The manual push operation in the capability catalogue.
 pub const PUSH_OPERATION: &str = "sync";
 
+/// Object evidence required at each receiver's exact predecessor revision.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PredecessorObject {
+    /// The receiving configuration has no object at this native identity.
+    Absent,
+    /// The receiving configuration has the disabled listener being activated.
+    DisabledListener,
+}
+
 /// The codec that can send a manual push on a protected management session.
 /// The execution coordinator owns peer exclusion, admission and recovery.
 pub trait GroupWriter: crate::Source {
@@ -55,16 +64,19 @@ pub trait GroupWriter: crate::Source {
         Ok(None)
     }
 
-    /// Reads the complete pending delta with a way to prove an object was
-    /// absent on receivers still at the exact predecessor. Some native
-    /// messages use the same verb for creations and updates.
+    /// Reads the complete pending delta with exact object evidence from
+    /// receivers still at the predecessor. Some native messages use the same
+    /// verb for creations and updates.
     /// # Errors
     /// The delta or the predecessor observation is incomplete or untrustworthy.
     fn pending_delta_with_predecessor(
         &self,
         call: &bigip_call::Call,
         intent: &GroupSync,
-        _absent_at_predecessor: &mut dyn FnMut(&bigip_object::ObjectRef) -> Result<bool, Problem>,
+        _read_predecessor: &mut dyn FnMut(
+            &bigip_object::ObjectRef,
+            PredecessorObject,
+        ) -> Result<bool, Problem>,
     ) -> Result<Option<Delta>, Problem> {
         self.pending_delta(call, intent)
     }
@@ -444,6 +456,18 @@ impl DeltaEntry {
             before: None,
             after: Some(material.finalize().into()),
         }
+    }
+
+    /// Review the transition from a disabled listener to an enabled listener.
+    #[must_use]
+    pub fn listener_enabled(object: impl Into<String>) -> Self {
+        Self::native_field(
+            "ltm/virtual",
+            object.into(),
+            "enabled",
+            "disabled",
+            "enabled",
+        )
     }
 
     /// The reviewed change between two explicitly set pool descriptions.

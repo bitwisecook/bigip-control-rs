@@ -1026,3 +1026,17 @@ disabled, with the expected references and floating address. ARP was
 enabled and route advertisement was disabled. The scoped writer save
 was issued separately. The rehearsal used a manually staged listener.
 [F5 documentation on virtual addresses and traffic groups](https://techdocs.f5.com/en-us/bigip-16-1-0/big-ip-service-provider-diameter-administration/managing-failover.html)
+
+A separate activation of the disabled listener generated one conditional
+virtual-server message. The protected reader matched the retained disabled
+creation, required the same native object identity and references, and
+verified that the only configuration change was enablement. Substituting
+another pool or port withheld the delta. A review with the wrong activation
+digest kept lab3 at its exact predecessor. Both peers converged after the
+exact reviewed push and independently reported the expected listener enabled
+in running and saved configuration. The writer save was issued separately.
+
+Both devices independently reported the original ASM sync policy restored
+and the listener still enabled. Re-enabling ASM sync gave each device a
+new group revision with a different originator. The restoration check
+recorded both revisions and stopped before sending a further group push.

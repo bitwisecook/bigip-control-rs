@@ -5,11 +5,11 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use bigip_adaptor::baseline::ha::{Delta, GroupStatus, GroupSync, GroupWriter};
+use bigip_adaptor::baseline::ha::{Delta, GroupStatus, GroupSync, GroupWriter, PredecessorObject};
 use bigip_adaptor::{Appliance, Read};
 use bigip_call::{Call, Class, Error, Problem};
 use bigip_execution::config_sync::{self, Backend, Record};
-use bigip_object::{ObjectRef, Presence};
+use bigip_object::{ObjectRef, Presence, Value};
 
 use super::{Estate, Gate};
 
@@ -29,11 +29,12 @@ struct Peers<'a> {
 }
 
 impl Peers<'_> {
-    fn absent_at_predecessor(
+    fn object_at_predecessor(
         &self,
         call: &Call,
         intent: &GroupSync,
         object: &ObjectRef,
+        required: PredecessorObject,
     ) -> Result<bool, Problem> {
         let mut observed = false;
         for (alias, appliance) in self.appliances {
@@ -56,11 +57,23 @@ impl Peers<'_> {
                 return Ok(false);
             }
             let view = appliance.config_sync_read(&call.fresh(), &Read::key(object.clone()))?;
-            if !view
+            let matches = view
                 .observation(object)
-                .is_some_and(|object| object.presence == Presence::Absent)
-                || !at_predecessor()?
-            {
+                .is_some_and(|object| match required {
+                    PredecessorObject::Absent => object.presence == Presence::Absent,
+                    PredecessorObject::DisabledListener => {
+                        object.presence == Presence::Present
+                            && matches!(
+                                (
+                                    object.field("enabled").value(),
+                                    object.field("disabled").value()
+                                ),
+                                (Some(Value::Flag(false)), None | Some(Value::Flag(true)))
+                                    | (None, Some(Value::Flag(true)))
+                            )
+                    }
+                });
+            if !matches || !at_predecessor()? {
                 return Ok(false);
             }
             observed = true;
@@ -116,8 +129,8 @@ impl Backend for Peers<'_> {
                 )
             })?;
         writer
-            .pending_delta_with_predecessor(call, intent, &mut |object| {
-                self.absent_at_predecessor(call, intent, object)
+            .pending_delta_with_predecessor(call, intent, &mut |object, required| {
+                self.object_at_predecessor(call, intent, object, required)
             })?
             .ok_or_else(|| {
                 Problem::new(
