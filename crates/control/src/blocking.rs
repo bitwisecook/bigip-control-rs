@@ -2399,6 +2399,33 @@ impl Device {
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
         self.check_bound(workload)?;
+        Ok(self.native_workload_transaction(workload, request_id))
+    }
+
+    pub(crate) fn workload_for_writer(
+        &self,
+        workload: &crate::application::native::Workload,
+        selected: &crate::estate::qualification::AuthorityStamp,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if workload.authority() != selected.authority
+            || self.authority != selected.authority && self.authority != selected.layout.writer
+        {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "the estate workload is outside the selected writer connection",
+            )
+            .into());
+        }
+        Ok(self.native_workload_transaction(workload, request_id))
+    }
+
+    fn native_workload_transaction(
+        &self,
+        workload: &crate::application::native::Workload,
+        request_id: Option<&str>,
+    ) -> Transaction {
         let mut tx = self.transaction(request_id);
         tx.set_owner(workload.owner());
         for edit in workload.edits() {
@@ -2406,7 +2433,7 @@ impl Device {
         }
         tx.creation_claims = Some(bigip_adaptor::CreationClaims::Create);
         tx.bind_intent();
-        Ok(tx)
+        tx
     }
 
     /// A transaction: a draft bound to this device and its journal. No I/O.
@@ -3873,6 +3900,10 @@ impl Run {
     #[must_use]
     pub fn id(&self) -> &str {
         &self.id.0
+    }
+
+    pub(crate) fn authority(&self) -> &str {
+        &self.authority
     }
 
     /// Reads a journal snapshot with the state, attempt count and cause.

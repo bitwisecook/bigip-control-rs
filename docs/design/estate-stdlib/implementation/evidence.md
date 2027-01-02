@@ -520,6 +520,14 @@ its observation and reopening the same request accepts a report without a
 second commit or approval. A completed run returns the recorded report even
 when its transition budget is exhausted. This fixture simulates peer state.
 
+The native stage keeps its logical configuration authority in the graph and
+binds the reviewed transaction to its selected management writer. The
+fixture gives those distinct names. The ordinary device workload entry
+point still requires a workload bound to that device. The reviewed estate
+route checks the selected writer at preview and the original journal
+authority before restart inspection.
+
+
 The routed executor can bind native and provider workers to different units
 of the same graph. Qualification requires complete route coverage and
 checks the unit's effect, authority and fencing epochs before calling its

@@ -494,6 +494,7 @@ fn unsupported(message: &str) -> Problem {
 #[derive(Debug)]
 pub struct ReviewedNativeStage {
     stage: NativeStage,
+    writer: String,
     stored: Value,
     footprint: Footprint,
 }
@@ -510,7 +511,12 @@ impl ReviewedNativeStage {
         device: &crate::blocking::Device,
         call: &crate::Call,
     ) -> Result<Self, crate::Error> {
-        let mut transaction = device.workload(&stage.workload, Some("estate-native-review"))?;
+        let writer = device.authority();
+        let mut transaction = device.workload_for_writer(
+            &stage.workload,
+            &stage.authority,
+            Some("estate-native-review"),
+        )?;
         let preview = transaction.qualify(call)?;
         check_bounded(&preview)?;
         let mut stored = transaction.stored();
@@ -524,6 +530,7 @@ impl ReviewedNativeStage {
         .map_err(|_| invalid("the native preview has no canonical representation"))?;
         Ok(Self {
             stage,
+            writer: writer.to_owned(),
             stored,
             footprint,
         })
@@ -658,7 +665,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
             )
             .into());
         }
-        let device = self.adaptor.device(&work.authority)?;
+        let device = self.adaptor.device(&review.writer)?;
         let qualified = device.restore(&review.stored)?.qualify(call)?;
         check_bounded(&qualified)?;
         Ok(bigip_orchestrator::estate::session::Qualification {
@@ -679,7 +686,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
         let review = selected_review(&self.approved, work)?;
         let mut stored = review.stored.clone();
         stored["request_id"] = attempt.id.to_string().into();
-        let device = self.adaptor.device(&work.authority)?;
+        let device = self.adaptor.device(&review.writer)?;
         let mut transaction = device.restore(&stored)?;
         let run = transaction.submit(call)?;
         let outcome = run.outcome(call);
@@ -701,6 +708,9 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
     ) -> Result<bigip_orchestrator::estate::history::Event, crate::Error> {
         let review = selected_review(&self.approved, work)?;
         let run = self.adaptor.run_for_request(&attempt.id.to_string())?;
+        if run.authority() != review.writer {
+            return Err(invalid("the durable native run belongs to another writer").into());
+        }
         let status = run.inspect_attempt(call)?;
         native_result(&mut self.evidence, review, work, attempt, &status, call)
     }

@@ -238,15 +238,16 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
     let fixture = Fixture::with_pool("/P/shared", &[]);
     let adaptor = Adaptor::open(
         [(
-            "east-edge",
+            "east-edge-a",
             RestDriver::new(Connection::exchange(fixture.clone())),
         )],
         Providers::in_memory(),
     )
     .unwrap();
     let call = Call::new();
-    let review =
-        ReviewedNativeStage::preview(stage, &adaptor.device("east-edge").unwrap(), &call).unwrap();
+    let writer = adaptor.device("east-edge-a").unwrap();
+    assert!(writer.workload(stage.workload(), None).is_err());
+    let review = ReviewedNativeStage::preview(stage, &writer, &call).unwrap();
     let compiled = preview(&review, &selected);
     let receiving_peer = Fixture::with_pool("/P/shop", &[]);
     receiving_peer
