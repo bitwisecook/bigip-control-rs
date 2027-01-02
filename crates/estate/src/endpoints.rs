@@ -176,6 +176,7 @@ pub enum Health {
 pub enum Lifecycle {
     Serving,
     Terminating,
+    Inactive,
 }
 
 #[derive(Clone, Debug, Eq, Ord, PartialEq, PartialOrd, Serialize)]
@@ -519,9 +520,13 @@ impl EndpointSet {
         query.material().is_ok_and(|policy| policy == self.policy)
             && self.coverage == Coverage::Complete
             && self.valid_until > now
-            && !self.members.is_empty()
-            && self.members.len() >= query.minimum
             && self.members.len() <= query.maximum
+            && self
+                .members
+                .values()
+                .filter(|member| member.lifecycle == Lifecycle::Serving)
+                .count()
+                >= query.minimum.max(1)
             && self
                 .members
                 .values()
@@ -554,7 +559,13 @@ impl EndpointSet {
                         && self.source == second.source
                         && self.generation != second.generation
                         && second.ready(query, now)
-                        && self.members.keys().eq(second.members.keys())
+                        && self.members.len() == second.members.len()
+                        && self.members.iter().all(|(socket, member)| {
+                            second
+                                .members
+                                .get(socket)
+                                .is_some_and(|repeated| repeated.identities == member.identities)
+                        })
                 }))
     }
 }

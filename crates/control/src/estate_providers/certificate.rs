@@ -15,6 +15,9 @@ use x509_parser::{certificate::X509Certificate, extensions::GeneralName, parse_x
 
 use crate::secret::SecretValue;
 
+mod request;
+pub use request::CertificateRequestEvidence;
+
 /// Trust anchors enrolled for one approved issuer binding.
 #[derive(Debug)]
 pub struct IssuerTrust<'a> {
@@ -181,20 +184,30 @@ fn names(leaf: &X509Certificate<'_>) -> Result<BTreeSet<String>, CertificateVali
         .subject_alternative_name()
         .map_err(|_| CertificateValidationError::Encoding)?
         .ok_or(CertificateValidationError::Names)?;
+    dns_names(&san.value.general_names)
+}
+
+fn dns_names(
+    names_in_der: &[GeneralName<'_>],
+) -> Result<BTreeSet<String>, CertificateValidationError> {
     let mut names = BTreeSet::new();
-    for name in &san.value.general_names {
+    for name in names_in_der {
         let GeneralName::DNSName(name) = name else {
             return Err(CertificateValidationError::Names);
         };
-        let mut absolute = name.to_ascii_lowercase();
-        if !absolute.ends_with('.') {
-            absolute.push('.');
-        }
-        if !names.insert(absolute) {
+        if !names.insert(dns_name(name)) {
             return Err(CertificateValidationError::Names);
         }
     }
     Ok(names)
+}
+
+fn dns_name(name: &str) -> String {
+    let mut absolute = name.to_ascii_lowercase();
+    if !absolute.ends_with('.') {
+        absolute.push('.');
+    }
+    absolute
 }
 
 #[cfg(test)]

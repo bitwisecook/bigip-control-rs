@@ -5,25 +5,30 @@
 
 use std::{fmt, num::NonZeroU16};
 
+mod aws_query;
 mod certificate;
 mod cloud_map;
 mod consul;
 mod dns;
 mod docker;
+mod ec2;
 mod netbox;
 mod openbao;
 mod rfc2136;
+mod target_group;
 pub use certificate::{
-    CertificateValidationError, ImportedCertificate, IssuerTrust, certificate_public_key,
-    validate_imported_certificate,
+    CertificateRequestEvidence, CertificateValidationError, ImportedCertificate, IssuerTrust,
+    certificate_public_key, validate_imported_certificate,
 };
 pub use cloud_map::{CloudMapHttp, CloudMapScope};
 pub use consul::{ConsulHttp, ConsulScope};
 pub use dns::{DnsHttp, DnsScope};
 pub use docker::{DockerHttp, DockerScope};
+pub use ec2::{Ec2Http, Ec2Scope};
 pub use netbox::{NetBoxHttp, NetBoxScope};
 pub use openbao::{OpenBaoKv, OpenBaoScope};
 pub use rfc2136::{Rfc2136Scope, Rfc2136Tcp};
+pub use target_group::{TargetGroupHttp, TargetGroupScope};
 
 use bigip_driver_rest::encode;
 use bigip_orchestrator::estate::{

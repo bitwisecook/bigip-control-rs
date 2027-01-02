@@ -172,7 +172,7 @@ impl<'a> CloudMapHttp<'a> {
         &self,
         next: Option<&str>,
         max_rows: usize,
-    ) -> Result<(u64, Instances), SourceError> {
+    ) -> Result<(u64, ListedRegistrations), SourceError> {
         let namespace_id = &self.scope.namespace_id;
         let namespace_arn = self.arn("namespace", namespace_id);
         let result: Value = self.read("GetNamespace", &json!({"Id": namespace_arn}))?;
@@ -191,7 +191,7 @@ impl<'a> CloudMapHttp<'a> {
         if let Some(next) = next {
             request["NextToken"] = next.into();
         }
-        let found: Instances = self.read("ListInstances", &request)?;
+        let found: ListedRegistrations = self.read("ListInstances", &request)?;
         if !self.owns(found.resource_owner.as_deref()) {
             return Err(SourceError::Denied);
         }
@@ -365,7 +365,7 @@ struct Selector {
 
 #[derive(Deserialize)]
 #[serde(rename_all = "PascalCase")]
-struct Instances {
+struct ListedRegistrations {
     instances: Vec<Instance>,
     next_token: Option<String>,
     resource_owner: Option<String>,
@@ -584,14 +584,8 @@ mod tests {
                 &binding,
             )
             .unwrap();
-        let result = read(
-            &question,
-            &query,
-            Limits { pages: 2, rows: 25 },
-            Time(40),
-            &mut provider,
-        )
-        .unwrap();
+        let limits = Limits { pages: 2, rows: 25 };
+        let result = read(&question, &query, limits, Time(40), &mut provider).unwrap();
         assert_eq!(result.generation, "81");
         assert_eq!(result.coverage, Coverage::Complete);
         assert_eq!(result.members.len(), 1);

@@ -407,10 +407,11 @@ pub mod estate {
     #[cfg(not(target_family = "wasm"))]
     pub mod providers {
         pub use crate::estate_providers::{
-            CertificateValidationError, CloudMapHttp, CloudMapScope, ConsulHttp, ConsulScope,
-            DnsHttp, DnsScope, DockerHttp, DockerScope, ImportedCertificate, IssuerTrust,
-            KubernetesHttp, KubernetesScope, NetBoxHttp, NetBoxScope, OpenBaoKv, OpenBaoScope,
-            Rfc2136Scope, Rfc2136Tcp, certificate_public_key, validate_imported_certificate,
+            CertificateRequestEvidence, CertificateValidationError, CloudMapHttp, CloudMapScope,
+            ConsulHttp, ConsulScope, DnsHttp, DnsScope, DockerHttp, DockerScope, Ec2Http, Ec2Scope,
+            ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope, NetBoxHttp,
+            NetBoxScope, OpenBaoKv, OpenBaoScope, Rfc2136Scope, Rfc2136Tcp, TargetGroupHttp,
+            TargetGroupScope, certificate_public_key, validate_imported_certificate,
         };
     }
 }

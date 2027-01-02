@@ -294,12 +294,14 @@ fn ec2_replacement_needs_independent_observation_and_stays_within_its_site() {
     let west_query = query(Profile::Ec2, &["account", "region", "vpc"], "west");
     let old = row(Profile::Ec2, "east", 21, "i-east");
     let replacement = row(Profile::Ec2, "east", 23, "i-east");
+    let reused_socket = row(Profile::Ec2, "east", 23, "i-other");
     let unaffected = row(Profile::Ec2, "west", 25, "i-west");
     let mut source = Source {
         replies: VecDeque::from([
             Ok(response("a", vec![old])),
             Ok(response("b", vec![replacement.clone()])),
             Ok(response("c", vec![replacement])),
+            Ok(response("d", vec![reused_socket])),
             Ok(response("a", vec![unaffected.clone()])),
             Ok(response("z", vec![unaffected])),
         ]),
@@ -308,6 +310,7 @@ fn ec2_replacement_needs_independent_observation_and_stays_within_its_site() {
     let prior = read_with(&east_query, &mut source, 1).unwrap();
     let changed = read_with(&east_query, &mut source, 1).unwrap();
     let corroborated = read_with(&east_query, &mut source, 1).unwrap();
+    let other_identity = read_with(&east_query, &mut source, 1).unwrap();
     assert_ne!(prior.members.keys().next(), changed.members.keys().next());
     assert_eq!(
         prior.members.values().next().unwrap().identities,
@@ -315,11 +318,31 @@ fn ec2_replacement_needs_independent_observation_and_stays_within_its_site() {
     );
     assert!(!changed.permits_removal(&prior, Some(&changed), &east_query, Time(12)));
     assert!(changed.permits_removal(&prior, Some(&corroborated), &east_query, Time(12)));
+    assert!(!changed.permits_removal(&prior, Some(&other_identity), &east_query, Time(12)));
     assert!(!changed.ready(&west_query, Time(12)));
     let before = read_with(&west_query, &mut source, 1).unwrap();
     let after = read_with(&west_query, &mut source, 1).unwrap();
     assert_eq!(before.members, after.members);
-    assert_eq!(source.calls.len(), 5);
+    assert_eq!(source.calls.len(), 6);
+}
+
+#[test]
+fn endpoint_capacity_excludes_inactive_and_terminating_registrations() {
+    let mut desired = query(Profile::Ec2, &["account", "region", "vpc"], "east");
+    desired.minimum = 2;
+    desired.required_ready = 0;
+    let serving = row(Profile::Ec2, "east", 21, "i-live");
+    let mut inactive = row(Profile::Ec2, "east", 22, "i-inactive");
+    inactive.lifecycle = Lifecycle::Inactive;
+    let mut terminating = row(Profile::Ec2, "east", 23, "i-terminating");
+    terminating.lifecycle = Lifecycle::Terminating;
+    let mut source = Source::default();
+    source
+        .replies
+        .push_back(Ok(response("1", vec![serving, inactive, terminating])));
+    let reported = read_with(&desired, &mut source, 1).unwrap();
+    assert_eq!(reported.members.len(), 3);
+    assert!(!reported.ready(&desired, Time(12)));
 }
 
 #[test]

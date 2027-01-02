@@ -417,6 +417,21 @@ provides the authenticated AWS exchanges. The tests use fixtures.
 [AWS Cloud Map ListInstances](https://docs.aws.amazon.com/cloud-map/latest/api/API_ListInstances.html)
 [AWS Cloud Map DiscoverInstancesRevision](https://docs.aws.amazon.com/cloud-map/latest/api/API_DiscoverInstancesRevision.html)
 
+The EC2 wire tests run `DescribeVpcs` around a bounded `DescribeInstances`
+walk, validate VPC and returned owners, and carry the observed ENI and
+attachment into the registry. The corroboration regression rejects a second
+observation of the same socket with a different instance identity. Only
+serving registrations contribute to the minimum capacity.
+[AWS EC2 DescribeInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_DescribeInstances.html)
+
+The target group wire tests pin the regional ARN, retain the registered
+port and distinguish health from drain state. Equivalent duplicate rows
+collapse to one registration. Conflicting rows, an unbound ARN or an
+unsupported target type withhold the result. A zone filter produces partial
+coverage. The instance path uses the separately scoped EC2 address route.
+These AWS sources have fixture evidence. Live vendor qualification is open.
+[AWS Elastic Load Balancing v2 DescribeTargetHealth](https://docs.aws.amazon.com/elasticloadbalancing/latest/APIReference/API_DescribeTargetHealth.html)
+
 ## T21 conditional DNS, orders and release tracking
 
 The publication fixture compares the complete authoritative record version,
@@ -426,6 +441,12 @@ A lost certificate order commit reopens the original attempt and cannot create
 another permit. The fixture checks custody and CSR correspondence, revocation
 freshness and post-terminal cleanup. A tracked release proposes a successor
 under the allowed fields, while the fixed release remains available.
+
+The stock certificate parser verifies the signature of a DER PKCS#10 server
+request and binds its full bytes, exact DNS names and public key to the
+reviewed request. The fixture refuses a changed signature, a changed name
+set, a foreign common name and a CA signing request. The issuer tests still
+use fixtures.
 
 | Check | Result |
 |---|---|
