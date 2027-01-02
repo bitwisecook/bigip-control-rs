@@ -264,10 +264,14 @@ pub fn qualify_reviewed_delta(
     }
     call.check()?;
     // Validate the target before handing any declared authority to the carrier.
-    let before = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    let before = intent.preview_for_delta(approved, |authority, group| {
+        backend.observe(call, authority, group)
+    })?;
     check_preview(before.ready())?;
     backend.qualify(call, &intent.writer)?;
-    let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    let preview = intent.preview_for_delta(approved, |authority, group| {
+        backend.observe(call, authority, group)
+    })?;
     check_preview(preview.ready())?;
     check_delta(backend, call, intent, approved)?;
     Ok(preview)
@@ -310,6 +314,19 @@ enum Scope<'a> {
 }
 
 impl<'a> Scope<'a> {
+    fn preview(
+        self,
+        backend: &mut impl Backend,
+        call: &Call,
+        intent: &GroupSync,
+    ) -> Result<SyncPreview, Error> {
+        let read = |authority: &str, group: &str| backend.observe(call, authority, group);
+        match self {
+            Self::Exact(delta) => intent.preview_for_delta(delta, read),
+            Self::Group(_) | Self::Estate(_) => intent.preview(read),
+        }
+    }
+
     fn estate(self) -> Option<&'a str> {
         match self {
             Self::Estate(estate) => Some(estate),
@@ -437,7 +454,7 @@ fn submit(
     intent: &GroupSync,
     scope: Scope<'_>,
 ) -> Result<Record, Error> {
-    let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    let preview = scope.preview(backend, call, intent)?;
     let mut record = Record {
         id,
         intent: intent.clone(),
@@ -459,7 +476,7 @@ fn submit(
         return Err(receiving_save().into());
     }
     backend.qualify(call, &intent.writer)?;
-    let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    let preview = scope.preview(backend, call, intent)?;
     if preview.evidence.converged {
         if scope.delta().is_some() {
             return Err(delta_changed().into());

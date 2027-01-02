@@ -84,7 +84,11 @@ proc native_fields {action} {
     set object [lindex $command 1]
     if {[llength $object] != 2} { exit 1 }
     set kind [lindex $object 0]
-    if {$action eq {waf-draft}} {
+    if {$action eq {disabled-listener}} {
+        if {$verb ne {create} || $kind ni {
+            virtual_address virtual_server virtual_server_profile virtual_server_policy
+        }} { exit 1 }
+    } elseif {$action eq {waf-draft}} {
         if {$verb ne {create} || $kind ni {folder policy_base policy_rule policy_action}} { exit 1 }
     } elseif {$action in {waf-publish-create waf-publish-delete}} {
         set expected [expr {$action eq {waf-publish-create} ? {create} : {obj_delete_if}}]
@@ -694,6 +698,136 @@ proc waf_publish {group} {
     puts "object waf-published $object"
     puts "create-waf-published $rule_name $waf"
 }
+proc listener_scope {kind folder leaf transaction} {
+    return [dict create \
+        ${kind}_folder_name $folder ${kind}_leaf_name $leaf ${kind}_partition_id [file tail $folder] \
+        ${kind}_transaction_id $transaction]
+}
+proc known_listener_status {status enabled} {
+    if {[llength $status] != 10
+        || [lsort [dict keys $status]] ne [list generic_status_availability_state generic_status_disabled_parent_type             generic_status_enabled_state generic_status_last_error generic_status_status_reason]
+        || [dict get $status generic_status_availability_state] ne {3}
+        || [dict get $status generic_status_enabled_state] ne $enabled
+        || [dict get $status generic_status_last_error] ne {}
+        || [string length [dict get $status generic_status_status_reason]] > 128
+        || [string length [dict get $status generic_status_disabled_parent_type]] != 3} { exit 1 }
+}
+proc disabled_listener_create {} {
+    set profiles [dict create]
+    for {set index 0} {$index < 8} {incr index} {
+        lassign [native_fields disabled-listener] kind fields
+        native_identifiers $kind $fields
+        if {$kind eq {virtual_server_profile}} {
+            set profile [dict get $fields virtual_server_profile_profile_name]
+            if {[dict exists $profiles $profile]} { exit 1 }
+            dict set profiles $profile $fields
+        } else {
+            if {[info exists roots($kind)]} { exit 1 }
+            set roots($kind) $fields
+        }
+    }
+    if {[lsort [array names roots]] ne {virtual_address virtual_server virtual_server_policy}
+        || [dict size $profiles] != 5} { exit 1 }
+    set listener $roots(virtual_server)
+    set virtual_address $roots(virtual_address)
+    set policy $roots(virtual_server_policy)
+    set object [dict get $listener virtual_server_name]
+    set address [dict get $virtual_address virtual_address_name]
+    set pool [dict get $listener virtual_server_default_pool]
+    set route [dict get $policy virtual_server_policy_policy_name]
+    set ip [dict get $virtual_address virtual_address_addr]
+    set transaction [dict get $listener virtual_server_transaction_id]
+    set traffic_group /Common/traffic-group-1
+    foreach name [list $object $address $pool $route] {
+        if {![regexp {^/[A-Za-z0-9_-]+/[A-Za-z0-9_.-]+$} $name]
+            || [file tail $name] in {. ..}} { exit 1 }
+    }
+    set folder [file dirname $object]
+    set leaf [file tail $object]
+    if {$address ne "$folder/$ip" || ![regexp {^[0-9]{1,3}([.][0-9]{1,3}){3}$} $ip]} { exit 1 }
+    known_listener_status [dict get $virtual_address virtual_address_status] 1
+    known_listener_status [dict get $listener virtual_server_status] 2
+    set address_fixed [dict merge [listener_scope virtual_address $folder $ip $transaction] {
+        virtual_address_app_id {} virtual_address_description {} virtual_address_server 1
+        virtual_address_auto_delete 1 virtual_address_unit_id 1 virtual_address_is_floating 1
+        virtual_address_available_all 3 virtual_address_available_any 3 virtual_address_wildmask 255.255.255.255
+        virtual_address_hidden 1 virtual_address_icmp_echo_enabled 1 virtual_address_arp_enabled 1
+        virtual_address_enabled 1
+    }]
+    dict set address_fixed virtual_address_traffic_group $traffic_group
+    dict set address_fixed virtual_address_name $address
+    dict set address_fixed virtual_address_addr $ip
+    foreach name {
+        strict_app_updates inherited_traffic_group sf_flags update_status route_advertisement ra_option
+        network spanning conn_limit
+    } { dict set address_fixed virtual_address_$name 0 }
+    checked_fields $virtual_address $address_fixed {virtual_address_object_id virtual_address_status}
+    set listener_fixed [dict merge [listener_scope virtual_server $folder $leaf $transaction] {
+        virtual_server_ip_proto 6 virtual_server_port 443 virtual_server_wildmask 255.255.255.255
+        virtual_server_contribute_to_va_status 1 virtual_server_src_addr 0.0.0.0
+        virtual_server_syncookie_status 2 virtual_server_actual_pva_accel 2 virtual_server_profile_cnt 5
+        virtual_server_cmp_enabled 1 virtual_server_max_bandwidth 4294967295
+        virtual_server_translate_port 1 virtual_server_translate_addr 1
+    }]
+    dict set listener_fixed virtual_server_name $object
+    dict set listener_fixed virtual_server_va_name $address
+    dict set listener_fixed virtual_server_addr $ip
+    dict set listener_fixed virtual_server_default_pool $pool
+    foreach name {
+        strict_app_updates listed_enabled_vlans action_on_service_down update_status gtm_score syncookie_module_status
+        pva_id tclass_count serverssl_use_sni cmp_enable_mode source_address_translation_type type auto_lasthop
+        srcport lsn64_hairpin nat64 use_rtdom_nat_policy use_device_nat_policy auto_discovery sf_flags
+        mam_app_tunnel_enabled rate_limit_dst_mask rate_limit_src_mask rate_limit_mode rate_limit
+        eviction_protected conn_limit enabled traffic_acceleration_status
+    } { dict set listener_fixed virtual_server_$name 0 }
+    foreach name {
+        app_id pua_config_name transparent_nexthop copy_from traffic_matching_criteria_name fallback_persist
+        lasthop_pool_name cmp_hint source_address_translation_pool nat_policy service_policy
+        per_flow_request_access_policy bwcclass rclass eviction_policy ltm_urlcat_policy fw_dwbl_policy
+        fw_staged_policy fw_enforced_policy description
+    } { dict set listener_fixed virtual_server_$name {} }
+    foreach name {virtual_server_modified_time virtual_server_creation_time} {
+        if {![regexp {^[0-9]{1,12}$} [dict get $listener $name]]} { exit 1 }
+    }
+    checked_fields $listener $listener_fixed {
+        virtual_server_modified_time virtual_server_creation_time virtual_server_object_id virtual_server_status
+    }
+    set tls {}
+    set asm {}
+    dict for {name profile} $profiles {
+        set type [dict get $profile virtual_server_profile_profile_type]
+        set context 0
+        switch -exact -- $type {
+            5 { if {$name ne {/Common/tcp}} { exit 1 } }
+            1 { if {$name ne {/Common/http}} { exit 1 } }
+            77 { if {$name ne {/Common/websecurity}} { exit 1 } }
+            3 {
+                if {$tls ne {} || ![regexp {^/[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$} $name]} { exit 1 }
+                set tls $name
+                set context 1
+            }
+            92 {
+                if {$asm ne {} || ![regexp {^/[A-Za-z0-9_-]+/ASM_[A-Za-z0-9_-]+$} $name]} { exit 1 }
+                set asm $name
+            }
+            default { exit 1 }
+        }
+        set fixed [listener_scope virtual_server_profile $folder $leaf $transaction]
+        dict set fixed virtual_server_profile_vs_name $object
+        dict set fixed virtual_server_profile_profile_context $context
+        checked_fields $profile $fixed {
+            virtual_server_profile_profile_name virtual_server_profile_profile_type virtual_server_profile_object_id
+        }
+    }
+    if {$tls eq {} || $asm eq {}} { exit 1 }
+    set policy_fixed [listener_scope virtual_server_policy $folder $leaf $transaction]
+    dict set policy_fixed virtual_server_policy_vs_name $object
+    checked_fields $policy $policy_fixed {virtual_server_policy_policy_name virtual_server_policy_object_id}
+    puts "object disabled-listener $object"
+    puts "create-disabled-listener $ip $pool $route $tls $asm"
+    puts "object floating-address $address"
+    puts "create-floating-address $ip $traffic_group"
+}
 if {[gets stdin count] < 1} { exit 1 }
 if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count == -4} {
     waf_draft_create [lindex $argv 1]
@@ -701,6 +835,10 @@ if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count == -4} {
 }
 if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-publish} && $count == 4} {
     waf_publish [lindex $argv 1]
+    exit 0
+}
+if {$argv eq {disabled-listener} && $count == -8} {
+    disabled_listener_create
     exit 0
 }
 if {[llength $argv] != 0 || $count ni {-9 -7 -5 -4 -3 -2 -1 1 2}} { exit 1 }
@@ -871,6 +1009,18 @@ def native_fields(before, after, scope=()):
             elif record[0] == "create-draft-folder" and len(record) == 2 and not before and len(records) == 2:
                 material = b"estate-reviewed-policy-draft-folder-v1" + record[1].encode("ascii")
                 records[-1]["changes"].append(dict(field="draft-folder", before=None, after=list(hashlib.sha256(material).digest())))
+            elif record[0] == "create-disabled-listener" and len(record) == 6 and scope == ("disabled-listener",):
+                address, *references = record[1:]
+                sha = lambda value: hashlib.sha256(value).digest()
+                material = b"estate-reviewed-disabled-https-listener-v1" + ipaddress.IPv4Address(address).packed
+                material += b"".join(sha(value.encode("ascii")) for value in references)
+                records[-1]["changes"].append(dict(field="disabled-listener", before=None, after=list(sha(material))))
+            elif record[0] == "create-floating-address" and len(record) == 3 and scope == ("disabled-listener",):
+                address, group = record[1:]
+                sha = lambda value: hashlib.sha256(value).digest()
+                material = b"estate-reviewed-floating-listener-address-v1" + ipaddress.IPv4Address(address).packed
+                material += sha(group.encode("ascii"))
+                records[-1]["changes"].append(dict(field="floating-address", before=None, after=list(sha(material))))
             elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 4, 5, 9):
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
@@ -891,6 +1041,7 @@ def native_fields(before, after, scope=()):
             4: (("client-ssl", "fence"), ("waf-draft", "draft-folder")),
             5: (("pool", "fence"),),
             7: (("monitor",),),
+            8: (("disabled-listener", "floating-address"),),
             9: (("monitor", "fence"),),
         }
         kinds = tuple(item["kind"] for item in records)
@@ -1015,6 +1166,8 @@ def compare_native(cache, configuration, intent):
         # A full predecessor leaves no incremental message for that commit.
         # An own create plus the exact baseline header proves prior absence.
         return native_fields([], after_messages)
+    if len(after_messages) == 8 and has(b"type sync-failover") and has(b"network-failover enabled"):
+        return native_fields([], after_messages, ("disabled-listener",))
     if len(before_messages) == 4 and len(after_messages) == 6:
         return native_fields(before_messages, after_messages, ("waf-publish", group))
     if len(after_messages) in (7, 9):

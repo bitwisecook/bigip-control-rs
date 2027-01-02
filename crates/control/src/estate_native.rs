@@ -279,7 +279,7 @@ pub fn direct_https_stages(
     let listener = &mut components["listener"];
     listener["bridges"] = serde_json::json!([]);
     listener["uses"]["policies"] = serde_json::json!(["routing"]);
-    listener["uses"]["profiles"] = serde_json::json!(["http", "web-security", "tls"]);
+    listener["uses"]["profiles"] = serde_json::json!(["tcp", "http", "web-security", "tls"]);
     let components = &native["components"];
     let node_names: Vec<_> = components
         .as_object()
@@ -336,7 +336,7 @@ pub fn direct_https_stages(
         ("routing", &["waf"][..], &[][..]),
         (
             "listener",
-            &["http", "web-security"][..],
+            &["tcp", "http", "web-security"][..],
             &["pool", "tls", "routing"][..],
         ),
     ] {
@@ -513,6 +513,7 @@ fn direct_https_components(
         "components": {
             "certificate": borrowed("sys/file/ssl-cert", bindings.certificate),
             "private-key": borrowed("sys/file/ssl-key", bindings.private_key),
+            "tcp": borrowed("ltm/profile/tcp", "/Common/tcp"),
             "http": borrowed("ltm/profile/http", bindings.http_profile),
             "web-security": {
                 "role": bindings.role, "kind": "ltm/profile/web-security",
@@ -551,7 +552,7 @@ fn direct_https_components(
                     "ip-protocol": "tcp",
                     "enabled": false
                 },
-                "uses": {"default-pool": "pool", "profiles": ["http", "tls"]},
+                "uses": {"default-pool": "pool", "profiles": ["tcp", "http", "tls"]},
                 "bridges": [{
                     "to": "waf", "through": "ltm/policy/rules", "name": bindings.routing_policy_name,
                     "entry": "protect", "management": "managed", "spec": {"ordinal": 0}

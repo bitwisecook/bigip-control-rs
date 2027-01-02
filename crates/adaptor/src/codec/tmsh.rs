@@ -977,11 +977,12 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         let delta = decode_pending_native_delta(&reply.stdout, intent)?;
         if let Some(delta) = &delta {
             for entry in &delta.entries {
-                let needs_absence =
-                    matches!(entry.kind.as_str(), "ltm/profile/client-ssl" | "sys/folder")
-                        || entry.kind == "ltm/policy"
-                            && entry.before.is_none()
-                            && !entry.object.contains("/Drafts/");
+                let needs_absence = matches!(
+                    entry.kind.as_str(),
+                    "ltm/profile/client-ssl" | "sys/folder" | "ltm/virtual" | "ltm/virtual-address"
+                ) || entry.kind == "ltm/policy"
+                    && entry.before.is_none()
+                    && !entry.object.contains("/Drafts/");
                 if needs_absence
                     && !absent_at_predecessor(&ObjectRef::new(entry.kind.as_str(), &entry.object))?
                 {
@@ -1017,6 +1018,8 @@ struct NativeChange {
 #[derive(Clone, Copy, Eq, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeField {
+    DisabledListener,
+    FloatingAddress,
     DraftFolder,
     WafDraft,
     WafPublished,
@@ -1036,6 +1039,8 @@ enum NativeField {
 #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeKind {
+    DisabledListener,
+    FloatingAddress,
     DraftFolder,
     WafDraft,
     WafPublished,
@@ -1090,6 +1095,22 @@ fn waf_publication(evidence: &[NativeChanges]) -> bool {
             [change] if change.field == NativeField::WafPublished && change.before.is_none())
 }
 
+fn disabled_listener_creation(evidence: &[NativeChanges]) -> bool {
+    let [listener, address] = evidence else {
+        return false;
+    };
+    listener.kind == NativeKind::DisabledListener
+        && address.kind == NativeKind::FloatingAddress
+        && address.object.rsplit_once('/').is_some_and(|(folder, ip)| {
+            ip.parse::<std::net::Ipv4Addr>().is_ok()
+                && listener.object.rsplit_once('/').map(|(folder, _)| folder) == Some(folder)
+        })
+        && matches!(listener.changes.as_slice(),
+            [change] if change.field == NativeField::DisabledListener && change.before.is_none())
+        && matches!(address.changes.as_slice(),
+            [change] if change.field == NativeField::FloatingAddress && change.before.is_none())
+}
+
 fn pending_delta_in_scope(
     intent: &crate::baseline::ha::GroupSync,
     entries: std::collections::BTreeSet<crate::baseline::ha::DeltaEntry>,
@@ -1110,6 +1131,31 @@ fn pending_delta_in_scope(
     Ok(delta)
 }
 
+fn implicit_member_pool_creation(evidence: &[NativeChanges]) -> bool {
+    let creates = |kind, field| {
+        evidence.iter().any(|root| {
+            root.kind == kind
+                && matches!(root.changes.as_slice(), [change] if change.field == field && change.before.is_none())
+        })
+    };
+    creates(NativeKind::Pool, NativeField::SingleMemberPool)
+        && creates(NativeKind::Node, NativeField::StaticIpv4Node)
+}
+
+fn native_delta_records(bytes: &[u8]) -> Result<Option<Vec<NativeChanges>>, Problem> {
+    use crate::baseline::ha;
+
+    let evidence: Option<Vec<NativeChanges>> =
+        serde_json::from_slice(bytes).map_err(|_| ha::incomplete())?;
+    if evidence
+        .as_ref()
+        .is_some_and(|records| !matches!(records.len(), 1 | 2))
+    {
+        return Err(ha::incomplete());
+    }
+    Ok(evidence)
+}
+
 fn decode_pending_native_delta(
     bytes: &[u8],
     intent: &crate::baseline::ha::GroupSync,
@@ -1118,28 +1164,17 @@ fn decode_pending_native_delta(
 
     use crate::baseline::ha;
 
-    let evidence: Option<Vec<NativeChanges>> =
-        serde_json::from_slice(bytes).map_err(|_| ha::incomplete())?;
-    let Some(evidence) = evidence else {
+    let Some(evidence) = native_delta_records(bytes)? else {
         return Ok(None);
     };
-    if !matches!(evidence.len(), 1 | 2) {
-        return Err(ha::incomplete());
-    }
     let mut roots = BTreeSet::new();
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
     let fenced_single = fenced_single_creation(&evidence);
     let waf_draft = first_waf_draft_creation(&evidence);
     let waf_publish = waf_publication(&evidence);
-    let creates = |kind, field| {
-        evidence.iter().any(|root| {
-            root.kind == kind
-                && matches!(root.changes.as_slice(), [change] if change.field == field && change.before.is_none())
-        })
-    };
-    let member_pool = creates(NativeKind::Pool, NativeField::SingleMemberPool)
-        && creates(NativeKind::Node, NativeField::StaticIpv4Node);
+    let listener_create = disabled_listener_creation(&evidence);
+    let member_pool = implicit_member_pool_creation(&evidence);
     for root in evidence {
         if !ha::full_name(&root.object)
             || root.changes.is_empty()
@@ -1154,6 +1189,16 @@ fn decode_pending_native_delta(
                 return Err(ha::incomplete());
             }
             let (kind, path) = match (root.kind, change.field, change.before) {
+                (NativeKind::DisabledListener, NativeField::DisabledListener, None)
+                    if listener_create =>
+                {
+                    ("ltm/virtual", Vec::new())
+                }
+                (NativeKind::FloatingAddress, NativeField::FloatingAddress, None)
+                    if listener_create =>
+                {
+                    ("ltm/virtual-address", Vec::new())
+                }
                 (NativeKind::WafDraft, NativeField::WafDraft, Some(_))
                 | (NativeKind::WafPublished, NativeField::WafPublished, None)
                     if waf_publish =>
@@ -3921,6 +3966,45 @@ fn waf_publication_pairs_the_exact_draft_removal_with_the_created_policy() {
         .as_object_mut()
         .unwrap()
         .remove("after");
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_disabled_listener_requires_the_generated_floating_address() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let ip = "192.0.2.65".parse().unwrap();
+    let listener = DeltaEntry::disabled_https_listener_created(
+        "/Test/new_listener",
+        ip,
+        "/Test/pool",
+        "/Test/routing",
+        "/Test/tls",
+        "/Test/ASM_waf",
+    );
+    let address = DeltaEntry::floating_listener_address_created(
+        "/Test/192.0.2.65",
+        ip,
+        "/Common/traffic-group-1",
+    );
+    let mut wire = json!([
+        {"kind": "disabled-listener", "object": listener.object,
+         "changes": [{"field": "disabled-listener", "before": null, "after": listener.after}]},
+        {"kind": "floating-address", "object": address.object,
+         "changes": [{"field": "floating-address", "before": null, "after": address.after}]}
+    ]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [listener, address].into()
+    );
+    assert!(read(&json!([wire[0]])).is_err());
+    wire[1]["object"] = json!("/Foreign/192.0.2.65");
     assert!(read(&wire).is_err());
 }
 

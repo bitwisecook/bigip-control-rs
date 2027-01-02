@@ -64,6 +64,7 @@ struct Lab<'a> {
     request: &'static str,
     writer_revision: u64,
     peer_revision: u64,
+    revision_overrides: BTreeMap<u64, Revision>,
     sends: u32,
     qualified: bool,
     drift_on_qualification: bool,
@@ -75,6 +76,12 @@ impl Backend for Lab<'_> {
     fn observe(&mut self, _: &Call, authority: &str, group: &str) -> Result<GroupStatus, Error> {
         assert_eq!(group, GROUP);
         let local = if authority == "a" { WRITER } else { PEER };
+        let observed = |id| {
+            self.revision_overrides
+                .get(&id)
+                .cloned()
+                .unwrap_or_else(|| revision(id))
+        };
         Ok(GroupStatus {
             group: group.into(),
             local: local.into(),
@@ -82,8 +89,8 @@ impl Backend for Lab<'_> {
             full_load_on_sync: Some(false),
             kind: Some(GroupKind::SyncFailover),
             members: BTreeMap::from([
-                (WRITER.into(), Some(revision(self.writer_revision))),
-                (PEER.into(), Some(revision(self.peer_revision))),
+                (WRITER.into(), Some(observed(self.writer_revision))),
+                (PEER.into(), Some(observed(self.peer_revision))),
             ]),
         })
     }
@@ -132,6 +139,7 @@ fn possible_send_reserves_both_peers_and_is_never_replayed_after_reopen() {
         request: "push",
         writer_revision: 2,
         peer_revision: 1,
+        revision_overrides: BTreeMap::new(),
         sends: 0,
         qualified: false,
         drift_on_qualification: false,
@@ -172,6 +180,7 @@ fn requires_receiving_save_acceptance_and_revalidates_after_qualification() {
         request: "push",
         writer_revision: 2,
         peer_revision: 1,
+        revision_overrides: BTreeMap::new(),
         sends: 0,
         qualified: false,
         drift_on_qualification: true,
@@ -199,6 +208,7 @@ fn the_restored_configuration_uses_a_new_revision_and_separate_push_receipt() {
         request: "push",
         writer_revision: 2,
         peer_revision: 1,
+        revision_overrides: BTreeMap::new(),
         sends: 0,
         qualified: false,
         drift_on_qualification: false,
@@ -290,6 +300,7 @@ fn the_group_reservation_admits_only_the_durably_recorded_next_inverse() {
         request: "unused",
         writer_revision: 3,
         peer_revision: 3,
+        revision_overrides: BTreeMap::new(),
         sends: 0,
         qualified: false,
         drift_on_qualification: false,
@@ -347,6 +358,70 @@ fn the_group_reservation_admits_only_the_durably_recorded_next_inverse() {
 }
 
 #[test]
+fn a_restarted_revision_counter_requires_the_exact_observed_delta() {
+    let directory = Directory::new("restarted-counter");
+    let store = directory.open();
+    let mut intent = intent();
+    intent.previous = revision(1265);
+    intent.target.expected = Revision {
+        timestamp: 1266,
+        ..revision(7)
+    };
+    let approved = Delta {
+        group: GROUP.into(),
+        writer: intent.writer.clone(),
+        previous: intent.previous.clone(),
+        pending: intent.target.expected.clone(),
+        complete: true,
+        entries: [DeltaEntry::pool_description("/P/shop", "before", "after")].into(),
+    };
+    let mut lab = Lab {
+        directory: &directory,
+        request: "push",
+        writer_revision: 7,
+        peer_revision: 1265,
+        revision_overrides: [(7, intent.target.expected.clone())].into(),
+        sends: 0,
+        qualified: false,
+        drift_on_qualification: false,
+        delta: Some(approved.clone()),
+        delta_reads: 0,
+    };
+    let call = Call::new();
+    let error = apply(&store, &mut lab, &call, "manual", &intent, true).unwrap_err();
+    assert_eq!(error.problem().class, Class::Invalid);
+    assert_eq!((lab.sends, lab.delta_reads), (0, 0));
+
+    let mut backwards = intent.clone();
+    backwards.target.expected.timestamp = 1250;
+    let mut old = approved.clone();
+    old.pending = backwards.target.expected.clone();
+    let error =
+        apply_reviewed_delta(&store, &mut lab, &call, "older", &backwards, &old).unwrap_err();
+    assert_eq!(error.problem().class, Class::Invalid);
+
+    let mut incomplete = approved.clone();
+    incomplete.complete = false;
+    lab.delta = Some(incomplete);
+    let error =
+        apply_reviewed_delta(&store, &mut lab, &call, "push", &intent, &approved).unwrap_err();
+    assert_eq!(error.problem().class, Class::Stale);
+    assert_eq!(lab.sends, 0);
+    assert!(store.get_config_sync(&id_for("push")).unwrap().is_none());
+
+    lab.delta = Some(approved.clone());
+    let error =
+        apply_reviewed_delta(&store, &mut lab, &call, "push", &intent, &approved).unwrap_err();
+    assert!(matches!(error, Error::InDoubt(_)));
+    lab.peer_revision = 7;
+    let completed = inspect_reviewed_delta(&store, &mut lab, &call, "push", &intent, &approved)
+        .unwrap()
+        .unwrap();
+    assert!(completed.evidence.unwrap().converged);
+    assert_eq!(lab.sends, 1);
+}
+
+#[test]
 fn exact_sync_requires_the_entire_owned_delta_and_reopens_the_same_attempt() {
     let directory = Directory::new("exact");
     let intent = intent();
@@ -379,6 +454,7 @@ fn exact_sync_requires_the_entire_owned_delta_and_reopens_the_same_attempt() {
         request: "push",
         writer_revision: 2,
         peer_revision: 1,
+        revision_overrides: BTreeMap::new(),
         sends: 0,
         qualified: false,
         drift_on_qualification: false,

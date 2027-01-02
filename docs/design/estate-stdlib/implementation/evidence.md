@@ -1005,3 +1005,24 @@ listener consumes the separately prepared routing policy, pool, and
 client SSL profile, and requires the HTTP and web security profiles.
 The compiler fixture verifies these references and the combined
 write footprint from the same Shop definition.
+
+A disabled listener in the Sync-Only partition created a local-only
+virtual address on lab2, while both peers retained the same group
+revision. The failover rehearsal used the floating traffic group in
+the existing Sync-Failover partition. Its disabled listener produced
+eight messages, including creation of the virtual address and the
+automatically attached ASM profile. The reviewed effect binds both
+native roots and all five profile references. Enabling the listener or
+changing route advertisement in a protected copy withheld the delta.
+
+The failover group restarted its native revision counter after the
+group policy change. The qualified cache retained the exact older
+revision as the predecessor of the later timestamp. The exact reviewed
+path verified that link independently before sending. A review missing
+the floating address kept lab3 at its predecessor. The complete delta
+converged, and fresh readback recovered the original group attempt.
+Independent running and saved reads verified that both listeners were
+disabled, with the expected references and floating address. ARP was
+enabled and route advertisement was disabled. The scoped writer save
+was issued separately. The rehearsal used a manually staged listener.
+[F5 documentation on virtual addresses and traffic groups](https://techdocs.f5.com/en-us/bigip-16-1-0/big-ip-service-provider-diameter-administration/managing-failover.html)

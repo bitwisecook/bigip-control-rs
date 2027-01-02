@@ -398,6 +398,7 @@ fn assert_staged_shop_footprint(
             "ltm/profile/web-security",
             "/Common/websecurity",
         ),
+        ("listener", "ltm/profile/tcp", "/Common/tcp"),
         ("routing", "asm/policy", bindings.waf_policy),
         (
             "listener",

@@ -395,6 +395,57 @@ impl DeltaEntry {
         }
     }
 
+    /// Review one disabled TCP 443 listener, its pool, its LTM policy,
+    /// its client SSL profile and the ASM profile created by that policy.
+    #[must_use]
+    pub fn disabled_https_listener_created(
+        object: impl Into<String>,
+        address: std::net::Ipv4Addr,
+        pool: &str,
+        policy: &str,
+        client_ssl: &str,
+        asm_profile: &str,
+    ) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-disabled-https-listener-v1");
+        material.update(address.octets());
+        for reference in [pool, policy, client_ssl, asm_profile] {
+            material.update(Sha256::digest(reference.as_bytes()));
+        }
+        Self {
+            kind: "ltm/virtual".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
+    }
+
+    /// Review the floating address that BIG-IP creates for a disabled listener.
+    /// This qualified shape answers ARP and has route advertisement disabled.
+    #[must_use]
+    pub fn floating_listener_address_created(
+        object: impl Into<String>,
+        address: std::net::Ipv4Addr,
+        traffic_group: &str,
+    ) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-floating-listener-address-v1");
+        material.update(address.octets());
+        material.update(Sha256::digest(traffic_group.as_bytes()));
+        Self {
+            kind: "ltm/virtual-address".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
+    }
+
     /// The reviewed change between two explicitly set pool descriptions.
     /// Each value is the SHA-256 digest of its UTF-8 bytes.
     #[must_use]
@@ -831,15 +882,39 @@ impl GroupSync {
         &self,
         read: impl FnMut(&str, &str) -> Result<GroupStatus, E>,
     ) -> Result<SyncPreview, E> {
+        self.preview_with_delta(None, read)
+    }
+
+    /// Preview a complete exact delta. A native revision counter can restart
+    /// after a group configuration change. The reviewed send still requires
+    /// the protected cache to prove the exact predecessor and complete delta.
+    /// # Errors
+    /// An incomplete or different delta, invalid topology or revision, or the
+    /// problem of reading a peer.
+    pub fn preview_for_delta<E: From<Problem>>(
+        &self,
+        delta: &Delta,
+        read: impl FnMut(&str, &str) -> Result<GroupStatus, E>,
+    ) -> Result<SyncPreview, E> {
+        self.preview_with_delta(Some(delta), read)
+    }
+
+    fn preview_with_delta<E: From<Problem>>(
+        &self,
+        reviewed: Option<&Delta>,
+        read: impl FnMut(&str, &str) -> Result<GroupStatus, E>,
+    ) -> Result<SyncPreview, E> {
         let names = self.target.validate()?;
         let expected = &self.target.expected;
         if self.target.peers.get(&self.writer) != Some(&expected.originator)
             || !self.previous.known()
             || !names.contains(self.previous.originator.as_str())
             || self.previous == *expected
+            || reviewed.is_some_and(|delta| !delta.matches(self))
             || (self.previous.originator == expected.originator
                 && self.previous.device_data_id == expected.device_data_id
-                && self.previous.id >= expected.id)
+                && self.previous.id >= expected.id
+                && (reviewed.is_none() || self.previous.timestamp >= expected.timestamp))
         {
             return Err(Problem::new(
                 Class::Invalid,
