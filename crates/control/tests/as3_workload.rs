@@ -27,6 +27,7 @@ const OWN: &str = "/mgmt/shared/appsvcs/declare/Shop";
 struct State {
     /// The tenant that AS3 has, on the device and in its stored declaration.
     tenant: Option<Json>,
+    native_partition: bool,
     key: u32,
     by_hand: bool,
     dry_runs: u32,
@@ -101,10 +102,13 @@ impl HttpExchange for Exchange {
                 200,
                 json!({"version": "3.56.0", "release": "10", "schemaCurrent": "3.56.0", "schemaMinimum": "3.0.0"}),
             ),
-            ("GET", "/mgmt/tm/auth/partition/Shop") => match &state.tenant {
-                Some(_) => (200, json!({"name": "Shop"})),
-                None => missing("01020036:3: The requested folder (/Shop) was not found."),
-            },
+            ("GET", "/mgmt/tm/auth/partition/Shop") => {
+                if state.native_partition || state.tenant.is_some() {
+                    (200, json!({"name": "Shop"}))
+                } else {
+                    missing("01020036:3: The requested folder (/Shop) was not found.")
+                }
+            }
             ("GET", path) if path.starts_with("/mgmt/tm/sys/folder/~Common~appsvcs") => {
                 state.folder_reads += 1;
                 if state.without_as3 {
@@ -331,6 +335,12 @@ fn a_native_change_stops_in_a_partition_that_as3_has() {
     let nothing = (vec![], vec![]);
     let blocker = |code: &str| (vec![code.to_owned()], vec![]);
     assert_eq!(found("/Shop/other"), nothing, "AS3 does not have it");
+    exchange.edit(|state| state.native_partition = true);
+    assert_eq!(
+        found("/Shop/other"),
+        nothing,
+        "the partition exists independently of AS3"
+    );
     exchange.deploy(80);
     assert_eq!(found("/Shop/other"), blocker("bigip.ownership.other"));
 

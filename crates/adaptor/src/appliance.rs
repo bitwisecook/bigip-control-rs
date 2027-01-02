@@ -124,20 +124,20 @@ pub struct As3Partitions {
     pub warnings: Vec<Problem>,
 }
 
-/// Whether the device has an object, or why nothing shows it.
-fn is_present(
+/// Fresh evidence for an ownership check through the writer's account.
+fn ownership_observation(
     call: &Call,
     authority: &str,
     writes: &Writes,
     key: &ObjectRef,
-) -> Result<bool, Problem> {
+) -> Result<Option<Observation>, Problem> {
     let read = Read::key(key.clone());
     let view = crate::read_with(&call.fresh(), authority, writes.source.as_ref(), &read)?;
-    match view.observation(key).map(|found| &found.presence) {
-        Some(Presence::Present) => Ok(true),
-        Some(Presence::Absent) => Ok(false),
+    match view.observation(key) {
+        Some(found) if found.presence == Presence::Present => Ok(Some(found.clone())),
+        Some(found) if found.presence == Presence::Absent => Ok(None),
         // The device does not have the service that answers.
-        Some(Presence::Unknown(_)) => Err(Problem::new(
+        Some(_) => Err(Problem::new(
             Class::Unsupported,
             "bigip.rest.no-kind",
             "no service answers",
@@ -147,6 +147,25 @@ fn is_present(
             "bigip.rest.reply",
             "the read has no proof",
         )),
+    }
+}
+
+fn as3_owns_partition(observation: Option<Observation>) -> Result<bool, Problem> {
+    use bigip_planner::as3::{STATE, Stored};
+
+    let Some(observation) = observation else {
+        return Ok(false);
+    };
+    let stored: Stored = engine_evidence(&observation, STATE)?;
+    match stored.lock_key.as_deref() {
+        Some(key) if !key.is_empty() => Ok(true),
+        None if stored.partition
+            && stored.declaration.is_none()
+            && stored.applications.is_empty() =>
+        {
+            Ok(false)
+        }
+        _ => Err(missing_engine_evidence(&observation.key)),
     }
 }
 
@@ -865,8 +884,8 @@ impl Appliance {
     }
 
     /// What AS3 on the device means for a native change: a blocker for a partition
-    /// that it has, and a warning if nothing can ask it. The keys are the tenants,
-    /// each with an object of the change.
+    /// with a stored AS3 declaration, and a warning if nothing can ask AS3. The
+    /// keys are the tenants, each with an object of the change.
     ///
     /// A device without AS3 gets one read in ten minutes at most, and only for a
     /// change outside of `/Common`.
@@ -889,15 +908,16 @@ impl Appliance {
         }
         // AS3 makes this folder when it starts for the first time.
         let folder = ObjectRef::new("sys/folder", "/Common/appsvcs");
-        let folder = is_present(call, &self.authority, writes, &folder);
-        if matches!(folder, Ok(false)) {
+        let folder = ownership_observation(call, &self.authority, writes, &folder);
+        if matches!(folder, Ok(None)) {
             *seen() = Some(Instant::now());
             return found;
         }
         for (tenant, object) in partitions {
             let name = tenant.name.as_deref().unwrap_or_default();
             let has = match &folder {
-                Ok(_) => is_present(call, &self.authority, writes, tenant),
+                Ok(_) => ownership_observation(call, &self.authority, writes, tenant)
+                    .and_then(as3_owns_partition),
                 Err(problem) => Err(problem.clone()),
             };
             let problem = match has {
