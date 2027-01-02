@@ -313,6 +313,31 @@ fn routed_work_requires_complete_routes_and_the_current_graph_fence() {
         work.exact_effect
     );
     assert_eq!(view.work.len(), 1);
+
+    let (successor, _) = owner_rules_with_successor(true);
+    routes.replace_graph(&successor).unwrap();
+    assert_eq!(
+        routes.qualify(&call, work).unwrap_err().problem().code,
+        "bigip.qualify.capability"
+    );
+    routes.bind_with(&["http"], "waf").unwrap();
+    assert_eq!(
+        routes.qualify(&call, work).unwrap_err().problem().code,
+        "bigip.preview.requirements"
+    );
+    let mut changed = work.clone();
+    changed.exact_effect = successor.effect("waf").unwrap().unwrap();
+    assert_eq!(
+        routes.qualify(&call, &changed).unwrap().exact_effect,
+        changed.exact_effect
+    );
+    assert!(routes.bind_with(&["http"], "waf").is_err());
+    routes.replace_graph(&graph).unwrap();
+    assert!(routes.bind_with(&["http"], "waf").is_err());
+    assert_eq!(
+        routes.qualify(&call, work).unwrap().exact_effect,
+        work.exact_effect
+    );
 }
 
 #[test]

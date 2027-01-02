@@ -223,6 +223,19 @@ pub struct Unit {
     pub source: Location,
 }
 
+impl Unit {
+    pub(super) fn same_rendered_effect(&self, next: &Self) -> bool {
+        self.key == next.key
+            && self.class == next.class
+            && self.inputs == next.inputs
+            && self.outputs == next.outputs
+            && self.dependencies.keys().eq(next.dependencies.keys())
+            && self.footprint == next.footprint
+            && self.binding == next.binding
+            && self.authority == next.authority
+    }
+}
+
 /// A deterministic, read-only view over the material program. Construction
 /// rejects unknown requirements rather than issuing execution actions.
 #[derive(Clone, Debug)]

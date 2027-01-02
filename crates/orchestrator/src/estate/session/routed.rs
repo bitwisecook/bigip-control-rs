@@ -4,6 +4,7 @@
 //! Dispatch native and provider work through the routes of one frozen graph.
 
 use std::{
+    borrow::Cow,
     collections::{BTreeMap, BTreeSet},
     fmt,
 };
@@ -22,7 +23,7 @@ struct Route {
 /// A worker can handle multiple units, such as stages of the same native
 /// engine. The configured comparison worker can read the entire contract.
 pub struct RoutedExecutor<'a> {
-    graph: &'a Graph,
+    graph: Cow<'a, Graph>,
     workers: Vec<&'a mut dyn Executor>,
     routes: BTreeMap<String, Route>,
     comparison: Option<usize>,
@@ -42,7 +43,7 @@ impl<'a> RoutedExecutor<'a> {
     #[must_use]
     pub const fn new(graph: &'a Graph) -> Self {
         Self {
-            graph,
+            graph: Cow::Borrowed(graph),
             workers: Vec::new(),
             routes: BTreeMap::new(),
             comparison: None,
@@ -54,11 +55,59 @@ impl<'a> RoutedExecutor<'a> {
     /// # Errors
     /// A requested unit is unknown, unencodable or already bound.
     pub fn bind(&mut self, units: &[&str], worker: &'a mut dyn Executor) -> Result<(), Problem> {
+        let worker_index = self.workers.len();
+        self.bind_routes(units, worker_index)?;
+        self.workers.push(worker);
+        Ok(())
+    }
+
+    /// Use the worker of an unchanged unit for newly reviewed operations.
+    ///
+    /// # Errors
+    /// The original binding or any requested unit is unknown or ambiguous.
+    pub fn bind_with(&mut self, units: &[&str], bound_unit: &str) -> Result<(), Problem> {
+        let worker = self.routes.get(bound_unit).ok_or_else(scope)?.worker;
+        self.bind_routes(units, worker)
+    }
+
+    /// Carry forward worker assignments for unchanged units and bind their
+    /// successor effect digests. Each worker qualifies the exact new effect.
+    /// Conditional admission of the successor still precedes dispatch.
+    ///
+    /// # Errors
+    /// A retained unit has no canonical representation in the successor.
+    pub fn replace_graph(&mut self, graph: &Graph) -> Result<(), Problem> {
+        let mut routes = BTreeMap::new();
+        for (name, route) in &self.routes {
+            let old = &self.graph.units()[name];
+            if graph
+                .units()
+                .get(name)
+                .is_some_and(|next| old.same_rendered_effect(next))
+            {
+                let effect = graph.effect(name).map_err(|_| scope())?.ok_or_else(scope)?;
+                routes.insert(
+                    name.clone(),
+                    Route {
+                        worker: route.worker,
+                        effect,
+                    },
+                );
+            }
+        }
+        self.routes = routes;
+        self.comparison = self
+            .comparison
+            .filter(|worker| self.routes.values().any(|route| route.worker == *worker));
+        self.graph = Cow::Owned(graph.clone());
+        Ok(())
+    }
+
+    fn bind_routes(&mut self, units: &[&str], worker_index: usize) -> Result<(), Problem> {
         let unique: BTreeSet<_> = units.iter().copied().collect();
         if units.is_empty() || units.len() != unique.len() {
             return Err(scope());
         }
-        let worker_index = self.workers.len();
         let routes = units
             .iter()
             .map(|name| {
@@ -80,7 +129,6 @@ impl<'a> RoutedExecutor<'a> {
             })
             .collect::<Result<Vec<_>, Problem>>()?;
         self.routes.extend(routes);
-        self.workers.push(worker);
         Ok(())
     }
 

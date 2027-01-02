@@ -451,7 +451,7 @@ impl Candidate {
                     let name = &record.work.name;
                     let old = previous.units().get(name).ok_or(HistoryError::Image)?;
                     let next = graph.units().get(name).ok_or(HistoryError::Ineligible)?;
-                    if !same_completed_unit(old, next) {
+                    if !old.same_rendered_effect(next) {
                         return Err(HistoryError::Ineligible);
                     }
                     completed.insert(name.clone(), (*operation, &record.work));
@@ -644,15 +644,4 @@ fn operation_id(
         None => Digest::of("estate.logical-operation", &(run, graph, name)),
     };
     id.map_err(|_| HistoryError::Image)
-}
-
-fn same_completed_unit(old: &super::graph::Unit, next: &super::graph::Unit) -> bool {
-    old.key == next.key
-        && old.class == next.class
-        && old.inputs == next.inputs
-        && old.outputs == next.outputs
-        && old.dependencies.keys().eq(next.dependencies.keys())
-        && old.footprint == next.footprint
-        && old.binding == next.binding
-        && old.authority == next.authority
 }
