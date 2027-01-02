@@ -3572,6 +3572,31 @@ impl Transaction {
         }
     }
 
+    pub(crate) fn seal_missing_native(&self) -> Result<Run, Error> {
+        let units = self.approved.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.requirements",
+                "inspection needs the stored native review",
+            )
+        })?;
+        let preview = self.attach_intent(Preview::from_units(units.clone()));
+        let adaptor = &self.device.adaptor;
+        let authority = &self.device.authority;
+        let id = adaptor.with_executor(authority, |executor| {
+            Ok(executor
+                .audit(self.audit)
+                .for_owner(self.owner.as_deref())
+                .with_exact_fences(true)
+                .seal_missing_native(&self.request_id, &preview, &self.edits)?)
+        })?;
+        Ok(Run {
+            adaptor: adaptor.clone(),
+            id,
+            authority: authority.clone(),
+        })
+    }
+
     /// Whether the journal has a run of this request ID that committed.
     fn has_committed(&self) -> Result<bool, Error> {
         let id = bigip_execution::run_id(&self.request_id);

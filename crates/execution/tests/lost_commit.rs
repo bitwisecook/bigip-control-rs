@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use bigip_adaptor::codec::rest::{RestCodec, pool};
-use bigip_adaptor::{Appliance, Bound, Writes};
+use bigip_adaptor::{Appliance, Bound, Preview, Writes};
 use bigip_call::{Call, Delivery, Problem, RunRef};
 use bigip_execution::{Executor, LATE_COMMIT, MemoryStore, RunRecord, RunState, Store, problem_of};
 use bigip_object::{ObjectRef, Value};
@@ -23,8 +23,7 @@ const POOL: &str = "/P/new";
 const POLICY: &str = "/P/lp";
 const DRAFT: &str = "/P/Drafts/lp";
 
-#[test]
-fn an_exact_fence_review_is_stale_after_the_fence_epoch_moves() {
+fn empty_pool_fixture(call: &Call) -> (Device, Appliance, [Edit; 1], Preview) {
     let device = Device::with_pool("/P/shared", &[]);
     let codec = Arc::new(RestCodec::new(device.clone()));
     let writes = Writes {
@@ -32,15 +31,22 @@ fn an_exact_fence_review_is_stale_after_the_fence_epoch_moves() {
         source: codec.clone(),
     };
     let appliance = Appliance::new("east-a", Bound::Codec(codec), Some(writes));
-    let call = Call::new();
     let key = pool(POOL);
-    let view = appliance.load(&call, std::slice::from_ref(&key)).unwrap();
+    let view = appliance.load(call, std::slice::from_ref(&key)).unwrap();
     let edits = [Edit::Add {
         key,
         fields: std::collections::BTreeMap::new(),
     }];
     let draft = appliance.preview(&view, &edits);
-    let approved = appliance.qualify(&call, &draft, &edits).unwrap();
+    let mut approved = appliance.qualify(call, &draft, &edits).unwrap();
+    approved.typed_intent = Some(bigip_execution::intent_digest(None, &edits, None));
+    (device, appliance, edits, approved)
+}
+
+#[test]
+fn an_exact_fence_review_is_stale_after_the_fence_epoch_moves() {
+    let call = Call::new();
+    let (device, appliance, edits, approved) = empty_pool_fixture(&call);
     let name = &approved.units_for_execution()[0].fence;
     assert!(name.starts_with("bigip_fence_"));
     let store = MemoryStore::default();
@@ -62,6 +68,105 @@ fn an_exact_fence_review_is_stale_after_the_fence_epoch_moves() {
     assert_eq!(record.attempts, []);
     assert!(!device.state().pools.contains_key(POOL));
     assert!(!device.state().log.iter().any(|(method, _)| method != "GET"));
+}
+
+#[test]
+fn sealing_a_missing_native_attempt_fences_a_late_admission() {
+    let call = Call::new();
+    let (device, appliance, edits, approved) = empty_pool_fixture(&call);
+    let store = MemoryStore::default();
+    let executor = Executor::new(&store, &appliance).with_exact_fences(true);
+    let sealed = executor
+        .seal_missing_native("writer-lost-before-admission", &approved, &edits)
+        .unwrap();
+    let late = executor
+        .admit("writer-lost-before-admission", &approved, &edits)
+        .unwrap();
+    assert_eq!(late, sealed);
+    let status = executor.drive(&call, &late).unwrap();
+    assert_eq!(status.state, RunState::NotCommitted);
+    assert_eq!(status.proof.as_deref(), Some("not-sent"));
+    assert_eq!(status.attempts, []);
+    assert!(status.released);
+
+    let admitted = executor
+        .admit("writer-admitted-first", &approved, &edits)
+        .unwrap();
+    let raced = executor
+        .seal_missing_native("writer-admitted-first", &approved, &edits)
+        .unwrap();
+    assert_eq!(raced, admitted);
+    assert_eq!(executor.status(&raced).unwrap().state, RunState::Admitted);
+    assert!(!device.state().log.iter().any(|(method, _)| method != "GET"));
+}
+
+#[test]
+fn inspecting_an_admitted_native_run_releases_only_its_unused_creation_claim() {
+    use bigip_adaptor::CreationClaims;
+    use bigip_adaptor::port::key_json;
+    use bigip_execution::{Claim, Creation, FileStore, claim_id};
+
+    let call = Call::new();
+    let (device, appliance, edits, mut approved) = empty_pool_fixture(&call);
+    let directory =
+        std::env::temp_dir().join(format!("bigip-unused-native-{}", std::process::id()));
+    std::fs::create_dir(&directory).unwrap();
+    let store = FileStore::open(&directory).unwrap();
+    let writer = Executor::new(&store, &appliance)
+        .for_owner(Some("checkout"))
+        .with_exact_fences(true);
+    let policy = CreationClaims::Create;
+    approved.typed_intent = Some(bigip_execution::intent_digest(
+        Some("checkout"),
+        &edits,
+        Some(&policy),
+    ));
+    approved.creation_claims = Some(policy);
+    let run = writer
+        .admit("admitted-before-crash", &approved, &edits)
+        .unwrap();
+    let reserved = Claim {
+        authority: "east-a".into(),
+        key: key_json(&pool(POOL)),
+        owner: "checkout".into(),
+        managed: vec![],
+        revision: None,
+        digest: String::new(),
+        actor: "checkout".into(),
+        approval: approved.digest(),
+        at: 1,
+        creation: Some(Creation {
+            run: run.0.clone(),
+            pending: true,
+        }),
+    };
+    store.put_claim(&reserved, None).unwrap();
+    let unrelated = Claim {
+        key: key_json(&pool("/P/shared")),
+        creation: None,
+        ..reserved.clone()
+    };
+    store.put_claim(&unrelated, None).unwrap();
+
+    let recovered = FileStore::open(&directory).unwrap();
+    let record = Executor::new(&recovered, &appliance)
+        .inspect_attempt(&call, &run)
+        .unwrap();
+    assert_eq!(record.state, RunState::NotCommitted);
+    assert_eq!(record.attempts, []);
+    assert_eq!(writer.drive(&call, &run).unwrap(), record);
+    assert_eq!(
+        store.get_claim(&claim_id("east-a", &pool(POOL))).unwrap(),
+        None
+    );
+    assert_eq!(
+        store
+            .get_claim(&claim_id("east-a", &pool("/P/shared")))
+            .unwrap(),
+        Some(unrelated)
+    );
+    assert!(!device.state().log.iter().any(|(method, _)| method != "GET"));
+    std::fs::remove_dir_all(directory).unwrap();
 }
 
 /// What the device says about the transaction during a recovery.

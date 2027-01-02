@@ -219,6 +219,27 @@ pub struct RunRecord {
 }
 
 impl RunRecord {
+    fn can_seal_unstarted(&self) -> bool {
+        self.exact_fences
+            && self.state == RunState::Admitted
+            && self.attempts.is_empty()
+            && self.done == 0
+            && self.hold.is_none()
+            && self.switch.is_none()
+            && self.deferred_estate.is_none()
+            && self.locks.is_empty()
+    }
+
+    fn seal_unstarted(&mut self) {
+        self.state = RunState::NotCommitted;
+        self.proof = Some(Proof::NotSent.as_str().into());
+        self.released = true;
+        self.cause = Some((
+            "bigip.preview.changed".into(),
+            "inspection sealed the original native request before its first submission".into(),
+        ));
+    }
+
     /// True for a run that can still have an effect or an outcome: it is not
     /// final, and no person closed it.
     #[must_use]
@@ -351,6 +372,12 @@ pub trait Store: Send + Sync {
         }
         self.put(run)?;
         Ok(true)
+    }
+
+    /// Whether `create_run` atomically wins or loses concurrent insertion of
+    /// the same ID across every executor sharing this store.
+    fn creates_runs_atomically(&self) -> bool {
+        false
     }
     /// Holds this authority for execution. A key takes the authority in
     /// shared mode and the key exclusively. No key takes it exclusively.
@@ -557,7 +584,18 @@ fn write_record(directory: &Path, id: &str, record: &impl Serialize) -> Result<(
     let file = fs::File::create(&temporary).map_err(store_problem)?;
     std::io::Write::write_all(&mut &file, &text).map_err(store_problem)?;
     file.sync_all().map_err(store_problem)?;
-    fs::rename(&temporary, &path).map_err(store_problem)
+    fs::rename(&temporary, &path).map_err(store_problem)?;
+    sync_directory(directory)
+}
+
+fn sync_directory(directory: &Path) -> Result<(), Problem> {
+    #[cfg(unix)]
+    fs::File::open(directory)
+        .and_then(|directory| directory.sync_all())
+        .map_err(store_problem)?;
+    #[cfg(not(unix))]
+    let _ = directory;
+    Ok(())
 }
 
 fn read_record<T: serde::de::DeserializeOwned>(
@@ -651,7 +689,10 @@ fn create_record(directory: &Path, id: &str, record: &impl Serialize) -> Result<
     let linked = fs::hard_link(&temporary, &path);
     fs::remove_file(&temporary).map_err(store_problem)?;
     match linked {
-        Ok(()) => Ok(true),
+        Ok(()) => {
+            sync_directory(directory)?;
+            Ok(true)
+        }
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(false),
         Err(e) => Err(store_problem(e)),
     }
@@ -668,6 +709,10 @@ impl Store for FileStore {
 
     fn create_run(&self, run: &RunRecord) -> Result<bool, Problem> {
         create_record(&self.directory, &run.id, run)
+    }
+
+    fn creates_runs_atomically(&self) -> bool {
+        true
     }
 
     fn execution_lock(
@@ -809,6 +854,10 @@ impl Store for MemoryStore {
         };
         slot.insert(run.clone());
         Ok(true)
+    }
+
+    fn creates_runs_atomically(&self) -> bool {
+        true
     }
 
     fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
@@ -1549,6 +1598,48 @@ impl<'a> Executor<'a> {
         self.admit_with(request_id, preview, edits, None, None)
     }
 
+    /// Seal an exact native attempt whose device journal entry is absent.
+    /// The same atomic create that would admit a writer run establishes that
+    /// it cannot start after this refusal. A racing admission keeps its record.
+    ///
+    /// # Errors
+    /// The reviewed intent is invalid, an existing request belongs to a
+    /// different scope, or the journal cannot confirm the write.
+    pub fn seal_missing_native(
+        &self,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<RunRef, Problem> {
+        if !self.exact_fences || preview.typed_intent.is_none() {
+            return Err(request_reused());
+        }
+        if !self.store.creates_runs_atomically() {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.capability",
+                "sealing an absent native attempt requires atomic run creation",
+            ));
+        }
+        let mut record = self.draft_record(request_id, preview, edits, None, None)?;
+        record.seal_unstarted();
+        let run = RunRef(record.id.clone());
+        if self.store.create_run(&record)? {
+            return Ok(run);
+        }
+        let existing = self.status(&run)?;
+        if existing.request_id != record.request_id
+            || existing.authority != record.authority
+            || existing.owner != record.owner
+            || existing.typed_intent != record.typed_intent
+            || existing.exact_fences != record.exact_fences
+            || existing.deferred_estate.is_some()
+        {
+            return Err(request_reused());
+        }
+        Ok(run)
+    }
+
     /// Admits a qualified preview, as [`Self::admit`] does, for a run that
     /// stops before its switch: it prepares and holds its locks until
     /// [`Self::proceed`] or [`Self::stop`], or until the hold limit after
@@ -1586,6 +1677,42 @@ impl<'a> Executor<'a> {
         hold: Option<u64>,
         deferred_estate: Option<&str>,
     ) -> Result<RunRef, Problem> {
+        let record = self.draft_record(request_id, preview, edits, hold, deferred_estate)?;
+        let run = RunRef(record.id.clone());
+        if self.store.create_run(&record)? {
+            return Ok(run);
+        }
+        let existing = self.status(&run)?;
+        let requirements = |edits: &[Json]| {
+            edits
+                .iter()
+                .filter(|edit| {
+                    let checks = ["require-present", "require-link", "ensure"];
+                    edit["op"].as_str().is_some_and(|op| checks.contains(&op))
+                })
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        if existing.authority != record.authority
+            || existing.deferred_estate != record.deferred_estate
+            || existing.digest != record.digest
+            || existing.owner != record.owner
+            || existing.exact_fences != record.exact_fences
+            || requirements(&existing.edits) != requirements(&record.edits)
+        {
+            return Err(request_reused());
+        }
+        Ok(run)
+    }
+
+    fn draft_record(
+        &self,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+        hold: Option<u64>,
+        deferred_estate: Option<&str>,
+    ) -> Result<RunRecord, Problem> {
         check_typed_intent(
             preview.typed_intent.as_deref(),
             self.owner,
@@ -1593,7 +1720,6 @@ impl<'a> Executor<'a> {
             preview.creation_claims.as_ref(),
         )?;
         self.check_durable(preview)?;
-        let id = run_id(request_id);
         let (units, mut switch) = arrange_request(request_id, preview.units_for_execution())?;
         // A satisfied participant still waits for the estate decision.
         // It has no native switch or locks, and rechecks the no-op on proceed.
@@ -1625,8 +1751,8 @@ impl<'a> Executor<'a> {
             _ => vec![],
         };
         let edits: Vec<Json> = edits.iter().map(edit_json).collect();
-        let record = RunRecord {
-            id: id.clone(),
+        Ok(RunRecord {
+            id: run_id(request_id),
             request_id: request_id.into(),
             deferred_estate: deferred_estate.map(str::to_owned),
             authority: self.appliance.authority().into(),
@@ -1662,31 +1788,7 @@ impl<'a> Executor<'a> {
             hold,
             held_until: None,
             audit_policy: self.audit,
-        };
-        if self.store.create_run(&record)? {
-            return Ok(RunRef(id));
-        }
-        let existing = self.status(&RunRef(id.clone()))?;
-        let requirements = |edits: &[Json]| {
-            edits
-                .iter()
-                .filter(|edit| {
-                    let checks = ["require-present", "require-link", "ensure"];
-                    edit["op"].as_str().is_some_and(|op| checks.contains(&op))
-                })
-                .cloned()
-                .collect::<Vec<_>>()
-        };
-        if existing.authority != record.authority
-            || existing.deferred_estate != record.deferred_estate
-            || existing.digest != record.digest
-            || existing.owner != record.owner
-            || existing.exact_fences != record.exact_fences
-            || requirements(&existing.edits) != requirements(&record.edits)
-        {
-            return Err(request_reused());
-        }
-        Ok(RunRef(id))
+        })
     }
 
     /// Finds the run that a request ID already has for the same change, or
@@ -2108,11 +2210,17 @@ impl<'a> Executor<'a> {
     /// The problem of the journal, or missing access to the original route.
     pub fn inspect_attempt(&self, call: &Call, run: &RunRef) -> Result<RunRecord, Problem> {
         let record = self.status(run)?;
-        if !record.is_open() || record.attempts.is_empty() {
+        if !record.is_open() || record.attempts.is_empty() && !record.can_seal_unstarted() {
             return Ok(record);
         }
-        let _guard = self.execution_guard(call, &record)?;
-        let record = self.status(run)?;
+        let guard = self.execution_guard(call, &record)?;
+        let mut record = self.status(run)?;
+        if guard.shared.is_some() && record.can_seal_unstarted() {
+            self.release_created_reservations(&record)?;
+            record.seal_unstarted();
+            self.store.put(&record)?;
+            return Ok(record);
+        }
         let Some(last) = record
             .attempts
             .last()

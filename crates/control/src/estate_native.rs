@@ -939,10 +939,28 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
         call: &crate::Call,
         work: &bigip_orchestrator::estate::history::Work,
         attempt: &bigip_orchestrator::estate::history::Attempt,
-        _: Option<Digest>,
+        task: Option<Digest>,
     ) -> Result<bigip_orchestrator::estate::history::Event, crate::Error> {
         let review = selected_review(&self.approved, work)?;
-        let run = self.adaptor.run_for_request(&attempt.id.to_string())?;
+        if task.is_some()
+            || attempt.target_generation != work.target_generation
+            || attempt.writer_epoch != work.writer_epoch
+        {
+            return Err(invalid("inspection does not match the reviewed native attempt").into());
+        }
+        let request = attempt.id.to_string();
+        let run = match self.adaptor.run_for_request(&request) {
+            Ok(run) => run,
+            Err(error) if error.problem().code == "bigip.run.not-found" => {
+                let mut stored = review.stored.clone();
+                stored["request_id"] = request.into();
+                self.adaptor
+                    .device(&review.writer)?
+                    .restore(&stored)?
+                    .seal_missing_native()?
+            }
+            Err(error) => return Err(error),
+        };
         if run.authority() != review.writer {
             return Err(invalid("the durable native run belongs to another writer").into());
         }

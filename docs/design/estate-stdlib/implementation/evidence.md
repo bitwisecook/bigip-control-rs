@@ -852,3 +852,12 @@ original writer attempt without repeating it, and the separately approved
 group effect converged. The final Rust report accepted eight obligations after
 independent running and saved reads on both peers confirmed a 5-second interval,
 a 19-second timeout, no credentials, and no pool attachment.
+
+The restart fixtures also interrupt between the estate outbox commit and the
+first native submission. With no native admission, inspection atomically seals
+the original request as `NotSent`. An existing admission survives a racing
+seal. When an admitted request has no attempts, inspection reopens the file
+journal, takes the execution lock, and seals it while releasing only the
+creation reservations belonging to that request. A later driver cannot send
+the sealed request. The SDK and journal fixtures observed zero device mutations
+during this recovery.

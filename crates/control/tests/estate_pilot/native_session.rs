@@ -303,6 +303,47 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
     executor
         .register(compiled.graph(), "origin-pool", review)
         .unwrap();
+    let interrupted = bigip_control::estate::decision::Candidate::from_contract(
+        digest("interrupted-before-native-admission"),
+        compiled.graph(),
+        compiled.contract(),
+        BTreeSet::new(),
+        &BTreeMap::new(),
+    )
+    .unwrap();
+    let exact = interrupted.digest();
+    let admission = interrupted
+        .admit(exact, digest("interrupted-approval"), 110)
+        .unwrap();
+    let (&operation, work) = admission.work.iter().next().unwrap();
+    let attempt = bigip_control::estate::history::Attempt {
+        operation,
+        id: digest("interrupted-attempt"),
+        worker: "fixture-writer".into(),
+        worker_epoch: 1,
+        qualification: digest("original-qualification"),
+        target_generation: work.target_generation,
+        writer_epoch: work.writer_epoch,
+    };
+    let inspected = bigip_control::estate::session::Executor::inspect(
+        &mut executor,
+        &call,
+        work,
+        &attempt,
+        None,
+    )
+    .unwrap();
+    assert_eq!(
+        inspected.outcome,
+        bigip_control::estate::history::Outcome::Refused
+    );
+    assert!(
+        !fixture
+            .state()
+            .log
+            .iter()
+            .any(|(method, _)| method != "GET")
+    );
     let mut routes = RoutedExecutor::new(compiled.graph());
     routes.bind(&["origin-pool"], &mut executor).unwrap();
     routes.use_comparison("origin-pool").unwrap();
