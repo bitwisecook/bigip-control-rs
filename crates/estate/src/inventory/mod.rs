@@ -50,6 +50,32 @@ pub struct Key {
 #[derive(Clone, Copy, Debug, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize, Serialize)]
 pub struct Time(pub u64);
 
+/// Closed UTC uncertainty interval. Both ends must fit inside a credential,
+/// approval or retention window before that window can authorize use.
+#[derive(Clone, Copy, Debug, Eq, PartialEq, Serialize)]
+pub struct UtcInterval {
+    earliest: Time,
+    latest: Time,
+}
+
+impl UtcInterval {
+    #[must_use]
+    pub fn new(earliest: Time, latest: Time) -> Option<Self> {
+        (earliest <= latest).then_some(Self { earliest, latest })
+    }
+
+    #[must_use]
+    pub const fn bounds(self) -> (Time, Time) {
+        (self.earliest, self.latest)
+    }
+
+    /// Check the entire observed interval against a half-open validity window.
+    #[must_use]
+    pub fn within(self, valid_from: Time, valid_until: Time) -> bool {
+        valid_from <= self.earliest && self.latest < valid_until
+    }
+}
+
 /// Identity and applicable evidence period of one acquisition.
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct Origin {

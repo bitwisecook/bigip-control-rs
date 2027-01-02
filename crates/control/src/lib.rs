@@ -406,7 +406,6 @@ pub mod estate {
     /// Native transport-backed estate providers.
     #[cfg(not(target_family = "wasm"))]
     pub mod providers {
-        pub use crate::estate_providers::OpenBaoSigningAudit;
         pub use crate::estate_providers::{
             AcmeCertificate, AcmeClient, AcmeDirectory, AcmeDnsChallenge, AcmeDnsRoute,
             AcmeObservation, AcmeOrderReceipt, AcmeRequest, AcmeStart, AcmeSubmission,
@@ -420,6 +419,7 @@ pub mod estate {
             TargetGroupScope, certificate_public_key, validate_complete_crl,
             validate_imported_certificate,
         };
+        pub use crate::estate_providers::{NtpEvidence, NtpScope, OpenBaoSigningAudit, read_ntp};
         pub use crate::estate_providers::{
             OpenBaoIssue, OpenBaoIssued, OpenBaoPkiSigner, OpenBaoSignRequest,
         };

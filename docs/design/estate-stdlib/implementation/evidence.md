@@ -693,6 +693,17 @@ private process and its test values were removed. The offsite index includes
 `estate-openbao-lease-live-proof.json`.
 [OpenBao secret lease concepts](https://openbao.org/docs/concepts/lease/)
 
+The native time reader checks the actual selected NTP association and
+requires an approved, reachable upstream. It brackets the peer read with
+system observations and combines root dispersion, half the root delay and
+the measured offset into a conservative UTC interval. The validity check
+requires the whole interval to fit inside the approved window. On lab2 and
+lab3, the stock reader withheld time evidence with one native read per
+peer. A successful `ntpstat` alone did not qualify either appliance. The
+positive selected-peer and uncertainty cases use fixtures. The offsite
+index includes `estate-native-ntp-readiness-proof.json`.
+[NTP query program reference](https://www.ntp.org/documentation/4.2.8-series/ntpq/)
+
 ## Live onboarding of the estate lab pair
 
 Lab2 and lab3 ran BIG-IP 21.1.0.4 build 0.0.3. After management identity and
