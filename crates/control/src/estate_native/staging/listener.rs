@@ -1,14 +1,14 @@
 // Copyright (C) 2027 James Deucker (bitwisecook) <https://github.com/bitwisecook>
 // SPDX-License-Identifier: MIT
 
-//! The fenced preparation of one disabled listener with a new floating address.
+//! The fenced preparation and enablement of one reviewed HTTPS listener.
 
 use std::{
     collections::BTreeSet,
     net::{IpAddr, Ipv4Addr},
 };
 
-use bigip_adaptor::port::Unit;
+use bigip_adaptor::port::{Step, Unit};
 use bigip_object::{FieldState, ObjectRef, Observation, Presence, Value};
 use bigip_planner::{Change, policy_text};
 
@@ -242,6 +242,59 @@ impl DisabledListener {
     }
 }
 
+#[derive(Debug)]
+pub(super) struct ListenerActivation {
+    object: ObjectRef,
+}
+
+impl ListenerActivation {
+    pub(super) fn from_unit(unit: &Unit) -> Result<Self, Problem> {
+        let [change] = unit.operations.as_slice() else {
+            return Err(scope());
+        };
+        let [Step::Rest { method, path, body }] = unit.steps.as_slice() else {
+            return Err(scope());
+        };
+        let name = unit.key.name.as_deref().ok_or_else(scope)?;
+        if unit.key.kind.path() != "ltm/virtual"
+            || !rooted_native_name(name)
+            || unit.route != "route:rest-object:1"
+            || change.target != unit.key
+            || change.field.as_deref() != Some("enabled")
+            || change.change != Change::Set(Value::Flag(true))
+            || change.inverse != Change::Set(Value::Flag(false))
+            || method != "PATCH"
+            || *path != format!("/mgmt/tm/ltm/virtual/{}", name.replace('/', "~"))
+            || *body != serde_json::json!({"enabled": true})
+        {
+            return Err(scope());
+        }
+        Ok(Self {
+            object: unit.key.clone(),
+        })
+    }
+
+    pub(super) fn delta(&self) -> Result<DeltaEntry, Problem> {
+        let name = self.object.name.as_deref().ok_or_else(scope)?;
+        Ok(DeltaEntry::https_listener_enabled(name))
+    }
+
+    pub(super) fn check_disabled(&self, call: &Call, device: &Device) -> Result<(), Error> {
+        let view = device.config_sync_read(&call.fresh(), &Read::key(self.object.clone()))?;
+        if !view.observation(&self.object).is_some_and(|listener| {
+            listener.presence == Presence::Present
+                && listener.field("enabled").value() == Some(&Value::Flag(false))
+        }) {
+            return Err(baseline_changed(
+                device.authority(),
+                "the reviewed listener is no longer disabled",
+            )
+            .into());
+        }
+        Ok(())
+    }
+}
+
 fn asm_profile(waf: &str) -> Result<String, Problem> {
     let (folder, leaf) = waf
         .rsplit_once('/')
@@ -324,4 +377,56 @@ fn a_disabled_listener_binds_the_generated_address_and_asm_attachment() {
     };
     fields.insert("enabled".into(), Value::Flag(true));
     assert!(DisabledListener::from_unit(&unit).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_listener_activation_qualifies_only_an_exact_disabled_to_enabled_rest_patch() {
+    use std::collections::BTreeMap;
+
+    use bigip_object::Provenance;
+    use bigip_planner::{Edit, FieldPath};
+
+    let key = ObjectRef::new("ltm/virtual", "/Test/shop");
+    let mut before = Observation::present(
+        "lab",
+        key.clone(),
+        Provenance {
+            source: "rest".into(),
+            revision: Some(11),
+            complete: true,
+        },
+    );
+    before
+        .fields
+        .insert("enabled".into(), FieldState::explicit(Value::Flag(false)));
+    let preview = bigip_adaptor::appliance::preview(
+        &BTreeMap::from([(key.clone(), before)]),
+        &[Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new(["enabled"]),
+            value: Value::Flag(true),
+        }],
+        None,
+    );
+    let [unit] = preview.units_for_execution() else {
+        panic!(
+            "expected one bounded activation, found {:?}",
+            preview.blockers
+        );
+    };
+    let binding = ListenerActivation::from_unit(unit).unwrap();
+    assert_eq!(
+        binding.delta().unwrap(),
+        DeltaEntry::https_listener_enabled("/Test/shop")
+    );
+    let mut redirected = unit.clone();
+    let Step::Rest { path, .. } = &mut redirected.steps[0] else {
+        panic!("expected REST patch")
+    };
+    *path = "/mgmt/tm/ltm/virtual/~Test~another".into();
+    assert!(ListenerActivation::from_unit(&redirected).is_err());
+    let mut other_predecessor = unit.clone();
+    other_predecessor.operations[0].inverse = Change::Set(Value::Flag(true));
+    assert!(ListenerActivation::from_unit(&other_predecessor).is_err());
 }

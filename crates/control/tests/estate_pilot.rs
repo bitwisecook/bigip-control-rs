@@ -8,8 +8,8 @@ use bigip_control::{
     application::{
         EstatePreview,
         native::{
-            DirectHttpsBindings, NativeStage, NativeStageInput, direct_https_document,
-            direct_https_stages,
+            DirectHttpsBindings, DirectHttpsStageAction, NativeStage, NativeStageInput,
+            direct_https_document, direct_https_stages,
         },
     },
     estate::{
@@ -327,7 +327,25 @@ fn shop_one_lowers_through_sdk_placement_and_owns_only_its_native_edits() {
     let footprint = stage.footprint(&declaration, Some(stamp)).unwrap();
     assert_shop_footprint(&stage, &footprint, stamp, &bindings);
     let mut phases = BTreeMap::new();
-    for phase in direct_https_stages(shop, &bindings).unwrap() {
+    let staged_sources = direct_https_stages(shop, &bindings).unwrap();
+    let actions: BTreeMap<_, _> = staged_sources
+        .iter()
+        .map(|stage| (stage.unit_name.as_str(), stage.action))
+        .collect();
+    assert_eq!(actions["routing-draft"], DirectHttpsStageAction::Prepare);
+    assert_eq!(
+        actions["routing"],
+        DirectHttpsStageAction::PublishRouting {
+            draft: "routing-draft"
+        }
+    );
+    assert_eq!(
+        actions["listener-enable"],
+        DirectHttpsStageAction::EnableListener {
+            disabled: "listener"
+        }
+    );
+    for phase in staged_sources {
         let staged = NativeStage::compile(&NativeStageInput {
             name: &phase.unit_name,
             slot: "pair",
@@ -365,15 +383,35 @@ fn assert_staged_shop_footprint(
     bindings: &DirectHttpsBindings<'_>,
 ) {
     let mut changes = BTreeSet::new();
+    let mut revised = BTreeSet::new();
     let mut references = BTreeSet::new();
     for phase in phases.values() {
         for object in &phase.changes {
-            assert!(changes.insert(object.clone()));
+            if !changes.insert(object.clone()) {
+                revised.insert(object.clone());
+            }
         }
         references.extend(phase.references.iter().cloned());
     }
     references.retain(|object| !changes.contains(object));
-    assert_eq!(changes, combined.changes);
+    let listener = ObjectId::new(&stamp.authority, "ltm/virtual", bindings.virtual_name);
+    assert_eq!(revised, [listener.clone()].into());
+    assert_eq!(phases["listener-enable"].changes, [listener].into());
+    let (partition, name) = bindings.routing_policy_name.rsplit_once('/').unwrap();
+    let draft = ObjectId::new(
+        &stamp.authority,
+        "ltm/policy",
+        &format!("{partition}/Drafts/{name}"),
+    );
+    assert!(phases["routing-draft"].changes.contains(&draft));
+    assert_eq!(
+        changes
+            .difference(&combined.changes)
+            .cloned()
+            .collect::<BTreeSet<_>>(),
+        phases["routing-draft"].changes
+    );
+    assert!(combined.changes.is_subset(&changes));
     assert_eq!(references, combined.references);
     for (unit, native) in [
         (
@@ -399,6 +437,7 @@ fn assert_staged_shop_footprint(
             "/Common/websecurity",
         ),
         ("listener", "ltm/profile/tcp", "/Common/tcp"),
+        ("routing-draft", "asm/policy", bindings.waf_policy),
         ("routing", "asm/policy", bindings.waf_policy),
         (
             "listener",

@@ -115,6 +115,20 @@ impl ReviewedPoolBalancing {
 }
 
 impl DeltaEntry {
+    /// Review the enablement of one previously created disabled HTTPS listener.
+    #[must_use]
+    pub fn https_listener_enabled(object: impl Into<String>) -> Self {
+        use sha2::{Digest, Sha256};
+
+        Self {
+            kind: "ltm/virtual".into(),
+            object: object.into(),
+            path: vec!["enabled".into()],
+            before: Some(Sha256::digest(b"disabled").into()),
+            after: Some(Sha256::digest(b"enabled").into()),
+        }
+    }
+
     /// Review the creation of a new, empty pool with standard native defaults
     /// and an explicit description and balancing mode. The digest covers this
     /// specific creation shape. Member, monitor or other settings require

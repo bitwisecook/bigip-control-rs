@@ -4,8 +4,13 @@
 //! Native workload lowering bound to a selected configuration authority.
 
 mod group;
+mod save;
 mod staging;
 pub use group::{CONFIG_SYNC_CONVERGENCE, ConfigSyncExecutor, ReviewedConfigSync};
+pub use save::{
+    PartitionSaveExecutor, PartitionSaveReader, PartitionSaveSelection, PartitionSnapshot,
+    ReviewedPartitionSave, SAVED_PARTITION,
+};
 pub use staging::{STAGED_REVISION, StagedNativeRevision};
 
 use std::{
@@ -278,6 +283,17 @@ pub fn direct_https_document(
     Ok((document, supplies))
 }
 
+/// Qualification required for a native Shop effect.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum DirectHttpsStageAction {
+    /// A native writer stage reviewed against the current group revision.
+    Prepare,
+    /// Publish the exact routing draft from the named, converged writer stage.
+    PublishRouting { draft: &'static str },
+    /// Enable the exact HTTPS listener from the named, converged writer stage.
+    EnableListener { disabled: &'static str },
+}
+
 /// One native stage's source document and its resolved inputs.
 #[derive(Debug)]
 pub struct DirectHttpsStageSource {
@@ -286,21 +302,25 @@ pub struct DirectHttpsStageSource {
     /// The distinct native and graph unit name. Each backend node has its
     /// own unit even when several belong to one pool.
     pub unit_name: String,
+    /// The qualification boundary and any required predecessor.
+    pub action: DirectHttpsStageAction,
     pub document: String,
     pub supplies: BTreeMap<String, Value>,
 }
 
-/// Lower a direct HTTPS workload into stages whose managed objects are
-/// disjoint. The graph derives node and monitor dependencies for the pool,
-/// and pool and TLS dependencies for the listener. A stage that changes a policy may
-/// still require multiple bounded native effects when it is qualified.
-///
+/// Lower a direct HTTPS workload into bounded native writer effects. The
+/// routing draft and disabled listener must each converge before the next
+/// effect that changes them. The pool consumes the prepared monitor and
+/// nodes. The disabled listener uses the published routing policy, pool
+/// and client SSL profile.
 /// # Errors
 /// Invalid input or a workload outside the direct HTTPS representation.
 pub fn direct_https_stages(
     definition: &bigip_orchestrator::estate::definitions::Document,
     bindings: &DirectHttpsBindings<'_>,
 ) -> Result<Vec<DirectHttpsStageSource>, Problem> {
+    use DirectHttpsStageAction::{EnableListener, Prepare, PublishRouting};
+
     let (mut native, supplies) = direct_https_material(definition, bindings)?;
     let components = &mut native["components"];
     components["waf"]["role"] = bindings.role.into();
@@ -319,16 +339,97 @@ pub fn direct_https_stages(
         .filter(|(_, component)| component["kind"] == "ltm/node")
         .map(|(name, _)| name.as_str())
         .collect();
-    let stage_source = |component, unit_name: &str, imports: &[&str], predecessors: &[&str]| {
+    let renderer = DirectHttpsRenderer {
+        native: &native,
+        supplies: &supplies,
+    };
+
+    let mut stages = node_names
+        .iter()
+        .map(|name| renderer.source("node", name, &components[*name], &[], &[], Prepare))
+        .collect::<Result<Vec<_>, Problem>>()?;
+    let mut pool_predecessors = vec!["monitor"];
+    pool_predecessors.extend(node_names);
+    for (component, imports, predecessors) in [
+        ("monitor", &[][..], &[][..]),
+        ("tls", &["certificate", "private-key"][..], &[][..]),
+        ("pool", &[][..], pool_predecessors.as_slice()),
+    ] {
+        stages.push(renderer.source(
+            component,
+            component,
+            &components[component],
+            imports,
+            predecessors,
+            Prepare,
+        )?);
+    }
+    let routing = &components["routing"];
+    let mut draft = routing.clone();
+    draft["activation"] = "draft".into();
+    let listener = &components["listener"];
+    let enable = serde_json::json!({
+        "kind": listener["kind"], "name": listener["name"], "role": listener["role"],
+        "spec": {"enabled": true},
+    });
+    stages.extend([
+        renderer.source("routing", "routing-draft", &draft, &["waf"], &[], Prepare)?,
+        renderer.source(
+            "routing",
+            "routing",
+            routing,
+            &["waf"],
+            &[],
+            PublishRouting {
+                draft: "routing-draft",
+            },
+        )?,
+        renderer.source(
+            "listener",
+            "listener",
+            listener,
+            &["tcp", "http", "web-security"],
+            &["pool", "tls", "routing"],
+            Prepare,
+        )?,
+        renderer.source(
+            "listener",
+            "listener-enable",
+            &enable,
+            &[],
+            &[],
+            EnableListener {
+                disabled: "listener",
+            },
+        )?,
+    ]);
+    Ok(stages)
+}
+
+struct DirectHttpsRenderer<'a> {
+    native: &'a Value,
+    supplies: &'a BTreeMap<String, Value>,
+}
+
+impl DirectHttpsRenderer<'_> {
+    fn source(
+        &self,
+        component: &'static str,
+        unit_name: &str,
+        managed: &Value,
+        imports: &[&str],
+        predecessors: &[&str],
+        action: DirectHttpsStageAction,
+    ) -> Result<DirectHttpsStageSource, Problem> {
         let mut stage = serde_json::Map::new();
-        stage.insert(unit_name.to_owned(), components[unit_name].clone());
+        stage.insert(unit_name.to_owned(), managed.clone());
         stage.extend(
             imports
                 .iter()
-                .map(|&name| (name.into(), components[name].clone())),
+                .map(|&name| (name.into(), self.native["components"][name].clone())),
         );
         stage.extend(predecessors.iter().map(|&name| {
-            let object = &components[name];
+            let object = &self.native["components"][name];
             (
                 name.into(),
                 serde_json::json!({
@@ -337,43 +438,24 @@ pub fn direct_https_stages(
             )
         }));
         let document = serde_json::json!({
-            "version": native["version"],
-            "application": native["application"],
-            "owner": native["owner"],
+            "version": self.native["version"],
+            "application": self.native["application"],
+            "owner": self.native["owner"],
             "components": stage,
         });
         Ok(DirectHttpsStageSource {
             component,
             unit_name: unit_name.to_owned(),
+            action,
             document: serde_json::to_string(&document)
                 .map_err(|_| invalid("the native stage could not be encoded"))?,
-            supplies: if component == "listener" {
-                supplies.clone()
+            supplies: if component == "listener" && action == DirectHttpsStageAction::Prepare {
+                self.supplies.clone()
             } else {
                 BTreeMap::new()
             },
         })
-    };
-    let mut stages = node_names
-        .iter()
-        .map(|name| stage_source("node", name, &[], &[]))
-        .collect::<Result<Vec<_>, Problem>>()?;
-    let mut pool_predecessors = vec!["monitor"];
-    pool_predecessors.extend(node_names);
-    for (component, imports, predecessors) in [
-        ("monitor", &[][..], &[][..]),
-        ("tls", &["certificate", "private-key"][..], &[][..]),
-        ("pool", &[][..], pool_predecessors.as_slice()),
-        ("routing", &["waf"][..], &[][..]),
-        (
-            "listener",
-            &["tcp", "http", "web-security"][..],
-            &["pool", "tls", "routing"][..],
-        ),
-    ] {
-        stages.push(stage_source(component, component, imports, predecessors)?);
     }
-    Ok(stages)
 }
 
 fn direct_https_material(
@@ -621,22 +703,88 @@ const NATIVE_REVIEW_REQUEST: &str = "estate-native-review";
 
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
-struct StoredDraftPublication {
+struct StoredStageOrigin {
     source: String,
     receipt: Digest,
     staged: Value,
 }
 
-impl StoredDraftPublication {
+#[derive(Clone, Copy)]
+enum StagePredecessor<'a> {
+    Draft(&'a StoredStageOrigin),
+    DisabledListener(&'a StoredStageOrigin),
+}
+
+impl StoredStageOrigin {
+    fn capture(staged: &StagedNativeRevision, request: &str) -> Result<Self, Problem> {
+        Ok(Self {
+            source: request.to_owned(),
+            receipt: staged.receipt(),
+            staged: staged.stored()?,
+        })
+    }
+
     fn original(&self, stage: &NativeStage) -> Result<StagedNativeRevision, Error> {
         let staged = StagedNativeRevision::reopen(&self.staged, self.receipt, &stage.authority)?;
         if staged.owner != stage.workload.owner() || self.source.is_empty() {
-            return Err(invalid(
-                "the draft publication belongs to a different owner or native attempt",
-            )
-            .into());
+            return Err(
+                invalid("the predecessor belongs to a different owner or native attempt").into(),
+            );
         }
         Ok(staged)
+    }
+
+    fn original_unit(
+        &self,
+        adaptor: &Adaptor,
+        stage: &NativeStage,
+        staged: &StagedNativeRevision,
+        key: &ObjectRef,
+    ) -> Result<Unit, Error> {
+        let different = || invalid("the native attempt does not match the reviewed predecessor");
+        let run = adaptor.run_for_request(&self.source)?;
+        let record = run.record()?;
+        let [unit] = record.units.as_slice() else {
+            return Err(different().into());
+        };
+        let unit = Unit::from_json(unit)?;
+        let Fence::Group(fence) = unit.fence_form() else {
+            return Err(different().into());
+        };
+        let winning = record.winner.as_deref().ok_or_else(different)?;
+        let fence = DeltaEntry::transaction_fence_created(
+            format!("/{}/{fence}", unit.partition()),
+            &record.id,
+            winning,
+        );
+        if record.state != bigip_execution::RunState::Committed
+            || record.cause.is_some()
+            || record.authority != stage.authority.layout.writer
+            || record.owner.as_deref() != Some(stage.workload.owner())
+            || !record.exact_fences
+            || unit.key != *key
+            || !staged.delta.entries.contains(&fence)
+        {
+            return Err(different().into());
+        }
+        Ok(unit)
+    }
+
+    fn verify_listener(&self, adaptor: &Adaptor, stage: &NativeStage) -> Result<(), Error> {
+        let staged = self.original(stage)?;
+        let mut listeners = staged.delta.entries.iter().filter(|entry| {
+            entry.kind == "ltm/virtual"
+                && entry.before.is_none()
+                && entry.after.is_some()
+                && entry.path.is_empty()
+        });
+        let (Some(listener), None) = (listeners.next(), listeners.next()) else {
+            return Err(invalid("the predecessor does not contain one disabled listener").into());
+        };
+        let key = ObjectRef::new("ltm/virtual", &listener.object);
+        let original = self.original_unit(adaptor, stage, &staged, &key)?;
+        staging::check_disabled_listener_origin(&original)?;
+        Ok(())
     }
 
     fn published(&self, stage: &NativeStage) -> Result<ObjectRef, Error> {
@@ -658,12 +806,15 @@ impl StoredDraftPublication {
     }
 }
 
-fn stored_publication(stored: &Value) -> Result<Option<StoredDraftPublication>, Problem> {
+const DRAFT_PUBLICATION: &str = "config_sync_draft_publication";
+const LISTENER_ACTIVATION: &str = "config_sync_listener_activation";
+
+fn stored_origin(stored: &Value, purpose: &str) -> Result<Option<StoredStageOrigin>, Problem> {
     stored
-        .get("config_sync_draft_publication")
-        .map(|publication| {
-            serde_json::from_value(publication.clone())
-                .map_err(|_| invalid("the saved draft publication is invalid"))
+        .get(purpose)
+        .map(|origin| {
+            serde_json::from_value(origin.clone())
+                .map_err(|_| invalid("the saved native predecessor is invalid"))
         })
         .transpose()
 }
@@ -713,50 +864,42 @@ impl ReviewedNativeStage {
         draft: &StagedNativeRevision,
         draft_request: &str,
     ) -> Result<Self, Error> {
-        let source = StoredDraftPublication {
-            source: draft_request.to_owned(),
-            receipt: draft.receipt(),
-            staged: draft.stored()?,
-        };
+        let source = StoredStageOrigin::capture(draft, draft_request)?;
         let published = source.published(&stage)?;
-        let run = adaptor.run_for_request(draft_request)?;
-        let record = run.record()?;
-        let [unit] = record.units.as_slice() else {
-            return Err(invalid("the original draft attempt has no single native unit").into());
-        };
-        let unit = Unit::from_json(unit)?;
-        let Fence::Group(fence) = unit.fence_form() else {
-            return Err(
-                invalid("the original draft attempt has no native transaction fence").into(),
-            );
-        };
-        let winning = record
-            .winner
-            .as_deref()
-            .ok_or_else(|| invalid("the original draft attempt has no committed winner"))?;
-        let fence = DeltaEntry::transaction_fence_created(
-            format!("/{}/{fence}", unit.partition()),
-            &record.id,
-            winning,
-        );
-        if record.state != bigip_execution::RunState::Committed
-            || record.authority != stage.authority.layout.writer
-            || record.owner.as_deref() != Some(stage.workload.owner())
-            || !record.exact_fences
-            || unit.key != published
-            || !draft.delta.entries.contains(&fence)
-        {
-            return Err(
-                invalid("the native attempt does not match the reviewed draft revision").into(),
-            );
-        }
+        source.original_unit(adaptor, &stage, draft, &published)?;
         let device = adaptor.device(&stage.authority.layout.writer)?;
         let review = Self::preview_with_group(
             stage,
             &device,
             call,
             Some((adaptor, draft.intent.target.clone())),
-            Some(&source),
+            Some(StagePredecessor::Draft(&source)),
+        )?;
+        review.check_group_baseline(call, adaptor, None)?;
+        Ok(review)
+    }
+
+    /// Qualify enabling the exact HTTPS listener from a completed disabled writer stage.
+    /// Both peers must report the converged disabled revision before enablement.
+    ///
+    /// # Errors
+    /// The original stage, exact enablement, or physical group predecessor cannot be proven.
+    pub fn preview_listener_activation(
+        stage: NativeStage,
+        adaptor: &Adaptor,
+        call: &Call,
+        disabled: &StagedNativeRevision,
+        disabled_request: &str,
+    ) -> Result<Self, Error> {
+        let source = StoredStageOrigin::capture(disabled, disabled_request)?;
+        source.verify_listener(adaptor, &stage)?;
+        let device = adaptor.device(&stage.authority.layout.writer)?;
+        let review = Self::preview_with_group(
+            stage,
+            &device,
+            call,
+            Some((adaptor, disabled.intent.target.clone())),
+            Some(StagePredecessor::DisabledListener(&source)),
         )?;
         review.check_group_baseline(call, adaptor, None)?;
         Ok(review)
@@ -767,14 +910,14 @@ impl ReviewedNativeStage {
         device: &crate::blocking::Device,
         call: &Call,
         group: Option<(&Adaptor, GroupAudit)>,
-        publication: Option<&StoredDraftPublication>,
+        predecessor: Option<StagePredecessor<'_>>,
     ) -> Result<Self, Error> {
         let mut transaction = device.workload_for_writer(
             &stage.workload,
             &stage.authority,
             Some(NATIVE_REVIEW_REQUEST),
         )?;
-        if let Some(publication) = publication {
+        if let Some(StagePredecessor::Draft(publication)) = predecessor {
             transaction.publish_owned_draft(&publication.published(&stage)?, &publication.source);
         }
         let preview = transaction.qualify_native(call, true)?;
@@ -795,17 +938,23 @@ impl ReviewedNativeStage {
                 stored["config_sync_nodes"] = serde_json::to_value(nodes)
                     .map_err(|_| invalid("the group node bindings cannot be encoded"))?;
             }
-            if let Some(waf) = staging::GroupStage::read_listener_waf(
-                call,
-                adaptor,
-                &stage.authority,
-                preview.units_for_execution(),
-            )? {
+            if !matches!(predecessor, Some(StagePredecessor::DisabledListener(_)))
+                && let Some(waf) = staging::GroupStage::read_listener_waf(
+                    call,
+                    adaptor,
+                    &stage.authority,
+                    preview.units_for_execution(),
+                )?
+            {
                 stored["config_sync_listener_waf"] = waf.into();
             }
-            if let Some(publication) = publication {
-                stored["config_sync_draft_publication"] = serde_json::to_value(publication)
-                    .map_err(|_| invalid("the reviewed draft publication cannot be encoded"))?;
+            if let Some(predecessor) = predecessor {
+                let (purpose, origin) = match predecessor {
+                    StagePredecessor::Draft(origin) => (DRAFT_PUBLICATION, origin),
+                    StagePredecessor::DisabledListener(origin) => (LISTENER_ACTIVATION, origin),
+                };
+                stored[purpose] = serde_json::to_value(origin)
+                    .map_err(|_| invalid("the reviewed native predecessor cannot be encoded"))?;
             } else if let Some(exists) = staging::GroupStage::read_draft_folder(
                 call,
                 adaptor,
@@ -847,7 +996,7 @@ impl ReviewedNativeStage {
             &stage.authority,
             Some(NATIVE_REVIEW_REQUEST),
         )?;
-        if let Some(publication) = stored_publication(stored)? {
+        if let Some(publication) = stored_origin(stored, DRAFT_PUBLICATION)? {
             draft.publish_owned_draft(&publication.published(&stage)?, &publication.source);
         }
         device.restore(stored)?;
@@ -914,14 +1063,18 @@ impl ReviewedNativeStage {
                             .ok_or_else(|| invalid("the saved draft folder observation is invalid"))
                     })
                     .transpose()?;
-                let publication = stored_publication(&stored)?
+                let publication = stored_origin(&stored, DRAFT_PUBLICATION)?
                     .map(|publication| publication.original(&stage))
+                    .transpose()?;
+                let activation = stored_origin(&stored, LISTENER_ACTIVATION)?
+                    .map(|activation| activation.original(&stage))
                     .transpose()?;
                 let bindings = staging::GroupBindings {
                     nodes,
                     listener_waf,
                     draft_folder_exists,
                     publication: publication.as_ref(),
+                    activation: activation.as_ref(),
                 };
                 Ok::<_, Error>(staging::GroupStage::from_review(
                     baseline,
@@ -992,6 +1145,9 @@ impl ReviewedNativeStage {
         work: Option<&Work>,
     ) -> Result<(), Error> {
         if let Some(group) = &self.group {
+            if let Some(activation) = stored_origin(&self.stored, LISTENER_ACTIVATION)? {
+                activation.verify_listener(adaptor, &self.stage)?;
+            }
             let baseline = group.check_baseline(call, adaptor, &self.writer)?;
             if let Some(work) = work {
                 group::check_predecessor(work, &baseline)?;

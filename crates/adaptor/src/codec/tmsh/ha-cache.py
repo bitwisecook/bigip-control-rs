@@ -85,7 +85,9 @@ proc native_fields {action} {
     if {[llength $object] != 2} { exit 1 }
     set kind [lindex $object 0]
     if {$action eq {listener-activation}} {
-        if {$verb ne {create_if} || $kind ne {virtual_server}} { exit 1 }
+        if {$kind eq {virtual_server}} {
+            if {$verb ne {create_if}} { exit 1 }
+        } elseif {$kind ni {value_list class_string_item} || $verb ne {create}} { exit 1 }
     } elseif {$action eq {disabled-listener}} {
         if {$verb ne {create} || $kind ni {
             virtual_address virtual_server virtual_server_profile virtual_server_policy
@@ -876,10 +878,18 @@ proc disabled_listener_create {count {emit 1}} {
     }
     return $listener
 }
-proc listener_activation {count} {
+proc listener_activation {count pending_count} {
     set previous [disabled_listener_create $count 0]
-    lassign [native_fields listener-activation] kind pending
-    native_identifiers $kind $pending
+    for {set index 0} {$index < $pending_count} {incr index} {
+        lassign [native_fields listener-activation] kind fields
+        if {[info exists roots($kind)]} { exit 1 }
+        set roots($kind) $fields
+        native_identifiers $kind $fields
+    }
+    set kinds [lsort [array names roots]]
+    if {($pending_count == 1 && $kinds ne {virtual_server})
+        || ($pending_count == 3 && $kinds ne {class_string_item value_list virtual_server})} { exit 1 }
+    set pending $roots(virtual_server)
     known_listener_status [dict get $pending virtual_server_status] 1
     set transaction [dict get $pending virtual_server_transaction_id]
     set modified [dict get $pending virtual_server_modified_time]
@@ -892,8 +902,12 @@ proc listener_activation {count} {
     dict set expected virtual_server_transaction_id $transaction
     dict set expected virtual_server_status [dict get $pending virtual_server_status]
     checked_fields $pending $expected {}
-    puts "object listener-activation [dict get $pending virtual_server_name]"
+    set object [dict get $pending virtual_server_name]
+    puts "object listener-activation $object"
     emit_change enabled disabled enabled
+    if {$pending_count == 3} {
+        transaction_fence_create $object $transaction $roots(value_list) $roots(class_string_item)
+    }
 }
 if {[gets stdin count] < 1} { exit 1 }
 if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count in {-4 -5 -6}} {
@@ -906,8 +920,10 @@ if {[llength $argv] == 3 && [lindex $argv 0] eq {waf-publish} && $count in {4 5 
     waf_publish [lindex $argv 1] $count $pending_count
     exit 0
 }
-if {$argv eq {listener-activation} && $count in {8 10}} {
-    listener_activation $count
+if {[llength $argv] == 2 && [lindex $argv 0] eq {listener-activation} && $count in {8 10}} {
+    set pending_count [lindex $argv 1]
+    if {$pending_count ni {1 3}} { exit 1 }
+    listener_activation $count $pending_count
     exit 0
 }
 if {$argv eq {disabled-listener} && $count in {-8 -10}} {
@@ -993,7 +1009,7 @@ def native_fields(before, after, scope=()):
             return None
         data = str(len(before) or -len(after)).encode("ascii") + b"\n"
         data += b"".join(str(len(entry)).encode("ascii") + b"\n" + entry for entry in inputs)
-        arguments = (*scope, str(len(after))) if scope[:1] == ("waf-publish",) else scope
+        arguments = (*scope, str(len(after))) if scope[:1] in (("waf-publish",), ("listener-activation",)) else scope
         with open("/dev/null", "wb") as diagnostics:
             interpreter = subprocess.Popen(
                 ["/bin/tclsh", "/dev/fd/" + str(read_end), *arguments],
@@ -1098,6 +1114,7 @@ def native_fields(before, after, scope=()):
             elif record[0] == "create-fence" and len(record) == 3 and (
                 not before and len(after) in (3, 4, 5, 6, 9, 10)
                 or scope[:1] == ("waf-publish",) and len(after) == 8
+                or scope == ("listener-activation",) and len(after) == 3
             ):
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
@@ -1108,7 +1125,12 @@ def native_fields(before, after, scope=()):
         if not all(item["changes"] for item in records):
             return None
         if scope == ("listener-activation",):
-            return records if [item["kind"] for item in records] == ["listener-activation"] else None
+            kinds = [item["kind"] for item in records]
+            if len(after) == 1 and kinds == ["listener-activation"]:
+                return records
+            if len(after) == 3 and kinds == ["listener-activation", "fence"]:
+                return records if fence_matches(records[0]["object"], "virtual", records[1]["object"]) else None
+            return None
         if scope[:1] == ("waf-publish",):
             kinds = [item["kind"] for item in records]
             if len(after) == 6 and kinds == ["waf-draft", "waf-published"]:
@@ -1259,8 +1281,10 @@ def compare_native(cache, configuration, intent):
         before, before_messages = entries[-2]
         if not matches(revision(before.find("commit_id")), previous):
             return None
-    if len(before_messages) in (8, 10) and len(after_messages) == 1 and has(b"type sync-failover") and has(b"network-failover enabled"):
-        return native_fields(before_messages, after_messages, ("listener-activation",))
+    if len(before_messages) in (8, 10) and len(after_messages) in (1, 3) and has(b"type sync-failover") and has(b"network-failover enabled"):
+        activated = native_fields(before_messages, after_messages, ("listener-activation",))
+        if activated is not None:
+            return activated
     if len(after_messages) == 1 and after_messages[0].split(None, 1)[:1] == ["create"]:
         # A full predecessor leaves no incremental message for that commit.
         # An own create plus the exact baseline header proves prior absence.

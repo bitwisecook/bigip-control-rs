@@ -327,8 +327,10 @@ pub mod application {
     pub mod native {
         pub use crate::estate_native::{
             CONFIG_SYNC_CONVERGENCE, ConfigSyncExecutor, DirectHttpsBindings,
-            DirectHttpsStageSource, NativeEvidence, NativeExecutor, NativeReceipt, NativeStage,
-            NativeStageInput, ReviewedConfigSync, ReviewedNativeStage, STAGED_REVISION,
+            DirectHttpsStageAction, DirectHttpsStageSource, NativeEvidence, NativeExecutor,
+            NativeReceipt, NativeStage, NativeStageInput, PartitionSaveExecutor,
+            PartitionSaveReader, PartitionSaveSelection, PartitionSnapshot, ReviewedConfigSync,
+            ReviewedNativeStage, ReviewedPartitionSave, SAVED_PARTITION, STAGED_REVISION,
             StagedNativeRevision, direct_https_document, direct_https_stages,
         };
         pub use crate::workload_content::Artefacts;

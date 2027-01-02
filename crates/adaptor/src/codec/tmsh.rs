@@ -1152,6 +1152,40 @@ fn waf_publication(evidence: &[NativeChanges]) -> bool {
             [change] if change.field == NativeField::WafPublished && change.before.is_none())
 }
 
+fn listener_activation(evidence: &[NativeChanges]) -> bool {
+    let [listener, rest @ ..] = evidence else {
+        return false;
+    };
+    let expected = crate::baseline::ha::DeltaEntry::https_listener_enabled(&listener.object);
+    if listener.kind != NativeKind::ListenerActivation
+        || !matches!(listener.changes.as_slice(), [change]
+            if change.field == NativeField::Enabled
+                && change.before == expected.before && change.after == expected.after)
+    {
+        return false;
+    }
+    match rest {
+        [] => true,
+        [fence] => {
+            let key = ObjectRef::new("ltm/virtual", &listener.object);
+            let prefix = crate::port::fence_prefix(&key);
+            fence.kind == NativeKind::Fence
+                && fence.object.rsplit_once('/').is_some_and(|(folder, name)| {
+                    listener.object.rsplit_once('/').map(|(folder, _)| folder) == Some(folder)
+                        && name.strip_prefix(&prefix).is_some_and(|epoch| {
+                            epoch.len() == 16
+                                && epoch
+                                    .bytes()
+                                    .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+                        })
+                })
+                && matches!(fence.changes.as_slice(),
+                    [change] if change.field == NativeField::TransactionFence && change.before.is_none())
+        }
+        _ => false,
+    }
+}
+
 fn disabled_listener_creation(evidence: &[NativeChanges]) -> bool {
     let [listener, address, rest @ ..] = evidence else {
         return false;
@@ -1233,6 +1267,7 @@ enum NativeDeltaShape {
     WafDraft,
     WafPublication,
     DisabledListener,
+    ListenerActivation,
 }
 
 impl NativeDeltaShape {
@@ -1247,6 +1282,8 @@ impl NativeDeltaShape {
             Self::WafPublication
         } else if disabled_listener_creation(evidence) {
             Self::DisabledListener
+        } else if listener_activation(evidence) {
+            Self::ListenerActivation
         } else {
             Self::Ordinary
         }
@@ -1288,7 +1325,9 @@ fn native_delta_subject(
         {
             ("sys/folder", Vec::new())
         }
-        (NativeKind::ListenerActivation, NativeField::Enabled, Some(_)) if single_create => {
+        (NativeKind::ListenerActivation, NativeField::Enabled, Some(_))
+            if shape == NativeDeltaShape::ListenerActivation =>
+        {
             ("ltm/virtual", vec!["enabled".into()])
         }
         (NativeKind::Pool, NativeField::Description, Some(_)) => {
@@ -1334,6 +1373,7 @@ fn native_delta_subject(
                     | NativeDeltaShape::DisabledListener
                     | NativeDeltaShape::WafDraft
                     | NativeDeltaShape::WafPublication
+                    | NativeDeltaShape::ListenerActivation
             ) =>
         {
             ("ltm/data-group/internal", Vec::new())
@@ -4191,6 +4231,47 @@ fn a_disabled_listener_requires_the_generated_floating_address() {
     assert!(read(&fenced).is_err());
     assert!(read(&json!([wire[0]])).is_err());
     wire[1]["object"] = json!("/Foreign/192.0.2.65");
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_fenced_listener_activation_carries_only_enablement_and_its_fence() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let listener = DeltaEntry::https_listener_enabled("/Test/shop");
+    let key = ObjectRef::new("ltm/virtual", &listener.object);
+    let name = crate::port::fence_name(&key, "disabled-listener");
+    let fence = DeltaEntry::transaction_fence_created(
+        format!("/Test/{name}"),
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let mut wire = json!([
+        {"kind": "listener-activation", "object": listener.object,
+         "changes": [{"field": "enabled", "before": listener.before, "after": listener.after}]},
+        {"kind": "fence", "object": fence.object,
+         "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]}
+    ]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&json!([wire[0]])).unwrap().unwrap().entries,
+        [listener.clone()].into(),
+    );
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [listener, fence].into(),
+    );
+    let mut changed = wire.clone();
+    changed[0]["changes"][0]["after"] = changed[0]["changes"][0]["before"].clone();
+    assert!(read(&changed).is_err());
+    wire[1]["object"] = json!(format!("/Foreign/{name}"));
+    assert!(read(&wire).is_err());
+    wire[1]["object"] = json!("/Test/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb");
     assert!(read(&wire).is_err());
 }
 

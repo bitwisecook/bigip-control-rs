@@ -841,6 +841,15 @@ impl Device {
     /// not cover, a call that forbids irreversible steps, a run that is not
     /// settled, or a problem of the driver.
     pub fn save_partitions(&self, call: &Call, partitions: &[&str]) -> Result<(), Error> {
+        self.save_partitions_if(call, partitions, || Ok(true))
+    }
+
+    pub(crate) fn save_partitions_if(
+        &self,
+        call: &Call,
+        partitions: &[&str],
+        recheck: impl FnOnce() -> Result<bool, Error>,
+    ) -> Result<(), Error> {
         if call.forbids_irreversible() {
             return Err(Problem::new(
                 Class::Invalid,
@@ -855,8 +864,11 @@ impl Device {
         let _shared = store.execution_lock(call, &self.authority, None)?;
         bigip_execution::config_sync::check_pending(store, &self.authority)?;
         bigip_execution::estate::check_reserved(store, &self.authority, None)?;
-        let partitions = partitions.iter().map(|name| (*name).into()).collect();
-        Ok(appliance.save_partitions(call, &partitions)?)
+        if recheck()? {
+            let partitions = partitions.iter().map(|name| (*name).into()).collect();
+            appliance.save_partitions(call, &partitions)?;
+        }
+        Ok(())
     }
 
     /// Fetches a device artefact up to the caller's size limit and verifies its digest.

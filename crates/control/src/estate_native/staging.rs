@@ -23,7 +23,7 @@ mod existing_pool;
 mod listener;
 mod waf_draft;
 use existing_pool::{ExistingPool, NodeAddresses, node_addresses};
-use listener::DisabledListener;
+use listener::{DisabledListener, ListenerActivation};
 use waf_draft::WafDraft;
 
 /// Output of one verified writer operation, ready for a separate group review.
@@ -119,11 +119,58 @@ impl StagedNativeRevision {
     }
 }
 
+pub(super) fn check_disabled_listener_origin(unit: &Unit) -> Result<(), Problem> {
+    DisabledListener::from_unit(unit)?.ok_or_else(scope)?;
+    Ok(())
+}
+
 pub(super) struct GroupBindings<'a> {
     pub nodes: NodeAddresses,
     pub listener_waf: Option<&'a str>,
     pub draft_folder_exists: Option<bool>,
     pub publication: Option<&'a StagedNativeRevision>,
+    pub activation: Option<&'a StagedNativeRevision>,
+}
+
+impl GroupBindings<'_> {
+    fn listener_activation(
+        &self,
+        unit: &Unit,
+        baseline: &GroupAudit,
+    ) -> Result<Option<ListenerActivation>, Problem> {
+        self.activation
+            .map(|previous| {
+                let binding = ListenerActivation::from_unit(unit)?;
+                if &previous.intent.target != baseline
+                    || self.listener_waf.is_some()
+                    || !self.nodes.is_empty()
+                    || self.publication.is_some()
+                    || self.draft_folder_exists.is_some()
+                    || previous.delta.entries.len() != 3
+                    || !previous.delta.entries.iter().any(|entry| {
+                        entry.kind == "ltm/virtual"
+                            && Some(entry.object.as_str()) == unit.key.name.as_deref()
+                            && entry.path.is_empty()
+                            && entry.before.is_none()
+                            && entry.after.is_some()
+                    })
+                    || !previous
+                        .delta
+                        .entries
+                        .iter()
+                        .any(|entry| entry.kind == "ltm/virtual-address")
+                    || !previous
+                        .delta
+                        .entries
+                        .iter()
+                        .any(|entry| entry.kind == "ltm/data-group/internal")
+                {
+                    return Err(scope());
+                }
+                Ok(binding)
+            })
+            .transpose()
+    }
 }
 
 #[derive(Debug)]
@@ -131,6 +178,7 @@ pub(super) struct GroupStage {
     baseline: GroupAudit,
     changes: BTreeSet<DeltaEntry>,
     listener: Option<(DisabledListener, String)>,
+    activation: Option<ListenerActivation>,
     draft: Option<(WafDraft, bool)>,
     publication: Option<WafDraft>,
     fence: String,
@@ -145,13 +193,15 @@ impl GroupStage {
         units: &[Unit],
         bindings: GroupBindings<'_>,
     ) -> Result<Self, Problem> {
+        let [unit] = units else { return Err(scope()) };
+        let activation = bindings.listener_activation(unit, &baseline)?;
         let GroupBindings {
             nodes,
             listener_waf,
             draft_folder_exists,
             publication,
+            ..
         } = bindings;
-        let [unit] = units else { return Err(scope()) };
         let Fence::Group(fence) = unit.fence_form() else {
             return Err(scope());
         };
@@ -169,10 +219,14 @@ impl GroupStage {
         {
             return Err(scope());
         }
-        let listener = match (DisabledListener::from_unit(unit)?, listener_waf) {
-            (Some(listener), Some(waf)) if nodes.is_empty() => Some((listener, waf.to_owned())),
-            (None, None) => None,
-            _ => return Err(scope()),
+        let listener = if activation.is_some() {
+            None
+        } else {
+            match (DisabledListener::from_unit(unit)?, listener_waf) {
+                (Some(listener), Some(waf)) if nodes.is_empty() => Some((listener, waf.to_owned())),
+                (None, None) => None,
+                _ => return Err(scope()),
+            }
         };
         let draft = if publication.is_some() {
             if draft_folder_exists.is_some() || listener.is_some() || !nodes.is_empty() {
@@ -209,6 +263,8 @@ impl GroupStage {
             .transpose()?;
         let changes = if let Some((listener, waf)) = &listener {
             listener.delta(waf)?.into()
+        } else if let Some(activation) = &activation {
+            [activation.delta()?].into()
         } else if let Some((draft, exists)) = &draft {
             draft.delta(*exists, &baseline.group)?.into_iter().collect()
         } else if let Some(draft) = &publication {
@@ -225,6 +281,7 @@ impl GroupStage {
             baseline,
             changes,
             listener,
+            activation,
             draft,
             publication,
             fence: format!("/{partition}/{fence}"),
@@ -379,7 +436,7 @@ impl GroupStage {
                     baseline_changed(authority, "the partition configuration is absent")
                 })?;
                 let status = member.config_sync_group(&call.fresh(), name)?;
-                if self.listener.is_some() {
+                if self.listener.is_some() || self.activation.is_some() {
                     if status.kind != Some(GroupKind::SyncFailover) {
                         return Err(baseline_changed(
                             authority,
@@ -462,6 +519,11 @@ impl GroupStage {
                     )
                     .into());
                 }
+            }
+        }
+        if let Some(activation) = &self.activation {
+            for authority in self.baseline.peers.keys() {
+                activation.check_disabled(call, &adaptor.device(authority)?)?;
             }
         }
         if let Some((draft, expected)) = &self.draft {
