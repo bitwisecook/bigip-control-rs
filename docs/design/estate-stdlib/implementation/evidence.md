@@ -688,6 +688,17 @@ publication coverage remain open. The transport follows
 [RFC 8484](https://www.rfc-editor.org/rfc/rfc8484.html) and uses the wire codec
 from [Hickory DNS 0.26.4](https://github.com/hickory-dns/hickory-dns/releases/tag/v0.26.4).
 
+The RFC 2136 encoder can include a separately authorised receipt alongside a
+conditional update of the business RRset. In an isolated BIND process on lab2,
+the Rust-encoded update and receipt were sent over authenticated TCP with TSIG.
+With the first response discarded, independent authoritative reads found both
+the exact A record and its operation receipt. An incorrect predecessor receipt
+caused the server to refuse the replacement and preserve both values. The
+admitted replacement changed the record and receipt together. The test process,
+TSIG key and temporary zone files were removed after qualification. Stock
+transport integration and the complete deployment publication trace remain
+open.
+
 The floating handoff fixture keeps its two public port projections on the
 same authority across a writer change, updates the receiver views, and
 invalidates the selection material. The remote-private fixture uses one

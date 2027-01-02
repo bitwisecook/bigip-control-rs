@@ -11,7 +11,8 @@ use bigip_orchestrator::estate::{
         rotation::{Channel, ConsumerPin, Decision, Promotion},
     },
     publication::{
-        Delta, Grant, Key, Kind, Proposal, PublicationError, Readback, Record, qualify, rfc2136,
+        Change, Delta, Grant, Key, Kind, Proposal, PublicationError, Readback, Record, qualify,
+        rfc2136,
     },
 };
 
@@ -182,6 +183,91 @@ fn rfc2136_prerequisite_covers_all_challenges_and_deletes_one_value() {
             b"alias".to_vec()
         ])),
         Err(PublicationError::Conflict)
+    ));
+}
+
+#[test]
+fn a_dns_update_can_write_its_bound_receipt_in_the_same_conditional_message() {
+    let key = Key {
+        zone: "example.com.".into(),
+        view: "public".into(),
+        name: "shop.example.com.".into(),
+        kind: Kind::A,
+    };
+    let before = publication_read(key.clone());
+    let mut desired = Delta::Replace {
+        values: [Record::A("192.0.2.33".parse().unwrap())].into(),
+        ttl: 30,
+    };
+    let Proposal::Change(change) =
+        qualify("commerce", &grant(key), &before, desired.clone(), Time(12)).unwrap()
+    else {
+        panic!("expected a reviewed record creation");
+    };
+    let approved_scope = "_receipts.example.com.";
+    let attempt = digest("original-authoritative-attempt");
+    let witness = rfc2136::Witness::new(&change, attempt, approved_scope, None, 60).unwrap();
+    let later = rfc2136::Witness::new(
+        &change,
+        digest("later-attempt"),
+        approved_scope,
+        Some(witness.expected()),
+        60,
+    )
+    .unwrap();
+    assert_eq!(witness.name(), later.name());
+    assert_ne!(witness.expected(), later.expected());
+    assert!(matches!(
+        rfc2136::Witness::new(&change, attempt, "outside.invalid.", None, 60),
+        Err(PublicationError::Scope)
+    ));
+    assert!(matches!(
+        rfc2136::Witness::new(
+            &change,
+            attempt,
+            approved_scope,
+            Some(witness.expected()),
+            60
+        ),
+        Err(PublicationError::Conflict)
+    ));
+
+    let message = rfc2136::update_witnessed(17, &change, &before, Time(12), &witness, |_| {
+        panic!("the receipt needs no private TXT value")
+    })
+    .unwrap();
+    assert_eq!(&message[..12], &[0, 17, 40, 0, 0, 1, 0, 2, 0, 2, 0, 0]);
+    assert!(message.windows(4).any(|bytes| bytes == [192, 0, 2, 33]));
+    let mut expected = b"\0\x10\0\x01\0\0\0\x3c\0\x41\x40".to_vec();
+    expected.extend(witness.expected().to_string().bytes());
+    assert!(message.ends_with(&expected));
+
+    let renewal = rfc2136::update_witnessed(17, &change, &before, Time(12), &later, |_| {
+        panic!("the receipt needs no private TXT value")
+    })
+    .unwrap();
+    assert_eq!(&renewal[..12], &[0, 17, 40, 0, 0, 1, 0, 2, 0, 3, 0, 0]);
+    let mut guarded_prior = b"\0\x10\0\x01\0\0\0\0\0\x41\x40".to_vec();
+    guarded_prior.extend(witness.expected().to_string().bytes());
+    assert!(
+        renewal
+            .windows(guarded_prior.len())
+            .any(|field| field == guarded_prior)
+    );
+
+    let Delta::Replace { ttl, .. } = &mut desired else {
+        unreachable!()
+    };
+    *ttl += 1;
+    let altered = Change {
+        delta: desired,
+        ..*change
+    };
+    assert!(matches!(
+        rfc2136::update_witnessed(17, &altered, &before, Time(12), &witness, |_| panic!(
+            "changed material must be refused"
+        )),
+        Err(PublicationError::Scope)
     ));
 }
 

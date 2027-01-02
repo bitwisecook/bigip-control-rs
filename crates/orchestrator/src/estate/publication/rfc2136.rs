@@ -13,6 +13,96 @@ const IN: u16 = 1;
 const NONE: u16 = 254;
 const ANY: u16 = 255;
 
+/// The provider's separately granted receipt name for this DNS key.
+/// Its single TXT value changes in the same server transaction as the `RRset`.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Witness {
+    name: String,
+    change: Digest,
+    prior: Option<Digest>,
+    expected: Digest,
+    ttl: u32,
+}
+
+impl Witness {
+    /// Bind one attempt to a receipt name within its zone and view. The
+    /// caller establishes an exclusive grant on this name independently of
+    /// the record grant, and retains the exact `prior` value across restarts.
+    /// # Errors
+    /// Invalid material, a receipt scope outside the zone, or an invalid TTL.
+    pub fn new(
+        change: &Change,
+        attempt: Digest,
+        receipt_scope: &str,
+        prior: Option<Digest>,
+        ttl: u32,
+    ) -> Result<Self, PublicationError> {
+        if !super::valid_key(&change.key)
+            || !super::absolute(receipt_scope)
+            || !receipt_scope
+                .strip_suffix(&change.key.zone)
+                .is_some_and(|parent| parent.ends_with('.'))
+            || ttl == 0
+        {
+            return Err(PublicationError::Scope);
+        }
+        let slot = Digest::of("estate.dns-witness-slot", &(change.route, &change.key))
+            .map_err(|_| PublicationError::Encoding)?
+            .to_string();
+        let (left, right) = slot.split_at(32);
+        let name = format!("{left}.{right}.{receipt_scope}");
+        if !super::absolute(&name) || name == change.key.name {
+            return Err(PublicationError::Scope);
+        }
+        let change = change.identity()?;
+        let expected = Digest::of("estate.dns-witness-value", &(change, attempt))
+            .map_err(|_| PublicationError::Encoding)?;
+        if prior == Some(expected) {
+            return Err(PublicationError::Conflict);
+        }
+        Ok(Self {
+            name,
+            change,
+            prior,
+            expected,
+            ttl,
+        })
+    }
+
+    /// The absolute name to inspect on the independently verified authority.
+    #[must_use]
+    pub fn name(&self) -> &str {
+        &self.name
+    }
+
+    /// The single expected TXT string. The provider still verifies the exact
+    /// authoritative `RRset` and scope when it reconciles the original attempt.
+    #[must_use]
+    pub fn expected(&self) -> Digest {
+        self.expected
+    }
+}
+
+/// Encode the reviewed `RRset` change and its operation receipt in one DNS
+/// update. The message must be sent through the independently authorised
+/// backend for both names. The receipt precondition protects the observed
+/// slot while its expected value attributes the original attempt.
+/// # Errors
+/// Invalid receipt scope, changed material, or the errors from [`update`].
+pub fn update_witnessed(
+    id: u16,
+    change: &Change,
+    actual: &Readback,
+    now: Time,
+    witness: &Witness,
+    txt: impl FnMut(Digest) -> Result<Vec<Vec<u8>>, PublicationError>,
+) -> Result<Vec<u8>, PublicationError> {
+    if change.identity()? != witness.change {
+        return Err(PublicationError::Scope);
+    }
+    update_message(id, change, actual, now, Some(witness), txt)
+}
+
 /// Encode one update exactly against the precondition of the read. The caller
 /// must send the returned message through its authorised, authenticated DNS
 /// backend. TXT octets are resolved by the bound worker, never put in state.
@@ -29,8 +119,18 @@ pub fn update(
     now: Time,
     txt: impl FnMut(Digest) -> Result<Vec<Vec<u8>>, PublicationError>,
 ) -> Result<Vec<u8>, PublicationError> {
+    update_message(id, change, actual, now, None, txt)
+}
+
+fn update_message(
+    id: u16,
+    change: &Change,
+    actual: &Readback,
+    now: Time,
+    witness: Option<&Witness>,
+    mut txt: impl FnMut(Digest) -> Result<Vec<Vec<u8>>, PublicationError>,
+) -> Result<Vec<u8>, PublicationError> {
     change.precondition(actual, now)?;
-    let mut txt = txt;
     let kind = record_type(change.key.kind);
     let mut prereq = Section::default();
     let mut updates = Section::default();
@@ -94,6 +194,9 @@ pub fn update(
             updates.rr(&change.key.name, kind, NONE, 0, data)?;
         }
     }
+    if let Some(witness) = witness {
+        witness_records(witness, &mut prereq, &mut updates)?;
+    }
     let mut out = Vec::new();
     for number in [id, 5 << 11, 1, prereq.count, updates.count, 0] {
         out.extend(number.to_be_bytes());
@@ -107,6 +210,34 @@ pub fn update(
         return Err(PublicationError::Encoding);
     }
     Ok(out)
+}
+
+fn witness_records(
+    witness: &Witness,
+    prereq: &mut Section,
+    updates: &mut Section,
+) -> Result<(), PublicationError> {
+    let txt = record_type(Kind::Txt);
+    if let Some(prior) = witness.prior {
+        let before = witness_txt(prior);
+        prereq.rr(&witness.name, txt, IN, 0, &before)?;
+        updates.rr(&witness.name, txt, NONE, 0, &before)?;
+    } else {
+        prereq.rr(&witness.name, txt, NONE, 0, &[])?;
+    }
+    updates.rr(
+        &witness.name,
+        txt,
+        IN,
+        witness.ttl,
+        &witness_txt(witness.expected),
+    )
+}
+
+fn witness_txt(value: Digest) -> Vec<u8> {
+    let mut data = vec![64];
+    data.extend(value.to_string().bytes());
+    data
 }
 
 #[derive(Default)]
