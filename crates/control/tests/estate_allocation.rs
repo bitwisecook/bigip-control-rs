@@ -375,3 +375,201 @@ fn local_range_reopens_a_durable_hold_when_no_candidate_is_left() {
             .is_err()
     );
 }
+
+#[cfg(unix)]
+#[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "exercise the release boundary before and after the provider and estate journals reopen"
+)]
+fn unused_local_release_reopens_the_original_receipt_before_reusing_the_address() {
+    use std::{
+        collections::{BTreeMap, BTreeSet},
+        os::unix::fs::DirBuilderExt as _,
+    };
+
+    use bigip_control::allocation::{
+        AllocationProvider, EstateCompensation, EstateCompensationProvider, Family, LocalRange,
+        LocalRangeConfig, Query, compensate_estate_slot, inspect_estate_compensation,
+    };
+
+    struct Cleanup(std::path::PathBuf);
+    impl Drop for Cleanup {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    let path =
+        std::env::temp_dir().join(format!("estate-local-compensation-{}", std::process::id()));
+    std::fs::DirBuilder::new()
+        .mode(0o700)
+        .create(&path)
+        .unwrap();
+    let cleanup = Cleanup(path);
+    let now = clock::since_epoch().as_secs();
+    let call = Call::new();
+    let journal = FixtureStore::default();
+    let mut history = History::open("east-addresses".into(), journal.clone()).unwrap();
+    let first = run(&mut history, "first");
+    let second = run(&mut history, "second");
+    let requested = proposal(first, "one", now);
+    let address = requested.address;
+    let config = || LocalRangeConfig {
+        name: "local-ipam".into(),
+        scope: "public-east".into(),
+        pool: "edge".into(),
+        purposes: ["public-web".into()].into(),
+        addresses: [address].into(),
+        excluded: BTreeSet::new(),
+        release_evidence_seconds: 45,
+    };
+    let open = || LocalRange::open(&cleanup.0, &[9; 32], config()).unwrap();
+    let range = open();
+    let query = Query {
+        scope: requested.provider.scope.clone(),
+        purpose: requested.slot.purpose.clone(),
+        family: Family::V4,
+        labels: BTreeMap::new(),
+        limit: 1,
+    };
+    let make_proposal = |run, label, revision| {
+        let mut proposed = proposal(run, label, now);
+        let source = range.identity();
+        proposed.provider.instance = source.name;
+        proposed.provider.revision = source.version;
+        proposed.supply.revision = revision;
+        proposed.hold_until = None;
+        proposed
+    };
+    let initial = range.candidates(&call, &query).unwrap();
+    let proposed = make_proposal(first, "one", initial.revision);
+    let held = ensure_estate_slot(
+        &call,
+        &mut history,
+        &range,
+        &proposed,
+        proposed.digest().unwrap(),
+        now,
+    )
+    .unwrap();
+    let reservation::Status::Bound(binding) = held.status else {
+        panic!("expected bound address");
+    };
+    let proof = reservation::Compensation {
+        run: first,
+        slot: proposed.slot.clone(),
+        inspection: proposed.provider.inspection,
+        epoch: binding.epoch,
+        evidence: digest("independent-non-use"),
+        observed: now,
+        expires: now + 30,
+        complete: true,
+        in_use: false,
+    };
+    let approved = proof.digest().unwrap();
+    let version = history.version().unwrap();
+    let Committed::Applied {
+        subject: attempt, ..
+    } = history
+        .begin_compensation(
+            version,
+            digest("release-before-crash"),
+            &proof,
+            approved,
+            now,
+        )
+        .unwrap()
+    else {
+        panic!("expected a new release");
+    };
+    let request = EstateCompensation {
+        attempt,
+        operation: held.operation,
+        provider: held.provider,
+        binding,
+        address,
+        approval: approved,
+        observed: proof.observed,
+        expires: proof.expires,
+    };
+    // Crash after the provider release and before estate confirmation.
+    range.release_unused(&call, &request).unwrap();
+    let capacity = range.candidates(&call, &query).unwrap();
+    let contender = make_proposal(second, "two", capacity.revision);
+    drop(range);
+    drop(history);
+    let range = open();
+    let mut history = History::open("east-addresses".into(), journal).unwrap();
+    assert!(
+        ensure_estate_slot(
+            &call,
+            &mut history,
+            &range,
+            &contender,
+            contender.digest().unwrap(),
+            now
+        )
+        .is_err()
+    );
+    assert!(inspect_estate_slot(&call, &mut history, &range, first, &proposed.slot, now).is_err());
+    assert!(matches!(
+        history
+            .reservation(first, &proposed.slot)
+            .unwrap()
+            .unwrap()
+            .status,
+        reservation::Status::Releasing { .. }
+    ));
+    let resolved =
+        inspect_estate_compensation(&call, &mut history, &range, first, &proposed.slot).unwrap();
+    assert!(matches!(
+        resolved.status,
+        reservation::Status::Released { .. }
+    ));
+    let second_held = ensure_estate_slot(
+        &call,
+        &mut history,
+        &range,
+        &contender,
+        contender.digest().unwrap(),
+        now,
+    )
+    .unwrap();
+    assert_eq!(second_held.address, address);
+    let reservation::Status::Bound(binding) = second_held.status else {
+        panic!("expected a reused right");
+    };
+    let second_proof = reservation::Compensation {
+        run: second,
+        slot: contender.slot,
+        epoch: binding.epoch,
+        ..proof
+    };
+    let second_approval = second_proof.digest().unwrap();
+    let complete = compensate_estate_slot(
+        &call,
+        &mut history,
+        &range,
+        &second_proof,
+        second_approval,
+        now,
+    )
+    .unwrap();
+    assert!(matches!(
+        complete.status,
+        reservation::Status::Released { .. }
+    ));
+    assert_eq!(
+        compensate_estate_slot(
+            &call,
+            &mut history,
+            &range,
+            &second_proof,
+            second_approval,
+            now
+        )
+        .unwrap(),
+        complete
+    );
+}

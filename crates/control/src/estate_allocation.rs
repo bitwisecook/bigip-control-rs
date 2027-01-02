@@ -3,6 +3,13 @@
 
 //! Bridge the existing allocator port to the estate's stable reservation journal.
 
+mod compensation;
+
+pub use compensation::{
+    EstateCompensation, EstateCompensationProvider, EstateCompensationReceipt,
+    compensate_estate_slot, inspect_estate_compensation,
+};
+
 use bigip_call::{Call, Class, Delivery, Error, Problem};
 use bigip_execution::allocation::{
     Allocation, AllocationProvider, Family, Proposal, Status as ProviderStatus,
@@ -110,6 +117,14 @@ pub fn inspect_estate_slot(
         })?;
     call.check()?;
     check_provider(allocator, &record.provider)?;
+    if matches!(record.status, reservation::Status::Releasing { .. }) {
+        return Err(Problem::new(
+            Class::Stale,
+            "bigip.allocation.provider",
+            "inspect the original release through the estate compensation route",
+        )
+        .into());
+    }
     let inspection = allocator.inspect(call, &record.operation.to_string());
     apply_result(history, run, &record, now, Operation::Inspect, inspection)
 }

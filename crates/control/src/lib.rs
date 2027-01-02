@@ -93,7 +93,11 @@ pub use bigip_call::clock;
 pub use bigip_driver_rest::logout;
 /// Allocations from an allocator outside the journal, such as an IPAM.
 pub mod allocation {
-    pub use crate::estate_allocation::{ensure_estate_slot, inspect_estate_slot};
+    pub use crate::estate_allocation::{
+        EstateCompensation, EstateCompensationProvider, EstateCompensationReceipt,
+        compensate_estate_slot, ensure_estate_slot, inspect_estate_compensation,
+        inspect_estate_slot,
+    };
     #[cfg(unix)]
     pub use crate::local_range::{LocalRange, LocalRangeConfig};
     #[doc(inline)]

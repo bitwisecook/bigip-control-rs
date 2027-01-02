@@ -16,7 +16,11 @@ use bigip_execution::allocation::{
     Proposal, Query, Status,
 };
 use bigip_journal::Store;
-use bigip_orchestrator::estate::definitions::Digest;
+use bigip_orchestrator::estate::{definitions::Digest, history::reservation};
+
+use crate::estate_allocation::{
+    EstateCompensation, EstateCompensationProvider, EstateCompensationReceipt,
+};
 
 /// The exact scope and occupancy evidence managed by a local allocator. Fixed
 /// self addresses, other owners' claims and forbidden addresses are excluded
@@ -56,6 +60,20 @@ struct State {
     previous: Option<Vec<u8>>,
     revision: u64,
     entries: BTreeMap<String, Entry>,
+    compensations: BTreeMap<Digest, EstateCompensationReceipt>,
+}
+
+/// Allocator images written before receipts were added have three fields.
+#[derive(serde::Deserialize)]
+#[serde(untagged)]
+enum Stored {
+    WithCompensations(
+        Digest,
+        u64,
+        BTreeMap<String, Entry>,
+        BTreeMap<Digest, EstateCompensationReceipt>,
+    ),
+    Allocations(Digest, u64, BTreeMap<String, Entry>),
 }
 
 impl LocalRange {
@@ -127,11 +145,19 @@ impl LocalRange {
                 previous,
                 revision: 0,
                 entries: BTreeMap::new(),
+                compensations: BTreeMap::new(),
             });
         };
-        let (fingerprint, revision, entries): (Digest, u64, BTreeMap<String, Entry>) =
-            serde_json::from_slice(bytes)
-                .map_err(|_| invalid("the local allocator state could not be decoded"))?;
+        let stored = serde_json::from_slice(bytes)
+            .map_err(|_| invalid("the local allocator state could not be decoded"))?;
+        let (fingerprint, revision, entries, compensations) = match stored {
+            Stored::WithCompensations(fingerprint, revision, entries, compensations) => {
+                (fingerprint, revision, entries, compensations)
+            }
+            Stored::Allocations(fingerprint, revision, entries) => {
+                (fingerprint, revision, entries, BTreeMap::new())
+            }
+        };
         if self.fingerprint != fingerprint {
             return Err(conflict(
                 "the journal is already bound to another address range",
@@ -141,6 +167,7 @@ impl LocalRange {
             previous,
             revision,
             entries,
+            compensations,
         })
     }
 
@@ -149,8 +176,17 @@ impl LocalRange {
             .revision
             .checked_add(1)
             .ok_or_else(|| invalid("the local allocator revision overflowed"))?;
-        let bytes = serde_json::to_vec(&(self.fingerprint, revision, &state.entries))
-            .map_err(|_| invalid("the local allocator state could not be encoded"))?;
+        let bytes = if state.compensations.is_empty() {
+            serde_json::to_vec(&(self.fingerprint, revision, &state.entries))
+        } else {
+            serde_json::to_vec(&(
+                self.fingerprint,
+                revision,
+                &state.entries,
+                &state.compensations,
+            ))
+        }
+        .map_err(|_| invalid("the local allocator state could not be encoded"))?;
         if !store
             .commit_if(state.previous.as_deref(), &bytes, false)
             .map_err(|error| storage(&error))?
@@ -377,6 +413,97 @@ impl AllocationProvider for LocalRange {
             entry.1.status = Status::Released;
             Ok(())
         })
+    }
+}
+
+impl EstateCompensationProvider for LocalRange {
+    fn release_unused(
+        &self,
+        call: &Call,
+        request: &EstateCompensation,
+    ) -> Result<EstateCompensationReceipt, Problem> {
+        call.check()?;
+        let mut store = self
+            .store
+            .lock()
+            .map_err(|_| invalid("the allocator lock was lost"))?;
+        let mut state = self.read(&store)?;
+        if let Some(recorded) = state.compensations.get(&request.attempt) {
+            if &recorded.request != request {
+                return Err(conflict("the release attempt is bound to another right"));
+            }
+            return Ok(recorded.clone());
+        }
+        let attempt = reservation::compensation_attempt(
+            request.operation,
+            request.binding.epoch,
+            request.approval,
+        )
+        .map_err(|_| invalid("the release attempt could not be represented"))?;
+        if attempt != request.attempt {
+            return Err(conflict("the release attempt differs from its approval"));
+        }
+        let now = clock::since_epoch().as_secs();
+        if !(request.observed..request.expires).contains(&now)
+            || now.saturating_sub(request.observed) > self.config.release_evidence_seconds
+            || request.provider.instance != self.config.name
+            || request.provider.revision != self.identity().version
+            || request.provider.scope != self.config.scope
+            || request.provider.pool != self.config.pool
+            || request.binding.lifetime != reservation::Lifetime::Permanent
+        {
+            return Err(conflict("the reviewed release proof or range is stale"));
+        }
+        let (_, allocation, binding) = state
+            .entries
+            .get_mut(&request.operation.to_string())
+            .ok_or_else(|| conflict("the original address operation was not found"))?;
+        if binding.is_some()
+            || allocation.status != Status::Committed
+            || allocation.scope != request.provider.scope
+            || allocation.pool != request.provider.pool
+            || allocation.address != Some(request.address)
+            || allocation.units != 1
+            || allocation.epoch != request.binding.epoch
+            || allocation.record.as_ref() != Some(&request.binding.provider_record)
+        {
+            return Err(conflict(
+                "the unused address right has changed or has protected consumers",
+            ));
+        }
+        allocation.status = Status::Released;
+        allocation.epoch = allocation
+            .epoch
+            .checked_add(1)
+            .ok_or_else(|| invalid("the allocation epoch overflowed"))?;
+        let receipt = EstateCompensationReceipt {
+            request: request.clone(),
+            released_epoch: allocation.epoch,
+        };
+        state.compensations.insert(request.attempt, receipt.clone());
+        self.save(&mut store, &state)?;
+        Ok(receipt)
+    }
+
+    fn inspect_release(
+        &self,
+        call: &Call,
+        operation: Digest,
+        attempt: Digest,
+    ) -> Result<Option<EstateCompensationReceipt>, Problem> {
+        call.check()?;
+        let store = self
+            .store
+            .lock()
+            .map_err(|_| invalid("the allocator lock was lost"))?;
+        let result = self.read(&store)?.compensations.get(&attempt).cloned();
+        if result
+            .as_ref()
+            .is_some_and(|receipt| receipt.request.operation != operation)
+        {
+            return Err(conflict("the release attempt is bound to another right"));
+        }
+        Ok(result)
     }
 }
 

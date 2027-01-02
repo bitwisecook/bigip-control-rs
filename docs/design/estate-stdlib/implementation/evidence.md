@@ -497,6 +497,14 @@ a supplied independent evidence reader. Multi-stage native workflows,
 a live whole-group delta reader and live authenticated DNS transport are
 still open.
 
+The exclusive local range now records a release receipt in the same commit
+that returns an unused address. The estate journal retains the physical
+exclusion until the exact attempt and allocation receipt are independently
+read. The restart fixture closes both callers after the allocator release
+and before estate confirmation. A competing slot cannot reserve the address
+until inspection settles the original attempt. It can then reuse the
+address. A second call for the same release returns the recorded outcome.
+
 ## Direct comparison and selected source transport
 
 Shop 1's monitor, TLS profile, pool and listener can be compiled as four

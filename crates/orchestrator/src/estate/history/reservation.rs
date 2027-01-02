@@ -161,6 +161,19 @@ pub struct Reservation {
     pub status: Status,
 }
 
+/// Correlate a compensating release with its original allocation, epoch and
+/// independently reviewed non-use proof.
+///
+/// # Errors
+/// The exact intent has no protected record representation.
+pub fn compensation_attempt(
+    operation: Digest,
+    epoch: u64,
+    approved: Digest,
+) -> Result<Digest, HistoryError> {
+    fingerprint("estate.allocation-release", &(operation, epoch, approved))
+}
+
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub struct Observation {
     pub operation: Digest,
@@ -396,10 +409,7 @@ impl<S: ConditionalStore> History<S> {
                 {
                     return Err(HistoryError::Conflict);
                 }
-                let attempt = fingerprint(
-                    "estate.allocation-release",
-                    &(record.operation, binding.epoch, approved),
-                )?;
+                let attempt = compensation_attempt(record.operation, binding.epoch, approved)?;
                 record.status = Status::Releasing {
                     binding: binding.clone(),
                     attempt,
