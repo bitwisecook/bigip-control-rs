@@ -458,16 +458,20 @@ chain. The journal admitted one precise signing attempt and the server
 issued one certificate. A fresh process reopened the accepted attempt with
 zero requests. The harness also dropped the response after a separate
 successful signing send. The original attempt remained outstanding, and a
-fresh process reopened it with zero requests. The server independently
-showed one certificate per original send.
+fresh process reopened it with zero requests. The SDK then matched the
+original request and response in the protected audit cut, read the exact
+certificate and pinned issuer chain, and verified the CSR and authorized
+expiration. Recovery made four reads and zero signing requests. A fresh
+process reopened the recovered receipt with zero requests. The server
+independently showed one certificate per original send. The offsite capture
+index includes `estate-openbao-pki-audit-recovery-proof.json`.
 
 The reader proved good status and then verified revocation of the exact
 accepted version in proof
 `217cceff8f324edb036b1d72d40276fc9b9def4545dca743c7e0d75c90e9dbf8`.
 The harness removed the process, keys and temporary files. This qualifies
-the pinned role and single-cluster read. A lost signing response still
-requires authoritative recovery evidence before the issued version can
-be admitted.
+the pinned role, single-cluster read and recovery from an authoritative
+OpenBao audit pair.
 [OpenBao PKI API](https://openbao.org/api-docs/secret/pki/)
 
 | Check | Result |

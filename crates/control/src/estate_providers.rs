@@ -30,6 +30,7 @@ pub use netbox::{NetBoxHttp, NetBoxScope};
 pub use openbao::{OpenBaoKv, OpenBaoScope};
 pub use pki::{
     OpenBaoIssue, OpenBaoIssued, OpenBaoPki, OpenBaoPkiScope, OpenBaoPkiSigner, OpenBaoSignRequest,
+    OpenBaoSigningAudit,
 };
 pub use rfc2136::{Rfc2136Scope, Rfc2136Tcp};
 pub use target_group::{TargetGroupHttp, TargetGroupScope};

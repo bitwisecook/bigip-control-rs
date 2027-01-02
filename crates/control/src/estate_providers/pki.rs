@@ -3,7 +3,9 @@
 
 //! Protected reads of a single-cluster `OpenBao` PKI issuer.
 
+mod audit;
 mod sign;
+pub use audit::OpenBaoSigningAudit;
 pub use sign::{OpenBaoIssue, OpenBaoIssued, OpenBaoPkiSigner, OpenBaoSignRequest};
 
 use std::fmt;

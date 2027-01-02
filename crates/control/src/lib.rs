@@ -406,6 +406,7 @@ pub mod estate {
     /// Native transport-backed estate providers.
     #[cfg(not(target_family = "wasm"))]
     pub mod providers {
+        pub use crate::estate_providers::OpenBaoSigningAudit;
         pub use crate::estate_providers::{
             CertificateRequestEvidence, CertificateValidationError, CloudMapHttp, CloudMapScope,
             CompleteCrl, ConsulHttp, ConsulScope, DnsHttp, DnsScope, DockerHttp, DockerScope,
