@@ -1114,10 +1114,22 @@ fn waf_publication(evidence: &[NativeChanges]) -> bool {
 }
 
 fn disabled_listener_creation(evidence: &[NativeChanges]) -> bool {
-    let [listener, address] = evidence else {
+    let [listener, address, rest @ ..] = evidence else {
         return false;
     };
-    listener.kind == NativeKind::DisabledListener
+    let scoped_fence = match rest {
+        [] => true,
+        [fence] => {
+            fence.kind == NativeKind::Fence
+                && listener.object.rsplit_once('/').map(|(folder, _)| folder)
+                    == fence.object.rsplit_once('/').map(|(folder, _)| folder)
+                && matches!(fence.changes.as_slice(),
+                    [change] if change.field == NativeField::TransactionFence && change.before.is_none())
+        }
+        _ => false,
+    };
+    scoped_fence
+        && listener.kind == NativeKind::DisabledListener
         && address.kind == NativeKind::FloatingAddress
         && address.object.rsplit_once('/').is_some_and(|(folder, ip)| {
             ip.parse::<std::net::Ipv4Addr>().is_ok()
@@ -1167,7 +1179,7 @@ fn native_delta_records(bytes: &[u8]) -> Result<Option<Vec<NativeChanges>>, Prob
         serde_json::from_slice(bytes).map_err(|_| ha::incomplete())?;
     if evidence
         .as_ref()
-        .is_some_and(|records| !matches!(records.len(), 1 | 2))
+        .is_some_and(|records| !matches!(records.len(), 1..=3))
     {
         return Err(ha::incomplete());
     }
@@ -1277,7 +1289,10 @@ fn native_delta_subject(
             ("ltm/node", Vec::new())
         }
         (NativeKind::Fence, NativeField::TransactionFence, None)
-            if shape == NativeDeltaShape::Fenced =>
+            if matches!(
+                shape,
+                NativeDeltaShape::Fenced | NativeDeltaShape::DisabledListener
+            ) =>
         {
             ("ltm/data-group/internal", Vec::new())
         }
@@ -1300,6 +1315,9 @@ fn decode_pending_native_delta(
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
     let shape = NativeDeltaShape::for_records(&evidence);
+    if evidence.len() == 3 && shape != NativeDeltaShape::DisabledListener {
+        return Err(ha::incomplete());
+    }
     for root in evidence {
         if !ha::full_name(&root.object)
             || root.changes.is_empty()
@@ -4069,8 +4087,22 @@ fn a_disabled_listener_requires_the_generated_floating_address() {
     };
     assert_eq!(
         read(&wire).unwrap().unwrap().entries,
-        [listener, address].into()
+        [listener.clone(), address.clone()].into()
     );
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let mut fenced = json!([wire[0], wire[1], {"kind": "fence", "object": fence.object,
+        "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]}]);
+    assert_eq!(
+        read(&fenced).unwrap().unwrap().entries,
+        [listener, address, fence].into()
+    );
+    assert!(read(&json!([fenced[0], fenced[2]])).is_err());
+    fenced[2]["object"] = json!("/Foreign/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb");
+    assert!(read(&fenced).is_err());
     assert!(read(&json!([wire[0]])).is_err());
     wire[1]["object"] = json!("/Foreign/192.0.2.65");
     assert!(read(&wire).is_err());

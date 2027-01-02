@@ -3,7 +3,7 @@
 
 //! An exact native writer effect and the revision it stages for `ConfigSync`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_adaptor::port::{Fence, Guarantee, Unit};
 use bigip_execution::RunState;
@@ -18,7 +18,9 @@ use crate::{
 };
 
 mod existing_pool;
+mod listener;
 use existing_pool::{ExistingPool, NodeAddresses, node_addresses};
+use listener::DisabledListener;
 
 /// Output of one verified writer operation, ready for a separate group review.
 pub const STAGED_REVISION: &str = "staged-revision";
@@ -116,7 +118,8 @@ impl StagedNativeRevision {
 #[derive(Debug)]
 pub(super) struct GroupStage {
     baseline: GroupAudit,
-    change: DeltaEntry,
+    changes: BTreeSet<DeltaEntry>,
+    listener: Option<(DisabledListener, String)>,
     fence: String,
     partition: String,
     nodes: NodeAddresses,
@@ -128,6 +131,7 @@ impl GroupStage {
         selected: &AuthorityStamp,
         units: &[Unit],
         nodes: NodeAddresses,
+        listener_waf: Option<&str>,
     ) -> Result<Self, Problem> {
         let [unit] = units else { return Err(scope()) };
         let Fence::Group(fence) = unit.fence_form() else {
@@ -147,14 +151,25 @@ impl GroupStage {
         {
             return Err(scope());
         }
-        let change = match ExistingPool::from_unit(unit)? {
-            Some(pool) => pool.delta(&nodes)?,
-            None if nodes.is_empty() => single_create(unit, object)?,
-            None => return Err(scope()),
+        let listener = match (DisabledListener::from_unit(unit)?, listener_waf) {
+            (Some(listener), Some(waf)) if nodes.is_empty() => Some((listener, waf.to_owned())),
+            (None, None) => None,
+            _ => return Err(scope()),
+        };
+        let changes = if let Some((listener, waf)) = &listener {
+            listener.delta(waf)?.into()
+        } else {
+            let change = match ExistingPool::from_unit(unit)? {
+                Some(pool) => pool.delta(&nodes)?,
+                None if nodes.is_empty() => single_create(unit, object)?,
+                None => return Err(scope()),
+            };
+            [change].into()
         };
         Ok(Self {
             baseline,
-            change,
+            changes,
+            listener,
             fence: format!("/{partition}/{fence}"),
             partition: partition.into(),
             nodes,
@@ -192,6 +207,49 @@ impl GroupStage {
         expected.ok_or_else(|| scope().into())
     }
 
+    pub(super) fn read_listener_waf(
+        call: &Call,
+        adaptor: &Adaptor,
+        selected: &AuthorityStamp,
+        units: &[Unit],
+    ) -> Result<Option<String>, Error> {
+        let [unit] = units else {
+            return Err(scope().into());
+        };
+        let Some(listener) = DisabledListener::from_unit(unit)? else {
+            return Ok(None);
+        };
+        let mut expected = None;
+        for authority in &selected.layout.members {
+            let observed = listener.waf(call, &adaptor.device(authority)?)?;
+            if expected
+                .as_ref()
+                .is_some_and(|expected| expected != &observed)
+            {
+                return Err(baseline_changed(
+                    authority,
+                    "the group peers disagree on the published WAF policy",
+                )
+                .into());
+            }
+            expected = Some(observed);
+        }
+        Ok(Some(expected.ok_or_else(scope)?))
+    }
+
+    pub(super) fn hidden_changes(&self) -> Result<Vec<ObjectRef>, Problem> {
+        let Some((listener, waf)) = &self.listener else {
+            return Ok(Vec::new());
+        };
+        Ok(listener.hidden_changes(waf)?.into())
+    }
+
+    pub(super) fn waf_reference(&self) -> Option<ObjectRef> {
+        self.listener
+            .as_ref()
+            .map(|(_, waf)| ObjectRef::new("asm/policy", waf))
+    }
+
     pub(super) fn node_references(&self) -> impl Iterator<Item = ObjectRef> {
         self.nodes
             .keys()
@@ -226,10 +284,18 @@ impl GroupStage {
                     baseline_changed(authority, "the partition configuration is absent")
                 })?;
                 let status = member.config_sync_group(&call.fresh(), name)?;
-                let inherited = assignment.field("inherited-devicegroup");
-                let explicit = inherited.value() == Some(&Value::from("false"))
-                    || inherited.value() == Some(&Value::Flag(false));
-                if !explicit || !group_assignment(assignment.field("device-group").value(), name) {
+                if self.listener.is_some() {
+                    if status.kind != Some(GroupKind::SyncFailover) {
+                        return Err(baseline_changed(
+                            authority,
+                            "the listener requires a failover group",
+                        )
+                        .into());
+                    }
+                    listener::check_assignment(call, &member, assignment, name)?;
+                } else if !policy_flag(assignment.field("inherited-devicegroup").value(), false)
+                    || !group_assignment(assignment.field("device-group").value(), name)
+                {
                     return Err(baseline_changed(
                         authority,
                         "the partition does not prove its exact group assignment",
@@ -277,6 +343,21 @@ impl GroupStage {
                 "the group peers disagree on the synchronization policy",
             )
             .into());
+        }
+        self.check_references(call, adaptor)
+    }
+
+    fn check_references(&self, call: &Call, adaptor: &Adaptor) -> Result<(), Error> {
+        if let Some((listener, expected)) = &self.listener {
+            for authority in self.baseline.peers.keys() {
+                if listener.waf(call, &adaptor.device(authority)?)? != *expected {
+                    return Err(baseline_changed(
+                        authority,
+                        "the listener's reviewed WAF policy changed",
+                    )
+                    .into());
+                }
+            }
         }
         if !self.nodes.is_empty() {
             for authority in self.baseline.peers.keys() {
@@ -340,13 +421,15 @@ impl GroupStage {
             },
         };
         let fence = DeltaEntry::transaction_fence_created(&self.fence, &record.id, winner);
+        let mut entries = self.changes.clone();
+        entries.insert(fence);
         let delta = Delta {
             group: self.baseline.group.clone(),
             writer: writer.clone(),
             previous: self.baseline.expected.clone(),
             pending,
             complete: true,
-            entries: [self.change.clone(), fence].into(),
+            entries,
         };
         Estate::new(adaptor.clone(), vec![]).qualify_reviewed_config_sync(call, &intent, &delta)?;
         let receipt = revision_digest(
@@ -530,7 +613,11 @@ fn group_assignment(value: Option<&Value>, group: &str) -> bool {
 fn policy_flag(value: Option<&Value>, enabled: bool) -> bool {
     match value {
         Some(Value::Flag(flag)) => *flag == enabled,
-        Some(Value::Text(word)) => word.as_ref() == if enabled { "enabled" } else { "disabled" },
+        Some(Value::Text(word)) => match word.as_ref() {
+            "enabled" | "true" => enabled,
+            "disabled" | "false" => !enabled,
+            _ => false,
+        },
         _ => false,
     }
 }
@@ -539,7 +626,7 @@ fn scope() -> Problem {
     Problem::new(
         Class::Unsupported,
         "bigip.qualify.capability",
-        "the stock writer stage requires a fenced pool, HTTP monitor, static IPv4 node or client SSL profile with qualified fields and references",
+        "the stock writer stage requires a fenced pool, HTTP monitor, static IPv4 node, client SSL profile or disabled listener with qualified fields and references",
     )
 }
 

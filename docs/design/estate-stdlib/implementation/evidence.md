@@ -1043,3 +1043,26 @@ verified activation as their predecessor and contained the same configuration
 effect on the generated ASM synchronization folder. The lab's reported
 source sent one reconciliation, after which both peers independently
 observed the same revision, the restored ASM setting, and the enabled listener.
+
+The stock Rust listener stage qualified the published catch-all route, its
+active ASM policy, the inherited failover and floating traffic groups, and the
+absence of its new virtual address on both appliances. The graph initially
+refused the test because its borrowed references lacked scoped facts. That
+run made no device attempt. The completed graph included independently read
+facts for those references.
+
+The REST writer committed the disabled listener and its transaction fence
+once. The protected reader matched all ten messages, including the generated
+floating address, the injected ASM profile and both fence messages. In-memory
+changes to enablement, route advertisement, a profile and the fence each
+withheld the delta. A fresh process recovered receipt
+`63465aa67420d86e655e7446c73655a0a1341f33ca19e7de85b3236ee9515b2a`
+while the receiver still reported its exact predecessor.
+
+A separately approved push converged. The writer save was scoped to the lab
+partition and issued separately from the graph. Independent running and
+saved reads verified a disabled listener, its expected references and the
+exact fence on both appliances. The first comparison used assertions from the
+node fixture and was refused. A fresh read-only comparison with listener
+assertions accepted eight obligations in report
+`f4de3de27c56d910ca341f1f3420dfc0b7580fe635b6c081ecccefe8d7991e09`.

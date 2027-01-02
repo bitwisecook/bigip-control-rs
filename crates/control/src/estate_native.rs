@@ -649,6 +649,14 @@ impl ReviewedNativeStage {
                 stored["config_sync_nodes"] = serde_json::to_value(nodes)
                     .map_err(|_| invalid("the group node bindings cannot be encoded"))?;
             }
+            if let Some(waf) = staging::GroupStage::read_listener_waf(
+                call,
+                adaptor,
+                &stage.authority,
+                preview.units_for_execution(),
+            )? {
+                stored["config_sync_listener_waf"] = waf.into();
+            }
         }
         Self::from_review(
             stage,
@@ -729,7 +737,20 @@ impl ReviewedNativeStage {
                     .transpose()
                     .map_err(|_| invalid("the saved group node bindings are invalid"))?
                     .unwrap_or_default();
-                staging::GroupStage::from_review(baseline, &stage.authority, units, nodes)
+                let listener_waf = stored
+                    .get("config_sync_listener_waf")
+                    .map(|waf| {
+                        waf.as_str()
+                            .ok_or_else(|| invalid("the saved WAF binding is invalid"))
+                    })
+                    .transpose()?;
+                staging::GroupStage::from_review(
+                    baseline,
+                    &stage.authority,
+                    units,
+                    nodes,
+                    listener_waf,
+                )
             })
             .transpose()?;
         if let Some(group) = &group {
@@ -737,6 +758,18 @@ impl ReviewedNativeStage {
             footprint
                 .references
                 .extend(group.node_references().map(|object| ObjectId {
+                    authority: stage.authority.authority.clone(),
+                    object,
+                }));
+            footprint
+                .changes
+                .extend(group.hidden_changes()?.into_iter().map(|object| ObjectId {
+                    authority: stage.authority.authority.clone(),
+                    object,
+                }));
+            footprint
+                .references
+                .extend(group.waf_reference().map(|object| ObjectId {
                     authority: stage.authority.authority.clone(),
                     object,
                 }));

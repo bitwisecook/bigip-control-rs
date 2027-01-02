@@ -89,6 +89,7 @@ proc native_fields {action} {
     } elseif {$action eq {disabled-listener}} {
         if {$verb ne {create} || $kind ni {
             virtual_address virtual_server virtual_server_profile virtual_server_policy
+            value_list class_string_item
         }} { exit 1 }
     } elseif {$action eq {waf-draft}} {
         if {$verb ne {create} || $kind ni {folder policy_base policy_rule policy_action}} { exit 1 }
@@ -262,7 +263,7 @@ proc empty_pool_create {pool object} {
     puts "object pool $object"
     puts "create $description $mode"
 }
-proc transaction_fence_create {object transaction group item} {
+proc transaction_fence_create {object transaction group item {emit 1}} {
     set fence [dict get $group value_list_name]
     if {[dict get $item class_string_item_name] ne $fence ||
         ![regexp {^bigip_fence_[0-9a-f]{12}_[0-9a-f]{16}$} [file tail $fence]] ||
@@ -286,6 +287,7 @@ proc transaction_fence_create {object transaction group item} {
     set run [dict get $item class_string_item_data]
     if {![regexp {^(run-[0-9a-f]{16})[.][1-9][0-9]{0,5}$} $attempt ignored owner] ||
         $run ne $owner} { exit 1 }
+    if {!$emit} { return }
     binary scan [encoding convertto utf-8 $attempt] H* attempt_hex
     binary scan [encoding convertto utf-8 $run] H* run_hex
     puts "object fence $fence"
@@ -714,9 +716,9 @@ proc known_listener_status {status enabled} {
         || [string length [dict get $status generic_status_status_reason]] > 128
         || [string length [dict get $status generic_status_disabled_parent_type]] != 3} { exit 1 }
 }
-proc disabled_listener_create {{emit 1}} {
+proc disabled_listener_create {count {emit 1}} {
     set profiles [dict create]
-    for {set index 0} {$index < 8} {incr index} {
+    for {set index 0} {$index < $count} {incr index} {
         lassign [native_fields disabled-listener] kind fields
         native_identifiers $kind $fields
         if {$kind eq {virtual_server_profile}} {
@@ -728,8 +730,11 @@ proc disabled_listener_create {{emit 1}} {
             set roots($kind) $fields
         }
     }
-    if {[lsort [array names roots]] ne {virtual_address virtual_server virtual_server_policy}
-        || [dict size $profiles] != 5} { exit 1 }
+    set expected_roots {virtual_address virtual_server virtual_server_policy}
+    if {$count == 10} {
+        set expected_roots [linsert $expected_roots 0 class_string_item value_list]
+    }
+    if {[lsort [array names roots]] ne $expected_roots || [dict size $profiles] != 5} { exit 1 }
     set listener $roots(virtual_server)
     set virtual_address $roots(virtual_address)
     set policy $roots(virtual_server_policy)
@@ -825,14 +830,19 @@ proc disabled_listener_create {{emit 1}} {
     set policy_fixed [listener_scope virtual_server_policy $folder $leaf $transaction]
     dict set policy_fixed virtual_server_policy_vs_name $object
     checked_fields $policy $policy_fixed {virtual_server_policy_policy_name virtual_server_policy_object_id}
-    if {!$emit} { return $listener }
-    puts "object disabled-listener $object"
-    puts "create-disabled-listener $ip $pool $route $tls $asm"
-    puts "object floating-address $address"
-    puts "create-floating-address $ip $traffic_group"
+    if {$emit} {
+        puts "object disabled-listener $object"
+        puts "create-disabled-listener $ip $pool $route $tls $asm"
+        puts "object floating-address $address"
+        puts "create-floating-address $ip $traffic_group"
+    }
+    if {$count == 10} {
+        transaction_fence_create $object $transaction $roots(value_list) $roots(class_string_item) $emit
+    }
+    return $listener
 }
-proc listener_activation {} {
-    set previous [disabled_listener_create 0]
+proc listener_activation {count} {
+    set previous [disabled_listener_create $count 0]
     lassign [native_fields listener-activation] kind pending
     native_identifiers $kind $pending
     known_listener_status [dict get $pending virtual_server_status] 1
@@ -859,12 +869,12 @@ if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-publish} && $count == 4} {
     waf_publish [lindex $argv 1]
     exit 0
 }
-if {$argv eq {listener-activation} && $count == 8} {
-    listener_activation
+if {$argv eq {listener-activation} && $count in {8 10}} {
+    listener_activation $count
     exit 0
 }
-if {$argv eq {disabled-listener} && $count == -8} {
-    disabled_listener_create
+if {$argv eq {disabled-listener} && $count in {-8 -10}} {
+    disabled_listener_create [expr {-$count}]
     exit 0
 }
 if {[llength $argv] != 0 || $count ni {-9 -7 -5 -4 -3 -2 -1 1 2}} { exit 1 }
@@ -1047,7 +1057,7 @@ def native_fields(before, after, scope=()):
                 material = b"estate-reviewed-floating-listener-address-v1" + ipaddress.IPv4Address(address).packed
                 material += sha(group.encode("ascii"))
                 records[-1]["changes"].append(dict(field="floating-address", before=None, after=list(sha(material))))
-            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 4, 5, 9):
+            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 4, 5, 9, 10):
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
                 material = b"estate-reviewed-native-fence-v1" + sha(bytes.fromhex(attempt)) + sha(bytes.fromhex(run))
@@ -1071,13 +1081,17 @@ def native_fields(before, after, scope=()):
             7: (("monitor",),),
             8: (("disabled-listener", "floating-address"),),
             9: (("monitor", "fence"),),
+            10: (("disabled-listener", "floating-address", "fence"),),
         }
         kinds = tuple(item["kind"] for item in records)
         if kinds not in expected.get(len(after), ()):
             return None
         if kinds[-1] == "fence":
             resource, fence = records[0], records[-1]
-            native_kind = {"monitor": "monitor http", "pool": "pool", "node": "node", "client-ssl": "profile client-ssl"}[resource["kind"]]
+            native_kind = {
+                "monitor": "monitor http", "pool": "pool", "node": "node",
+                "client-ssl": "profile client-ssl", "disabled-listener": "virtual",
+            }[resource["kind"]]
             label = "ltm " + native_kind + " " + resource["object"]
             prefix = "bigip_fence_" + hashlib.sha256(label.encode()).hexdigest()[:12] + "_"
             if not fence["object"].rsplit("/", 1)[-1].startswith(prefix):
@@ -1190,13 +1204,13 @@ def compare_native(cache, configuration, intent):
         before, before_messages = entries[-2]
         if not matches(revision(before.find("commit_id")), previous):
             return None
-    if len(before_messages) == 8 and len(after_messages) == 1 and has(b"type sync-failover") and has(b"network-failover enabled"):
+    if len(before_messages) in (8, 10) and len(after_messages) == 1 and has(b"type sync-failover") and has(b"network-failover enabled"):
         return native_fields(before_messages, after_messages, ("listener-activation",))
     if len(after_messages) == 1 and after_messages[0].split(None, 1)[:1] == ["create"]:
         # A full predecessor leaves no incremental message for that commit.
         # An own create plus the exact baseline header proves prior absence.
         return native_fields([], after_messages)
-    if len(after_messages) == 8 and has(b"type sync-failover") and has(b"network-failover enabled"):
+    if len(after_messages) in (8, 10) and has(b"type sync-failover") and has(b"network-failover enabled"):
         return native_fields([], after_messages, ("disabled-listener",))
     if len(before_messages) == 4 and len(after_messages) == 6:
         return native_fields(before_messages, after_messages, ("waf-publish", group))

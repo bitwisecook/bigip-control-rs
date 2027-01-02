@@ -1112,6 +1112,13 @@ impl Device {
             .config_sync_objects(call, group, folder)?)
     }
 
+    pub(crate) fn config_sync_read(&self, call: &Call, read: &Read) -> Result<View, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .config_sync_read(call, read)?)
+    }
+
     /// Reads the status fields of the running licence report.
     ///
     /// # Errors
