@@ -54,6 +54,20 @@ pub trait GroupWriter: crate::Source {
     ) -> Result<Option<Delta>, Problem> {
         Ok(None)
     }
+
+    /// Reads the complete pending delta with a way to prove an object was
+    /// absent on receivers still at the exact predecessor. Some native
+    /// messages use the same verb for creations and updates.
+    /// # Errors
+    /// The delta or the predecessor observation is incomplete or untrustworthy.
+    fn pending_delta_with_predecessor(
+        &self,
+        call: &bigip_call::Call,
+        intent: &GroupSync,
+        _absent_at_predecessor: &mut dyn FnMut(&bigip_object::ObjectRef) -> Result<bool, Problem>,
+    ) -> Result<Option<Delta>, Problem> {
+        self.pending_delta(call, intent)
+    }
 }
 
 /// One change to a sync-visible object, field or entry. `None` represents an
@@ -292,6 +306,34 @@ impl DeltaEntry {
             before: None,
             after: Some(material.finalize().into()),
         })
+    }
+
+    /// Review a client SSL profile with the qualified `/Common/clientssl`
+    /// parent, explicit cipher group and one certificate and key. The
+    /// protected delta reader verifies the option mask, inherited settings
+    /// and absence of a chain passphrase before accepting this creation.
+    #[must_use]
+    pub fn client_ssl_profile_created(
+        object: impl Into<String>,
+        cipher_group: &str,
+        chain_name: &str,
+        certificate: &str,
+        key: &str,
+    ) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-client-ssl-profile-v1");
+        for field in [cipher_group, chain_name, certificate, key] {
+            material.update(Sha256::digest(field.as_bytes()));
+        }
+        Self {
+            kind: "ltm/profile/client-ssl".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
     }
 
     /// The reviewed change between two explicitly set pool descriptions.

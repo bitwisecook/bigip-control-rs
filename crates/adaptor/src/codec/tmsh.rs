@@ -915,6 +915,15 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         call: &Call,
         intent: &crate::baseline::ha::GroupSync,
     ) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
+        self.pending_delta_with_predecessor(call, intent, &mut |_| Ok(false))
+    }
+
+    fn pending_delta_with_predecessor(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+        absent_at_predecessor: &mut dyn FnMut(&ObjectRef) -> Result<bool, Problem>,
+    ) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
         use crate::baseline::ha;
         use crate::codec::zonerunner::Shell as _;
         use base64::Engine as _;
@@ -966,6 +975,15 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
             return Err(ha::incomplete());
         }
         let delta = decode_pending_native_delta(&reply.stdout, intent)?;
+        if let Some(delta) = &delta {
+            for entry in &delta.entries {
+                if entry.kind == "ltm/profile/client-ssl"
+                    && !absent_at_predecessor(&ObjectRef::new(entry.kind.as_str(), &entry.object))?
+                {
+                    return Err(ha::incomplete());
+                }
+            }
+        }
         if delta.is_some() && self.config_sync_group(call, group)? != before {
             return Err(ha::incomplete());
         }
@@ -992,6 +1010,7 @@ struct NativeChange {
 #[derive(Clone, Copy, Eq, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeField {
+    ClientSslProfile,
     DefaultHttpMonitor,
     Description,
     EmptyPool,
@@ -1007,10 +1026,25 @@ enum NativeField {
 #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeKind {
+    ClientSsl,
     Fence,
     Pool,
     Monitor,
     Node,
+}
+
+fn fenced_single_creation(evidence: &[NativeChanges]) -> bool {
+    evidence.len() == 2
+        && evidence.iter().any(|root| root.kind == NativeKind::Fence)
+        && evidence.iter().any(|root| {
+            matches!(
+                root.kind,
+                NativeKind::Pool | NativeKind::Monitor | NativeKind::Node | NativeKind::ClientSsl
+            )
+        })
+        && evidence
+            .iter()
+            .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none())
 }
 
 fn decode_pending_native_delta(
@@ -1032,17 +1066,7 @@ fn decode_pending_native_delta(
     let mut roots = BTreeSet::new();
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
-    let fenced_single = evidence.len() == 2
-        && evidence.iter().any(|root| root.kind == NativeKind::Fence)
-        && evidence.iter().any(|root| {
-            matches!(
-                root.kind,
-                NativeKind::Pool | NativeKind::Monitor | NativeKind::Node
-            )
-        })
-        && evidence
-            .iter()
-            .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none());
+    let fenced_single = fenced_single_creation(&evidence);
     let creates = |kind, field| {
         evidence.iter().any(|root| {
             root.kind == kind
@@ -1069,6 +1093,11 @@ fn decode_pending_native_delta(
                 }
                 (NativeKind::Monitor, NativeField::Timeout, Some(_)) => {
                     ("ltm/monitor/http", vec!["timeout".into()])
+                }
+                (NativeKind::ClientSsl, NativeField::ClientSslProfile, None)
+                    if single_create || fenced_single =>
+                {
+                    ("ltm/profile/client-ssl", Vec::new())
                 }
                 (
                     NativeKind::Monitor,
@@ -3636,6 +3665,46 @@ fn stock_created_pool_requires_one_whole_object_change() {
         "before": vec![0; 32],
         "after": vec![1; 32],
     }));
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_created_client_ssl_profile_has_one_complete_change() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let profile = DeltaEntry::client_ssl_profile_created(
+        "/Test/new_profile",
+        "/Common/f5-default",
+        "estate",
+        "/Common/default.crt",
+        "/Common/default.key",
+    );
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_12fefe012345_0123456789abcdef",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let mut wire = json!([
+        {"kind": "client-ssl", "object": profile.object,
+         "changes": [{"field": "client-ssl-profile", "before": null, "after": profile.after}]},
+        {"kind": "fence", "object": fence.object,
+         "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]}
+    ]);
+    let intent = pending_create_intent();
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&json!([wire[0]])).unwrap().unwrap().entries,
+        [profile.clone()].into()
+    );
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [profile, fence].into()
+    );
+    wire[0]["changes"][0]["before"] = json!(vec![1; 32]);
     assert!(read(&wire).is_err());
 }
 

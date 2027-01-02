@@ -646,8 +646,16 @@ impl Appliance {
         group: ObjectRef,
         folder: ObjectRef,
     ) -> Result<View, Problem> {
+        self.config_sync_read(call, &Read::keys([group, folder]))
+    }
+
+    /// Reads an exact view through the protected codec qualified for this
+    /// member's `ConfigSync` configuration.
+    /// # Errors
+    /// No qualified codec, or incomplete or refused object evidence.
+    pub fn config_sync_read(&self, call: &Call, read: &Read) -> Result<View, Problem> {
         let (writer, _) = self.qualify_config_sync_writer(call)?;
-        crate::read_codec(call, &self.authority, writer, &Read::keys([group, folder]))
+        crate::read_codec(call, &self.authority, writer, read)
     }
 
     /// Reads the local device baseline readiness through a live driver.

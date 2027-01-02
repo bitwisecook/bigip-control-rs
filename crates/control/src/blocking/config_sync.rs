@@ -5,10 +5,11 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use bigip_adaptor::Appliance;
 use bigip_adaptor::baseline::ha::{Delta, GroupStatus, GroupSync, GroupWriter};
+use bigip_adaptor::{Appliance, Read};
 use bigip_call::{Call, Class, Error, Problem};
 use bigip_execution::config_sync::{self, Backend, Record};
+use bigip_object::{ObjectRef, Presence};
 
 use super::{Estate, Gate};
 
@@ -25,6 +26,47 @@ enum PushScope<'a> {
 struct Peers<'a> {
     appliances: &'a BTreeMap<String, Arc<Appliance>>,
     writer: Option<(String, &'a dyn GroupWriter)>,
+}
+
+impl Peers<'_> {
+    fn absent_at_predecessor(
+        &self,
+        call: &Call,
+        intent: &GroupSync,
+        object: &ObjectRef,
+    ) -> Result<bool, Problem> {
+        let mut observed = false;
+        for (alias, appliance) in self.appliances {
+            if alias == &intent.writer {
+                continue;
+            }
+            let local = &intent.target.peers[alias];
+            let group = &intent.target.group;
+            let (codec, _) = appliance.qualify_config_sync_writer(&call.fresh())?;
+            let at_predecessor = || -> Result<bool, Problem> {
+                Ok(codec
+                    .config_sync_group(&call.fresh(), group)?
+                    .is_some_and(|status| {
+                        status.local == *local
+                            && status.members.get(local).and_then(Option::as_ref)
+                                == Some(&intent.previous)
+                    }))
+            };
+            if !at_predecessor()? {
+                return Ok(false);
+            }
+            let view = appliance.config_sync_read(&call.fresh(), &Read::key(object.clone()))?;
+            if !view
+                .observation(object)
+                .is_some_and(|object| object.presence == Presence::Absent)
+                || !at_predecessor()?
+            {
+                return Ok(false);
+            }
+            observed = true;
+        }
+        Ok(observed)
+    }
 }
 
 impl Backend for Peers<'_> {
@@ -73,14 +115,18 @@ impl Backend for Peers<'_> {
                     "the ConfigSync writer was not qualified",
                 )
             })?;
-        writer.pending_delta(call, intent)?.ok_or_else(|| {
-            Problem::new(
-                Class::Unsupported,
-                "bigip.qualify.capability",
-                "the qualified ConfigSync route cannot read the complete pending group delta",
-            )
-            .into()
-        })
+        writer
+            .pending_delta_with_predecessor(call, intent, &mut |object| {
+                self.absent_at_predecessor(call, intent, object)
+            })?
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    "the qualified ConfigSync route cannot read the complete pending group delta",
+                )
+                .into()
+            })
     }
 
     fn push(&mut self, call: &Call, group: &str) -> Result<(), Problem> {

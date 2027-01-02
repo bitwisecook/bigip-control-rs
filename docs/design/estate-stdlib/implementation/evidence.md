@@ -936,3 +936,14 @@ could create an implicit node. Combined and staged compilation produce the
 same write footprint and derive the dependencies on both nodes and the
 monitor. The fixture compares the complete Shop projection, while the live
 rehearsal above qualifies the node and pool effects separately.
+
+The guarded group reader also qualified a manually staged client SSL profile
+on the same pair. It verified the complete profile and certificate-chain
+messages, the explicit cipher group and option mask, and the absence of a
+chain passphrase. The conditional native create verb requires a separate
+absence observation on each receiver, bracketed by reads of its exact
+predecessor revision. A review with a different cipher group withheld the
+push while lab3 retained that predecessor. The exact reviewed revision
+converged and a fresh process recovered its group receipt. Independent reads
+on both peers confirmed the options, cipher group, certificate and key
+references. The protected evidence contains names and digests only.

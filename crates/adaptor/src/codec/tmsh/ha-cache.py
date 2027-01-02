@@ -79,12 +79,17 @@ proc native_fields {action} {
         exit 1
     }
     set command [encoding convertfrom utf-8 [read stdin $length]]
-    if {[llength $command] != 2 || [lindex $command 0] ne $action} { exit 1 }
+    if {[llength $command] != 2} { exit 1 }
+    set verb [lindex $command 0]
     set object [lindex $command 1]
     if {[llength $object] != 2} { exit 1 }
     set kind [lindex $object 0]
-    if {$kind ni {pool monitor} &&
-        !($action eq {create} && $kind in {monitor_param value_list class_string_item node_address pool_member})} { exit 1 }
+    if {$action eq {ssl-create}} {
+        if {$kind eq {profile_clientssl}} {
+            if {$verb ne {create_if}} { exit 1 }
+        } elseif {$kind ni {clientssl_certkeychain value_list class_string_item} || $verb ne {create}} { exit 1 }
+    } elseif {$verb ne $action || ($kind ni {pool monitor} &&
+              !($action eq {create} && $kind in {monitor_param value_list class_string_item node_address pool_member}))} { exit 1 }
     set words [lindex $object 1]
     if {[llength $words] % 2} { exit 1 }
     set fields [dict create]
@@ -505,7 +510,52 @@ proc http_monitor_create {monitor} {
         puts "create-request-monitor $interval $timeout [dict get $custom SEND=] [dict get $custom RECV_I=]"
     } else { exit 1 }
 }
-if {[gets stdin count] < 1 || $count ni {-9 -7 -5 -3 -1 1 2}} { exit 1 }
+proc ssl_profile_create {count} {
+    for {set index 0} {$index < $count} {incr index} {
+        lassign [native_fields ssl-create] kind fields
+        if {[info exists roots($kind)]} { exit 1 }
+        set roots($kind) $fields
+    }
+    set kinds [lsort [array names roots]]
+    if {$kinds ni {{clientssl_certkeychain profile_clientssl} {class_string_item clientssl_certkeychain profile_clientssl value_list}}} { exit 1 }
+    set profile $roots(profile_clientssl)
+    set chain $roots(clientssl_certkeychain)
+    set object [dict get $profile profile_clientssl_name]
+    set group [dict get $profile profile_clientssl_cipher_group]
+    set cert [dict get $chain clientssl_certkeychain_cert]
+    set key [dict get $chain clientssl_certkeychain_key]
+    set label [dict get $chain clientssl_certkeychain_name]
+    foreach name [list $object $group $cert $key] {
+        if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $name]} { exit 1 }
+    }
+    if {![regexp {^[A-Za-z0-9_-]+$} $label]} { exit 1 }
+    checked_fields $profile {
+        profile_clientssl_default_name /Common/clientssl profile_clientssl_app_id {}
+        profile_clientssl_strict_app_updates 0 profile_clientssl_inherit_ca_certkeychain 1
+        profile_clientssl_inherit_certkeychain 0 profile_clientssl_peer_cert_mode 0
+        profile_clientssl_options 42031360 profile_clientssl_ciphers {} profile_clientssl_config_source 0
+    } {profile_clientssl_name profile_clientssl_cipher_group}
+    set fixed {
+        clientssl_certkeychain_strict_app_updates 0 clientssl_certkeychain_app_id {}
+        clientssl_certkeychain_ocsp_stpl_params {} clientssl_certkeychain_chain {}
+        clientssl_certkeychain_passphrase *** clientssl_certkeychain_usage_type 0 clientssl_certkeychain_ck_type 0
+    }
+    dict set fixed clientssl_certkeychain_clientssl $object
+    dict set fixed clientssl_certkeychain_folder_name [file dirname $object]
+    dict set fixed clientssl_certkeychain_leaf_name [file tail $object]
+    dict set fixed clientssl_certkeychain_partition_id [lindex [split $object /] 1]
+    checked_fields $chain $fixed {
+        clientssl_certkeychain_name clientssl_certkeychain_cert clientssl_certkeychain_key
+        clientssl_certkeychain_object_id clientssl_certkeychain_transaction_id
+    }
+    native_identifiers clientssl_certkeychain $chain
+    puts "object client-ssl $object"
+    puts "create-client-ssl $group $label $cert $key"
+    if {[info exists roots(value_list)]} {
+        transaction_fence_create $object [dict get $chain clientssl_certkeychain_transaction_id] $roots(value_list) $roots(class_string_item)
+    }
+}
+if {[gets stdin count] < 1 || $count ni {-9 -7 -5 -4 -3 -2 -1 1 2}} { exit 1 }
 if {$count == -1} {
     set records [record_set 1 create]
     lassign [lindex [dict keys $records] 0] kind object
@@ -519,6 +569,10 @@ if {$count == -1} {
 }
 if {$count in {-5 -3}} {
     transaction_create [expr {-$count}]
+    exit 0
+}
+if {$count in {-4 -2}} {
+    ssl_profile_create [expr {-$count}]
     exit 0
 }
 if {$count in {-9 -7}} {
@@ -644,7 +698,13 @@ def native_fields(before, after):
             elif record[0] == "create-ipv4-node" and len(record) == 2 and not before:
                 material = b"estate-reviewed-generated-ipv4-node-v1" + ipaddress.IPv4Address(record[1]).packed
                 records[-1]["changes"].append(dict(field="static-ipv4-node", before=None, after=list(hashlib.sha256(material).digest())))
-            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 5, 9):
+            elif record[0] == "create-client-ssl" and len(record) == 5 and not before and len(records) == 1:
+                group, label, cert, key = record[1:]
+                sha = lambda value: hashlib.sha256(value).digest()
+                material = b"estate-reviewed-client-ssl-profile-v1" + b"".join(sha(value.encode("ascii")) for value in (group, label, cert, key))
+                records[-1]["changes"].append(dict(field="client-ssl-profile", before=None, after=list(sha(material))))
+                records[-1]["tls_chain"] = (label, cert, key)
+            elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 4, 5, 9):
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
                 material = b"estate-reviewed-native-fence-v1" + sha(bytes.fromhex(attempt)) + sha(bytes.fromhex(run))
@@ -657,7 +717,9 @@ def native_fields(before, after):
             return records if len(records) == len(after) else None
         expected = {
             1: (("pool",), ("node",)),
+            2: (("client-ssl",),),
             3: (("pool", "fence"), ("pool", "node"), ("node", "fence"), ("pool",)),
+            4: (("client-ssl", "fence"),),
             5: (("pool", "fence"),),
             7: (("monitor",),),
             9: (("monitor", "fence"),),
@@ -667,7 +729,7 @@ def native_fields(before, after):
             return None
         if kinds[-1] == "fence":
             resource, fence = records[0], records[-1]
-            native_kind = {"monitor": "monitor http", "pool": "pool", "node": "node"}[resource["kind"]]
+            native_kind = {"monitor": "monitor http", "pool": "pool", "node": "node", "client-ssl": "profile client-ssl"}[resource["kind"]]
             label = "ltm " + native_kind + " " + resource["object"]
             prefix = "bigip_fence_" + hashlib.sha256(label.encode()).hexdigest()[:12] + "_"
             if not fence["object"].rsplit("/", 1)[-1].startswith(prefix):
@@ -731,6 +793,28 @@ def monitor_has_no_credentials(name):
     )
 
 
+def tls_chain_has_no_passphrase(name, chain):
+    if not re.fullmatch(r"/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+", name):
+        return False
+    if any(segment in (".", "..") for segment in name.split("/")):
+        return False
+    content = read_command("list /ltm profile client-ssl " + name + " cert-key-chain")
+    header = re.match(br"^ltm profile client-ssl ([A-Za-z0-9_./-]+) \{\n", content)
+    if header is None or header[1].lstrip(b"/") != name.encode("ascii").lstrip(b"/"):
+        return False
+    label, cert, key = (part.encode("ascii") for part in chain)
+    rows = re.findall(br"(?m)^        ([A-Za-z0-9_-]+) \{\n((?: +[^\n]*\n)*)        \}$", content)
+    if len(rows) != 1 or rows[0][0] != label:
+        return False
+    fields = rows[0][1].splitlines()
+    for field, expected in ((b"cert", cert), (b"key", key), (b"passphrase", b"none")):
+        prefix = b"            " + field + b" "
+        values = [line[len(prefix):] for line in fields if line.startswith(prefix)]
+        if values != [expected] and not (expected.startswith(b"/Common/") and values == [expected[8:]]):
+            return False
+    return True
+
+
 def compare_native(cache, configuration, intent):
     group = intent["target"]["group"]
     def has(line):
@@ -767,6 +851,12 @@ def compare_native(cache, configuration, intent):
         if created is not None and monitor_has_no_credentials(created[0]["object"]):
             return created
         return None
+    if len(after_messages) in (2, 4):
+        created = native_fields([], after_messages)
+        if created is not None:
+            if tls_chain_has_no_passphrase(created[0]["object"], created[0].pop("tls_chain")):
+                return created
+            return None
     if len(after_messages) in (3, 5):
         return native_fields([], after_messages)
     if len(before_messages) not in (1, 2) or len(before_messages) != len(after_messages):
