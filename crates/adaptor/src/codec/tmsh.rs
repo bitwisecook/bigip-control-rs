@@ -989,14 +989,16 @@ struct NativeChange {
     after: [u8; 32],
 }
 
-#[derive(serde::Deserialize)]
+#[derive(Clone, Copy, Eq, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeField {
     DefaultHttpMonitor,
     Description,
     EmptyPool,
+    GeneratedIpv4Node,
     HttpRequestMonitor,
     LoadBalancingMode,
+    SingleMemberPool,
     Timeout,
     TransactionFence,
 }
@@ -1007,6 +1009,7 @@ enum NativeKind {
     Fence,
     Pool,
     Monitor,
+    Node,
 }
 
 fn decode_pending_native_delta(
@@ -1028,7 +1031,7 @@ fn decode_pending_native_delta(
     let mut roots = BTreeSet::new();
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
-    let fenced_create = evidence.len() == 2
+    let fenced_single = evidence.len() == 2
         && evidence.iter().any(|root| root.kind == NativeKind::Fence)
         && evidence
             .iter()
@@ -1036,6 +1039,14 @@ fn decode_pending_native_delta(
         && evidence
             .iter()
             .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none());
+    let creates = |kind, field| {
+        evidence.iter().any(|root| {
+            root.kind == kind
+                && matches!(root.changes.as_slice(), [change] if change.field == field && change.before.is_none())
+        })
+    };
+    let member_pool = creates(NativeKind::Pool, NativeField::SingleMemberPool)
+        && creates(NativeKind::Node, NativeField::GeneratedIpv4Node);
     for root in evidence {
         if !ha::full_name(&root.object)
             || root.changes.is_empty()
@@ -1059,13 +1070,19 @@ fn decode_pending_native_delta(
                     NativeKind::Monitor,
                     NativeField::DefaultHttpMonitor | NativeField::HttpRequestMonitor,
                     None,
-                ) if single_create || fenced_create => ("ltm/monitor/http", Vec::new()),
+                ) if single_create || fenced_single => ("ltm/monitor/http", Vec::new()),
                 (NativeKind::Pool, NativeField::EmptyPool, None)
-                    if single_create || fenced_create =>
+                    if single_create || fenced_single =>
                 {
                     ("ltm/pool", Vec::new())
                 }
-                (NativeKind::Fence, NativeField::TransactionFence, None) if fenced_create => {
+                (NativeKind::Pool, NativeField::SingleMemberPool, None) if member_pool => {
+                    ("ltm/pool", Vec::new())
+                }
+                (NativeKind::Node, NativeField::GeneratedIpv4Node, None) if member_pool => {
+                    ("ltm/node", Vec::new())
+                }
+                (NativeKind::Fence, NativeField::TransactionFence, None) if fenced_single => {
                     ("ltm/data-group/internal", Vec::new())
                 }
                 _ => return Err(ha::incomplete()),
@@ -3517,18 +3534,15 @@ fn the_request_limit_of_the_gui_comes_from_sys_httpd() {
 }
 
 #[cfg(test)]
-#[test]
-fn stock_created_pool_requires_one_whole_object_change() {
-    use crate::baseline::ha::{DeltaEntry, GroupAudit, GroupSync, ReviewedPoolBalancing, Revision};
-    use serde_json::json;
-
+fn pending_create_intent() -> crate::baseline::ha::GroupSync {
+    use crate::baseline::ha::{GroupAudit, GroupSync, Revision};
     let revision = |id| Revision {
         originator: "/Common/writer".into(),
         id,
         device_data_id: 0,
         timestamp: 100 + id,
     };
-    let intent = GroupSync {
+    GroupSync {
         writer: "a".into(),
         previous: revision(1),
         target: GroupAudit {
@@ -3540,7 +3554,16 @@ fn stock_created_pool_requires_one_whole_object_change() {
             .into(),
             expected: revision(2),
         },
-    };
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn stock_created_pool_requires_one_whole_object_change() {
+    use crate::baseline::ha::{DeltaEntry, ReviewedPoolBalancing};
+    use serde_json::json;
+
+    let intent = pending_create_intent();
     let expected = DeltaEntry::empty_pool_created(
         "/Test/new_pool",
         "reviewed",
@@ -3608,6 +3631,39 @@ fn stock_created_pool_requires_one_whole_object_change() {
         "after": vec![1; 32],
     }));
     assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_created_pool_cannot_hide_its_generated_node() {
+    use crate::baseline::ha::{DeltaEntry, ReviewedPoolBalancing as Balancing};
+    use serde_json::json;
+
+    let address = "192.0.2.47".parse().unwrap();
+    let node = DeltaEntry::generated_ipv4_node_created("/Test/192.0.2.47", address);
+    let pool = DeltaEntry::single_member_pool_created(
+        "/Test/web",
+        "reviewed",
+        Balancing::RoundRobin,
+        "/Test/http",
+        &node.object,
+        address,
+        8080,
+    );
+    let wire = json!([
+        {"kind": "pool", "object": pool.object,
+         "changes": [{"field": "single-member-pool", "before": null, "after": pool.after}]},
+        {"kind": "node", "object": node.object,
+         "changes": [{"field": "generated-ipv4-node", "before": null, "after": node.after}]}
+    ]);
+    let intent = pending_create_intent();
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(read(&wire).unwrap().unwrap().entries, [pool, node].into());
+    assert!(read(&json!([wire[0]])).is_err());
+    assert!(read(&json!([wire[1]])).is_err());
+    assert!(read(&json!([wire[0], wire[1], wire[1]])).is_err());
 }
 
 #[cfg(test)]

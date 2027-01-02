@@ -890,3 +890,15 @@ pair from a minimal Rust build without the optional declaration document
 types. The protected REST reader matched the lab AS3 service's absence reply
 for the exact proof partition. The fixture refused a generic 404, a reply
 for another tenant and a declaration with an empty lock key.
+
+A pool with one static IPv4 member produced three cache messages on the same
+pair. They described the pool, the generated node and the member. The exact
+delta recorded both changed roots and included the member, service port and
+monitor in the pool digest. Omitting the node refused the push and left lab3
+on the preceding revision. The reviewed push converged and a fresh process
+reopened the original receipt through the inspection route. Independent
+reads confirmed the member at TCP port 8080, the monitor reference and the
+generated node on both devices. A scoped writer save left matching saved pool
+and node entries on both peers. This qualifies the guarded group push after an
+independently staged pool creation. The BIG-IP API also documents the
+[member address used when a named node is absent](https://clouddocs.f5.com/api/icontrol-rest/APIRef_tm_ltm_pool_members.html).
