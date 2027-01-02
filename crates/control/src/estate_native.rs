@@ -11,8 +11,9 @@ use std::{
     fmt,
 };
 
+use bigip_adaptor::port::{Fence, Guarantee};
 use bigip_application::native::{Document, Workload};
-use bigip_object::ObjectId;
+use bigip_object::{ObjectId, ObjectRef};
 use bigip_orchestrator::estate::{
     Placement,
     consistency::{Contract, Facet},
@@ -523,6 +524,25 @@ impl ReviewedNativeStage {
         stored["preview"] = preview.to_json();
         stored["digest"] = preview.digest().into();
         let mut footprint = stage.footprint.clone();
+        let fence_changes = preview.units_for_execution().iter().flat_map(|unit| {
+            unit.each().filter_map(|unit| {
+                let partition = unit.partition();
+                let kind = "ltm/data-group/internal";
+                let object = match unit.fence_form() {
+                    Fence::None => return None,
+                    Fence::Group(name) => ObjectRef::new(kind, &format!("/{partition}/{name}")),
+                    Fence::Record { group, record } => {
+                        ObjectRef::new(kind, &format!("/{partition}/{group}"))
+                            .part("ltm/data-group/internal/records", record)
+                    }
+                };
+                Some(ObjectId {
+                    authority: stage.authority.authority.clone(),
+                    object,
+                })
+            })
+        });
+        footprint.changes.extend(fence_changes);
         footprint.material = Digest::of(
             "estate.reviewed-native-stage",
             &(footprint.material, &stored),
@@ -633,7 +653,9 @@ impl<E> NativeExecutor<E> {
             .units()
             .get(unit)
             .filter(|selected| {
-                selected.footprint == reviewed.footprint
+                unit == reviewed.stage.name
+                    && selected.key.owner == reviewed.stage.workload.owner()
+                    && selected.footprint == reviewed.footprint
                     && selected.authority.as_ref() == Some(&reviewed.stage.authority)
             })
             .ok_or_else(|| invalid("the native review does not match the admitted graph unit"))?;
@@ -666,8 +688,17 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
             .into());
         }
         let device = self.adaptor.device(&review.writer)?;
-        let qualified = device.restore(&review.stored)?.qualify(call)?;
+        let mut transaction = device.restore(&review.stored)?;
+        let qualified = transaction.qualify(call)?;
         check_bounded(&qualified)?;
+        if !transaction.same_reviewed_fences(&qualified) {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the approved native transaction fence changed before dispatch",
+            )
+            .into());
+        }
         Ok(bigip_orchestrator::estate::session::Qualification {
             exact_effect: work.exact_effect,
             target_generation: current.target_generation,
@@ -688,7 +719,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
         stored["request_id"] = attempt.id.to_string().into();
         let device = self.adaptor.device(&review.writer)?;
         let mut transaction = device.restore(&stored)?;
-        let run = transaction.submit(call)?;
+        let run = transaction.submit_native(call, true)?;
         let outcome = run.outcome(call);
         let status = run.status()?;
         if let Err(error) = outcome
@@ -735,7 +766,8 @@ fn check_bounded(preview: &crate::Preview) -> Result<(), Problem> {
         || preview
             .units_for_execution()
             .iter()
-            .any(|unit| unit.guarantee == bigip_adaptor::port::Guarantee::PerStep)
+            .flat_map(bigip_adaptor::port::Unit::each)
+            .any(|unit| unit.guarantee == Guarantee::PerStep || !unit.guard.is_empty())
     {
         return Err(unsupported(
             "the approved native stage needs independently bounded effect operations",

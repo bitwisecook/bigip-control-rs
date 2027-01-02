@@ -23,6 +23,47 @@ const POOL: &str = "/P/new";
 const POLICY: &str = "/P/lp";
 const DRAFT: &str = "/P/Drafts/lp";
 
+#[test]
+fn an_exact_fence_review_is_stale_after_the_fence_epoch_moves() {
+    let device = Device::with_pool("/P/shared", &[]);
+    let codec = Arc::new(RestCodec::new(device.clone()));
+    let writes = Writes {
+        transactions: codec.clone(),
+        source: codec.clone(),
+    };
+    let appliance = Appliance::new("east-a", Bound::Codec(codec), Some(writes));
+    let call = Call::new();
+    let key = pool(POOL);
+    let view = appliance.load(&call, std::slice::from_ref(&key)).unwrap();
+    let edits = [Edit::Add {
+        key,
+        fields: std::collections::BTreeMap::new(),
+    }];
+    let draft = appliance.preview(&view, &edits);
+    let approved = appliance.qualify(&call, &draft, &edits).unwrap();
+    let name = &approved.units_for_execution()[0].fence;
+    assert!(name.starts_with("bigip_fence_"));
+    let store = MemoryStore::default();
+    let run = Executor::new(&store, &appliance)
+        .with_exact_fences(true)
+        .admit("reviewed-pool", &approved, &edits)
+        .unwrap();
+
+    device.state().data_groups.insert(
+        format!("/P/{name}"),
+        ([("other.1".into(), "other".into())].into(), 1),
+    );
+    let record = Executor::new(&store, &appliance)
+        .drive(&call, &run)
+        .unwrap();
+    assert!(record.exact_fences);
+    assert_eq!(record.state, RunState::NotCommitted);
+    assert_eq!(record.cause.unwrap().0, "bigip.preview.changed");
+    assert_eq!(record.attempts, []);
+    assert!(!device.state().pools.contains_key(POOL));
+    assert!(!device.state().log.iter().any(|(method, _)| method != "GET"));
+}
+
 /// What the device says about the transaction during a recovery.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Says {

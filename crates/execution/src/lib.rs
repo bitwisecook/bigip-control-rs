@@ -128,6 +128,9 @@ pub struct RunRecord {
     /// Authorised creation or release of workload claims.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creation_claims: Option<CreationClaims>,
+    /// An exact review included the native fence names in its approved writes.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exact_fences: bool,
     /// The digest of the approved preview.
     pub digest: String,
     /// The approved edits: key, path and value.
@@ -1291,6 +1294,7 @@ pub struct Executor<'a> {
     owner: Option<&'a str>,
     estate: Option<&'a str>,
     audit: AuditPolicy,
+    exact_fences: bool,
 }
 
 /// When a run audits a commit: the readback with the three images of each
@@ -1416,6 +1420,7 @@ impl<'a> Executor<'a> {
             owner: None,
             estate: None,
             audit: AuditPolicy::OnRecovery,
+            exact_fences: false,
         }
     }
 
@@ -1497,6 +1502,13 @@ impl<'a> Executor<'a> {
     #[must_use]
     pub fn audit(mut self, policy: AuditPolicy) -> Self {
         self.audit = policy;
+        self
+    }
+
+    /// Binds the fence names and their native form at admission and dispatch.
+    #[must_use]
+    pub fn with_exact_fences(mut self, exact: bool) -> Self {
+        self.exact_fences = exact;
         self
     }
 
@@ -1621,6 +1633,7 @@ impl<'a> Executor<'a> {
             owner: self.owner.map(str::to_owned),
             typed_intent: preview.typed_intent.clone(),
             creation_claims: preview.creation_claims.clone(),
+            exact_fences: self.exact_fences,
             digest,
             edits,
             units: units.iter().map(Unit::to_json).collect(),
@@ -1668,6 +1681,7 @@ impl<'a> Executor<'a> {
             || existing.deferred_estate != record.deferred_estate
             || existing.digest != record.digest
             || existing.owner != record.owner
+            || existing.exact_fences != record.exact_fences
             || requirements(&existing.edits) != requirements(&record.edits)
         {
             return Err(request_reused());
@@ -1880,7 +1894,14 @@ impl<'a> Executor<'a> {
         call: &Call,
         shared: &Mutex<RunRecord>,
     ) -> Result<Result<Unit, Outcome>, Problem> {
-        let (edits, approved, owner, run, request): (Vec<Edit>, Vec<Unit>, Option<String>, _, _) = {
+        let (edits, approved, owner, run, request, exact_fences): (
+            Vec<Edit>,
+            Vec<Unit>,
+            _,
+            _,
+            _,
+            _,
+        ) = {
             let record = shared.lock().map_err(store_problem)?;
             (
                 record.edits.iter().filter_map(json_edit).collect(),
@@ -1892,6 +1913,7 @@ impl<'a> Executor<'a> {
                 record.owner.clone(),
                 record.id.clone(),
                 record.request_id.clone(),
+                record.exact_fences,
             )
         };
         let authority = self.appliance.authority();
@@ -1954,34 +1976,22 @@ impl<'a> Executor<'a> {
                 },
             }));
         }
-        let Some(unit) = units.first().cloned() else {
-            let cause = fresh.blockers.first().cloned().unwrap_or_else(|| {
-                Problem::new(
-                    Class::Stale,
-                    "bigip.preview.changed",
-                    "the baseline changed",
-                )
-            });
-            return Ok(Err(Outcome::NotCommitted {
-                proof: Proof::Stale,
-                cause,
-            }));
-        };
         if let Some(outcome) = self.stopped_by_other(call, shared, &units) {
             return Ok(Err(outcome));
         }
-        if approved.first().is_none_or(|old| material(old, &unit)) {
-            let cause = Problem::new(
+        Ok(reviewed_unit(
+            approved.first(),
+            units.into_iter().next(),
+            exact_fences,
+        )
+        .ok_or_else(|| Outcome::NotCommitted {
+            proof: Proof::Stale,
+            cause: Problem::new(
                 Class::Stale,
                 "bigip.preview.changed",
-                "a managed field, the footprint or the guarantee changed after admission",
-            );
-            return Ok(Err(Outcome::NotCommitted {
-                proof: Proof::Stale,
-                cause,
-            }));
-        }
-        Ok(Ok(unit))
+                "a managed field, the footprint, the guarantee or a reviewed fence changed after admission",
+            ),
+        }))
     }
 
     /// The outcome that ends a revert or a retry before its send, as
@@ -2684,6 +2694,28 @@ pub fn material(old: &Unit, new: &Unit) -> bool {
             .iter()
             .zip(&new.joined)
             .any(|(a, b)| material(a, b))
+}
+
+/// Whether two plans use the same fences for the same ordered units.
+#[must_use]
+pub fn same_fences(approved: &[Unit], current: &[Unit]) -> bool {
+    fn scopes(units: &[Unit]) -> impl Iterator<Item = (&ObjectRef, &str)> {
+        units
+            .iter()
+            .flat_map(Unit::each)
+            .map(|unit| (&unit.key, unit.fence.as_str()))
+    }
+    scopes(approved).eq(scopes(current))
+}
+
+fn reviewed_unit(old: Option<&Unit>, fresh: Option<Unit>, exact_fences: bool) -> Option<Unit> {
+    fresh.filter(|fresh| {
+        old.is_some_and(|old| {
+            !material(old, fresh)
+                && (!exact_fences
+                    || same_fences(std::slice::from_ref(old), std::slice::from_ref(fresh)))
+        })
+    })
 }
 
 /// The targets that the edits delete and that the read does not show. An object

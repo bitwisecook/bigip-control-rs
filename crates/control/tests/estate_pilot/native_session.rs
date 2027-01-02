@@ -261,6 +261,17 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
     assert!(writer.workload(stage.workload(), None).is_err());
     let review = ReviewedNativeStage::preview(stage, &writer, &call).unwrap();
     let compiled = preview(&review, &selected);
+    let fence = compiled.graph().units()["origin-pool"]
+        .footprint
+        .changes
+        .iter()
+        .find(|change| change.is("ltm/data-group/internal"))
+        .unwrap()
+        .object
+        .name
+        .as_deref()
+        .unwrap();
+    assert!(fence.starts_with("/P/bigip_fence_"));
     let receiving_peer = Fixture::with_pool("/P/shop", &[]);
     receiving_peer
         .state()
@@ -373,5 +384,6 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
         done.decision.state
     );
     assert_eq!(fixture.state().pools["/P/shop"].mode, "round-robin");
+    assert!(fixture.state().data_groups.contains_key(fence));
     assert_eq!(fixture.state().commits, 1);
 }

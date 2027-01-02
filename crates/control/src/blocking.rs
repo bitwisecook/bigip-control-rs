@@ -3501,11 +3501,23 @@ impl Transaction {
     /// whose run committed is also refused when the device no longer has the
     /// change, as after a restore.
     pub fn submit(&mut self, call: &Call) -> Result<Run, Error> {
+        self.submit_native(call, false)
+    }
+
+    pub(crate) fn submit_native(&mut self, call: &Call, exact_fences: bool) -> Result<Run, Error> {
         if let Some(run) = &self.run {
             return Ok(run.clone());
         }
         let is_committed = self.has_committed()?;
         let preview = self.qualify(call)?;
+        if exact_fences && !self.same_reviewed_fences(&preview) {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the approved native transaction fence changed before admission",
+            )
+            .into());
+        }
         if is_committed {
             self.check_change_is_there(&preview)?;
         }
@@ -3518,11 +3530,10 @@ impl Transaction {
             .device
             .adaptor
             .with_executor(&self.device.authority, |e| {
-                Ok(e.audit(self.audit).for_owner(self.owner.as_deref()).admit(
-                    &self.request_id,
-                    &preview,
-                    &self.edits,
-                )?)
+                Ok(e.audit(self.audit)
+                    .for_owner(self.owner.as_deref())
+                    .with_exact_fences(exact_fences)
+                    .admit(&self.request_id, &preview, &self.edits)?)
             })?;
         let run = Run {
             adaptor: self.device.adaptor.clone(),
@@ -3531,6 +3542,12 @@ impl Transaction {
         };
         self.run = Some(run.clone());
         Ok(run)
+    }
+
+    pub(crate) fn same_reviewed_fences(&self, preview: &Preview) -> bool {
+        self.approved.as_ref().is_some_and(|approved| {
+            bigip_execution::same_fences(approved, preview.units_for_execution())
+        })
     }
 
     /// Whether the journal has a run of this request ID that committed.
