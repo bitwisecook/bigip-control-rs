@@ -143,3 +143,61 @@ fn group_receipts_keep_missing_or_incomplete_native_evidence_unsettled() {
     assert_eq!(verified.outcome, Outcome::Verified);
     assert!(verified.outputs.contains_key(CONFIG_SYNC_CONVERGENCE));
 }
+
+#[test]
+fn staged_group_dispatch_requires_the_retained_exact_receipt() {
+    let fixture = review();
+    let authority = fixture.authority;
+    let mut revision = StagedNativeRevision {
+        authority: authority.clone(),
+        owner: fixture.owner,
+        stage: "pool".into(),
+        intent: fixture.intent,
+        delta: fixture.delta,
+        receipt: digest("new-stage"),
+    };
+    revision.receipt = revision.digest().unwrap();
+    let saved = revision.stored().unwrap();
+    let retained = StagedNativeRevision::reopen(&saved, revision.receipt(), &authority).unwrap();
+    let mut changed = saved;
+    let first = &mut changed["delta"]["entries"][0]["after"][0];
+    *first = serde_json::json!(first.as_u64().unwrap() ^ 1);
+    assert!(StagedNativeRevision::reopen(&changed, revision.receipt(), &authority).is_err());
+
+    let receipt = retained.receipt();
+    let effect = digest("exact-convergence");
+    let producer = digest("writer-stage");
+    let routes = [(
+        effect,
+        Route {
+            review: ReviewedConfigSync::from_staged_revision(
+                "group".into(),
+                "pair".into(),
+                retained,
+            )
+            .unwrap(),
+            class: UnitClass::Converge,
+            emits_convergence: false,
+        },
+    )]
+    .into();
+    let mut work = Work {
+        name: "group".into(),
+        class: UnitClass::Converge,
+        authority: authority.authority,
+        target_generation: authority.target_generation,
+        writer_epoch: authority.writer_epoch,
+        conflict_domains: BTreeSet::new(),
+        exact_effect: effect,
+        predecessors: [producer].into(),
+        consumes: [(producer, [STAGED_REVISION.into()].into())].into(),
+        approved_values: BTreeMap::new(),
+        output_names: BTreeSet::new(),
+        required_outputs: BTreeSet::new(),
+        facts: BTreeSet::new(),
+    };
+    assert!(selected(&routes, &work).is_err());
+    work.approved_values
+        .insert(producer, [(STAGED_REVISION.into(), receipt)].into());
+    assert!(selected(&routes, &work).is_ok());
+}

@@ -14,7 +14,7 @@ use bigip_object::{ObjectId, ObjectRef};
 use bigip_orchestrator::estate::{
     consistency::{Contract, Facet},
     definitions::Digest,
-    graph::{Class as UnitClass, Declaration, Footprint, Graph, Target, Unsupported},
+    graph::{Class as UnitClass, Declaration, Dependency, Footprint, Graph, Target, Unsupported},
     history::{Attempt, Event, Outcome, Work},
     qualification::AuthorityStamp,
     session::{Comparison, Executor, Qualification},
@@ -22,7 +22,7 @@ use bigip_orchestrator::estate::{
 
 use crate::{Call, Class, Delivery, Error, Problem, blocking::Estate};
 
-use super::NativeEvidence;
+use super::{NativeEvidence, STAGED_REVISION, StagedNativeRevision};
 
 #[cfg(test)]
 mod tests;
@@ -40,6 +40,7 @@ pub struct ReviewedConfigSync {
     intent: GroupSync,
     delta: Delta,
     footprint: Footprint,
+    stage: Option<(String, Digest)>,
 }
 
 impl ReviewedConfigSync {
@@ -112,7 +113,57 @@ impl ReviewedConfigSync {
             intent,
             delta,
             footprint,
+            stage: None,
         })
+    }
+
+    /// Create a separate convergence effect using the pending revision that
+    /// the original writer attempt actually staged.
+    ///
+    /// # Errors
+    /// The group, writer, or complete delta cannot be bound to the review.
+    pub fn from_staged_revision(
+        name: String,
+        slot: String,
+        staged: StagedNativeRevision,
+    ) -> Result<Self, Problem> {
+        if staged.digest()? != staged.receipt {
+            return Err(scope());
+        }
+        let mut review = Self::new(
+            name,
+            slot,
+            staged.owner,
+            staged.authority,
+            staged.intent,
+            staged.delta,
+        )?;
+        review.footprint.references = std::mem::take(&mut review.footprint.changes);
+        review.footprint.changes.insert(ObjectId::new(
+            &review.authority.authority,
+            "cm/device-group",
+            &review.intent.target.group,
+        ));
+        review.footprint.material = Digest::of(
+            "estate.reviewed-staged-config-sync",
+            &(review.footprint.material, &staged.stage, staged.receipt),
+        )
+        .map_err(|_| scope())?;
+        review.stage = Some((staged.stage, staged.receipt));
+        Ok(review)
+    }
+
+    fn matches_stage<'a>(
+        &self,
+        class: UnitClass,
+        mut dependencies: impl Iterator<Item = &'a Dependency>,
+    ) -> bool {
+        match &self.stage {
+            Some((stage, _)) => class == UnitClass::Converge && dependencies.any(|dependency| {
+                matches!(dependency, Dependency::Consumes { producer, output, .. } if producer == stage && output == STAGED_REVISION)
+            }),
+            None => !matches!(class, UnitClass::Stage | UnitClass::Converge | UnitClass::Publication),
+        }
     }
 
     /// Lower the reviewed group effect as one unit of the same selected graph.
@@ -128,7 +179,10 @@ impl ReviewedConfigSync {
             || declaration.owner != self.owner
             || !matches!(&declaration.target, Target::Device { slot } if slot == &self.slot)
             || authority != Some(&self.authority)
-            || declaration.class == UnitClass::Publication
+            || !self.matches_stage(
+                declaration.class,
+                declaration.dependencies.iter().map(|(edge, _)| edge),
+            )
             || declaration
                 .outputs
                 .keys()
@@ -187,7 +241,7 @@ impl<E> ConfigSyncExecutor<E> {
                 unit.footprint == review.footprint
                     && unit.authority.as_ref() == Some(&review.authority)
                     && unit.key.owner == review.owner
-                    && unit.class != UnitClass::Publication
+                    && review.matches_stage(unit.class, unit.dependencies.keys())
                     && unit
                         .outputs
                         .keys()
@@ -296,6 +350,17 @@ fn selected<'a>(routes: &'a BTreeMap<Digest, Route>, work: &Work) -> Result<&'a 
                 && route.review.authority.authority == work.authority
                 && route.review.authority.target_generation == work.target_generation
                 && route.review.authority.writer_epoch == work.writer_epoch
+                && route.review.stage.as_ref().is_none_or(|(_, receipt)| {
+                    let mut producers = work
+                        .consumes
+                        .iter()
+                        .filter(|(_, outputs)| outputs.contains(STAGED_REVISION));
+                    let bound = producers
+                        .next()
+                        .and_then(|(producer, _)| work.approved_values.get(producer))
+                        .and_then(|outputs| outputs.get(STAGED_REVISION));
+                    bound == Some(receipt) && producers.next().is_none()
+                })
         })
         .ok_or_else(scope)
 }

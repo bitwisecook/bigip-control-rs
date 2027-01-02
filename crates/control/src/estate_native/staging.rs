@@ -1,0 +1,391 @@
+// Copyright (C) 2027 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+// SPDX-License-Identifier: MIT
+
+//! An exact native writer effect and the revision it stages for `ConfigSync`.
+
+use bigip_adaptor::port::{Fence, Guarantee, Unit};
+use bigip_execution::RunState;
+use bigip_object::{ObjectRef, Value};
+use bigip_orchestrator::estate::{definitions::Digest, qualification::AuthorityStamp};
+use bigip_planner::Change;
+
+use crate::{
+    Call, Class, Error, Problem,
+    baseline::ha::{Delta, DeltaEntry, GroupAudit, GroupKind, GroupSync, ReviewedPoolBalancing},
+    blocking::{Adaptor, Estate, Run},
+};
+
+/// Output of one verified writer operation, ready for a separate group review.
+pub const STAGED_REVISION: &str = "staged-revision";
+
+/// Independently read pending revision and its complete, journal-bound delta.
+#[derive(Clone, Debug, serde::Serialize)]
+pub struct StagedNativeRevision {
+    pub(super) authority: AuthorityStamp,
+    pub(super) owner: String,
+    pub(super) stage: String,
+    pub(super) intent: GroupSync,
+    pub(super) delta: Delta,
+    pub(super) receipt: Digest,
+}
+
+impl StagedNativeRevision {
+    /// The new group revision and the predecessor that must still hold.
+    #[must_use]
+    pub const fn intent(&self) -> &GroupSync {
+        &self.intent
+    }
+
+    /// The complete native changes, including the original transaction fence.
+    #[must_use]
+    pub const fn delta(&self) -> &Delta {
+        &self.delta
+    }
+
+    /// The output digest recorded by the estate session for this stage.
+    #[must_use]
+    pub const fn receipt(&self) -> Digest {
+        self.receipt
+    }
+
+    /// Keep a protected copy of the exact pending revision before approving its push.
+    ///
+    /// # Errors
+    /// The revision cannot be encoded.
+    pub fn stored(&self) -> Result<serde_json::Value, Problem> {
+        serde_json::to_value(self).map_err(|_| stale())
+    }
+
+    /// Reopen the original staged material using the receipt in estate history.
+    /// The group executor independently requalifies its before-image on dispatch.
+    ///
+    /// # Errors
+    /// The pending revision is malformed or its material differs from the receipt.
+    pub fn reopen(
+        stored: &serde_json::Value,
+        expected: Digest,
+        authority: &AuthorityStamp,
+    ) -> Result<Self, Problem> {
+        #[derive(serde::Deserialize)]
+        #[serde(deny_unknown_fields)]
+        struct Saved {
+            authority: serde_json::Value,
+            owner: String,
+            stage: String,
+            intent: GroupSync,
+            delta: Delta,
+            receipt: Digest,
+        }
+        let saved: Saved = serde_json::from_value(stored.clone()).map_err(|_| stale())?;
+        if saved.authority != serde_json::to_value(authority).map_err(|_| stale())? {
+            return Err(stale());
+        }
+        let revision = Self {
+            authority: authority.clone(),
+            owner: saved.owner,
+            stage: saved.stage,
+            intent: saved.intent,
+            delta: saved.delta,
+            receipt: saved.receipt,
+        };
+        if revision.receipt != expected
+            || revision.digest()? != expected
+            || !revision.delta.matches(&revision.intent)
+        {
+            return Err(stale());
+        }
+        Ok(revision)
+    }
+
+    pub(super) fn digest(&self) -> Result<Digest, Problem> {
+        revision_digest(
+            &self.authority,
+            &self.stage,
+            &self.owner,
+            &self.intent,
+            &self.delta,
+        )
+    }
+}
+
+#[derive(Debug)]
+pub(super) struct GroupStage {
+    baseline: GroupAudit,
+    pool: DeltaEntry,
+    fence: String,
+    partition: String,
+}
+
+impl GroupStage {
+    pub(super) fn from_review(
+        baseline: GroupAudit,
+        selected: &AuthorityStamp,
+        units: &[Unit],
+    ) -> Result<Self, Problem> {
+        let [unit] = units else { return Err(scope()) };
+        let [operation] = unit.operations.as_slice() else {
+            return Err(scope());
+        };
+        let Change::Create(fields) = &operation.change else {
+            return Err(scope());
+        };
+        let Fence::Group(fence) = unit.fence_form() else {
+            return Err(scope());
+        };
+        let Some(pool) = unit.key.name.as_deref() else {
+            return Err(scope());
+        };
+        let partition = unit.partition();
+        let folder = format!("/{partition}");
+        if unit.route != "route:rest-object:1"
+            || unit.guarantee != Guarantee::AtomicFenced
+            || unit.key.kind.path() != "ltm/pool"
+            || unit.key != operation.target
+            || !unit.joined.is_empty()
+            || !unit.guard.is_empty()
+            || fields.len() != 2
+            || baseline.peers.keys().ne(selected.layout.members.iter())
+            || baseline.peers.get(&selected.layout.writer) != Some(&baseline.expected.originator)
+            || pool.rsplit_once('/').map(|(folder, _)| folder) != Some(folder.as_str())
+        {
+            return Err(scope());
+        }
+        let Some(Value::Text(description)) = fields.get("description") else {
+            return Err(scope());
+        };
+        if description.is_empty() {
+            return Err(scope());
+        }
+        let balancing = match fields.get("load-balancing-mode") {
+            Some(Value::Text(mode)) if mode.as_ref() == "round-robin" => {
+                ReviewedPoolBalancing::RoundRobin
+            }
+            Some(Value::Text(mode)) if mode.as_ref() == "least-connections-member" => {
+                ReviewedPoolBalancing::LeastConnectionsMember
+            }
+            _ => return Err(scope()),
+        };
+        Ok(Self {
+            baseline,
+            pool: DeltaEntry::empty_pool_created(pool, description, balancing),
+            fence: format!("/{partition}/{fence}"),
+            partition: partition.into(),
+        })
+    }
+
+    pub(super) fn check_baseline(
+        &self,
+        call: &Call,
+        adaptor: &Adaptor,
+        writer: &str,
+    ) -> Result<(), Error> {
+        let device = adaptor.device(writer)?;
+        let identity = device.identity(&call.fresh())?;
+        if identity.version != "21.1.0.4" || identity.build != "0.0.3" {
+            return Err(scope().into());
+        }
+        let estate = Estate::new(adaptor.clone(), vec![]);
+        estate.qualify_group_writer(call, writer, &self.baseline)?;
+        let group = ObjectRef::new("cm/device-group", &self.baseline.group);
+        let folder = ObjectRef::new("sys/folder", &format!("/{}", self.partition));
+        let evidence = self
+            .baseline
+            .inspect(|authority, name| -> Result<_, Error> {
+                let member = adaptor.device(authority)?;
+                let read =
+                    member.config_sync_objects(&call.fresh(), group.clone(), folder.clone())?;
+                let config = read.observation(&group).ok_or_else(|| {
+                    baseline_changed(authority, "the group configuration is absent")
+                })?;
+                let assignment = read.observation(&folder).ok_or_else(|| {
+                    baseline_changed(authority, "the partition configuration is absent")
+                })?;
+                let status = member.config_sync_group(&call.fresh(), name)?;
+                let inherited = assignment.field("inherited-devicegroup");
+                let explicit = inherited.value() == Some(&Value::from("false"))
+                    || inherited.value() == Some(&Value::Flag(false));
+                if !explicit || !group_assignment(assignment.field("device-group").value(), name) {
+                    return Err(baseline_changed(
+                        authority,
+                        "the partition does not prove its exact group assignment",
+                    )
+                    .into());
+                }
+                if !policy_flag(config.field("asm-sync").value(), false) {
+                    return Err(baseline_changed(
+                        authority,
+                        "the group does not prove that ASM synchronization is disabled",
+                    )
+                    .into());
+                }
+                if status.auto_sync != Some(false)
+                    || status.full_load_on_sync != Some(false)
+                    || !matches!(
+                        status.kind,
+                        Some(GroupKind::SyncOnly | GroupKind::SyncFailover)
+                    )
+                    || status.kind == Some(GroupKind::SyncFailover)
+                        && !policy_flag(config.field("network-failover").value(), true)
+                {
+                    return Err(baseline_changed(
+                        authority,
+                        "the group does not prove its manual incremental synchronization policy",
+                    )
+                    .into());
+                }
+                Ok(status)
+            })?;
+        if !evidence.converged {
+            return Err(baseline_changed(
+                writer,
+                "the group peers do not agree on the reviewed predecessor",
+            )
+            .into());
+        }
+        if evidence
+            .peers
+            .values()
+            .any(|peer| peer.kind != evidence.peers[writer].kind)
+        {
+            return Err(baseline_changed(
+                writer,
+                "the group peers disagree on the synchronization policy",
+            )
+            .into());
+        }
+        Ok(())
+    }
+
+    pub(super) fn inspect(
+        &self,
+        call: &Call,
+        adaptor: &Adaptor,
+        review: &super::ReviewedNativeStage,
+        run: &Run,
+    ) -> Result<StagedNativeRevision, Error> {
+        let record = run.record()?;
+        let winner = record.winner.as_deref().ok_or_else(stale)?;
+        let stage = &review.stage;
+        let writer = &stage.authority.layout.writer;
+        if record.state != RunState::Committed
+            || record.authority != *writer
+            || !record.exact_fences
+            || record.cause.is_some()
+            || record.typed_intent.as_deref() != review.stored["preview"]["typed_intent"].as_str()
+            || record.units.as_slice()
+                != review.stored["preview"]["units"]
+                    .as_array()
+                    .ok_or_else(stale)?
+                    .as_slice()
+        {
+            return Err(stale().into());
+        }
+        let device = adaptor.device(writer)?;
+        let observed = device.config_sync_group(&call.fresh(), &self.baseline.group)?;
+        let member = self.baseline.peers.get(writer).ok_or_else(stale)?;
+        let pending = observed
+            .members
+            .get(member)
+            .cloned()
+            .flatten()
+            .ok_or_else(stale)?;
+        let intent = GroupSync {
+            writer: writer.clone(),
+            previous: self.baseline.expected.clone(),
+            target: GroupAudit {
+                expected: pending.clone(),
+                ..self.baseline.clone()
+            },
+        };
+        let fence = DeltaEntry::transaction_fence_created(&self.fence, &record.id, winner);
+        let delta = Delta {
+            group: self.baseline.group.clone(),
+            writer: writer.clone(),
+            previous: self.baseline.expected.clone(),
+            pending,
+            complete: true,
+            entries: [self.pool.clone(), fence].into(),
+        };
+        Estate::new(adaptor.clone(), vec![]).qualify_reviewed_config_sync(call, &intent, &delta)?;
+        let receipt = revision_digest(
+            &stage.authority,
+            &stage.name,
+            stage.workload.owner(),
+            &intent,
+            &delta,
+        )?;
+        Ok(StagedNativeRevision {
+            authority: stage.authority.clone(),
+            owner: stage.workload.owner().into(),
+            stage: stage.name.clone(),
+            intent,
+            delta,
+            receipt,
+        })
+    }
+}
+
+fn revision_digest(
+    authority: &AuthorityStamp,
+    stage: &str,
+    owner: &str,
+    intent: &GroupSync,
+    delta: &Delta,
+) -> Result<Digest, Problem> {
+    Digest::of(
+        "estate.staged-native-revision",
+        &(authority, stage, owner, intent, delta),
+    )
+    .map_err(|_| stale())
+}
+
+fn group_assignment(value: Option<&Value>, group: &str) -> bool {
+    let Some(Value::Text(name)) = value else {
+        return false;
+    };
+    // BIG-IP keeps device groups under /Common and can report an assigned
+    // group on a top-level folder by its short name.
+    name.as_ref() == group
+        || name.as_ref() == group.trim_start_matches('/')
+        || group
+            .strip_prefix("/Common/")
+            .is_some_and(|short| !short.contains('/') && name.as_ref() == short)
+}
+
+fn policy_flag(value: Option<&Value>, enabled: bool) -> bool {
+    match value {
+        Some(Value::Flag(flag)) => *flag == enabled,
+        Some(Value::Text(word)) => word.as_ref() == if enabled { "enabled" } else { "disabled" },
+        _ => false,
+    }
+}
+
+fn scope() -> Problem {
+    Problem::new(
+        Class::Unsupported,
+        "bigip.qualify.capability",
+        "the stock writer stage requires one reviewed, fenced creation of an empty native pool",
+    )
+}
+
+fn stale() -> Problem {
+    Problem::new(
+        Class::Stale,
+        "bigip.preview.changed",
+        "the exact native writer or group revision could not be established",
+    )
+}
+
+fn baseline_changed(authority: &str, message: &str) -> Problem {
+    Problem::new(Class::Stale, "bigip.preview.changed", message).device(authority)
+}
+
+#[cfg(test)]
+#[test]
+fn a_short_group_name_only_binds_the_exact_common_group() {
+    let short = Value::from("proof");
+    assert!(group_assignment(Some(&short), "/Common/proof"));
+    assert!(!group_assignment(Some(&short), "/Other/proof"));
+    assert!(!group_assignment(None, "/Common/proof"));
+    assert!(!policy_flag(Some(&Value::from("unknown")), false));
+}

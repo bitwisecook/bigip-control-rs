@@ -122,6 +122,15 @@ pub(super) fn qualify_group(
 }
 
 impl Estate {
+    pub(crate) fn qualify_group_writer(
+        &self,
+        call: &Call,
+        writer: &str,
+        group: &bigip_adaptor::baseline::ha::GroupAudit,
+    ) -> Result<(), Error> {
+        qualify_group(self, call, writer, group)
+    }
+
     /// Applies a reviewed manual `ConfigSync` push under the group's journal
     /// gates. Calling again with the same request ID resolves a possible
     /// submission using peer readback. The returned record distinguishes

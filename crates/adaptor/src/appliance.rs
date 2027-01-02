@@ -635,6 +635,21 @@ impl Appliance {
         Ok((writer, identity))
     }
 
+    /// Reads the group and folder configuration through the qualified writer's
+    /// codec. The normal inventory route may omit synchronization settings.
+    ///
+    /// # Errors
+    /// No qualified writer or incomplete configuration evidence.
+    pub fn config_sync_objects(
+        &self,
+        call: &Call,
+        group: ObjectRef,
+        folder: ObjectRef,
+    ) -> Result<View, Problem> {
+        let (writer, _) = self.qualify_config_sync_writer(call)?;
+        crate::read_codec(call, &self.authority, writer, &Read::keys([group, folder]))
+    }
+
     /// Reads the local device baseline readiness through a live driver.
     ///
     /// # Errors

@@ -328,8 +328,8 @@ pub mod application {
         pub use crate::estate_native::{
             CONFIG_SYNC_CONVERGENCE, ConfigSyncExecutor, DirectHttpsBindings,
             DirectHttpsStageSource, NativeEvidence, NativeExecutor, NativeReceipt, NativeStage,
-            NativeStageInput, ReviewedConfigSync, ReviewedNativeStage, direct_https_document,
-            direct_https_stages,
+            NativeStageInput, ReviewedConfigSync, ReviewedNativeStage, STAGED_REVISION,
+            StagedNativeRevision, direct_https_document, direct_https_stages,
         };
         pub use crate::workload_content::Artefacts;
         pub use crate::workload_placement::{

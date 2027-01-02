@@ -128,7 +128,7 @@ pub struct RunRecord {
     /// Authorised creation or release of workload claims.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creation_claims: Option<CreationClaims>,
-    /// An exact review included the native fence names in its approved writes.
+    /// An exact native review included fence names and verified ownership.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub exact_fences: bool,
     /// The digest of the approved preview.
@@ -1918,13 +1918,10 @@ impl<'a> Executor<'a> {
         };
         let authority = self.appliance.authority();
         let claimed = claims_against(self.store, authority, &edits, owner.as_deref(), Some(&run))?;
-        let blocker = claimed.into_iter().next().or_else(|| {
-            self.appliance
-                .as3_partitions(call, &changed_partitions(&edits))
-                .blockers
-                .into_iter()
-                .next()
-        });
+        let blocker = claimed
+            .into_iter()
+            .next()
+            .or_else(|| self.as3_blocker(call, &edits, exact_fences));
         if let Some(cause) = blocker {
             return Ok(Err(Outcome::NotCommitted {
                 proof: Proof::NotSent,
@@ -1992,6 +1989,19 @@ impl<'a> Executor<'a> {
                 "a managed field, the footprint, the guarantee or a reviewed fence changed after admission",
             ),
         }))
+    }
+
+    fn as3_blocker(&self, call: &Call, edits: &[Edit], exact_fences: bool) -> Option<Problem> {
+        let partitions = self
+            .appliance
+            .as3_partitions(call, &changed_partitions(edits));
+        partitions.blockers.into_iter().next().or_else(|| {
+            if exact_fences {
+                partitions.warnings.into_iter().next()
+            } else {
+                None
+            }
+        })
     }
 
     /// The outcome that ends a revert or a retry before its send, as

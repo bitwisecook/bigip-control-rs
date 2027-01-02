@@ -1100,6 +1100,18 @@ impl Device {
             .config_sync_group(call, group)?)
     }
 
+    pub(crate) fn config_sync_objects(
+        &self,
+        call: &Call,
+        group: ObjectRef,
+        folder: ObjectRef,
+    ) -> Result<View, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .config_sync_objects(call, group, folder)?)
+    }
+
     /// Reads the status fields of the running licence report.
     ///
     /// # Errors
@@ -3510,13 +3522,16 @@ impl Transaction {
         }
         let is_committed = self.has_committed()?;
         let preview = self.qualify(call)?;
-        if exact_fences && !self.same_reviewed_fences(&preview) {
-            return Err(Problem::new(
-                Class::Stale,
-                "bigip.preview.changed",
-                "the approved native transaction fence changed before admission",
-            )
-            .into());
+        if exact_fences {
+            self.require_checked_as3()?;
+            if !self.same_reviewed_fences(&preview) {
+                return Err(Problem::new(
+                    Class::Stale,
+                    "bigip.preview.changed",
+                    "the approved native transaction fence changed before admission",
+                )
+                .into());
+            }
         }
         if is_committed {
             self.check_change_is_there(&preview)?;
@@ -3548,6 +3563,13 @@ impl Transaction {
         self.approved.as_ref().is_some_and(|approved| {
             bigip_execution::same_fences(approved, preview.units_for_execution())
         })
+    }
+
+    pub(crate) fn require_checked_as3(&self) -> Result<(), Error> {
+        match self.partitions.warnings.first() {
+            Some(problem) => Err(problem.clone().into()),
+            None => Ok(()),
+        }
     }
 
     /// Whether the journal has a run of this request ID that committed.
@@ -3932,8 +3954,12 @@ impl Run {
     /// # Errors
     /// The problem of the journal.
     pub fn status(&self) -> Result<RunStatus, Error> {
+        Ok(self.record()?.into())
+    }
+
+    pub(crate) fn record(&self) -> Result<RunRecord, Error> {
         self.adaptor
-            .with_executor(&self.authority, |e| Ok(e.status(&self.id)?.into()))
+            .with_executor(&self.authority, |e| Ok(e.status(&self.id)?))
     }
 
     /// Returns a recorded final outcome or continues the same run, which

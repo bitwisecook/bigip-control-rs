@@ -4,7 +4,9 @@
 //! Native workload lowering bound to a selected configuration authority.
 
 mod group;
+mod staging;
 pub use group::{CONFIG_SYNC_CONVERGENCE, ConfigSyncExecutor, ReviewedConfigSync};
+pub use staging::{STAGED_REVISION, StagedNativeRevision};
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -17,15 +19,22 @@ use bigip_object::{ObjectId, ObjectRef};
 use bigip_orchestrator::estate::{
     Placement,
     consistency::{Contract, Facet},
+    contracts::ValueType,
     definitions::Digest,
     graph::{Class as UnitClass, Declaration, Footprint, Target, Unsupported},
+    history::{Attempt, Event, Outcome, Work},
     qualification::{AuthorityStamp, Qualified},
     session::Comparison,
 };
 use bigip_planner::Edit;
 use serde_json::Value;
 
-use crate::{Class, Problem, workload_placement::compile_for_placement};
+use crate::{
+    Call, Class, Error, Problem,
+    baseline::ha::GroupAudit,
+    blocking::{Adaptor, Run, RunStatus},
+    workload_placement::compile_for_placement,
+};
 
 /// Inputs to the native renderer for one selected deployment unit. The
 /// document is the emitted native representation of an exact estate workload.
@@ -135,7 +144,11 @@ impl NativeStage {
             || authority != Some(&self.authority)
             || !matches!(
                 declaration.class,
-                UnitClass::Shared | UnitClass::Private | UnitClass::Service | UnitClass::Ingress
+                UnitClass::Shared
+                    | UnitClass::Private
+                    | UnitClass::Stage
+                    | UnitClass::Service
+                    | UnitClass::Ingress
             )
         {
             return Err(Unsupported {
@@ -498,6 +511,7 @@ pub struct ReviewedNativeStage {
     writer: String,
     stored: Value,
     footprint: Footprint,
+    group: Option<staging::GroupStage>,
 }
 
 const NATIVE_REVIEW_REQUEST: &str = "estate-native-review";
@@ -514,16 +528,47 @@ impl ReviewedNativeStage {
         device: &crate::blocking::Device,
         call: &crate::Call,
     ) -> Result<Self, crate::Error> {
+        Self::preview_with_group(stage, device, call, None)
+    }
+
+    /// Qualify a bounded local write that leaves a new revision for a separate
+    /// group review. Both members must still report the reviewed predecessor.
+    ///
+    /// # Errors
+    /// The group, partition, writer, or native operation is unqualified.
+    pub fn preview_for_config_sync(
+        stage: NativeStage,
+        adaptor: &Adaptor,
+        call: &Call,
+        baseline: GroupAudit,
+    ) -> Result<Self, Error> {
+        let device = adaptor.device(&stage.authority.layout.writer)?;
+        let review = Self::preview_with_group(stage, &device, call, Some(baseline))?;
+        review.check_group_baseline(call, adaptor)?;
+        Ok(review)
+    }
+
+    fn preview_with_group(
+        stage: NativeStage,
+        device: &crate::blocking::Device,
+        call: &Call,
+        baseline: Option<GroupAudit>,
+    ) -> Result<Self, Error> {
         let mut transaction = device.workload_for_writer(
             &stage.workload,
             &stage.authority,
             Some(NATIVE_REVIEW_REQUEST),
         )?;
         let preview = transaction.qualify(call)?;
+        transaction.require_checked_as3()?;
         check_bounded(&preview)?;
         let mut stored = transaction.stored();
         stored["preview"] = preview.to_json();
         stored["digest"] = preview.digest().into();
+        if let Some(baseline) = baseline {
+            stored["config_sync"] = serde_json::to_value(baseline)
+                .map_err(|_| invalid("the group baseline cannot be encoded"))?;
+        }
         Self::from_review(
             stage,
             device.authority(),
@@ -575,8 +620,14 @@ impl ReviewedNativeStage {
             .iter()
             .map(Unit::from_json)
             .collect::<Result<Vec<_>, _>>()?;
-        check_bounded(&crate::Preview::from_units(units.clone()))?;
-        Self::from_review(stage, device.authority(), stored.clone(), &units)
+        let preview = crate::Preview::from_units(units);
+        check_bounded(&preview)?;
+        Self::from_review(
+            stage,
+            device.authority(),
+            stored.clone(),
+            preview.units_for_execution(),
+        )
     }
 
     fn from_review(
@@ -586,6 +637,17 @@ impl ReviewedNativeStage {
         units: &[Unit],
     ) -> Result<Self, crate::Error> {
         let mut footprint = stage.footprint.clone();
+        let group = stored
+            .get("config_sync")
+            .map(|value| {
+                let baseline = serde_json::from_value(value.clone())
+                    .map_err(|_| invalid("the saved group baseline is invalid"))?;
+                staging::GroupStage::from_review(baseline, &stage.authority, units)
+            })
+            .transpose()?;
+        if group.is_some() {
+            footprint.representation = "bigip/native-writer-stage@1".into();
+        }
         let fence_changes = units.iter().flat_map(|unit| {
             unit.each().filter_map(|unit| {
                 let partition = unit.partition();
@@ -615,7 +677,15 @@ impl ReviewedNativeStage {
             writer: writer.to_owned(),
             stored,
             footprint,
+            group,
         })
+    }
+
+    fn check_group_baseline(&self, call: &Call, adaptor: &Adaptor) -> Result<(), Error> {
+        if let Some(group) = &self.group {
+            group.check_baseline(call, adaptor, &self.writer)?;
+        }
+        Ok(())
     }
 
     /// The reviewed material and required per-member readback for the graph.
@@ -628,6 +698,18 @@ impl ReviewedNativeStage {
         authority: Option<&AuthorityStamp>,
     ) -> Result<Footprint, Unsupported> {
         self.stage.footprint(declaration, authority)?;
+        if (declaration.class == UnitClass::Stage) != self.group.is_some()
+            || self.group.is_some()
+                && (declaration.outputs.len() != 1
+                    || !declaration
+                        .outputs
+                        .get(STAGED_REVISION)
+                        .is_some_and(|output| output.required && output.kind == ValueType::Text))
+        {
+            return Err(Unsupported {
+                capability: "native writer stage and pending revision output".into(),
+            });
+        }
         Ok(self.footprint.clone())
     }
 }
@@ -731,6 +813,63 @@ impl<E> NativeExecutor<E> {
         self.approved.insert(effect, reviewed);
         Ok(())
     }
+
+    /// Re-read the exact staged revision from the original native journal.
+    /// This route provides material for a new approval and sends no mutation.
+    ///
+    /// # Errors
+    /// The attempt, native result, or pending group delta cannot be proven.
+    pub fn inspect_staged_revision(
+        &self,
+        call: &Call,
+        work: &Work,
+        attempt: &Attempt,
+    ) -> Result<StagedNativeRevision, Error> {
+        let review = selected_review(&self.approved, work)?;
+        let group = review
+            .group
+            .as_ref()
+            .ok_or_else(|| invalid("the native review does not stage a group revision"))?;
+        if work.target_generation != attempt.target_generation
+            || work.writer_epoch != attempt.writer_epoch
+        {
+            return Err(invalid("the native attempt belongs to another authority epoch").into());
+        }
+        let run = self.adaptor.run_for_request(&attempt.id.to_string())?;
+        group.inspect(call, &self.adaptor, review, &run)
+    }
+}
+
+impl<E: NativeEvidence> NativeExecutor<E> {
+    fn result(
+        &mut self,
+        call: &Call,
+        work: &Work,
+        attempt: &Attempt,
+        run: &Run,
+        status: &RunStatus,
+    ) -> Result<Event, Error> {
+        let review = selected_review(&self.approved, work)?;
+        if let Some(group) = &review.group
+            && status.state == "committed"
+            && status.cause.is_none()
+        {
+            let staged = group.inspect(call, &self.adaptor, review, run)?;
+            return native_event(
+                work,
+                attempt,
+                Outcome::Verified,
+                staged.receipt(),
+                [(STAGED_REVISION.into(), staged.receipt())].into(),
+            );
+        }
+        if review.group.is_some() && status.state == "satisfied" {
+            return Err(
+                invalid("the original writer attempt did not produce a staged revision").into(),
+            );
+        }
+        native_result(&mut self.evidence, review, work, attempt, status, call)
+    }
 }
 
 impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for NativeExecutor<E> {
@@ -749,9 +888,11 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
             )
             .into());
         }
+        review.check_group_baseline(call, &self.adaptor)?;
         let device = self.adaptor.device(&review.writer)?;
         let mut transaction = device.restore(&review.stored)?;
         let qualified = transaction.qualify(call)?;
+        transaction.require_checked_as3()?;
         check_bounded(&qualified)?;
         if !transaction.same_reviewed_fences(&qualified) {
             return Err(Problem::new(
@@ -777,6 +918,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
         attempt: &bigip_orchestrator::estate::history::Attempt,
     ) -> Result<bigip_orchestrator::estate::history::Event, crate::Error> {
         let review = selected_review(&self.approved, work)?;
+        review.check_group_baseline(call, &self.adaptor)?;
         let mut stored = review.stored.clone();
         stored["request_id"] = attempt.id.to_string().into();
         let device = self.adaptor.device(&review.writer)?;
@@ -789,7 +931,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
         {
             return Err(error);
         }
-        native_result(&mut self.evidence, review, work, attempt, &status, call)
+        self.result(call, work, attempt, &run, &status)
     }
 
     fn inspect(
@@ -805,7 +947,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
             return Err(invalid("the durable native run belongs to another writer").into());
         }
         let status = run.inspect_attempt(call)?;
-        native_result(&mut self.evidence, review, work, attempt, &status, call)
+        self.result(call, work, attempt, &run, &status)
     }
 
     fn comparison(
@@ -860,7 +1002,6 @@ fn native_result(
     status: &crate::blocking::RunStatus,
     call: &crate::Call,
 ) -> Result<bigip_orchestrator::estate::history::Event, crate::Error> {
-    use bigip_orchestrator::estate::history::{Event, Outcome};
     let (outcome, evidence, outputs) = match status.state.as_str() {
         "committed" | "satisfied" if status.cause.is_none() => {
             let receipt = evidence.verify(
@@ -899,6 +1040,16 @@ fn native_result(
             BTreeMap::new(),
         ),
     };
+    native_event(work, attempt, outcome, evidence, outputs)
+}
+
+fn native_event(
+    work: &Work,
+    attempt: &Attempt,
+    outcome: Outcome,
+    evidence: Digest,
+    outputs: BTreeMap<String, Digest>,
+) -> Result<Event, Error> {
     let id = Digest::of(
         "estate.native-event",
         &(attempt.id, outcome, evidence, &outputs),

@@ -829,4 +829,16 @@ the history. The tests kept a staged revision in `NeedsSuccessor`, refused a
 direct consumer and refused settlement even with complete apparent peer
 readings. A successor that bound the staged revision and received fresh approval
 could dispatch convergence without repeating the writer operation. These tests
-do not certify a stock writer-to-convergence workflow on the lab pair.
+certify the graph and history rules.
+
+The stock Rust executor then staged an empty pool and its exact fence through
+the pinned REST writer on lab2, under the qualified manual group and explicit
+folder assignment read through `tmsh` on both peers. Lab3 retained the previous
+revision while the writer effect reached `NeedsSuccessor`. A second process
+reopened the writer review and the encrypted history, re-read the complete
+pending delta, and admitted the separately approved convergence while
+preserving the original writer receipt. The Rust session accepted eight CARS
+obligations after an explicit scoped writer save and independent running,
+unattached, and saved reads on both peers. The report matched the exact
+accepted desired head. This rehearsal covers an unattached empty pool; the
+scoped writer save was issued separately from the graph.
