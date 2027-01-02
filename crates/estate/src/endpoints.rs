@@ -545,7 +545,7 @@ impl EndpointSet {
         self.query == prior.query
             && self.source == prior.source
             && self.generation != prior.generation
-            && (query.profile != Profile::Consul
+            && (!matches!(query.profile, Profile::Consul | Profile::CloudMap)
                 || later_index(&self.generation, &prior.generation))
             && self.ready(query, now)
             && (query.profile != Profile::Ec2

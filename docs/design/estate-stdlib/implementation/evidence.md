@@ -406,6 +406,17 @@ a generation gap and conflicting duplicates cannot qualify removal. An EC2
 address change retains the source identity, needs independent corroboration
 and does not change the West set.
 
+The Cloud Map reader checks the regional namespace and service ARNs on the
+signed management route and brackets each bounded page with the membership
+revision from the signed discovery route. It carries the native continuation
+through the endpoint registry, retains the registration identity and reported
+port, and leaves health unknown. A filtered page cannot prove removal, and an
+older revision cannot supersede a newer one. Recorded wire tests exercise both
+routes, pagination, a foreign namespace and a revision change. The caller
+provides the authenticated AWS exchanges. The tests use fixtures.
+[AWS Cloud Map ListInstances](https://docs.aws.amazon.com/cloud-map/latest/api/API_ListInstances.html)
+[AWS Cloud Map DiscoverInstancesRevision](https://docs.aws.amazon.com/cloud-map/latest/api/API_DiscoverInstancesRevision.html)
+
 ## T21 conditional DNS, orders and release tracking
 
 The publication fixture compares the complete authoritative record version,

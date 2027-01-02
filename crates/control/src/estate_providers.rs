@@ -6,6 +6,7 @@
 use std::{fmt, num::NonZeroU16};
 
 mod certificate;
+mod cloud_map;
 mod consul;
 mod dns;
 mod docker;
@@ -16,6 +17,7 @@ pub use certificate::{
     CertificateValidationError, ImportedCertificate, IssuerTrust, certificate_public_key,
     validate_imported_certificate,
 };
+pub use cloud_map::{CloudMapHttp, CloudMapScope};
 pub use consul::{ConsulHttp, ConsulScope};
 pub use dns::{DnsHttp, DnsScope};
 pub use docker::{DockerHttp, DockerScope};
