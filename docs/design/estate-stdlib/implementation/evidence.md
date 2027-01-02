@@ -1109,3 +1109,37 @@ comparison accepted eight obligations in report
 `40ba65ed4b3c4d89d8b3c5b74373f087564366fc46fe977ad5c1858bbae85097`.
 The protected artifact bundle records the refused first attempt, cache
 shape, scoped delta, recovery, convergence and comparison.
+
+A second stock HTTPS listener was prepared at `192.0.2.67` for the
+activation check. Lab2 committed the disabled listener once, and the
+protected reader accounted for all ten creation messages. The original
+preparation receipt was recovered while lab3 still had its predecessor.
+A separate reviewed push converged on the disabled revision.
+
+The stock activation preview used that original writer receipt and the
+exact converged disabled revision on both peers. Its only native edit
+was a fenced REST PATCH setting `enabled` to `true`. Lab2 committed
+once. The protected reader matched the ten retained creation messages
+and the three pending activation messages. A changed pool reference,
+port, or fence withheld the corresponding protected copy. A fresh
+process recovered receipt
+`88835d10dc709e0821b873b8c014e60fa6725dd216b62d4c8e2a17089e242f34`
+while lab3 retained the disabled listener.
+
+The separately reviewed group push converged. The writer saved the lab
+partition separately from the graph. Independent reads of running and
+saved configuration verified the enabled listener, both native fences,
+all references and the floating address on each peer. The comparison
+accepted eight obligations in report
+`eb2a0b3ebed60d825bb7433076d4d17c913df984559bd0a4654f5e3d1cd2bbdb`.
+Both peers subsequently reported the original ASM sync policy restored,
+the listener still enabled, and the same revision after one reconciliation
+of the equivalent generated folder effects.
+
+The graph can admit a reviewed partition save after verified convergence.
+Its reader must account for the entire persistence scope on each peer.
+The lab's module-level `list` omitted virtual addresses, which require an
+explicit component read. The live rehearsals above used an explicit
+partition save with independent scoped readback. The graph save tests use
+independently authored whole-scope fixtures.
+[F5 BIG-IP 21.1 list command reference](https://docs.f5.com/cli/tmsh-reference/21.1.0/commands/list/)
