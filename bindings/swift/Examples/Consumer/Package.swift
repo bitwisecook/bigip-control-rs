@@ -24,6 +24,8 @@ let package = Package(
     targets: [
         // Sets the ratio of a pool member on a device in memory.
         .executableTarget(name: "Consumer", dependencies: layers),
+        // Creates, changes and removes an HTTPS virtual server on a device in memory.
+        .executableTarget(name: "HTTPSListener", dependencies: layers),
         // Goes from a virtual server in an archive to its certificate and key.
         .executableTarget(name: "CertificatePath", dependencies: layers),
         // Shows the pool and the certificates of each HTTPS service in an AS3 declaration.

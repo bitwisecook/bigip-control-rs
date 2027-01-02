@@ -43,6 +43,11 @@ a failed switch, and the release policy acted on it.
   `estate.status()`.
 - Before the decision, the limit makes the stage abort, as in v5.
 
+A field that a program sets on an object that the same transaction creates goes into the
+creation. In v5 the preview refused it with `bigip.preview.absent`, so only the fields of the
+`add` call had an effect. The setters that `add` gives in C++ and Ruby, and the typed edits of
+Go, Java, Kotlin, Swift, Python and Tcl, now work for a new object.
+
 ## Python
 
 - `AsyncAdaptor.run_for_request()` finds the run of a request ID.

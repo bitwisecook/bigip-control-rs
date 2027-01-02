@@ -10,16 +10,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[4]
 EXAMPLE = ROOT / "bindings/python/examples/adaptor/https_listener.py"
-GUIDE = ROOT / "bindings/python/docs/getting-started.md"
+OUTPUT = ROOT / "fixtures/https-listener.txt"
 
 
 class HttpsListenerTest(unittest.TestCase):
-    def test_the_guide_shows_the_output_of_the_exercise(self):
+    def test_the_exercise_prints_what_the_guides_show(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
             runpy.run_path(str(EXAMPLE), run_name="__main__")
-        self.assertEqual(len(output.getvalue().splitlines()), 3)
-        self.assertIn(f"```text\n{output.getvalue()}```", GUIDE.read_text())
+        self.assertEqual(output.getvalue(), OUTPUT.read_text())
 
 
 if __name__ == "__main__":

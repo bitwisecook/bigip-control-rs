@@ -3071,22 +3071,25 @@ impl Transaction {
             edits: vec![],
         };
         change(&mut handle);
-        self.edits.extend(handle.edits);
+        for edit in handle.edits {
+            self.push(edit);
+        }
     }
 
     /// The generic edit, for a kind that was not known when the program was
     /// compiled.
     pub fn set(&mut self, key: &ObjectRef, path: &[&str], value: Value) {
-        self.edits.push(Edit::Set {
+        self.push(Edit::Set {
             key: key.clone(),
             path: FieldPath::new(path.iter().copied()),
             value,
         });
     }
 
-    /// Adds any edit of the planner, such as a clear or a converge.
+    /// Adds any edit of the planner, such as a clear or a converge. A field
+    /// of an object that this transaction makes goes into its `add`.
     pub fn push(&mut self, edit: Edit) {
-        self.edits.push(edit);
+        edit.record(&mut self.edits);
     }
 
     /// Returns a field to its default. This is not an empty value.

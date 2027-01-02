@@ -104,6 +104,31 @@ The complete script checks that the fixture received one commit.
 [Continue after a timed-out wait](errors.md#handle-a-stopped-wait) ·
 [Execution timeline](../../../docs/design/execution-timelines.md#recover-an-uncertain-result)
 
+## Create, change and remove an HTTPS virtual server
+
+The [complete HTTPS program](../examples/adaptor/https_listener.tcl) creates
+a pool with one member, a client SSL profile and a virtual server. It uses
+one transaction, so the device creates all the objects or none. The program
+then reads the objects back, changes them, and removes them.
+
+```sh
+tclsh bindings/tcl/examples/adaptor/https_listener.tcl
+```
+
+```text
+192.0.2.10:443 shop.example.test -> /Common/192.0.2.21:8080 ratio 1
+192.0.2.10:443 store.example.test -> /Common/192.0.2.21:8080 ratio 3
+After the removal: /Common/other
+```
+
+The first line is the result of the creation. The second line shows the new
+site name and the new ratio. The last line has only the pool of another
+application, which the program does not change.
+
+The program uses a simulated device. The profile uses the certificate and
+key of its parent profile. The program does not install a certificate or a
+private key, and no client connects to the virtual server.
+
 ## Rehearse checkout publication and rollback
 
 The [checkout program](../examples/estate/estate.tcl) defines a small checkout

@@ -130,6 +130,31 @@ Use `await` to load and commit. Draft the edit and inspect the preview synchrono
 Live HTTPS setup also requires checked certificate and key installation and
 removal. That lifecycle is outside the current Swift adaptor API.
 
+## Create, change and remove an HTTPS virtual server
+
+The [complete HTTPS program](../Examples/Consumer/Sources/HTTPSListener/main.swift) creates
+a pool with one member, a client SSL profile and a virtual server. It uses
+one transaction, so the device creates all the objects or none. The program
+then reads the objects back, changes them, and removes them.
+
+```sh
+swift run --package-path bindings/swift/Examples/Consumer HTTPSListener
+```
+
+```text
+192.0.2.10:443 shop.example.test -> /Common/192.0.2.21:8080 ratio 1
+192.0.2.10:443 store.example.test -> /Common/192.0.2.21:8080 ratio 3
+After the removal: /Common/other
+```
+
+The first line is the result of the creation. The second line shows the new
+site name and the new ratio. The last line has only the pool of another
+application, which the program does not change.
+
+The program uses a simulated device. The profile uses the certificate and
+key of its parent profile. The program does not install a certificate or a
+private key, and no client connects to the virtual server.
+
 <a id="estate-plan-and-preview"></a>
 
 ## Plan and preview an estate

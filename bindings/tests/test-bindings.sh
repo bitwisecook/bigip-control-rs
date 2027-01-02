@@ -129,6 +129,8 @@ for language in "$@"; do
             "$scratch/variables-test" fixtures/variables/backup.ucs >&2
             "${compiler[@]}" "bindings/$language/examples/adaptor/certificate_path.$extension" "$library" -lpthread -ldl -lm -o "$scratch/certificate-path"
             "$scratch/certificate-path" fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'
+            "${compiler[@]}" "bindings/$language/examples/adaptor/https_listener.$extension" "$library" -lpthread -ldl -lm -o "$scratch/https-listener"
+            "$scratch/https-listener" | diff fixtures/https-listener.txt - >&2
             "${compiler[@]}" "bindings/$language/examples/model/endpoint.$extension" "$library" -lpthread -ldl -lm -o "$scratch/endpoint-example"
             [[ $("$scratch/endpoint-example") == "$expected" ]]
             "${compiler[@]}" "bindings/$language/examples/adaptor/archive.$extension" "$library" -lpthread -ldl -lm -o "$scratch/archive-example"
@@ -141,6 +143,7 @@ for language in "$@"; do
             (cd bindings/go && CGO_LDFLAGS="-L$scratch" go build -o "$scratch/error-matrix" ./internal/test/errormatrix >&2)
             python3 bindings/tests/test_error_matrix.py go -- "$scratch/error-matrix" >&2
             (cd bindings/go/examples && go run ./document/as3-service "$root/fixtures/documents/as3.json" | grep -Fxq '  certificate /shop/web/certificate, with its key')
+            (cd bindings/go/examples && go run ./adaptor/https-listener) | diff fixtures/https-listener.txt - >&2
             (cd bindings/go/examples && go run . "${requests[@]}")
             ;;
         java)
@@ -148,12 +151,14 @@ for language in "$@"; do
             python3 tools/java_binding.py "$scratch/java" "$scratch/jni" "$library"
             javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" \
                 bindings/java/test/estate/EstateTest.java bindings/java/test/orchestrator/RolloutTest.java bindings/java/test/model/EndpointTest.java bindings/java/test/adaptor/ArchiveTest.java bindings/java/test/driver/TmshTest.java bindings/java/test/driver/RestTest.java bindings/java/test/driver/RestCatalogueFixture.java bindings/java/test/driver/RestCatalogueHttps.java bindings/java/test/driver/DeclaredTest.java bindings/java/test/secret/SecretsTest.java bindings/java/test/transport/DriverTest.java bindings/java/test/driver/TmshChangeTest.java bindings/java/test/errors/ErrorsTest.java \
-                bindings/java/examples/BigipLayers.java bindings/java/examples/BigipConnect.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/adaptor/BigipCertificatePath.java bindings/java/examples/adaptor/BigipAs3Tenant.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
+                bindings/java/examples/BigipLayers.java bindings/java/examples/BigipConnect.java bindings/java/examples/model/BigipEndpoint.java bindings/java/examples/adaptor/BigipArchive.java bindings/java/examples/adaptor/BigipCertificatePath.java bindings/java/examples/adaptor/BigipHttpsListener.java bindings/java/examples/adaptor/BigipAs3Tenant.java bindings/java/examples/driver/BigipTmsh.java bindings/java/examples/driver/BigipRest.java bindings/java/examples/driver/BigipRestTarget.java bindings/java/examples/profile/BigipRuleTiming.java bindings/java/examples/profile/BigipSampleTiming.java bindings/java/examples/profile/BigipSampleConnections.java bindings/java/examples/driver/BigipDeclared.java bindings/java/examples/secret/BigipSecrets.java bindings/java/examples/secret/BigipWriteSecret.java bindings/java/examples/driver/BigipTmshChange.java bindings/java/examples/transport/BigipDriver.java bindings/java/examples/adaptor/BigipPoolMembers.java bindings/java/examples/adaptor/BigipMonitorTiming.java bindings/java/examples/adaptor/BigipVirtualConfiguration.java bindings/java/examples/driver/BigipInspectRest.java bindings/java/examples/orchestrator/BigipRollout.java bindings/java/examples/estate/BigipEstate.java bindings/java/examples/estate/BigipEstateReaders.java
             javac --release 21 -encoding UTF-8 -cp "$scratch/java" -d "$scratch/java" bindings/java/test/adaptor/AdaptorTest.java bindings/java/test/adaptor/CacheTest.java bindings/java/test/adaptor/As3Test.java bindings/java/test/adaptor/EncryptedUcsTest.java \
                 bindings/java/test/document/DocumentsTest.java bindings/java/examples/document/BigipAs3Service.java \
                 bindings/java/test/model/KindsTest.java bindings/java/test/model/LinksTest.java bindings/java/test/model/ListsTest.java bindings/java/test/model/BlocksTest.java bindings/java/test/model/VariablesTest.java bindings/java/test/driver/ErrorMatrix.java
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 AdaptorTest >&2
+            java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
+                BigipHttpsListener | diff fixtures/https-listener.txt - >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
                 CacheTest >&2
             java --enable-native-access=ALL-UNNAMED -Xcheck:jni -ea -Djava.library.path="$scratch/jni" -cp "$scratch/java" \
@@ -273,12 +278,14 @@ for language in "$@"; do
             for entry in async sync; do
                 python3 bindings/tests/test_error_matrix.py "js $entry" -- node bindings/js/test/adaptor/error-matrix.fixture.mjs "$entry" >&2
             done
+            node bindings/js/examples/adaptor/https_listener.mjs | diff fixtures/https-listener.txt - >&2
             node bindings/js/examples/layers.mjs "${requests[@]}"
             ;;
         ts)
             python3 tools/node_binding.py "${CARGO_TARGET_DIR:-$root/target}/debug/libbigip_control_c.a" >&2
             node bindings/js/test/adaptor/adaptor.types.mts >&2
             node bindings/js/test/model/kinds.types.mts >&2
+            node bindings/js/examples/adaptor/https_listener.mts | diff fixtures/https-listener.txt - >&2
             node bindings/js/examples/layers.mts "${requests[@]}"
             ;;
         tcl)
@@ -289,6 +296,8 @@ for language in "$@"; do
                 "$shell" bindings/tcl/tests/errors/test-errors.tcl >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" python3 bindings/tests/test_error_matrix.py tcl -- \
                 "$shell" bindings/tcl/tests/driver/test-error-matrix.tcl >&2
+            BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/adaptor/https_listener.tcl |
+                diff fixtures/https-listener.txt - >&2
             BIGIP_TCL_PACKAGE_DIR="${BIGIP_TCL_PACKAGE_DIR:-$root/dist/tcl}" "$shell" bindings/tcl/examples/layers.tcl "${requests[@]}"
             ;;
         ruby)
@@ -308,12 +317,14 @@ for language in "$@"; do
                 ruby -Ilib -e 'require "bigip"; BigIP::FixtureDevice.with_pool("/Common/web", [])' >&2
             python3 bindings/tests/test_errors.py ruby -- ruby -w -Ibindings/ruby/lib bindings/ruby/test/adaptor/errors_fixture.rb >&2
             python3 bindings/tests/test_error_matrix.py ruby -- ruby -w -Ibindings/ruby/lib bindings/ruby/test/driver/error_matrix.rb >&2
+            ruby -w -Ibindings/ruby/lib bindings/ruby/examples/adaptor/https_listener.rb | diff fixtures/https-listener.txt - >&2
             ruby bindings/ruby/examples/layers.rb "${requests[@]}"
             ;;
         swift)
             library_dir="${CARGO_TARGET_DIR:-$root/target}/debug"
             (cd bindings/swift && BIGIP_CONTROL_LIB_DIR="$library_dir" swift test >&2)
             (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run Consumer >&2)
+            (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run -q HTTPSListener) | diff fixtures/https-listener.txt - >&2
             (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run -q As3Service \
                 "$root/fixtures/documents/as3.json") | grep -Fxq '  certificate /shop/web/certificate, with its key'
             (cd bindings/swift/Examples/Consumer && BIGIP_CONTROL_LIB_DIR="$library_dir" swift run -q CertificatePath \
@@ -390,7 +401,10 @@ for language in "$@"; do
                 BigipAs3ServiceKt fixtures/documents/as3.json |
                 grep -Fxq '  certificate /shop/web/certificate, with its key'
             kotlinc -jvm-target 21 -cp "$scratch/java:$scratch/kotlin:$coroutines" -d "$scratch/kotlin-examples" \
-                bindings/kotlin/examples/adaptor/BigipCertificatePath.kt >&2
+                bindings/kotlin/examples/adaptor/BigipCertificatePath.kt bindings/kotlin/examples/adaptor/BigipHttpsListener.kt >&2
+            java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" \
+                -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-examples:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
+                BigipHttpsListenerKt | diff fixtures/https-listener.txt - >&2
             java --enable-native-access=ALL-UNNAMED -Djava.library.path="$scratch/jni" \
                 -cp "$scratch/java:$scratch/kotlin:$scratch/kotlin-examples:$kotlin_lib/kotlin-stdlib.jar:$coroutines" \
                 BigipCertificatePathKt fixtures/tls-path/backup.ucs /Shop/checkout | grep -Fxq 'the pair matches'

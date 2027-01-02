@@ -225,6 +225,35 @@ impl Activation {
 }
 
 impl Edit {
+    /// Puts an edit at the end of a draft. A field that it sets or clears in
+    /// an object or a part that the same draft makes goes into that `Add`,
+    /// because the object is not on the device yet.
+    pub fn record(self, edits: &mut Vec<Self>) {
+        let (path, value) = match &self {
+            Self::Set { path, value, .. } => (path, Some(value)),
+            Self::Clear { path, .. } => (path, None),
+            _ => return edits.push(self),
+        };
+        let key = self.key();
+        let (made, field) = match path.0.as_slice() {
+            [field] => (key.clone(), field),
+            [parts, part, field] => (
+                key.clone()
+                    .part(format!("{}/{parts}", key.kind.path()).as_str(), part),
+                field,
+            ),
+            _ => return edits.push(self),
+        };
+        let last = edits.iter_mut().rfind(|edit| *edit.key() == made);
+        let Some(Self::Add { fields, .. }) = last else {
+            return edits.push(self);
+        };
+        match value {
+            Some(value) => fields.insert(field.clone(), value.clone()),
+            None => fields.remove(field),
+        };
+    }
+
     /// The object of the edit.
     #[must_use]
     pub fn key(&self) -> &ObjectRef {
@@ -1678,6 +1707,52 @@ mod tests {
             token: token(name),
             recorded: recorded.map(token),
         }
+    }
+
+    #[test]
+    fn an_edit_of_a_new_object_goes_into_its_add() {
+        let pool = ObjectRef::new("ltm/pool", "/P/new");
+        let member = pool.clone().part("ltm/pool/members", "/P/web:80");
+        let add = |key: &ObjectRef| Edit::Add {
+            key: key.clone(),
+            fields: BTreeMap::new(),
+        };
+        let set = |key: &ObjectRef, path: &[&str]| Edit::Set {
+            key: key.clone(),
+            path: FieldPath::new(path.iter().copied()),
+            value: 3.into(),
+        };
+        let other = set(&ObjectRef::new("ltm/pool", "/P/old"), &["min-up-members"]);
+        let clear = Edit::Clear {
+            key: pool.clone(),
+            path: FieldPath::new(["slow-ramp-time"]),
+        };
+        let absent = set(&pool, &["members", "/P/other:80", "ratio"]);
+        let mut edits = vec![];
+        for edit in [
+            add(&pool),
+            add(&member),
+            set(&pool, &["min-up-members"]),
+            set(&pool, &["slow-ramp-time"]),
+            clear,
+            set(&pool, &["members", "/P/web:80", "ratio"]),
+            other.clone(),
+            absent.clone(),
+        ] {
+            edit.record(&mut edits);
+        }
+        let made = |key: &ObjectRef, field: &str| Edit::Add {
+            key: key.clone(),
+            fields: BTreeMap::from([(field.into(), 3.into())]),
+        };
+        let first = [made(&pool, "min-up-members"), made(&member, "ratio")];
+        assert_eq!(edits, [&first[..], &[other, absent]].concat());
+
+        // After a delete, the object is not new.
+        let mut edits = vec![add(&pool), Edit::Delete { key: pool.clone() }];
+        let late = set(&pool, &["min-up-members"]);
+        late.clone().record(&mut edits);
+        assert_eq!(edits.last(), Some(&late));
     }
 
     #[test]
