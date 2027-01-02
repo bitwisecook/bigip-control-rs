@@ -229,6 +229,24 @@ pub fn owned_by(kind: &Kind) -> Option<&'static Cycle> {
     cycles().iter().find(|cycle| cycle.owner == *kind)
 }
 
+/// The independently observed draft names required by explicit draft-only planning.
+#[must_use]
+pub fn draft_reads(edits: &[bigip_planner::Edit]) -> Vec<ObjectRef> {
+    edits
+        .iter()
+        .filter_map(|edit| {
+            let bigip_planner::Edit::Activation {
+                key,
+                mode: Mode::Draft,
+            } = edit
+            else {
+                return None;
+            };
+            cycle_of(&key.kind)?.draft_of(key)
+        })
+        .collect()
+}
+
 /// The kinds that a read of a member reads in full, so that its owner is in
 /// the view: the owner kind, and each member kind with a link to a member.
 /// None for an owner or a kind outside every cycle.
@@ -451,7 +469,8 @@ pub fn arrange_with(
         match cycle.apply {
             Apply::Publish => {
                 rules.write(&mut unit);
-                out.extend(drafted(baselines, cycle, unit)?);
+                let draft_only = choices.activations.get(&unit.key) == Some(&Mode::Draft);
+                out.extend(drafted(baselines, cycle, unit, draft_only)?);
             }
             // The WAF service takes the apply as the last request of the
             // bulk task of the stores, so both commit together.
@@ -940,7 +959,7 @@ fn waf_switch(
             operations: vec![],
         };
         match ltm {
-            Some(cycle) => out.extend(drafted(baselines, cycle, retarget)?),
+            Some(cycle) => out.extend(drafted(baselines, cycle, retarget, false)?),
             None => out.push(retarget),
         }
     }
@@ -1074,12 +1093,13 @@ fn drafted(
     baselines: &BTreeMap<ObjectRef, Observation>,
     cycle: &Cycle,
     mut unit: Unit,
+    draft_only: bool,
 ) -> Result<Vec<Unit>, Problem> {
     let owner = unit.key.clone();
     let deletes = unit.operations.iter().any(|op| {
         op.change == bigip_planner::Change::Delete && op.target == owner && op.field.is_none()
     });
-    if deletes {
+    if deletes && !draft_only {
         return Ok(vec![unit]);
     }
     let draft = cycle.draft_of(&owner).ok_or_else(|| {
@@ -1108,6 +1128,19 @@ fn drafted(
             &owner,
         ));
     }
+    if draft_only
+        && [owner.clone(), draft.clone()].iter().any(|key| {
+            !baselines
+                .get(key)
+                .is_some_and(|seen| seen.presence == Presence::Absent)
+        })
+    {
+        return Err(blocker(
+            "bigip.cycle.pending",
+            format!("{owner} and its draft must both be proven absent before storing a new draft"),
+            &owner,
+        ));
+    }
     let driver = driver_of(&unit);
     let (owner_name, draft_name) = (
         owner.name.as_deref().unwrap_or_default().to_owned(),
@@ -1123,6 +1156,9 @@ fn drafted(
     };
     for step in &mut unit.steps {
         to_draft(step, &owner, &owner_name, &draft_name, &folder);
+    }
+    if draft_only {
+        return Ok(vec![stored_draft(&mut unit)]);
     }
     let has_rules = |unit: &Unit| {
         let mut all = unit.operations.iter();

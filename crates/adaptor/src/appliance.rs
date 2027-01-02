@@ -1630,6 +1630,7 @@ impl Appliance {
                     .map(|d| bigip_planner::root(&d.key).clone()),
             )
             .chain(edits.iter().map(|edit| edit.read_key().clone()))
+            .chain(crate::cycle::draft_reads(edits))
             .chain(bigip_planner::baseline::extensions::workload_read(edits))
             .chain(crate::copy::successor::records(edits))
             .collect();
@@ -2350,10 +2351,17 @@ fn activations(
             continue;
         };
         let choice = crate::cycle::cycle_of(&key.kind).filter(|cycle| {
+            use crate::cycle::Apply;
+            use bigip_planner::Activation;
+
             cycle.owner == key.kind
                 && matches!(
-                    cycle.apply,
-                    crate::cycle::Apply::Task | crate::cycle::Apply::Increment
+                    (mode, cycle.apply),
+                    (Activation::Draft, Apply::Publish)
+                        | (
+                            Activation::Copy | Activation::InPlace,
+                            Apply::Task | Apply::Increment
+                        )
                 )
         });
         if choice.is_none() {
@@ -2362,7 +2370,8 @@ fn activations(
                     Class::Invalid,
                     "bigip.activation.kind",
                     format!(
-                        "{key} has no choice of activation: only a WAF policy and an access profile can go into effect by a copy or in place"
+                        "{key} does not support the requested activation mode {}",
+                        mode.as_str()
                     ),
                 )
                 .target(key.to_string()),

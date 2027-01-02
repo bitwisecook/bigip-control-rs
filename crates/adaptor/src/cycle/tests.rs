@@ -157,6 +157,38 @@ fn a_new_policy_is_made_as_a_draft_and_published_in_one_unit() {
     );
 }
 
+#[test]
+fn a_review_can_store_a_new_policy_draft_without_publishing() {
+    let (key, mut owner) = present("ltm/policy", "/P/new-policy", &[]);
+    let (draft, mut stored) = present("ltm/policy", "/P/Drafts/new-policy", &[]);
+    owner.presence = Presence::Absent;
+    stored.presence = Presence::Absent;
+    let mut baselines = BTreeMap::from([(key.clone(), owner), (draft.clone(), stored)]);
+    let edits = [
+        Edit::Add {
+            key: key.clone(),
+            fields: BTreeMap::from([("strategy".into(), text("first-match"))]),
+        },
+        Edit::Activation {
+            key,
+            mode: Mode::Draft,
+        },
+    ];
+    let units = rest_units(&baselines, &edits);
+    assert_eq!(units.len(), 1);
+    let unit = &units[0];
+    assert_eq!(unit.guarantee, Guarantee::AtomicFenced);
+    assert_eq!(unit.steps.len(), 1);
+    assert!(matches!(&unit.steps[0], Step::Rest { body, .. }
+        if body["subPath"] == "Drafts" && body["name"] == "new-policy"));
+    assert!(!unit.needs.iter().any(|need| need.operation == "publish"));
+
+    baselines.get_mut(&draft).unwrap().presence = Presence::Present;
+    let preview = crate::appliance::preview(&baselines, &edits, None);
+    assert_eq!(preview.blockers[0].code, "bigip.cycle.pending");
+    assert!(preview.units_for_execution().is_empty());
+}
+
 /// A profile, its access policy and two items, as a REST load gives them.
 fn access() -> BTreeMap<ObjectRef, Observation> {
     access_with(Unapplied::No)

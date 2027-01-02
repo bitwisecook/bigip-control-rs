@@ -3242,6 +3242,7 @@ impl Transaction {
             return Ok(());
         }
         let mut keys: Vec<ObjectRef> = self.edits.iter().map(|e| e.read_key().clone()).collect();
+        keys.extend(bigip_adaptor::cycle::draft_reads(&self.edits));
         keys.extend(bigip_planner::baseline::extensions::workload_read(
             &self.edits,
         ));

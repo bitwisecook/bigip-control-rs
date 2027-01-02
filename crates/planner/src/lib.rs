@@ -201,15 +201,18 @@ pub enum Activation {
     /// The store and the apply of the owner, before the switch. Traffic
     /// sees the change when the apply ends.
     InPlace,
+    /// Store a new LTM policy under its native draft name for a separate publication.
+    Draft,
 }
 
 impl Activation {
-    /// The wire spelling: `copy` or `in-place`.
+    /// The wire spelling of the activation mode.
     #[must_use]
     pub fn as_str(self) -> &'static str {
         match self {
             Self::Copy => "copy",
             Self::InPlace => "in-place",
+            Self::Draft => "draft",
         }
     }
 
@@ -219,6 +222,7 @@ impl Activation {
         match text {
             "copy" => Some(Self::Copy),
             "in-place" => Some(Self::InPlace),
+            "draft" => Some(Self::Draft),
             _ => None,
         }
     }
