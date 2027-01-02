@@ -1143,3 +1143,19 @@ explicit component read. The live rehearsals above used an explicit
 partition save with independent scoped readback. The graph save tests use
 independently authored whole-scope fixtures.
 [F5 BIG-IP 21.1 list command reference](https://docs.f5.com/cli/tmsh-reference/21.1.0/commands/list/)
+
+One direct invocation verified the existing enabled listener at
+`192.0.2.67` on both appliances after ASM policy restoration. Its exact
+address output qualified a successor on a temporary loopback-only BIND
+authority on lab2. The signed grant covered one `A` record and its
+receipt namespace. The SDK admitted a separate approval, conditionally
+published `shop.estate-update.test.` with TTL 120, and accepted seven
+independent comparison obligations in report
+`687b53a4f097904b99baa0b02a25867a69ecd009e3cf4dd16ed17d3cbd3fdcad`.
+
+The relay counted one signed update. A fresh process reopened the same
+history and returned the same report with zero DNS exchanges, peer
+readbacks or approvals. The lab harness removed the temporary authority.
+This trace started from the independently qualified and saved listener.
+The earlier rehearsals record the separate native preparation, sync and
+save operations.
