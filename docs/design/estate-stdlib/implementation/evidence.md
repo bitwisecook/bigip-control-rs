@@ -975,3 +975,14 @@ certificate and key references, absence of a chain passphrase, and
 absence of attachments on each peer. The session accepted eight
 obligations in report
 `943aadf9161901cfb786746e61e854e470741b9518c1cedf786e10416fe4e91a`.
+
+Creating and publishing the WAF routing policy in one native transaction
+was refused without changing either revision. Creating the unattached
+draft separately generated four sync-visible messages, including creation
+of the inherited `Drafts` folder. The protected reader accounted for the
+folder, first-match policy, catch-all rule and exact ASM action. Changing
+the action event or the folder inheritance refused the protected copy.
+Leaving the folder out of the approval kept lab3 at its predecessor. The
+complete reviewed delta converged, and independent reads on both peers
+verified the draft, its WAF reference and the inherited group assignment.
+This rehearsal used an independently staged draft on the guarded group.

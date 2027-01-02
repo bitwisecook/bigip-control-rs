@@ -84,7 +84,9 @@ proc native_fields {action} {
     set object [lindex $command 1]
     if {[llength $object] != 2} { exit 1 }
     set kind [lindex $object 0]
-    if {$action eq {ssl-create}} {
+    if {$action eq {waf-draft}} {
+        if {$verb ne {create} || $kind ni {folder policy_base policy_rule policy_action}} { exit 1 }
+    } elseif {$action eq {ssl-create}} {
         if {$kind eq {profile_clientssl}} {
             if {$verb ne {create_if}} { exit 1 }
         } elseif {$kind ni {clientssl_certkeychain value_list class_string_item} || $verb ne {create}} { exit 1 }
@@ -562,7 +564,89 @@ proc ssl_profile_create {count} {
         transaction_fence_create $object [dict get $chain clientssl_certkeychain_transaction_id] $roots(value_list) $roots(class_string_item)
     }
 }
+proc policy_scope_fields {kind partition folder leaf} {
+    return [dict create \
+        ${kind}_folder_name $folder ${kind}_leaf_name $leaf ${kind}_partition_id $partition \
+        ${kind}_strict_app_updates 0 ${kind}_app_id {}]
+}
+proc waf_draft_create {group} {
+    for {set index 0} {$index < 4} {incr index} {
+        lassign [native_fields waf-draft] kind fields
+        if {[info exists roots($kind)]} { exit 1 }
+        set roots($kind) $fields
+        native_identifiers $kind $fields
+    }
+    if {[lsort [array names roots]] ne {folder policy_action policy_base policy_rule}} { exit 1 }
+    set base $roots(policy_base)
+    set rule $roots(policy_rule)
+    set action $roots(policy_action)
+    set folder $roots(folder)
+    set object [dict get $base policy_base_name]
+    if {![regexp {^/([A-Za-z0-9_-]+)/Drafts/([A-Za-z0-9_-]+)$} $object all partition leaf]} { exit 1 }
+    set draft_folder [file dirname $object]
+    set rule_name [dict get $rule policy_rule_name]
+    set waf [dict get $action policy_action_policy]
+    set transaction [dict get $base policy_base_transaction_id]
+    if {![regexp {^[A-Za-z0-9_-]+$} $rule_name]
+        || ![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $waf]
+        || [lsearch -exact [split $waf /] .] >= 0
+        || [lsearch -exact [split $waf /] ..] >= 0
+        || ![regexp {^[0-9]{1,20}$} [dict get $folder folder_parent_oid]]
+        || ![regexp {^[0-9]{1,12}$} [dict get $base policy_base_last_modified]]} { exit 1 }
+    set folder_fixed {
+        folder_app_id {} folder_strict_app_updates 0 folder_folder_name {} folder_leaf_name {}
+        folder_description {} folder_inherited_traffic_group 1 folder_traffic_group /Common/traffic-group-local-only
+        folder_inherited_devicegroup 1 folder_hidden 0 folder_no_ref_check 0
+    }
+    dict set folder_fixed folder_name $draft_folder
+    dict set folder_fixed folder_devicegroup $group
+    dict set folder_fixed folder_transaction_id $transaction
+    checked_fields $folder $folder_fixed {folder_parent_oid folder_object_id}
+    set base_fixed [dict merge [policy_scope_fields policy_base $partition $draft_folder $leaf] {
+        policy_base_controls { 5 } policy_base_requires { 1 } policy_base_status 2
+        policy_base_as_legacy 0 policy_base_create_draft 0 policy_base_options 0 policy_base_hints 0
+        policy_base_config_source 0 policy_base_strategy /Common/first-match
+        policy_base_published_copy {} policy_base_draft_copy {} policy_base_copy_from {}
+        policy_base_description {} policy_base_condition_cnt 0 policy_base_action_cnt 0
+        policy_base_rule_cnt 0
+    }]
+    checked_fields $base $base_fixed {
+        policy_base_name policy_base_transaction_id policy_base_last_modified policy_base_object_id
+    }
+    set rule_fixed [dict merge [policy_scope_fields policy_rule $partition $draft_folder $leaf] {
+        policy_rule_condition_cnt 0 policy_rule_action_cnt 0 policy_rule_ordinal 0 policy_rule_description {}
+    }]
+    dict set rule_fixed policy_rule_policy_name $object
+    dict set rule_fixed policy_rule_transaction_id $transaction
+    checked_fields $rule $rule_fixed {policy_rule_name policy_rule_object_id}
+    set action_fixed [dict merge [policy_scope_fields policy_action $partition $draft_folder $leaf] {
+        policy_action_action 9 policy_action_target 23 policy_action_tmm_event 13
+    }]
+    foreach name {
+        action_id category_id application_id flowid ssl_session_id defer auto_mode pin expiry_secs
+        timeout len offset vlan_id code status port
+    } { dict set action_fixed policy_action_$name 0 }
+    foreach name {
+        netmask ip_address priority facility message protocol category application internal_virtual_server
+        virtual_server vlan rateclass nexthop snatpool snat node member clone_pool fallback_pool pool uie
+        expression cookie script from_profile profile password username text ifile content query_string
+        location expiry domain host scheme extension path value key name
+    } { dict set action_fixed policy_action_$name {} }
+    dict set action_fixed policy_action_policy_name $object
+    dict set action_fixed policy_action_rule_name $rule_name
+    dict set action_fixed policy_action_transaction_id $transaction
+    checked_fields $action $action_fixed {policy_action_policy policy_action_object_id}
+    puts "object waf-draft $object"
+    puts "create-waf-draft $rule_name $waf"
+    puts "object draft-folder $draft_folder"
+    puts "create-draft-folder $group"
+}
 if {[gets stdin count] < 1 || $count ni {-9 -7 -5 -4 -3 -2 -1 1 2}} { exit 1 }
+if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count == -4} {
+    waf_draft_create [lindex $argv 1]
+    exit 0
+}
+if {[llength $argv] != 0} { exit 1 }
 if {$count == -1} {
     set records [record_set 1 create]
     lassign [lindex [dict keys $records] 0] kind object
@@ -631,7 +715,7 @@ def request_monitor_digest(interval, timeout, send, recv):
     return list(sha(b"estate-reviewed-http-request-monitor-v1" + interval + timeout + sha(send) + sha(recv)))
 
 
-def native_fields(before, after):
+def native_fields(before, after, scope=()):
     read_end, write_end = os.pipe()
     try:
         with os.fdopen(write_end, "wb") as program:
@@ -643,7 +727,7 @@ def native_fields(before, after):
         data += b"".join(str(len(entry)).encode("ascii") + b"\n" + entry for entry in inputs)
         with open("/dev/null", "wb") as diagnostics:
             interpreter = subprocess.Popen(
-                ["/bin/tclsh", "/dev/fd/" + str(read_end)],
+                ["/bin/tclsh", "/dev/fd/" + str(read_end), *scope],
                 pass_fds=(read_end,),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
@@ -711,6 +795,14 @@ def native_fields(before, after):
                 material = b"estate-reviewed-client-ssl-profile-v1" + b"".join(sha(value.encode("ascii")) for value in (group, label, cert, key))
                 records[-1]["changes"].append(dict(field="client-ssl-profile", before=None, after=list(sha(material))))
                 records[-1]["tls_chain"] = (label, cert, key)
+            elif record[0] == "create-waf-draft" and len(record) == 3 and not before and len(records) == 1:
+                rule, waf = record[1:]
+                sha = lambda value: hashlib.sha256(value).digest()
+                material = b"estate-reviewed-waf-draft-v1" + sha(rule.encode("ascii")) + sha(waf.encode("ascii"))
+                records[-1]["changes"].append(dict(field="waf-draft", before=None, after=list(sha(material))))
+            elif record[0] == "create-draft-folder" and len(record) == 2 and not before and len(records) == 2:
+                material = b"estate-reviewed-policy-draft-folder-v1" + record[1].encode("ascii")
+                records[-1]["changes"].append(dict(field="draft-folder", before=None, after=list(hashlib.sha256(material).digest())))
             elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 4, 5, 9):
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
@@ -726,7 +818,7 @@ def native_fields(before, after):
             1: (("pool",), ("node",)),
             2: (("client-ssl",),),
             3: (("pool", "fence"), ("pool", "node"), ("node", "fence"), ("pool",)),
-            4: (("client-ssl", "fence"),),
+            4: (("client-ssl", "fence"), ("waf-draft", "draft-folder")),
             5: (("pool", "fence"),),
             7: (("monitor",),),
             9: (("monitor", "fence"),),
@@ -864,6 +956,8 @@ def compare_native(cache, configuration, intent):
             if tls_chain_has_no_passphrase(created[0]["object"], created[0].pop("tls_chain")):
                 return created
             return None
+    if len(after_messages) == 4:
+        return native_fields([], after_messages, ("waf-draft", group))
     if len(after_messages) in (3, 5):
         return native_fields([], after_messages)
     if len(before_messages) not in (1, 2) or len(before_messages) != len(after_messages):

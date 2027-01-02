@@ -977,7 +977,7 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         let delta = decode_pending_native_delta(&reply.stdout, intent)?;
         if let Some(delta) = &delta {
             for entry in &delta.entries {
-                if entry.kind == "ltm/profile/client-ssl"
+                if matches!(entry.kind.as_str(), "ltm/profile/client-ssl" | "sys/folder")
                     && !absent_at_predecessor(&ObjectRef::new(entry.kind.as_str(), &entry.object))?
                 {
                     return Err(ha::incomplete());
@@ -1010,6 +1010,8 @@ struct NativeChange {
 #[derive(Clone, Copy, Eq, PartialEq, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeField {
+    DraftFolder,
+    WafDraft,
     ClientSslProfile,
     DefaultHttpMonitor,
     Description,
@@ -1026,6 +1028,8 @@ enum NativeField {
 #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize)]
 #[serde(rename_all = "kebab-case")]
 enum NativeKind {
+    DraftFolder,
+    WafDraft,
     ClientSsl,
     Fence,
     Pool,
@@ -1045,6 +1049,20 @@ fn fenced_single_creation(evidence: &[NativeChanges]) -> bool {
         && evidence
             .iter()
             .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none())
+}
+
+fn first_waf_draft_creation(evidence: &[NativeChanges]) -> bool {
+    let [draft, folder] = evidence else {
+        return false;
+    };
+    draft.kind == NativeKind::WafDraft
+        && folder.kind == NativeKind::DraftFolder
+        && draft.object.rsplit_once('/').map(|(folder, _)| folder) == Some(folder.object.as_str())
+        && folder.object.ends_with("/Drafts")
+        && matches!(draft.changes.as_slice(),
+            [change] if change.field == NativeField::WafDraft && change.before.is_none())
+        && matches!(folder.changes.as_slice(),
+            [change] if change.field == NativeField::DraftFolder && change.before.is_none())
 }
 
 fn decode_pending_native_delta(
@@ -1067,6 +1085,7 @@ fn decode_pending_native_delta(
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
     let fenced_single = fenced_single_creation(&evidence);
+    let waf_draft = first_waf_draft_creation(&evidence);
     let creates = |kind, field| {
         evidence.iter().any(|root| {
             root.kind == kind
@@ -1085,6 +1104,12 @@ fn decode_pending_native_delta(
         let single_create = one_root && root.changes.len() == 1;
         for change in root.changes {
             let (kind, path) = match (root.kind, change.field, change.before) {
+                (NativeKind::WafDraft, NativeField::WafDraft, None) if waf_draft => {
+                    ("ltm/policy", Vec::new())
+                }
+                (NativeKind::DraftFolder, NativeField::DraftFolder, None) if waf_draft => {
+                    ("sys/folder", Vec::new())
+                }
                 (NativeKind::Pool, NativeField::Description, Some(_)) => {
                     ("ltm/pool", vec!["description".into()])
                 }
@@ -3793,6 +3818,34 @@ fn the_client_ssl_conditional_create_requires_receiver_absence() {
         Some(ObjectRef::new("ltm/profile/client-ssl", &profile.object))
     );
     assert_eq!(pending.entries, [profile].into());
+}
+
+#[cfg(test)]
+#[test]
+fn the_first_waf_draft_includes_its_implicitly_created_folder() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let draft =
+        DeltaEntry::waf_policy_draft_created("/Test/Drafts/shop", "protect", "/Common/shop-waf");
+    let folder = DeltaEntry::policy_draft_folder_created("/Test/Drafts", &intent.target.group);
+    let mut wire = json!([
+        {"kind": "waf-draft", "object": draft.object,
+         "changes": [{"field": "waf-draft", "before": null, "after": draft.after}]},
+        {"kind": "draft-folder", "object": folder.object,
+         "changes": [{"field": "draft-folder", "before": null, "after": folder.after}]}
+    ]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [draft, folder].into()
+    );
+    assert!(read(&json!([wire[0]])).is_err());
+    wire[1]["object"] = json!("/Other/Drafts");
+    assert!(read(&wire).is_err());
 }
 
 #[cfg(test)]

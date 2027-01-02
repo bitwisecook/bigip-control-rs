@@ -336,6 +336,42 @@ impl DeltaEntry {
         }
     }
 
+    /// Review a first-match LTM policy draft with one catch-all WAF action.
+    #[must_use]
+    pub fn waf_policy_draft_created(object: impl Into<String>, rule: &str, waf: &str) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-waf-draft-v1");
+        material.update(Sha256::digest(rule.as_bytes()));
+        material.update(Sha256::digest(waf.as_bytes()));
+        Self {
+            kind: "ltm/policy".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
+    }
+
+    /// Review the draft folder with inherited group membership and a local
+    /// traffic group. Its creation requires an independent predecessor read.
+    #[must_use]
+    pub fn policy_draft_folder_created(object: impl Into<String>, group: &str) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-policy-draft-folder-v1");
+        material.update(group.as_bytes());
+        Self {
+            kind: "sys/folder".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
+    }
+
     /// The reviewed change between two explicitly set pool descriptions.
     /// Each value is the SHA-256 digest of its UTF-8 bytes.
     #[must_use]
