@@ -986,3 +986,15 @@ Leaving the folder out of the approval kept lab3 at its predecessor. The
 complete reviewed delta converged, and independent reads on both peers
 verified the draft, its WAF reference and the inherited group assignment.
 This rehearsal used an independently staged draft on the guarded group.
+
+Publication of the converged WAF draft generated six native messages.
+The protected reader matched the three conditional removals to the
+retained predecessor, including the draft's object identities. It verified
+that the three published records described the same rule and WAF action.
+Changing the action or a removed object's identity withheld the delta.
+A review missing the draft removal also kept lab3 at its predecessor.
+The exact reviewed publication converged. Independent running and
+saved reads on each peer confirmed the published policy, exact WAF
+reference, absence of the old draft, and no listener attachment. The
+writer save was scoped to the isolated proof partition and issued
+separately from the guarded group operation.

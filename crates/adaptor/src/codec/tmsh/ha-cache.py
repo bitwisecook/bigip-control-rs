@@ -86,6 +86,9 @@ proc native_fields {action} {
     set kind [lindex $object 0]
     if {$action eq {waf-draft}} {
         if {$verb ne {create} || $kind ni {folder policy_base policy_rule policy_action}} { exit 1 }
+    } elseif {$action in {waf-publish-create waf-publish-delete}} {
+        set expected [expr {$action eq {waf-publish-create} ? {create} : {obj_delete_if}}]
+        if {$verb ne $expected || $kind ni {policy_base policy_rule policy_action}} { exit 1 }
     } elseif {$action eq {ssl-create}} {
         if {$kind eq {profile_clientssl}} {
             if {$verb ne {create_if}} { exit 1 }
@@ -569,47 +572,40 @@ proc policy_scope_fields {kind partition folder leaf} {
         ${kind}_folder_name $folder ${kind}_leaf_name $leaf ${kind}_partition_id $partition \
         ${kind}_strict_app_updates 0 ${kind}_app_id {}]
 }
-proc waf_draft_create {group} {
-    for {set index 0} {$index < 4} {incr index} {
-        lassign [native_fields waf-draft] kind fields
+proc read_waf_roots {mode count destination} {
+    upvar 1 $destination roots
+    for {set index 0} {$index < $count} {incr index} {
+        lassign [native_fields $mode] kind fields
         if {[info exists roots($kind)]} { exit 1 }
         set roots($kind) $fields
         native_identifiers $kind $fields
     }
-    if {[lsort [array names roots]] ne {folder policy_action policy_base policy_rule}} { exit 1 }
+}
+proc checked_waf_policy {source object status child_transaction} {
+    upvar 1 $source roots
     set base $roots(policy_base)
     set rule $roots(policy_rule)
     set action $roots(policy_action)
-    set folder $roots(folder)
-    set object [dict get $base policy_base_name]
-    if {![regexp {^/([A-Za-z0-9_-]+)/Drafts/([A-Za-z0-9_-]+)$} $object all partition leaf]} { exit 1 }
-    set draft_folder [file dirname $object]
     set rule_name [dict get $rule policy_rule_name]
     set waf [dict get $action policy_action_policy]
-    set transaction [dict get $base policy_base_transaction_id]
-    if {![regexp {^[A-Za-z0-9_-]+$} $rule_name]
+    set draft_folder [file dirname $object]
+    set partition [lindex [split $object /] 1]
+    set leaf [file tail $object]
+    if {[dict get $base policy_base_name] ne $object
+        || ![regexp {^[A-Za-z0-9_-]+$} $rule_name]
         || ![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $waf]
         || [lsearch -exact [split $waf /] .] >= 0
         || [lsearch -exact [split $waf /] ..] >= 0
-        || ![regexp {^[0-9]{1,20}$} [dict get $folder folder_parent_oid]]
         || ![regexp {^[0-9]{1,12}$} [dict get $base policy_base_last_modified]]} { exit 1 }
-    set folder_fixed {
-        folder_app_id {} folder_strict_app_updates 0 folder_folder_name {} folder_leaf_name {}
-        folder_description {} folder_inherited_traffic_group 1 folder_traffic_group /Common/traffic-group-local-only
-        folder_inherited_devicegroup 1 folder_hidden 0 folder_no_ref_check 0
-    }
-    dict set folder_fixed folder_name $draft_folder
-    dict set folder_fixed folder_devicegroup $group
-    dict set folder_fixed folder_transaction_id $transaction
-    checked_fields $folder $folder_fixed {folder_parent_oid folder_object_id}
     set base_fixed [dict merge [policy_scope_fields policy_base $partition $draft_folder $leaf] {
-        policy_base_controls { 5 } policy_base_requires { 1 } policy_base_status 2
+        policy_base_controls { 5 } policy_base_requires { 1 }
         policy_base_as_legacy 0 policy_base_create_draft 0 policy_base_options 0 policy_base_hints 0
         policy_base_config_source 0 policy_base_strategy /Common/first-match
         policy_base_published_copy {} policy_base_draft_copy {} policy_base_copy_from {}
         policy_base_description {} policy_base_condition_cnt 0 policy_base_action_cnt 0
         policy_base_rule_cnt 0
     }]
+    dict set base_fixed policy_base_status $status
     checked_fields $base $base_fixed {
         policy_base_name policy_base_transaction_id policy_base_last_modified policy_base_object_id
     }
@@ -617,7 +613,7 @@ proc waf_draft_create {group} {
         policy_rule_condition_cnt 0 policy_rule_action_cnt 0 policy_rule_ordinal 0 policy_rule_description {}
     }]
     dict set rule_fixed policy_rule_policy_name $object
-    dict set rule_fixed policy_rule_transaction_id $transaction
+    dict set rule_fixed policy_rule_transaction_id $child_transaction
     checked_fields $rule $rule_fixed {policy_rule_name policy_rule_object_id}
     set action_fixed [dict merge [policy_scope_fields policy_action $partition $draft_folder $leaf] {
         policy_action_action 9 policy_action_target 23 policy_action_tmm_event 13
@@ -634,19 +630,80 @@ proc waf_draft_create {group} {
     } { dict set action_fixed policy_action_$name {} }
     dict set action_fixed policy_action_policy_name $object
     dict set action_fixed policy_action_rule_name $rule_name
-    dict set action_fixed policy_action_transaction_id $transaction
+    dict set action_fixed policy_action_transaction_id $child_transaction
     checked_fields $action $action_fixed {policy_action_policy policy_action_object_id}
+    return [list $rule_name $waf]
+}
+proc checked_bridge_draft {source group} {
+    upvar 1 $source roots
+    if {[lsort [array names roots]] ne {folder policy_action policy_base policy_rule}} { exit 1 }
+    set base $roots(policy_base)
+    set folder $roots(folder)
+    set object [dict get $base policy_base_name]
+    if {![regexp {^/([A-Za-z0-9_-]+)/Drafts/([A-Za-z0-9_-]+)$} $object all partition leaf]} { exit 1 }
+    set draft_folder [file dirname $object]
+    set transaction [dict get $base policy_base_transaction_id]
+    if {![regexp {^[0-9]{1,20}$} [dict get $folder folder_parent_oid]]} { exit 1 }
+    set folder_fixed {
+        folder_app_id {} folder_strict_app_updates 0 folder_folder_name {} folder_leaf_name {}
+        folder_description {} folder_inherited_traffic_group 1 folder_traffic_group /Common/traffic-group-local-only
+        folder_inherited_devicegroup 1 folder_hidden 0 folder_no_ref_check 0
+    }
+    dict set folder_fixed folder_name $draft_folder
+    dict set folder_fixed folder_devicegroup $group
+    dict set folder_fixed folder_transaction_id $transaction
+    checked_fields $folder $folder_fixed {folder_parent_oid folder_object_id}
+    lassign [checked_waf_policy roots $object 2 $transaction] rule_name waf
+    return [list $object $draft_folder $rule_name $waf $transaction]
+}
+proc waf_draft_create {group} {
+    read_waf_roots waf-draft 4 roots
+    lassign [checked_bridge_draft roots $group] object draft_folder rule_name waf
     puts "object waf-draft $object"
     puts "create-waf-draft $rule_name $waf"
     puts "object draft-folder $draft_folder"
     puts "create-draft-folder $group"
 }
-if {[gets stdin count] < 1 || $count ni {-9 -7 -5 -4 -3 -2 -1 1 2}} { exit 1 }
+proc waf_publish {group} {
+    read_waf_roots waf-draft 4 prior
+    lassign [checked_bridge_draft prior $group] draft draft_folder rule_name waf draft_transaction
+    read_waf_roots waf-publish-delete 3 removed
+    read_waf_roots waf-publish-create 3 published
+    if {[lsort [array names removed]] ne {policy_action policy_base policy_rule}
+        || [lsort [array names published]] ne {policy_action policy_base policy_rule}} { exit 1 }
+    set object [file join [file dirname $draft_folder] [file tail $draft]]
+    set publication [dict get $published(policy_base) policy_base_transaction_id]
+    if {$publication eq $draft_transaction} { exit 1 }
+    lassign [checked_waf_policy published $object 3 $draft_transaction] published_rule published_waf
+    if {$published_rule ne $rule_name || $published_waf ne $waf} { exit 1 }
+    foreach {kind fields} {
+        policy_base {name transaction_id app_id partition_id published_copy draft_copy copy_from strategy object_id}
+        policy_rule {policy_name name transaction_id app_id partition_id ordinal object_id}
+        policy_action {policy_name rule_name action_id transaction_id app_id partition_id fallback_pool pool action target object_id}
+    } {
+        set expected [dict create]
+        foreach field $fields {
+            set key ${kind}_$field
+            dict set expected $key [dict get $prior($kind) $key]
+        }
+        if {$kind eq {policy_base}} { dict set expected policy_base_transaction_id $publication }
+        checked_fields $removed($kind) $expected {}
+    }
+    puts "object waf-draft $draft"
+    puts "remove-waf-draft $rule_name $waf"
+    puts "object waf-published $object"
+    puts "create-waf-published $rule_name $waf"
+}
+if {[gets stdin count] < 1} { exit 1 }
 if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-draft} && $count == -4} {
     waf_draft_create [lindex $argv 1]
     exit 0
 }
-if {[llength $argv] != 0} { exit 1 }
+if {[llength $argv] == 2 && [lindex $argv 0] eq {waf-publish} && $count == 4} {
+    waf_publish [lindex $argv 1]
+    exit 0
+}
+if {[llength $argv] != 0 || $count ni {-9 -7 -5 -4 -3 -2 -1 1 2}} { exit 1 }
 if {$count == -1} {
     set records [record_set 1 create]
     lassign [lindex [dict keys $records] 0] kind object
@@ -800,6 +857,17 @@ def native_fields(before, after, scope=()):
                 sha = lambda value: hashlib.sha256(value).digest()
                 material = b"estate-reviewed-waf-draft-v1" + sha(rule.encode("ascii")) + sha(waf.encode("ascii"))
                 records[-1]["changes"].append(dict(field="waf-draft", before=None, after=list(sha(material))))
+            elif record[0] in ("remove-waf-draft", "create-waf-published") and len(record) == 3 and scope[:1] == ("waf-publish",):
+                rule, waf = record[1:]
+                sha = lambda value: hashlib.sha256(value).digest()
+                removed = record[0] == "remove-waf-draft"
+                domain = b"estate-reviewed-waf-draft-v1" if removed else b"estate-reviewed-waf-published-v1"
+                value = list(sha(domain + sha(rule.encode("ascii")) + sha(waf.encode("ascii"))))
+                records[-1]["changes"].append(dict(
+                    field="waf-draft" if removed else "waf-published",
+                    before=value if removed else None,
+                    after=None if removed else value,
+                ))
             elif record[0] == "create-draft-folder" and len(record) == 2 and not before and len(records) == 2:
                 material = b"estate-reviewed-policy-draft-folder-v1" + record[1].encode("ascii")
                 records[-1]["changes"].append(dict(field="draft-folder", before=None, after=list(hashlib.sha256(material).digest())))
@@ -812,6 +880,8 @@ def native_fields(before, after, scope=()):
                 return None
         if not all(item["changes"] for item in records):
             return None
+        if scope[:1] == ("waf-publish",):
+            return records if [item["kind"] for item in records] == ["waf-draft", "waf-published"] else None
         if before:
             return records if len(records) == len(after) else None
         expected = {
@@ -945,6 +1015,8 @@ def compare_native(cache, configuration, intent):
         # A full predecessor leaves no incremental message for that commit.
         # An own create plus the exact baseline header proves prior absence.
         return native_fields([], after_messages)
+    if len(before_messages) == 4 and len(after_messages) == 6:
+        return native_fields(before_messages, after_messages, ("waf-publish", group))
     if len(after_messages) in (7, 9):
         created = native_fields([], after_messages)
         if created is not None and monitor_has_no_credentials(created[0]["object"]):

@@ -339,15 +339,38 @@ impl DeltaEntry {
     /// Review a first-match LTM policy draft with one catch-all WAF action.
     #[must_use]
     pub fn waf_policy_draft_created(object: impl Into<String>, rule: &str, waf: &str) -> Self {
+        Self::waf_policy(object.into(), rule, waf, b"estate-reviewed-waf-draft-v1")
+    }
+
+    /// Review the exact draft consumed by an LTM policy publication.
+    #[must_use]
+    pub fn waf_policy_draft_removed(object: impl Into<String>, rule: &str, waf: &str) -> Self {
+        let mut draft = Self::waf_policy_draft_created(object, rule, waf);
+        draft.before = draft.after.take();
+        draft
+    }
+
+    /// Review the published first-match policy that enables the WAF policy.
+    #[must_use]
+    pub fn waf_policy_published(object: impl Into<String>, rule: &str, waf: &str) -> Self {
+        Self::waf_policy(
+            object.into(),
+            rule,
+            waf,
+            b"estate-reviewed-waf-published-v1",
+        )
+    }
+
+    fn waf_policy(object: String, rule: &str, waf: &str, domain: &[u8]) -> Self {
         use sha2::{Digest, Sha256};
 
         let mut material = Sha256::new();
-        material.update(b"estate-reviewed-waf-draft-v1");
+        material.update(domain);
         material.update(Sha256::digest(rule.as_bytes()));
         material.update(Sha256::digest(waf.as_bytes()));
         Self {
             kind: "ltm/policy".into(),
-            object: object.into(),
+            object,
             path: Vec::new(),
             before: None,
             after: Some(material.finalize().into()),

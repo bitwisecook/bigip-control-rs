@@ -977,7 +977,12 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         let delta = decode_pending_native_delta(&reply.stdout, intent)?;
         if let Some(delta) = &delta {
             for entry in &delta.entries {
-                if matches!(entry.kind.as_str(), "ltm/profile/client-ssl" | "sys/folder")
+                let needs_absence =
+                    matches!(entry.kind.as_str(), "ltm/profile/client-ssl" | "sys/folder")
+                        || entry.kind == "ltm/policy"
+                            && entry.before.is_none()
+                            && !entry.object.contains("/Drafts/");
+                if needs_absence
                     && !absent_at_predecessor(&ObjectRef::new(entry.kind.as_str(), &entry.object))?
                 {
                     return Err(ha::incomplete());
@@ -1003,8 +1008,10 @@ struct NativeChanges {
 #[serde(deny_unknown_fields)]
 struct NativeChange {
     field: NativeField,
+    #[serde(deserialize_with = "serde::Deserialize::deserialize")]
     before: Option<[u8; 32]>,
-    after: [u8; 32],
+    #[serde(deserialize_with = "serde::Deserialize::deserialize")]
+    after: Option<[u8; 32]>,
 }
 
 #[derive(Clone, Copy, Eq, PartialEq, serde::Deserialize)]
@@ -1012,6 +1019,7 @@ struct NativeChange {
 enum NativeField {
     DraftFolder,
     WafDraft,
+    WafPublished,
     ClientSslProfile,
     DefaultHttpMonitor,
     Description,
@@ -1030,6 +1038,7 @@ enum NativeField {
 enum NativeKind {
     DraftFolder,
     WafDraft,
+    WafPublished,
     ClientSsl,
     Fence,
     Pool,
@@ -1065,6 +1074,42 @@ fn first_waf_draft_creation(evidence: &[NativeChanges]) -> bool {
             [change] if change.field == NativeField::DraftFolder && change.before.is_none())
 }
 
+fn waf_publication(evidence: &[NativeChanges]) -> bool {
+    let [draft, published] = evidence else {
+        return false;
+    };
+    draft.kind == NativeKind::WafDraft
+        && published.kind == NativeKind::WafPublished
+        && draft
+            .object
+            .split_once("/Drafts/")
+            .is_some_and(|(folder, leaf)| published.object == format!("{folder}/{leaf}"))
+        && matches!(draft.changes.as_slice(),
+            [change] if change.field == NativeField::WafDraft && change.before.is_some())
+        && matches!(published.changes.as_slice(),
+            [change] if change.field == NativeField::WafPublished && change.before.is_none())
+}
+
+fn pending_delta_in_scope(
+    intent: &crate::baseline::ha::GroupSync,
+    entries: std::collections::BTreeSet<crate::baseline::ha::DeltaEntry>,
+) -> Result<crate::baseline::ha::Delta, Problem> {
+    use crate::baseline::ha;
+
+    let delta = ha::Delta {
+        group: intent.target.group.clone(),
+        writer: intent.writer.clone(),
+        previous: intent.previous.clone(),
+        pending: intent.target.expected.clone(),
+        complete: true,
+        entries,
+    };
+    if !delta.matches(intent) {
+        return Err(ha::incomplete());
+    }
+    Ok(delta)
+}
+
 fn decode_pending_native_delta(
     bytes: &[u8],
     intent: &crate::baseline::ha::GroupSync,
@@ -1086,6 +1131,7 @@ fn decode_pending_native_delta(
     let one_root = evidence.len() == 1;
     let fenced_single = fenced_single_creation(&evidence);
     let waf_draft = first_waf_draft_creation(&evidence);
+    let waf_publish = waf_publication(&evidence);
     let creates = |kind, field| {
         evidence.iter().any(|root| {
             root.kind == kind
@@ -1103,7 +1149,17 @@ fn decode_pending_native_delta(
         }
         let single_create = one_root && root.changes.len() == 1;
         for change in root.changes {
+            let removed = waf_publish && root.kind == NativeKind::WafDraft;
+            if removed != change.after.is_none() {
+                return Err(ha::incomplete());
+            }
             let (kind, path) = match (root.kind, change.field, change.before) {
+                (NativeKind::WafDraft, NativeField::WafDraft, Some(_))
+                | (NativeKind::WafPublished, NativeField::WafPublished, None)
+                    if waf_publish =>
+                {
+                    ("ltm/policy", Vec::new())
+                }
                 (NativeKind::WafDraft, NativeField::WafDraft, None) if waf_draft => {
                     ("ltm/policy", Vec::new())
                 }
@@ -1152,24 +1208,13 @@ fn decode_pending_native_delta(
                 object: root.object.clone(),
                 path,
                 before: change.before,
-                after: Some(change.after),
+                after: change.after,
             }) {
                 return Err(ha::incomplete());
             }
         }
     }
-    let delta = ha::Delta {
-        group: intent.target.group.clone(),
-        writer: intent.writer.clone(),
-        previous: intent.previous.clone(),
-        pending: intent.target.expected.clone(),
-        complete: true,
-        entries,
-    };
-    if !delta.matches(intent) {
-        return Err(ha::incomplete());
-    }
-    Ok(Some(delta))
+    pending_delta_in_scope(intent, entries).map(Some)
 }
 
 /// Whether a stanza is the folder. tmsh gives its name relative to `/`.
@@ -3845,6 +3890,37 @@ fn the_first_waf_draft_includes_its_implicitly_created_folder() {
     );
     assert!(read(&json!([wire[0]])).is_err());
     wire[1]["object"] = json!("/Other/Drafts");
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn waf_publication_pairs_the_exact_draft_removal_with_the_created_policy() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let draft =
+        DeltaEntry::waf_policy_draft_removed("/Test/Drafts/shop", "protect", "/Common/shop-waf");
+    let policy = DeltaEntry::waf_policy_published("/Test/shop", "protect", "/Common/shop-waf");
+    let mut wire = json!([
+        {"kind": "waf-draft", "object": draft.object,
+         "changes": [{"field": "waf-draft", "before": draft.before, "after": null}]},
+        {"kind": "waf-published", "object": policy.object,
+         "changes": [{"field": "waf-published", "before": null, "after": policy.after}]}
+    ]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [draft, policy].into()
+    );
+    assert!(read(&json!([wire[1]])).is_err());
+    wire[0]["changes"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("after");
     assert!(read(&wire).is_err());
 }
 
