@@ -816,3 +816,10 @@ lab3 contained the expected pool and fence after the scoped writer save.
 This qualification covers the empty round-robin pool with standard defaults
 and its fence. The pair deployment that also configures members, TLS,
 policy attachment, and publication still requires evidence.
+
+The Rust history can now admit a successor candidate for late material at
+the same desired head. The approval binds the preceding candidate and new
+work. The tests preserved the original producer and its receipt across
+restart, fenced the old consumer, and sent one newly approved effect. An
+outstanding producer and a successor that removed a successful producer
+were refused. This evidence uses deterministic fixtures.

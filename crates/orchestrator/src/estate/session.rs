@@ -258,6 +258,29 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
     /// # Errors
     /// Access denied, approval scope mismatch or stale checkpoint.
     pub fn admit(&mut self, cursor: Cursor, admission: Admission) -> Result<Cursor, SessionError> {
+        self.admit_at(cursor, None, admission)
+    }
+
+    /// Approve new material for a run while keeping its completed work.
+    ///
+    /// # Errors
+    /// Missing exact approval, an outstanding attempt, changed successful
+    /// work, or a stale candidate or checkpoint.
+    pub fn admit_successor(
+        &mut self,
+        cursor: Cursor,
+        previous: Digest,
+        admission: Admission,
+    ) -> Result<Cursor, SessionError> {
+        self.admit_at(cursor, Some(previous), admission)
+    }
+
+    fn admit_at(
+        &mut self,
+        cursor: Cursor,
+        previous: Option<Digest>,
+        admission: Admission,
+    ) -> Result<Cursor, SessionError> {
         self.authorize(Access::Admit {
             run: cursor.run,
             candidate: admission.candidate,
@@ -267,7 +290,14 @@ impl<S: ConditionalStore, A: Authorizer> Session<S, A> {
         if cursor.run != admission.run || admission.contract.is_none() {
             return Err(SessionError::Action);
         }
-        self.commit(cursor, &Command::Admit(admission), self.authorizer.now())
+        let command = match previous {
+            None => Command::Admit(admission),
+            Some(previous) => Command::AdmitSuccessor {
+                previous,
+                admission,
+            },
+        };
+        self.commit(cursor, &command, self.authorizer.now())
     }
 
     /// Produce one decision without external I/O. Access is checked for this

@@ -584,6 +584,109 @@ fn late_values_need_deployment_success_and_can_require_a_successor_candidate() {
 }
 
 #[test]
+fn a_late_policy_successor_keeps_the_receipt_and_fences_old_work() {
+    let (mut runner, run, commands) = started();
+    let Command::Observe(original) = &commands[4] else {
+        panic!("expected receipt command");
+    };
+    let accepted = Event {
+        outputs: [("installed-policy".into(), digest("policy@13"))].into(),
+        ..original.clone()
+    };
+    runner
+        .advance(5, transition(4), &Command::Observe(accepted), 100)
+        .unwrap();
+    let before = runner.run(run).unwrap();
+    let previous = before.candidate.unwrap();
+    let producer = digest("install-waf");
+    let consumer = digest("deploy-shop");
+    let replacement = digest("deploy-shop-with-late-policy");
+    let mut work = before.work[&consumer].work.clone();
+    work.exact_effect = digest("deploy-shop-effect-with-late-policy");
+    work.approved_values
+        .get_mut(&producer)
+        .unwrap()
+        .insert("installed-policy".into(), digest("policy@13"));
+    let graph = digest("desired-graph-with-late-policy");
+    let work = [
+        (producer, before.work[&producer].work.clone()),
+        (replacement, work),
+    ]
+    .into();
+    let fingerprint = |work: &BTreeMap<Digest, Work>| {
+        let material = Digest::of("estate.admitted-work", &(run, graph, work)).unwrap();
+        Digest::of("estate.successor-candidate", &(previous, material)).unwrap()
+    };
+    let admission = Admission {
+        run,
+        graph,
+        contract: None,
+        shared_projections: BTreeSet::new(),
+        candidate: fingerprint(&work),
+        approval: digest("new-material-approval"),
+        expires: 200,
+        work,
+    };
+    let mut unapproved = admission.clone();
+    unapproved.candidate = previous;
+    assert!(matches!(
+        runner.advance(
+            6,
+            transition(31),
+            &Command::AdmitSuccessor {
+                previous,
+                admission: unapproved
+            },
+            100
+        ),
+        Err(HistoryError::Ineligible)
+    ));
+    let mut missing_producer = admission.clone();
+    missing_producer.work.remove(&producer);
+    missing_producer.candidate = fingerprint(&missing_producer.work);
+    assert!(matches!(
+        runner.advance(
+            6,
+            transition(32),
+            &Command::AdmitSuccessor {
+                previous,
+                admission: missing_producer
+            },
+            100
+        ),
+        Err(HistoryError::Ineligible)
+    ));
+    let successor = Command::AdmitSuccessor {
+        previous,
+        admission,
+    };
+    let (mut outstanding, same_run, _) = started();
+    assert_eq!(same_run, run);
+    assert!(matches!(
+        outstanding.advance(5, transition(33), &successor, 100),
+        Err(HistoryError::Conflict)
+    ));
+    runner.advance(6, transition(33), &successor, 100).unwrap();
+    let current = runner.run(run).unwrap();
+    assert_eq!(current.work[&producer], before.work[&producer]);
+    assert!(!current.work.contains_key(&consumer));
+    assert_eq!(
+        decide(&current, &limits()).action,
+        Some(Action::Release {
+            operation: replacement
+        })
+    );
+    assert!(matches!(
+        runner.advance(7, transition(34), &commands[6], 100),
+        Err(HistoryError::Ineligible)
+    ));
+    assert!(matches!(
+        runner.advance(7, transition(33), &successor, 100).unwrap(),
+        Committed::Replay { version: 7, .. }
+    ));
+}
+
+#[test]
 fn pausing_preserves_eligibility_and_budget_limits_find_no_action() {
     let (mut runner, run, commands) = started();
     runner.advance(5, transition(4), &commands[4], 100).unwrap();

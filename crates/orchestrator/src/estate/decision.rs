@@ -343,6 +343,11 @@ pub struct Candidate {
     work: BTreeMap<Digest, Work>,
 }
 
+struct Predecessor<'a> {
+    candidate: Digest,
+    completed: BTreeMap<String, (Digest, &'a Work)>,
+}
+
 impl fmt::Debug for Candidate {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         out.debug_struct("Candidate")
@@ -363,7 +368,7 @@ impl Candidate {
         graph: &Graph,
         values: &BoundValues,
     ) -> Result<Self, HistoryError> {
-        Self::compile(run, graph, None, BTreeSet::new(), values)
+        Self::compile(run, graph, None, BTreeSet::new(), values, None)
     }
 
     /// Freeze work and exact comparison rules under a single approval digest.
@@ -377,6 +382,87 @@ impl Candidate {
         shared_projections: BTreeSet<Digest>,
         values: &BoundValues,
     ) -> Result<Self, HistoryError> {
+        Self::check_contract(graph, contract, &shared_projections)?;
+        Self::compile(
+            run,
+            graph,
+            Some(contract.digest()),
+            shared_projections,
+            values,
+            None,
+        )
+    }
+
+    /// Re-render affected work against later material under a fresh approval.
+    /// Successfully applied producers keep their original work and receipts.
+    ///
+    /// # Errors
+    /// The run, prior graph, placement, receipts, comparison rules, or shared
+    /// protection do not permit the successor.
+    pub fn from_successor(
+        run: &RunView,
+        previous: &Graph,
+        graph: &Graph,
+        contract: &Contract,
+        shared_projections: BTreeSet<Digest>,
+        values: &BoundValues,
+    ) -> Result<Self, HistoryError> {
+        Self::check_contract(graph, contract, &shared_projections)?;
+        let prior = previous
+            .units()
+            .values()
+            .next()
+            .ok_or(HistoryError::Ineligible)?;
+        if !run.current_head
+            || run.settlement.is_some()
+            || run.graph != Some(previous.digest())
+            || !run.shared_projections.is_subset(&shared_projections)
+            || graph.units().values().any(|unit| {
+                unit.key.assignment != prior.key.assignment
+                    || unit.key.incarnation != prior.key.incarnation
+            })
+        {
+            return Err(HistoryError::Ineligible);
+        }
+        let candidate = run.candidate.ok_or(HistoryError::Ineligible)?;
+        let mut completed = BTreeMap::new();
+        for (operation, record) in &run.work {
+            match record.progress {
+                Progress::Succeeded { .. } => {
+                    let name = &record.work.name;
+                    let old = previous.units().get(name).ok_or(HistoryError::Image)?;
+                    let next = graph.units().get(name).ok_or(HistoryError::Ineligible)?;
+                    if !same_completed_unit(old, next) {
+                        return Err(HistoryError::Ineligible);
+                    }
+                    completed.insert(name.clone(), (*operation, &record.work));
+                }
+                Progress::Admitted | Progress::Released | Progress::Claimed { .. } => {}
+                Progress::Outstanding { .. }
+                | Progress::Failed { .. }
+                | Progress::Quarantined { .. } => {
+                    return Err(HistoryError::Conflict);
+                }
+            }
+        }
+        Self::compile(
+            run.run,
+            graph,
+            Some(contract.digest()),
+            shared_projections,
+            values,
+            Some(&Predecessor {
+                candidate,
+                completed,
+            }),
+        )
+    }
+
+    fn check_contract(
+        graph: &Graph,
+        contract: &Contract,
+        shared_projections: &BTreeSet<Digest>,
+    ) -> Result<(), HistoryError> {
         if contract.graph() != graph.digest() {
             return Err(HistoryError::Ineligible);
         }
@@ -388,13 +474,7 @@ impl Candidate {
         if shared_in_graph && has_consumer && shared_projections.is_empty() {
             return Err(HistoryError::Ineligible);
         }
-        Self::compile(
-            run,
-            graph,
-            Some(contract.digest()),
-            shared_projections,
-            values,
-        )
+        Ok(())
     }
 
     fn compile(
@@ -403,17 +483,13 @@ impl Candidate {
         contract: Option<Digest>,
         shared_projections: BTreeSet<Digest>,
         values: &BoundValues,
+        predecessor: Option<&Predecessor<'_>>,
     ) -> Result<Self, HistoryError> {
+        let prior = predecessor.map(|one| one.candidate);
         let operations: BTreeMap<_, _> = graph
             .units()
             .keys()
-            .map(|name| {
-                Ok((
-                    name,
-                    Digest::of("estate.logical-operation", &(run, graph.digest(), name))
-                        .map_err(|_| HistoryError::Image)?,
-                ))
-            })
+            .map(|name| Ok((name, operation_id(run, graph.digest(), name, predecessor)?)))
             .collect::<Result<_, HistoryError>>()?;
         let mut work = BTreeMap::new();
         for (name, unit) in graph.units() {
@@ -470,6 +546,14 @@ impl Candidate {
                     }
                 }
             }
+            if let Some((_, completed)) =
+                predecessor.and_then(|previous| previous.completed.get(name))
+            {
+                item.exact_effect = completed.exact_effect;
+                if &item != *completed {
+                    return Err(HistoryError::Ineligible);
+                }
+            }
             work.insert(operations[name], item);
         }
         let candidate = super::history::admitted_material(
@@ -478,6 +562,7 @@ impl Candidate {
             contract,
             &shared_projections,
             &work,
+            prior,
         )?;
         Ok(Self {
             run,
@@ -519,4 +604,36 @@ impl Candidate {
             expires,
         })
     }
+}
+
+fn operation_id(
+    run: Digest,
+    graph: Digest,
+    name: &str,
+    predecessor: Option<&Predecessor<'_>>,
+) -> Result<Digest, HistoryError> {
+    let id = match predecessor {
+        Some(previous) => {
+            if let Some((operation, _)) = previous.completed.get(name) {
+                return Ok(*operation);
+            }
+            Digest::of(
+                "estate.successor-operation",
+                &(run, graph, name, previous.candidate),
+            )
+        }
+        None => Digest::of("estate.logical-operation", &(run, graph, name)),
+    };
+    id.map_err(|_| HistoryError::Image)
+}
+
+fn same_completed_unit(old: &super::graph::Unit, next: &super::graph::Unit) -> bool {
+    old.key == next.key
+        && old.class == next.class
+        && old.inputs == next.inputs
+        && old.outputs == next.outputs
+        && old.dependencies.keys().eq(next.dependencies.keys())
+        && old.footprint == next.footprint
+        && old.binding == next.binding
+        && old.authority == next.authority
 }

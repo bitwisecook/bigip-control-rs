@@ -71,6 +71,10 @@ pub struct BindOutput {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum Command {
     Admit(Admission),
+    AdmitSuccessor {
+        previous: Digest,
+        admission: Admission,
+    },
     Release(Release),
     Claim(Claim),
     Begin(QualifiedAttempt),
@@ -116,7 +120,11 @@ impl<S: ConditionalStore> History<S> {
             command,
             |image, _| {
                 let subject = match command {
-                    Command::Admit(admission) => admit(image, admission, now)?,
+                    Command::Admit(admission) => admit(image, admission, None, now)?,
+                    Command::AdmitSuccessor {
+                        previous,
+                        admission,
+                    } => admit(image, admission, Some(*previous), now)?,
                     Command::Release(proposal) => release(image, proposal, now)?,
                     Command::Claim(claim) => claim_work(image, claim, now)?,
                     Command::Begin(qualified) => begin(image, qualified, None, now)?,
@@ -134,12 +142,30 @@ impl<S: ConditionalStore> History<S> {
     }
 }
 
-fn admit(image: &mut Image, admission: &Admission, now: u64) -> Result<Digest, HistoryError> {
+fn admit(
+    image: &mut Image,
+    admission: &Admission,
+    previous: Option<Digest>,
+    now: u64,
+) -> Result<Digest, HistoryError> {
     let run = image.current(&admission.run)?;
     if now >= admission.expires
-        || run.candidate.is_some()
+        || run.candidate != previous
+        || run.settlement.is_some()
+        || previous == Some(admission.candidate)
         || admission.work.is_empty()
-        || admission.work.keys().any(|id| image.work.contains_key(id))
+        || run.contract.is_some() && admission.contract.is_none()
+        || !run
+            .shared_projections
+            .is_subset(&admission.shared_projections)
+    {
+        return Err(HistoryError::Ineligible);
+    }
+    let retained = retained_successes(image, &run.operations, admission)?;
+    if admission
+        .work
+        .keys()
+        .any(|operation| image.work.contains_key(operation) && !retained.contains(operation))
     {
         return Err(HistoryError::Ineligible);
     }
@@ -149,6 +175,7 @@ fn admit(image: &mut Image, admission: &Admission, now: u64) -> Result<Digest, H
         admission.contract,
         &admission.shared_projections,
         &admission.work,
+        previous,
     )?;
     if material != admission.candidate {
         return Err(HistoryError::Ineligible);
@@ -195,19 +222,40 @@ fn admit(image: &mut Image, admission: &Admission, now: u64) -> Result<Digest, H
         .clone_from(&admission.shared_projections);
     run.approved_until = Some(admission.expires);
     run.approval = Some(admission.approval);
-    run.operations.extend(admission.work.keys().copied());
+    run.operations = admission.work.keys().copied().collect();
     for (id, work) in &admission.work {
-        image.work.insert(
-            *id,
-            WorkRecord {
-                run: admission.run,
-                work: work.clone(),
-                progress: Progress::Admitted,
-                verified_at: None,
-            },
-        );
+        image.work.entry(*id).or_insert_with(|| WorkRecord {
+            run: admission.run,
+            work: work.clone(),
+            progress: Progress::Admitted,
+            verified_at: None,
+        });
     }
     Ok(admission.run)
+}
+
+fn retained_successes(
+    image: &Image,
+    operations: &BTreeSet<Digest>,
+    admission: &Admission,
+) -> Result<BTreeSet<Digest>, HistoryError> {
+    let mut retained = BTreeSet::new();
+    for operation in operations {
+        let record = image.work.get(operation).ok_or(HistoryError::Image)?;
+        match record.progress {
+            Progress::Succeeded { .. } if admission.work.get(operation) == Some(&record.work) => {
+                retained.insert(*operation);
+            }
+            Progress::Admitted | Progress::Released | Progress::Claimed { .. } => {}
+            Progress::Outstanding { .. }
+            | Progress::Failed { .. }
+            | Progress::Quarantined { .. } => {
+                return Err(HistoryError::Conflict);
+            }
+            Progress::Succeeded { .. } => return Err(HistoryError::Ineligible),
+        }
+    }
+    Ok(retained)
 }
 
 fn release(image: &mut Image, request: &Release, now: u64) -> Result<Digest, HistoryError> {
@@ -322,7 +370,8 @@ fn eligible<'a>(
     {
         return Err(HistoryError::Ineligible);
     }
-    if run.approved_until.is_none_or(|expires| now >= expires)
+    if !run.operations.contains(operation)
+        || run.approved_until.is_none_or(|expires| now >= expires)
         || record
             .work
             .conflict_domains
@@ -519,8 +568,9 @@ pub(in crate::estate) fn admitted_material(
     contract: Option<Digest>,
     projections: &BTreeSet<Digest>,
     work: &BTreeMap<Digest, Work>,
+    previous: Option<Digest>,
 ) -> Result<Digest, HistoryError> {
-    if let Some(contract) = contract {
+    let material = if let Some(contract) = contract {
         fingerprint(
             "estate.admitted-work",
             &(run, graph, contract, projections, work),
@@ -529,5 +579,9 @@ pub(in crate::estate) fn admitted_material(
         fingerprint("estate.admitted-work", &(run, graph, work))
     } else {
         Err(HistoryError::Ineligible)
+    }?;
+    match previous {
+        Some(previous) => fingerprint("estate.successor-candidate", &(previous, material)),
+        None => Ok(material),
     }
 }

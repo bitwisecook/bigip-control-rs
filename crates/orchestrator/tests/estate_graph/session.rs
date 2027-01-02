@@ -109,7 +109,7 @@ impl Executor for FixtureExecutor {
 
 fn verified(work: &Work, attempt: &Attempt) -> Event {
     Event {
-        id: digest("applied-on-both-peers"),
+        id: Digest::of("fixture.applied-on-both-peers", &attempt.id).unwrap(),
         attempt: attempt.id,
         scope: work.exact_effect,
         outcome: Outcome::Verified,
@@ -142,17 +142,27 @@ fn limits() -> Limits {
 }
 
 fn owner_rules() -> (Graph, Contract) {
+    owner_rules_with_successor(false)
+}
+
+fn owner_rules_with_successor(include_new_owner: bool) -> (Graph, Contract) {
     let mut program = fixture();
     program
         .declarations
         .retain(|declaration| declaration.class == Class::Shared);
     program.relationships.clear();
     program.joins.clear();
+    if include_new_owner {
+        let mut next = super::unit("http", Class::Shared, super::native("web"));
+        next.dependencies
+            .push((super::success("waf"), source("/contract/waf")));
+        program.declarations.push(next);
+    }
     let graph = Graph::compile(&program, &placement("public", "web"), Some(&FixturePack)).unwrap();
     let contract = Contract::freeze(
         &graph,
-        [Expectation {
-            unit: "waf".into(),
+        graph.units().keys().map(|name| Expectation {
+            unit: name.clone(),
             facet: Facet::Running,
             name: "configuration".into(),
             field: "/mode".into(),
@@ -160,7 +170,7 @@ fn owner_rules() -> (Graph, Contract) {
             source_instance: "fixture-peer".into(),
             max_age_seconds: 10,
             source: source("/contract/waf"),
-        }],
+        }),
         [],
     )
     .unwrap();
@@ -360,6 +370,56 @@ fn direct_and_controlled_share_the_attempt_and_accepted_report() {
         ));
     }
     assert_eq!(outcomes[0], outcomes[1]);
+}
+
+#[test]
+fn a_successor_uses_a_fresh_approval_and_never_resends_completed_work() {
+    let (graph, contract) = owner_rules();
+    let (next_graph, next_contract) = owner_rules_with_successor(true);
+    let memory = Memory::default();
+    let mut runner = session(memory.clone(), "operator", 11);
+    let call = Call::new();
+    let original = admit(&mut runner, DriverMode::Direct, &graph, &contract);
+    let mut appliance = FixtureExecutor::default();
+    let completed = runner
+        .continue_deployment(original, limits(), 2, &call, &mut appliance)
+        .unwrap();
+    let observed = runner.inspect(original.run).unwrap();
+    assert_eq!(appliance.sends.len(), 1);
+    assert_eq!(completed.decision.action, Some(Action::Settle));
+    let (&operation, receipt) = observed.work.iter().next().unwrap();
+    let candidate = Candidate::from_successor(
+        &observed,
+        &graph,
+        &next_graph,
+        &next_contract,
+        BTreeSet::new(),
+        &BTreeMap::new(),
+    )
+    .unwrap();
+    let previous = observed.candidate.unwrap();
+    let fresh = candidate.digest();
+    assert_ne!(fresh, previous);
+    let mut reopened = session(memory, "operator", 12);
+    let cursor = reopened.accept(&accepted(), DriverMode::Direct).unwrap();
+    let cursor = reopened
+        .admit_successor(
+            cursor,
+            previous,
+            candidate
+                .admit(fresh, digest("material-approval"), 95)
+                .unwrap(),
+        )
+        .unwrap();
+    let current = reopened.inspect(cursor.run).unwrap();
+    assert_eq!(&current.work[&operation], receipt);
+    assert_eq!(current.contract, Some(next_contract.digest()));
+    let finished = reopened
+        .continue_deployment(cursor, limits(), 2, &call, &mut appliance)
+        .unwrap();
+    assert_eq!(appliance.sends.len(), 2);
+    assert_ne!(appliance.sends[0], appliance.sends[1]);
+    assert_eq!(finished.decision.action, Some(Action::Settle));
 }
 
 #[test]
