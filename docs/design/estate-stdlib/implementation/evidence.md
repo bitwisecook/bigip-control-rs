@@ -1083,3 +1083,29 @@ was issued separately. The comparison accepted eight obligations in report
 `35dd7ebaaf8877c0b45386f870f78c7eef7467fdbd0124959c820e6d8c9433bf`.
 The stock write used an existing `Drafts` folder. Native creation of the
 folder was qualified separately by the manual rehearsal above.
+
+The stock WAF publication used the original committed draft and its live
+fence. The first review exposed a final-read error. Its REST transaction
+queued zero steps and the journal recorded that no commit was sent. The
+pair retained its exact draft revision. The corrected final read compares
+the published name's absence and the separate draft before-image. A fresh
+review admitted a distinct request, and the lab2 writer committed one
+fenced publish command.
+
+The protected cache retained the five draft messages and reported eight
+publication messages. It accounted for three conditional draft removals,
+three published records, and two fence records. Changing the ASM action,
+a removed object identity, or the fence withheld the delta. A read-only
+process recovered receipt
+`884eeef467e2eebce4eace8d1d875518a85a4f63b858d9245550cabee0966ab9`
+while lab3 retained the draft. The separately approved group push
+converged on the exact publication revision.
+
+Independent running and saved reads confirmed the published policy, exact
+ASM reference, and original publication fence on both peers. The draft
+was absent and the policy had no listener attachment. The lab2 save was
+scoped to the proof partition and issued separately from the graph. The
+comparison accepted eight obligations in report
+`40ba65ed4b3c4d89d8b3c5b74373f087564366fc46fe977ad5c1858bbae85097`.
+The protected artifact bundle records the refused first attempt, cache
+shape, scoped delta, recovery, convergence and comparison.
