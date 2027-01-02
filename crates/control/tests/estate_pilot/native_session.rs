@@ -257,10 +257,20 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
     let error = ReviewedNativeStage::preview(stage(), &group_alias, &call).unwrap_err();
     assert_eq!(error.problem().code, "bigip.preview.path");
     let writer = adaptor.device("east-edge-a").unwrap();
-    let stage = stage();
-    assert!(writer.workload(stage.workload(), None).is_err());
-    let review = ReviewedNativeStage::preview(stage, &writer, &call).unwrap();
+    let desired = stage();
+    assert!(writer.workload(desired.workload(), None).is_err());
+    let review = ReviewedNativeStage::preview(desired, &writer, &call).unwrap();
     let compiled = preview(&review, &selected);
+    let mut corrupted = review.stored().clone();
+    corrupted["preview"]["units"][0]["fence"] = "other".into();
+    assert_eq!(
+        ReviewedNativeStage::reopen(stage(), &writer, &corrupted)
+            .unwrap_err()
+            .problem()
+            .code,
+        "bigip.preview.digest"
+    );
+    let review = ReviewedNativeStage::reopen(stage(), &writer, review.stored()).unwrap();
     let fence = compiled.graph().units()["origin-pool"]
         .footprint
         .changes

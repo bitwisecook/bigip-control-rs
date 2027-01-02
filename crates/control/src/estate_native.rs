@@ -11,7 +11,7 @@ use std::{
     fmt,
 };
 
-use bigip_adaptor::port::{Fence, Guarantee};
+use bigip_adaptor::port::{Fence, Guarantee, Unit};
 use bigip_application::native::{Document, Workload};
 use bigip_object::{ObjectId, ObjectRef};
 use bigip_orchestrator::estate::{
@@ -500,6 +500,8 @@ pub struct ReviewedNativeStage {
     footprint: Footprint,
 }
 
+const NATIVE_REVIEW_REQUEST: &str = "estate-native-review";
+
 impl ReviewedNativeStage {
     /// Check the native effect, including its qualified before-image, before
     /// putting it in the candidate. A bounded stage admits at most one native
@@ -512,19 +514,79 @@ impl ReviewedNativeStage {
         device: &crate::blocking::Device,
         call: &crate::Call,
     ) -> Result<Self, crate::Error> {
-        let writer = device.authority();
         let mut transaction = device.workload_for_writer(
             &stage.workload,
             &stage.authority,
-            Some("estate-native-review"),
+            Some(NATIVE_REVIEW_REQUEST),
         )?;
         let preview = transaction.qualify(call)?;
         check_bounded(&preview)?;
         let mut stored = transaction.stored();
         stored["preview"] = preview.to_json();
         stored["digest"] = preview.digest().into();
+        Self::from_review(
+            stage,
+            device.authority(),
+            stored,
+            preview.units_for_execution(),
+        )
+    }
+
+    /// The exact before-image and qualified effect, suitable for protected
+    /// local storage. It includes no device credentials or endpoints.
+    #[must_use]
+    pub const fn stored(&self) -> &Value {
+        &self.stored
+    }
+
+    /// Reopen the original review with its pinned workload and writer.
+    /// The executor still checks the candidate and requalifies before sending.
+    ///
+    /// # Errors
+    /// The review belongs to another writer or workload, is malformed, or
+    /// contains an unbounded effect.
+    pub fn reopen(
+        stage: NativeStage,
+        device: &crate::blocking::Device,
+        stored: &Value,
+    ) -> Result<Self, crate::Error> {
+        let draft = device.workload_for_writer(
+            &stage.workload,
+            &stage.authority,
+            Some(NATIVE_REVIEW_REQUEST),
+        )?;
+        device.restore(stored)?;
+        let expected = draft.stored();
+        let preview = &stored["preview"];
+        if stored["request_id"] != NATIVE_REVIEW_REQUEST
+            || preview["typed_intent"] != expected["preview"]["typed_intent"]
+            || !preview["blockers"].as_array().is_some_and(Vec::is_empty)
+            || !preview["irreversible"]
+                .as_array()
+                .is_some_and(Vec::is_empty)
+        {
+            return Err(
+                invalid("the saved review does not match the pinned native workload").into(),
+            );
+        }
+        let units = preview["units"]
+            .as_array()
+            .ok_or_else(|| invalid("the saved native review has no unit list"))?
+            .iter()
+            .map(Unit::from_json)
+            .collect::<Result<Vec<_>, _>>()?;
+        check_bounded(&crate::Preview::from_units(units.clone()))?;
+        Self::from_review(stage, device.authority(), stored.clone(), &units)
+    }
+
+    fn from_review(
+        stage: NativeStage,
+        writer: &str,
+        stored: Value,
+        units: &[Unit],
+    ) -> Result<Self, crate::Error> {
         let mut footprint = stage.footprint.clone();
-        let fence_changes = preview.units_for_execution().iter().flat_map(|unit| {
+        let fence_changes = units.iter().flat_map(|unit| {
             unit.each().filter_map(|unit| {
                 let partition = unit.partition();
                 let kind = "ltm/data-group/internal";
