@@ -559,8 +559,7 @@ impl ReviewedNativeStage {
             &stage.authority,
             Some(NATIVE_REVIEW_REQUEST),
         )?;
-        let preview = transaction.qualify(call)?;
-        transaction.require_checked_as3()?;
+        let preview = transaction.qualify_native(call, true)?;
         check_bounded(&preview)?;
         let mut stored = transaction.stored();
         stored["preview"] = preview.to_json();
@@ -891,8 +890,7 @@ impl<E: NativeEvidence> bigip_orchestrator::estate::session::Executor for Native
         review.check_group_baseline(call, &self.adaptor)?;
         let device = self.adaptor.device(&review.writer)?;
         let mut transaction = device.restore(&review.stored)?;
-        let qualified = transaction.qualify(call)?;
-        transaction.require_checked_as3()?;
+        let qualified = transaction.qualify_native(call, true)?;
         check_bounded(&qualified)?;
         if !transaction.same_reviewed_fences(&qualified) {
             return Err(Problem::new(

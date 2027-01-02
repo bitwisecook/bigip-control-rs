@@ -2094,9 +2094,12 @@ impl<'a> Executor<'a> {
     }
 
     fn as3_blocker(&self, call: &Call, edits: &[Edit], exact_fences: bool) -> Option<Problem> {
-        let partitions = self
-            .appliance
-            .as3_partitions(call, &changed_partitions(edits));
+        let changed = changed_partitions(edits);
+        let partitions = if exact_fences {
+            self.appliance.fresh_as3_partitions(call, &changed)
+        } else {
+            self.appliance.as3_partitions(call, &changed)
+        };
         partitions.blockers.into_iter().next().or_else(|| {
             if exact_fences {
                 partitions.warnings.into_iter().next()

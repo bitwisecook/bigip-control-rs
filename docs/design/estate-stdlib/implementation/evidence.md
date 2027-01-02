@@ -861,3 +861,8 @@ journal, takes the execution lock, and seals it while releasing only the
 creation reservations belonging to that request. A later driver cannot send
 the sealed request. The SDK and journal fixtures observed zero device mutations
 during this recovery.
+
+Exact native reviews use fresh AS3 ownership evidence during preview,
+qualification, admission and the final pre-send check. A fixture primed the
+ordinary absence cache, then installed AS3 and deployed a tenant before
+the send. The native run recorded an ownership conflict with zero attempts.

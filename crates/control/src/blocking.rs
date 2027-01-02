@@ -3221,6 +3221,10 @@ impl Transaction {
     /// # Errors
     /// The problem of the source.
     pub fn load(&mut self, call: &Call) -> Result<(), Error> {
+        self.load_for_qualification(call, false)
+    }
+
+    fn load_for_qualification(&mut self, call: &Call, exact: bool) -> Result<(), Error> {
         self.check_typed_intent()?;
         if self
             .edits
@@ -3247,7 +3251,7 @@ impl Transaction {
                 bigip_adaptor::copy::successor::on_copies(&self.edits, baseline.observations())
         {
             self.edits = edits;
-            return self.load(call);
+            return self.load_for_qualification(call, exact);
         }
         // The evidence of each secret: the token that the journal says this
         // library last wrote to the field, if the object did not change after
@@ -3296,9 +3300,22 @@ impl Transaction {
         if let Some(baseline) = &self.baseline {
             self.facts = appliance.facts(call, baseline, &self.preview());
         }
-        self.partitions =
-            appliance.as3_partitions(call, &bigip_execution::changed_partitions(&self.edits));
+        self.read_as3_ownership(call, &appliance, exact);
         self.read_claims()
+    }
+
+    fn read_as3_ownership(
+        &mut self,
+        call: &Call,
+        appliance: &bigip_adaptor::Appliance,
+        exact: bool,
+    ) {
+        let changed = bigip_execution::changed_partitions(&self.edits);
+        self.partitions = if exact {
+            appliance.fresh_as3_partitions(call, &changed)
+        } else {
+            appliance.as3_partitions(call, &changed)
+        };
     }
 
     /// Compares each AS3 tenant of the transaction with the device, then reads the
@@ -3443,6 +3460,10 @@ impl Transaction {
     /// `stale` with the code `bigip.preview.changed` when a baseline changed;
     /// `unsupported` without a capability record.
     pub fn qualify(&mut self, call: &Call) -> Result<Preview, Error> {
+        self.qualify_native(call, false)
+    }
+
+    pub(crate) fn qualify_native(&mut self, call: &Call, exact: bool) -> Result<Preview, Error> {
         self.check_typed_intent()?;
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
         // Ownership is read again at each qualify, so a claim that another
@@ -3452,12 +3473,14 @@ impl Transaction {
             return Err(problem.clone().into());
         }
         if self.approved.is_some() || self.baseline.is_none() {
-            self.load(call)?;
+            self.load_for_qualification(call, exact)?;
         } else {
-            self.partitions =
-                appliance.as3_partitions(call, &bigip_execution::changed_partitions(&self.edits));
+            self.read_as3_ownership(call, &appliance, exact);
         }
         if let Some(problem) = self.claimed.iter().chain(&self.partitions.blockers).next() {
+            return Err(problem.clone().into());
+        }
+        if exact && let Some(problem) = self.partitions.warnings.first() {
             return Err(problem.clone().into());
         }
         let Some(approved) = &self.approved else {
@@ -3521,17 +3544,14 @@ impl Transaction {
             return Ok(run.clone());
         }
         let is_committed = self.has_committed()?;
-        let preview = self.qualify(call)?;
-        if exact_fences {
-            self.require_checked_as3()?;
-            if !self.same_reviewed_fences(&preview) {
-                return Err(Problem::new(
-                    Class::Stale,
-                    "bigip.preview.changed",
-                    "the approved native transaction fence changed before admission",
-                )
-                .into());
-            }
+        let preview = self.qualify_native(call, exact_fences)?;
+        if exact_fences && !self.same_reviewed_fences(&preview) {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the approved native transaction fence changed before admission",
+            )
+            .into());
         }
         if is_committed {
             self.check_change_is_there(&preview)?;
@@ -3563,13 +3583,6 @@ impl Transaction {
         self.approved.as_ref().is_some_and(|approved| {
             bigip_execution::same_fences(approved, preview.units_for_execution())
         })
-    }
-
-    pub(crate) fn require_checked_as3(&self) -> Result<(), Error> {
-        match self.partitions.warnings.first() {
-            Some(problem) => Err(problem.clone().into()),
-            None => Ok(()),
-        }
     }
 
     pub(crate) fn seal_missing_native(&self) -> Result<Run, Error> {

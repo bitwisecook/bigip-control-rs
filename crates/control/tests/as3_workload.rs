@@ -406,6 +406,55 @@ fn a_reviewed_native_change_rechecks_a_new_as3_owner() {
     assert_eq!(status.attempts, 0);
 }
 
+#[test]
+fn an_exact_native_request_checks_for_as3_installed_since_review() {
+    use bigip_adaptor::codec::rest::RestCodec;
+    use bigip_adaptor::{Appliance, Bound, Writes};
+    use bigip_execution::{Executor, RunState, changed_partitions};
+
+    let exchange = Exchange::default();
+    exchange.edit(|state| (state.native_partition, state.without_as3) = (true, true));
+    let codec = Arc::new(RestCodec::new(exchange.clone()));
+    let appliance = Appliance::new(
+        "edge",
+        Bound::Codec(codec.clone()),
+        Some(Writes {
+            transactions: codec.clone(),
+            source: codec,
+        }),
+    );
+    let call = Call::new();
+    let key = ObjectRef::new("ltm/pool", "/Shop/other");
+    let baseline = appliance.load(&call, std::slice::from_ref(&key)).unwrap();
+    let edits = [bigip_planner::Edit::Add {
+        key,
+        fields: std::collections::BTreeMap::new(),
+    }];
+    let partitions = changed_partitions(&edits);
+    assert_eq!(appliance.as3_partitions(&call, &partitions).blockers, []);
+    let draft = appliance.preview(&baseline, &edits);
+    let approved = appliance.qualify(&call, &draft, &edits).unwrap();
+    let store = MemoryStore::default();
+    let executor = Executor::new(&store, &appliance).with_exact_fences(true);
+    let run = executor
+        .admit("exact-native-shop", &approved, &edits)
+        .unwrap();
+
+    exchange.edit(|state| state.without_as3 = false);
+    exchange.deploy(80);
+    assert_eq!(appliance.as3_partitions(&call, &partitions).blockers, []);
+    exchange.edit(|state| assert_eq!(state.folder_reads, 1));
+
+    let status = executor.drive(&call, &run).unwrap();
+    assert_eq!(status.state, RunState::NotCommitted);
+    assert_eq!(status.cause.unwrap().0, "bigip.ownership.other");
+    assert_eq!(status.attempts, []);
+    assert_eq!(
+        appliance.as3_partitions(&call, &partitions).blockers.len(),
+        1
+    );
+}
+
 fn rendered(device: &Device, port: u16) -> Rendered {
     let definition = json!({"name": "own/pool", "parameters": {"port": port}});
     let request = RenderRequest::from_json(definition).unwrap();

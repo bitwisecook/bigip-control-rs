@@ -910,6 +910,26 @@ impl Appliance {
         call: &Call,
         partitions: &BTreeMap<ObjectRef, ObjectRef>,
     ) -> As3Partitions {
+        self.read_as3_partitions(call, partitions, false)
+    }
+
+    /// Reads the current AS3 ownership of partitions for an exact reviewed
+    /// effect, including when a previous read found no AS3 installation.
+    #[must_use]
+    pub fn fresh_as3_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeMap<ObjectRef, ObjectRef>,
+    ) -> As3Partitions {
+        self.read_as3_partitions(call, partitions, true)
+    }
+
+    fn read_as3_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeMap<ObjectRef, ObjectRef>,
+        fresh: bool,
+    ) -> As3Partitions {
         let mut found = As3Partitions::default();
         let Some(writes) = &self.writes else {
             return found;
@@ -918,15 +938,19 @@ impl Appliance {
             let seen = self.without_as3.lock();
             seen.unwrap_or_else(PoisonError::into_inner)
         };
-        if partitions.is_empty() || seen().is_some_and(|at| at.elapsed() < WITHOUT_AS3) {
+        if partitions.is_empty() || !fresh && seen().is_some_and(|at| at.elapsed() < WITHOUT_AS3) {
             return found;
         }
         // AS3 makes this folder when it starts for the first time.
         let folder = ObjectRef::new("sys/folder", "/Common/appsvcs");
         let folder = ownership_observation(call, &self.authority, writes, &folder);
-        if matches!(folder, Ok(None)) {
-            *seen() = Some(Instant::now());
-            return found;
+        match folder {
+            Ok(None) => {
+                *seen() = Some(Instant::now());
+                return found;
+            }
+            Ok(Some(_)) if fresh => *seen() = None,
+            _ => {}
         }
         for (tenant, object) in partitions {
             let name = tenant.name.as_deref().unwrap_or_default();
