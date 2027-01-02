@@ -89,6 +89,31 @@ impl ReviewedPoolBalancing {
 }
 
 impl DeltaEntry {
+    /// Review the creation of a new, empty pool with standard native defaults
+    /// and an explicit description and balancing mode. The digest covers this
+    /// specific creation shape. Member, monitor or other settings require
+    /// their own qualified delta representation.
+    #[must_use]
+    pub fn empty_pool_created(
+        object: impl Into<String>,
+        description: &str,
+        balancing: ReviewedPoolBalancing,
+    ) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-empty-pool-v1");
+        material.update(Sha256::digest(description.as_bytes()));
+        material.update(Sha256::digest(balancing.native().as_bytes()));
+        Self {
+            kind: "ltm/pool".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
+    }
+
     /// The reviewed change between two explicitly set pool descriptions.
     /// Each value is the SHA-256 digest of its UTF-8 bytes.
     #[must_use]

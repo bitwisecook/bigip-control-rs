@@ -73,12 +73,12 @@ def inspect(root):
 # are never interpreted as Tcl scripts or substituted into the script text.
 NATIVE_CHANGES = b"""
 fconfigure stdin -encoding binary -translation binary
-proc native_fields {} {
+proc native_fields {action} {
     if {[gets stdin length] < 1 || ![string is integer -strict $length] || $length < 1 || $length > 4096} {
         exit 1
     }
     set command [encoding convertfrom utf-8 [read stdin $length]]
-    if {[llength $command] != 2 || [lindex $command 0] ne {create_if}} { exit 1 }
+    if {[llength $command] != 2 || [lindex $command 0] ne $action} { exit 1 }
     set object [lindex $command 1]
     if {[llength $object] != 2} { exit 1 }
     set kind [lindex $object 0]
@@ -119,9 +119,11 @@ proc monitor_changes {before after} {
     emit_change timeout $previous $pending
     return 1
 }
+proc pool_mode {mode} {
+    return [dict get {0 round-robin 2 least-connections-member} $mode]
+}
 proc pool_changes {before after} {
     set count 0
-    set modes [dict create 0 round-robin 2 least-connections-member]
     foreach key [lsort [dict keys $before]] {
         set previous [dict get $before $key]
         set pending [dict get $after $key]
@@ -132,8 +134,8 @@ proc pool_changes {before after} {
                 set field description
             }
             pool_lb_mode {
-                set previous [dict get $modes $previous]
-                set pending [dict get $modes $pending]
+                set previous [pool_mode $previous]
+                set pending [pool_mode $pending]
                 set field load-balancing-mode
             }
             default { exit 1 }
@@ -143,10 +145,10 @@ proc pool_changes {before after} {
     }
     return $count
 }
-proc record_set {count} {
+proc record_set {count action} {
     set records [dict create]
     for {set index 0} {$index < $count} {incr index} {
-        lassign [native_fields] kind fields
+        lassign [native_fields $action] kind fields
         set object [dict get $fields ${kind}_name]
         if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $object]} { exit 1 }
         set key [list $kind $object]
@@ -155,9 +157,84 @@ proc record_set {count} {
     }
     return $records
 }
-if {[gets stdin count] < 1 || $count ni {1 2}} { exit 1 }
-set prior [record_set $count]
-set pending [record_set $count]
+proc empty_pool_create {} {
+    set records [record_set 1 create]
+    lassign [lindex [dict keys $records] 0] kind object
+    if {$kind ne {pool}} { exit 1 }
+    set pool [dict get $records [list $kind $object]]
+    set defaults {
+        pool_action_on_service_down 0
+        pool_active_member_cnt 0
+        pool_app_id {}
+        pool_autoscale_group_id {}
+        pool_available_member_cnt 0
+        pool_disallow_nat 0
+        pool_disallow_snat 0
+        pool_dynamic_ratio_sum 0
+        pool_gw_fs_device {}
+        pool_ignore_persisted_weight 0
+        pool_ip_tos_to_client 65535
+        pool_ip_tos_to_server 65535
+        pool_link_qos_to_client 65535
+        pool_link_qos_to_server 65535
+        pool_member_cnt 0
+        pool_min_active_members 0
+        pool_min_up_member_action 3
+        pool_min_up_members 0
+        pool_min_up_members_enable 0
+        pool_monitor_rule {}
+        pool_profile_cnt 0
+        pool_queue_depth_limit 0
+        pool_queue_on_connection_limit 0
+        pool_queue_time_limit 0
+        pool_reselect_tries 0
+        pool_simple_timeout 0
+        pool_slow_ramp_time 10
+        pool_strict_app_updates 0
+        pool_traffic_acceleration_status 0
+        pool_up_member_cnt 0
+        pool_update_status 0
+    }
+    dict set defaults pool_name $object
+    dict set defaults pool_folder_name [file dirname $object]
+    dict set defaults pool_leaf_name [file tail $object]
+    dict set defaults pool_partition_id [lindex [split $object /] 1]
+    set variable_fields {pool_description pool_lb_mode pool_object_id pool_status pool_transaction_id}
+    if {[lsort [dict keys $pool]] ne [lsort [concat [dict keys $defaults] $variable_fields]]} { exit 1 }
+    dict for {key expected} $defaults {
+        if {[dict get $pool $key] ne $expected} { exit 1 }
+    }
+    # The two generated identifiers are local bookkeeping. The fresh status
+    # must be the exact enabled, unevaluated status of an empty pool.
+    foreach key {pool_object_id pool_transaction_id} {
+        if {![regexp {^[0-9]{1,20}$} [dict get $pool $key]]} { exit 1 }
+    }
+    set status [dict get $pool pool_status]
+    set expected_status {
+        generic_status_last_error {}
+        generic_status_status_reason {}
+        generic_status_disabled_parent_type eom
+        generic_status_enabled_state 1
+        generic_status_availability_state 3
+    }
+    if {[llength $status] != [llength $expected_status] || [dict size $status] != [dict size $expected_status]} { exit 1 }
+    dict for {key expected} $expected_status {
+        if {[dict get $status $key] ne $expected} { exit 1 }
+    }
+    set description [dict get $pool pool_description]
+    if {$description eq {}} { exit 1 }
+    set mode [pool_mode [dict get $pool pool_lb_mode]]
+    binary scan [encoding convertto utf-8 $description] H* description_hex
+    puts "object $kind $object"
+    puts "create $description_hex $mode"
+}
+if {[gets stdin count] < 1 || $count ni {0 1 2}} { exit 1 }
+if {$count == 0} {
+    empty_pool_create
+    exit 0
+}
+set prior [record_set $count create_if]
+set pending [record_set $count create_if]
 set roots [lsort [dict keys $prior]]
 if {$roots ne [lsort [dict keys $pending]]} { exit 1 }
 foreach key $roots {
@@ -211,9 +288,14 @@ def native_fields(before, after):
             elif record[0] == "field" and len(record) == 4 and records:
                 field, previous, pending = record[1:]
                 records[-1]["changes"].append(dict(field=field, before=digest(previous), after=digest(pending)))
+            elif record[0] == "create" and len(record) == 3 and not before and len(records) == 1:
+                description, mode = record[1:]
+                sha = lambda value: hashlib.sha256(value).digest()
+                material = b"estate-reviewed-empty-pool-v1" + sha(bytes.fromhex(description)) + sha(mode.encode("ascii"))
+                records[0]["changes"].append(dict(field="empty-pool", before=None, after=list(sha(material))))
             else:
                 return None
-        if len(records) != len(before) or not all(item["changes"] for item in records):
+        if len(records) != len(after) or not all(item["changes"] for item in records):
             return None
         return records
     finally:
@@ -251,17 +333,25 @@ def compare_native(cache, configuration, intent):
     if group_name(root) != group:
         return None
     entries = cached_messages(root)
-    if entries is None or len(entries) < 2:
+    if not entries:
         return None
-    (before, before_messages), (after, after_messages) = entries[-2:]
-    if len(before_messages) not in (1, 2) or len(before_messages) != len(after_messages):
-        return None
+    after, after_messages = entries[-1]
     previous = intent["previous"]
     if not (
-        matches(revision(before.find("commit_id")), previous)
-        and matches(revision(after.find("baseline_commit_id")), previous)
+        matches(revision(after.find("baseline_commit_id")), previous)
         and matches(revision(after.find("commit_id")), intent["target"]["expected"])
     ):
+        return None
+    before_messages = []
+    if len(entries) >= 2:
+        before, before_messages = entries[-2]
+        if not matches(revision(before.find("commit_id")), previous):
+            return None
+    if len(after_messages) == 1 and after_messages[0].split(None, 1)[:1] == ["create"]:
+        # A full predecessor leaves no incremental message for that commit.
+        # An own create plus the exact baseline header proves prior absence.
+        return native_fields([], after_messages)
+    if len(before_messages) not in (1, 2) or len(before_messages) != len(after_messages):
         return None
     return native_fields(before_messages, after_messages)
 

@@ -719,3 +719,21 @@ and return from each consumer before projecting the writer. Wrong return,
 expiry, a changed fencing epoch, and a read-only primary prevent a qualified
 projection. Native application and live validation of these variants remain
 open.
+
+## Guarded native pool creation
+
+The exact cache reader also admits one native creation of an empty pool with
+standard defaults, an explicit description and a qualified balancing mode.
+Every native field in that create is checked. The comparison accepts the
+explicit baseline revision of the single incremental transaction after a full
+push, even when the previous transaction body is absent.
+
+The initial lab attempt saw a lower commit ID from the same originator and
+refused before sending. The unused pending test pool was removed, the two
+original proof objects were confirmed equal, and the isolated group was
+reconciled before restaging. A different reviewed description then refused
+with the receiver unchanged. The accepted pool converged on both members.
+A save scoped to the proof partition on the writer left the revision
+unchanged. Independent reads verified the pool in running and saved
+configuration on both lab2 and lab3. The pool had no members, monitor or
+listener attached.

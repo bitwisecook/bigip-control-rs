@@ -993,7 +993,7 @@ fn decode_pending_native_delta(
     #[serde(deny_unknown_fields)]
     struct NativeChange {
         field: NativeField,
-        before: [u8; 32],
+        before: Option<[u8; 32]>,
         after: [u8; 32],
     }
 
@@ -1001,6 +1001,7 @@ fn decode_pending_native_delta(
     #[serde(rename_all = "kebab-case")]
     enum NativeField {
         Description,
+        EmptyPool,
         LoadBalancingMode,
         Timeout,
     }
@@ -1022,6 +1023,7 @@ fn decode_pending_native_delta(
     }
     let mut roots = BTreeSet::new();
     let mut entries = BTreeSet::new();
+    let one_root = evidence.len() == 1;
     for root in evidence {
         if !ha::full_name(&root.object)
             || root.changes.is_empty()
@@ -1029,20 +1031,28 @@ fn decode_pending_native_delta(
         {
             return Err(ha::incomplete());
         }
+        let single_create = one_root && root.changes.len() == 1;
         for change in root.changes {
-            let (kind, field) = match (root.kind, change.field) {
-                (NativeKind::Pool, NativeField::Description) => ("ltm/pool", "description"),
-                (NativeKind::Pool, NativeField::LoadBalancingMode) => {
-                    ("ltm/pool", "load-balancing-mode")
+            let (kind, path) = match (root.kind, change.field, change.before) {
+                (NativeKind::Pool, NativeField::Description, Some(_)) => {
+                    ("ltm/pool", vec!["description".into()])
                 }
-                (NativeKind::Monitor, NativeField::Timeout) => ("ltm/monitor/http", "timeout"),
+                (NativeKind::Pool, NativeField::LoadBalancingMode, Some(_)) => {
+                    ("ltm/pool", vec!["load-balancing-mode".into()])
+                }
+                (NativeKind::Monitor, NativeField::Timeout, Some(_)) => {
+                    ("ltm/monitor/http", vec!["timeout".into()])
+                }
+                (NativeKind::Pool, NativeField::EmptyPool, None) if single_create => {
+                    ("ltm/pool", Vec::new())
+                }
                 _ => return Err(ha::incomplete()),
             };
             if !entries.insert(ha::DeltaEntry {
                 kind: kind.into(),
                 object: root.object.clone(),
-                path: vec![field.into()],
-                before: Some(change.before),
+                path,
+                before: change.before,
                 after: Some(change.after),
             }) {
                 return Err(ha::incomplete());
@@ -3482,6 +3492,57 @@ fn the_request_limit_of_the_gui_comes_from_sys_httpd() {
         Some(300)
     );
     assert_eq!(request_timeout("sys httpd { }\n"), None);
+}
+
+#[cfg(test)]
+#[test]
+fn stock_created_pool_requires_one_whole_object_change() {
+    use crate::baseline::ha::{DeltaEntry, GroupAudit, GroupSync, ReviewedPoolBalancing, Revision};
+    use serde_json::json;
+
+    let revision = |id| Revision {
+        originator: "/Common/writer".into(),
+        id,
+        device_data_id: 0,
+        timestamp: 100 + id,
+    };
+    let intent = GroupSync {
+        writer: "a".into(),
+        previous: revision(1),
+        target: GroupAudit {
+            group: "/Common/proof".into(),
+            peers: [
+                ("a".into(), "/Common/writer".into()),
+                ("b".into(), "/Common/receiver".into()),
+            ]
+            .into(),
+            expected: revision(2),
+        },
+    };
+    let expected = DeltaEntry::empty_pool_created(
+        "/Test/new_pool",
+        "reviewed",
+        ReviewedPoolBalancing::RoundRobin,
+    );
+    let mut wire = json!([{
+        "kind": "pool",
+        "object": expected.object,
+        "changes": [{"field": "empty-pool", "before": null, "after": expected.after}]
+    }]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    let delta = read(&wire).unwrap().unwrap();
+    assert_eq!(delta.entries, [expected].into());
+    wire[0]["changes"][0]["before"] = json!(vec![0; 32]);
+    assert!(read(&wire).is_err());
+    wire[0]["changes"][0]["before"] = json!(null);
+    wire[0]["changes"].as_array_mut().unwrap().push(json!({
+        "field": "description",
+        "before": vec![0; 32],
+        "after": vec![1; 32],
+    }));
+    assert!(read(&wire).is_err());
 }
 
 #[cfg(test)]
