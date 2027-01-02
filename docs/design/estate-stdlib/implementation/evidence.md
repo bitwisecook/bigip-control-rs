@@ -627,16 +627,26 @@ records no reachability claim. The Kubernetes reader qualifies the Service
 UID, named port, slice ownership, permitted manager and exact list resource
 version. The HTTP fixture encodes continuations as data on the same origin,
 rejects an unprotected exchange and stops on an expired native cursor.
-`publishNotReadyAddresses` does not supply health by itself. These are
-fixture results for core/v1 Services and discovery/v1 EndpointSlices.
+`publishNotReadyAddresses` does not supply health by itself.
+
+A loopback Kubernetes v1.35.0 API with disposable etcd qualified the stock
+reader with namespace RBAC and verified TLS. Four reads consumed two
+native pages. The result retained a ready member and a terminating member
+on the reported port. Replacing the first Pod at the same socket changed
+its incarnation and the observed generation while preserving the other
+member. RBAC denial, a stale Service UID and a foreign owner reference each
+withheld a result. The SDK sent only reads. The offsite index includes
+`estate-kubernetes-endpoint-slices-live-proof.json`.
+[Kubernetes v1.35.0 integration-test distribution](https://github.com/kubernetes-sigs/controller-tools/releases/tag/envtest-v1.35.0)
 
 | Check | Result |
 |---|---|
 | `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph --test estate_driver -p bigip-estate --test estate_endpoints -p bigip-control --test estate_pilot --features bigip-control/document-types,bigip-control/ssh` | 58 passed. |
 | `cargo +1.101.0 test --locked --offline -p bigip-control --lib --features document-types,ssh reviewed_group_push_uses_complete_delta_and_inspects_the_same_request` | 1 passed. |
 
-Live Kubernetes evidence, a stock whole-group delta reader and full Shop 1
-service and publication evidence remain open.
+A general whole-group delta reader and a single-call Shop 1 deployment
+from an empty partition remain open. The later lab evidence covers selected
+native deltas and publication from an already active listener.
 
 The Consul v1 Health adapter qualifies the default namespace and partition.
 It reads a pinned datacentre and service without a server-side health filter,
