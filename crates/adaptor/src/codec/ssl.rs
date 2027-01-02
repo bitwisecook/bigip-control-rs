@@ -50,6 +50,46 @@ pub(crate) fn is_entry(kind: &Kind) -> bool {
     kind.path() == ENTRY
 }
 
+/// REST returns client SSL options as text but takes a JSON array on write.
+pub(crate) fn rest_options(kind: &Kind, name: &str, change: &Change) -> Option<serde_json::Value> {
+    if kind.path() != PROFILE || name != "options" {
+        return None;
+    }
+    let Change::Set(Value::Text(text)) = change else {
+        return None;
+    };
+    let text = text.trim();
+    let options = text
+        .strip_prefix('{')
+        .and_then(|words| words.strip_suffix('}'))
+        .unwrap_or(text);
+    let words: Vec<_> = options.split_ascii_whitespace().collect();
+    if words.is_empty()
+        || words == ["none"]
+        || !words.iter().all(|word| {
+            word.bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.'))
+        })
+    {
+        return None;
+    }
+    Some(serde_json::json!(words))
+}
+
+#[cfg(test)]
+#[test]
+fn the_client_ssl_option_list_uses_an_array_when_written_by_rest() {
+    let kind = Kind::new(PROFILE);
+    let profile = ObjectRef::new(PROFILE, "/P/web");
+    let value = Change::Set("{ no-tlsv1.1 no-tlsv1 }".into());
+    let (property, body) = super::rest::rest_field(&kind, &profile, "options", &value).unwrap();
+    assert_eq!(property, "tmOptions");
+    assert_eq!(body, serde_json::json!(["no-tlsv1.1", "no-tlsv1"]));
+    let clear = Change::Set("none".into());
+    let (_, body) = super::rest::rest_field(&kind, &profile, "options", &clear).unwrap();
+    assert_eq!(body, serde_json::json!("none"));
+}
+
 /// Whether the object has a key, and a passphrase for a key that is encrypted.
 pub(crate) fn has_key(kind: &Kind) -> bool {
     is_entry(kind) || matches!(kind.path().as_str(), PROFILE | SERVER)
