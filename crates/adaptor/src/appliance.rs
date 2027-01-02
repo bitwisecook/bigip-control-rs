@@ -955,8 +955,21 @@ impl Appliance {
         for (tenant, object) in partitions {
             let name = tenant.name.as_deref().unwrap_or_default();
             let has = match &folder {
-                Ok(_) => ownership_observation(call, &self.authority, writes, tenant)
-                    .and_then(as3_owns_partition),
+                Ok(_) => {
+                    let status = if fresh {
+                        writes
+                            .source
+                            .as3_partition_owner(&call.fresh(), name.trim_start_matches('/'))
+                    } else {
+                        Ok(None)
+                    };
+                    match status {
+                        Ok(None) => ownership_observation(call, &self.authority, writes, tenant)
+                            .and_then(as3_owns_partition),
+                        Ok(Some(owned)) => Ok(owned),
+                        Err(problem) => Err(problem),
+                    }
+                }
                 Err(problem) => Err(problem.clone()),
             };
             let problem = match has {

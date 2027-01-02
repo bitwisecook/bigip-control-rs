@@ -703,6 +703,12 @@ impl Source for Cached {
         Ok(matches!(held, Held::Visible(true)))
     }
 
+    fn as3_partition_owner(&self, call: &Call, partition: &str) -> Result<Option<bool>, Problem> {
+        self.shared
+            .source
+            .as3_partition_owner(&call.fresh(), partition)
+    }
+
     fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
         let Some(limit) = self.limit(call) else {
             return self.shared.source.folder_owner(call, folder);

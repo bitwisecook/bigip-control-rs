@@ -884,3 +884,9 @@ of running and saved configuration on both devices matched the exact request,
 status matcher, timings, credential absence, attachment state and fence. The
 session accepted eight CARS obligations in report
 `374487a94f7778f7dbc5756424acad250c183f805185da39b54a889860e894ac`.
+
+The native ownership check also qualified a read-only preview on the same
+pair from a minimal Rust build without the optional declaration document
+types. The protected REST reader matched the lab AS3 service's absence reply
+for the exact proof partition. The fixture refused a generic 404, a reply
+for another tenant and a declaration with an empty lock key.

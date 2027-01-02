@@ -84,6 +84,10 @@ impl Exchange {
 }
 
 impl HttpExchange for Exchange {
+    fn protects_secrets(&self) -> bool {
+        true
+    }
+
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let mut state = self.0.lock().unwrap();
         let missing = |text: &str| (404, json!({"code": 404, "message": text}));
