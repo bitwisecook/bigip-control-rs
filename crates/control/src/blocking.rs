@@ -871,6 +871,36 @@ impl Device {
         Ok(())
     }
 
+    pub(crate) fn require_native_save_partition(
+        &self,
+        call: &Call,
+        partition: &str,
+    ) -> Result<(), Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        let unsupported = || {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "the save requires a qualified native writer",
+            )
+        };
+        let tenant = bigip_planner::as3::key(partition).ok_or_else(unsupported)?;
+        if appliance.writes().is_none() {
+            return Err(unsupported().into());
+        }
+        let object = ObjectRef::new("sys/config", &format!("/{partition}"));
+        let ownership = appliance.fresh_as3_partitions(&call.fresh(), &[(tenant, object)].into());
+        if let Some(problem) = ownership
+            .blockers
+            .into_iter()
+            .chain(ownership.warnings)
+            .next()
+        {
+            return Err(problem.into());
+        }
+        Ok(())
+    }
+
     /// Fetches a device artefact up to the caller's size limit and verifies its digest.
     ///
     /// # Errors

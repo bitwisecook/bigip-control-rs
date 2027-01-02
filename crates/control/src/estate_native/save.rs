@@ -478,6 +478,9 @@ fn read_partition(
     call: &Call,
     reader: &mut impl PartitionSaveReader,
 ) -> Result<(Convergence, BTreeMap<String, PartitionSnapshot>), Error> {
+    adaptor
+        .device(&selection.authority.layout.writer)?
+        .require_native_save_partition(call, &selection.partition)?;
     let observe = || {
         selection.group.inspect(|name, group| {
             adaptor

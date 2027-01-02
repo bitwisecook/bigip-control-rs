@@ -61,9 +61,12 @@ pub fn partition_of(object: &ObjectRef) -> Option<ObjectRef> {
         "auth/partition" => name.trim_start_matches('/'),
         _ => name.strip_prefix('/')?.split('/').next()?,
     };
-    // A bare name after `/`, such as a module, is of a folder at most.
+    // A scoped configuration save can persist every object in a partition.
     let is_inside = name.trim_start_matches('/').contains('/')
-        || matches!(object.kind.path().as_str(), "auth/partition" | "sys/folder");
+        || matches!(
+            object.kind.path().as_str(),
+            "auth/partition" | "sys/folder" | "sys/config"
+        );
     is_inside.then(|| key(partition)).flatten()
 }
 

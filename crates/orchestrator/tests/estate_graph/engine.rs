@@ -47,6 +47,7 @@ fn engine(authority: &AuthorityStamp, tenants: &[&str]) -> As3 {
 }
 
 struct Engines {
+    native_kind: &'static str,
     native_path: &'static str,
 }
 
@@ -67,7 +68,7 @@ impl Pack for Engines {
         let mut footprint = FixturePack.footprint(unit, Some(authority))?;
         footprint.changes = [ObjectId::new(
             &authority.authority,
-            "ltm/pool",
+            self.native_kind,
             self.native_path,
         )]
         .into();
@@ -85,15 +86,29 @@ fn a_whole_as3_tenant_conflicts_with_native_objects_and_generated_children() {
         unit("native", Class::Service, native("web")),
     ];
     let placement = placement("public", "web");
-    for path in ["/Tenant/App/generated-pool", "/Tenant/Another/native-pool"] {
+    for (native_kind, native_path) in [
+        ("ltm/pool", "/Tenant/App/generated-pool"),
+        ("ltm/pool", "/Tenant/Another/native-pool"),
+        ("sys/config", "/Tenant"),
+    ] {
         assert!(
-            Graph::compile(&program, &placement, Some(&Engines { native_path: path })).is_err()
+            Graph::compile(
+                &program,
+                &placement,
+                Some(&Engines {
+                    native_kind,
+                    native_path
+                })
+            )
+            .is_err(),
+            "expected a tenant conflict for {native_kind} {native_path}",
         );
     }
     let graph = Graph::compile(
         &program,
         &placement,
         Some(&Engines {
+            native_kind: "ltm/pool",
             native_path: "/Other/Tenant/native-pool",
         }),
     )
