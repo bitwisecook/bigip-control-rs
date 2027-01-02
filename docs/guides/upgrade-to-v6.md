@@ -33,6 +33,23 @@ of the member or the node that uses the monitor, and a port that is not there is
 the member. The text of BIG-IP is
 still there: print the value, or read `text` in C and Tcl.
 
+The commit of an estate stage has one change in its behaviour. The coordinator records a
+decision before the first switch. After this decision, the time limit and the cancellation
+of the call no longer stop the stage. In v5, a limit that passed between two switches was
+a failed switch, and the release policy acted on it.
+
+- A call can thus take longer than its limit, because it waits until each participant has
+  an outcome. In Python, the wait ends at the limit and the stage goes on. Read it with
+  `estate.status()`.
+- Before the decision, the limit makes the stage abort, as in v5.
+
+## Python
+
+- `AsyncAdaptor.run_for_request()` finds the run of a request ID.
+- `tx.run` has the run after `prepare()`, also if the preparation fails.
+- `Run.stop()`, `Prepared.stop()` and `PreparedEstate.stop()` refuse in a thread with a
+  running asyncio loop, as the other blocking calls do.
+
 ## Rust
 
 The method of each list of parts gives a `Result`, such as `pool.members()?`. In v5 it
