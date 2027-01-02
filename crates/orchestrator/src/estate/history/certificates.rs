@@ -11,6 +11,10 @@ use serde::{Deserialize, Serialize};
 use super::{Committed, ConditionalStore, History, HistoryError, ReceiptKind, fingerprint};
 use crate::estate::publication::{self, Delta, Key, Kind};
 
+mod acme;
+
+pub use acme::{AcmeEffect, AcmeStep};
+
 /// The exact reviewed issuance request. Handles name material held by the
 /// configured custody worker. No private key or challenge bytes are stored.
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -123,6 +127,7 @@ pub struct StatusProof {
 #[derive(Clone, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum EventKind {
     Pending,
+    Ready,
     Challenge(Challenge),
     Issued(Box<Version>),
     Refused,
@@ -144,6 +149,7 @@ pub struct Event {
 pub enum Status {
     Outstanding,
     Pending,
+    Ready,
     Issued(Box<Version>),
     Refused,
     Quarantined,
@@ -156,10 +162,14 @@ pub struct Order {
     pub slot: Digest,
     pub attempt: Digest,
     pub original_approval: Digest,
+    #[serde(default)]
+    pub original_valid_until: Option<Time>,
     pub provider_order: Option<Digest>,
     pub status: Status,
     pub challenges: BTreeMap<String, Challenge>,
     pub revocation: Option<StatusProof>,
+    #[serde(default)]
+    acme_attempts: BTreeMap<String, Digest>,
 }
 
 impl Order {
@@ -262,10 +272,12 @@ impl<S: ConditionalStore> History<S> {
                         slot,
                         attempt,
                         original_approval: approval.grant,
+                        original_valid_until: Some(approval.valid_until),
                         provider_order: None,
                         status: Status::Outstanding,
                         challenges: BTreeMap::new(),
                         revocation: None,
+                        acme_attempts: BTreeMap::new(),
                     },
                 );
                 Ok(ReceiptKind::Updated(attempt))
@@ -383,6 +395,7 @@ fn apply(
     }
     match event {
         EventKind::Pending => order.status = Status::Pending,
+        EventKind::Ready => order.status = Status::Ready,
         EventKind::Refused => order.status = Status::Refused,
         EventKind::Challenge(challenge) => {
             if !order.request.names.contains(&challenge.name)

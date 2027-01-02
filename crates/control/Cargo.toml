@@ -75,6 +75,10 @@ bigip-orchestrator.workspace = true
 bigip-profiler.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+bytes = "1"
+futures-executor = "0.3"
+http-body-util = "0.1"
+instant-acme = { version = "0.8.6", default-features = false, features = ["ring"] }
 hex.workspace = true
 hickory-proto = { version = "0.26.4", default-features = false, features = ["dnssec-ring", "std"] }
 quick-xml = { version = "0.40.1", features = ["serialize"] }

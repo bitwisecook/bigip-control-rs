@@ -5,8 +5,8 @@ use bigip_estate::inventory::Time;
 use bigip_orchestrator::estate::{
     history::{
         certificates::{
-            Approval, Challenge, Event, EventKind, Request, Revocation, Status, StatusProof,
-            Version,
+            AcmeEffect, AcmeStep, Approval, Challenge, Event, EventKind, Request, Revocation,
+            Status, StatusProof, Version,
         },
         rotation::{Channel, ConsumerPin, Decision, Promotion},
     },
@@ -499,6 +499,163 @@ fn interrupted_certificate_order_reopens_exactly_and_checks_custody_and_revocati
         ),
         Err(HistoryError::Conflict)
     ));
+}
+
+#[test]
+fn acme_validation_and_finalization_each_keep_one_permit_after_restart() {
+    let store = FakeStore::default();
+    let mut history = History::open("fixture".into(), store.clone()).unwrap();
+    let (owner, run) = accept_owner(&mut history, "acme-owner");
+    let request = certificate_request(owner);
+    let approval = Approval {
+        run,
+        request: request.material().unwrap(),
+        grant: digest("acme-grant"),
+        valid_until: Time(20),
+    };
+    history
+        .begin_certificate_order(1, digest("acme-order"), &request, &approval, Time(12))
+        .unwrap();
+    let order = history.certificate_order(&request).unwrap().unwrap();
+    let provider_order = digest("acme-provider-order");
+    let observed = |outcome| Event {
+        slot: order.slot,
+        attempt: order.attempt,
+        issuer: request.issuer,
+        directory: request.directory,
+        account: request.account,
+        provider_order,
+        outcome,
+        proof: digest("checked-acme-response"),
+    };
+    let absent = publication_read(challenge_key());
+    let challenge = Challenge {
+        name: "shop.example.com.".into(),
+        key: absent.key.clone(),
+        route: absent.route,
+        token: digest("acme-dns-value"),
+        delegation: absent.delegation,
+    };
+    history
+        .observe_certificate_order(
+            2,
+            &observed(EventKind::Challenge(challenge.clone())),
+            Time(12),
+        )
+        .unwrap();
+    let notify = |readback| AcmeEffect {
+        request: &request,
+        approval: &approval,
+        provider_order,
+        endpoint: digest("challenge-url"),
+        step: AcmeStep::Validate {
+            name: &challenge.name,
+            authoritative: readback,
+        },
+    };
+    assert!(matches!(
+        history.begin_acme_effect(3, &notify(&absent), Time(12)),
+        Err(HistoryError::Ineligible)
+    ));
+    let present = Readback {
+        ttl: Some(60),
+        values: [(Record::Txt(challenge.token), owner)].into(),
+        ..absent.clone()
+    };
+    let changed = Readback {
+        delegation: digest("new-delegation"),
+        ..present.clone()
+    };
+    assert!(matches!(
+        history.begin_acme_effect(3, &notify(&changed), Time(12)),
+        Err(HistoryError::Ineligible)
+    ));
+    let finalize = AcmeEffect {
+        request: &request,
+        approval: &approval,
+        provider_order,
+        endpoint: digest("finalize-url"),
+        step: AcmeStep::Finalize,
+    };
+    assert!(matches!(
+        history.begin_acme_effect(3, &finalize, Time(12)),
+        Err(HistoryError::Ineligible)
+    ));
+    store.fail(Fault::AfterWrite);
+    assert!(
+        history
+            .begin_acme_effect(3, &notify(&present), Time(12))
+            .is_err()
+    );
+    drop(history);
+    let mut resumed = History::open("fixture".into(), store.clone()).unwrap();
+    verify_acme_validation_replay(&mut resumed, &notify(&present), &challenge.name);
+    resumed
+        .observe_certificate_order(4, &observed(EventKind::Ready), Time(13))
+        .unwrap();
+    verify_acme_finalization(store, resumed, &finalize);
+}
+
+fn verify_acme_validation_replay(
+    resumed: &mut History<FakeStore>,
+    notification: &AcmeEffect<'_>,
+    name: &str,
+) {
+    let retained = resumed
+        .certificate_order(notification.request)
+        .unwrap()
+        .unwrap()
+        .acme_attempt(Some(name))
+        .unwrap();
+    assert!(
+        matches!(resumed.begin_acme_effect(4, notification, Time(12)), Ok(Committed::Replay { subject, .. }) if subject == retained)
+    );
+    let new_endpoint = AcmeEffect {
+        endpoint: digest("substitute-endpoint"),
+        ..*notification
+    };
+    assert!(matches!(
+        resumed.begin_acme_effect(4, &new_endpoint, Time(12)),
+        Err(HistoryError::Conflict)
+    ));
+}
+
+fn verify_acme_finalization(
+    store: FakeStore,
+    mut resumed: History<FakeStore>,
+    finalize: &AcmeEffect<'_>,
+) {
+    let extended = Approval {
+        valid_until: Time(25),
+        ..finalize.approval.clone()
+    };
+    let replacement = AcmeEffect {
+        approval: &extended,
+        step: AcmeStep::Finalize,
+        ..*finalize
+    };
+    assert!(matches!(
+        resumed.begin_acme_effect(5, &replacement, Time(13)),
+        Err(HistoryError::Ineligible)
+    ));
+    let Committed::Applied { subject, .. } =
+        resumed.begin_acme_effect(5, finalize, Time(13)).unwrap()
+    else {
+        panic!("the first finalize must have the single permit");
+    };
+    drop(resumed);
+    let mut resumed = History::open("fixture".into(), store).unwrap();
+    assert_eq!(
+        resumed
+            .certificate_order(finalize.request)
+            .unwrap()
+            .unwrap()
+            .acme_attempt(None),
+        Some(subject)
+    );
+    assert!(
+        matches!(resumed.begin_acme_effect(6, finalize, Time(25)), Ok(Committed::Replay { subject: replay, .. }) if replay == subject)
+    );
 }
 
 #[test]

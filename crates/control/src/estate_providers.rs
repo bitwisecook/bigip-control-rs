@@ -5,6 +5,7 @@
 
 use std::{fmt, num::NonZeroU16};
 
+mod acme;
 mod aws_query;
 mod certificate;
 mod cloud_map;
@@ -17,6 +18,10 @@ mod openbao;
 mod pki;
 mod rfc2136;
 mod target_group;
+pub use acme::{
+    AcmeCertificate, AcmeClient, AcmeDirectory, AcmeDnsChallenge, AcmeDnsRoute, AcmeObservation,
+    AcmeOrderReceipt, AcmeRequest, AcmeStart, AcmeSubmission,
+};
 pub use certificate::{
     CertificateRequestEvidence, CertificateValidationError, CompleteCrl, ImportedCertificate,
     IssuerTrust, certificate_public_key, validate_complete_crl, validate_imported_certificate,

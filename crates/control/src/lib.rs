@@ -408,6 +408,10 @@ pub mod estate {
     pub mod providers {
         pub use crate::estate_providers::OpenBaoSigningAudit;
         pub use crate::estate_providers::{
+            AcmeCertificate, AcmeClient, AcmeDirectory, AcmeDnsChallenge, AcmeDnsRoute,
+            AcmeObservation, AcmeOrderReceipt, AcmeRequest, AcmeStart, AcmeSubmission,
+        };
+        pub use crate::estate_providers::{
             CertificateRequestEvidence, CertificateValidationError, CloudMapHttp, CloudMapScope,
             CompleteCrl, ConsulHttp, ConsulScope, DnsHttp, DnsScope, DockerHttp, DockerScope,
             Ec2Http, Ec2Scope, ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope,

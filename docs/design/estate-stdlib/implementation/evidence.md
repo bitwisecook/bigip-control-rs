@@ -477,6 +477,24 @@ the pinned role, single-cluster read and recovery from an authoritative
 OpenBao audit pair.
 [OpenBao PKI API](https://openbao.org/api-docs/secret/pki/)
 
+The native ACME client pins an existing account, HTTPS directory and
+certificate trust. It uses the same durable order history and admits one
+submission per new order, DNS validation and finalization. Validation
+requires a fresh authoritative read of the exact bound TXT value. In a
+private OpenBao 2.7.3 run, an authoritative loopback DNS server returned the
+observed value to the CA. The harness dropped both write replies. Fresh
+processes reopened both permits with zero requests, inspected the original
+order and recovered the one issued certificate. A later inspection retained
+the same immutable proof. A substitute order was refused with zero requests.
+A separate lost new-order response left its attempt outstanding and its
+replay sent zero requests. Without the original CA location, the order
+remains held. The provider inventory independently contained one new
+certificate with the exact issued serial. The offsite index includes
+`estate-openbao-acme-live-proof.json`. These tests use a private CA. The
+Let's Encrypt staging and production presets share the pinned transport.
+[ACME protocol](https://www.rfc-editor.org/rfc/rfc8555.html)
+[OpenBao ACME setup](https://openbao.org/docs/secrets/pki/considerations/#automate-rotation-with-acme)
+
 | Check | Result |
 |---|---|
 | `cargo +1.101.0 test --locked --offline -p bigip-orchestrator --test estate_graph` | 19 passed. |

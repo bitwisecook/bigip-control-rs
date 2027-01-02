@@ -273,7 +273,7 @@ fn challenge_scope(grant: &Grant, read: &Readback) -> Result<(), PublicationErro
     Ok(())
 }
 
-fn check_read(read: &Readback, now: Time) -> Result<Digest, PublicationError> {
+pub(super) fn check_read(read: &Readback, now: Time) -> Result<Digest, PublicationError> {
     if !read.authoritative
         || !read.complete
         || read.valid_until <= now
