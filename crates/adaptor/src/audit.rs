@@ -615,6 +615,7 @@ mod tests {
             guarantee: crate::port::Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: String::new(),
+            additional_baseline: None,
             fence: "bigip_fence_test".into(),
             guard: vec![],
             joined: vec![],

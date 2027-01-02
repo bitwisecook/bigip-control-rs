@@ -36,6 +36,15 @@ mod adaptor;
 mod bash;
 pub mod blocking;
 mod connection;
+mod estate_allocation;
+#[cfg(feature = "document-types")]
+mod estate_as3;
+mod estate_native;
+mod estate_preview;
+#[cfg(not(target_family = "wasm"))]
+mod estate_providers;
+#[cfg(unix)]
+mod local_range;
 pub mod model;
 mod pool;
 pub mod record;
@@ -84,6 +93,13 @@ pub use bigip_call::clock;
 pub use bigip_driver_rest::logout;
 /// Allocations from an allocator outside the journal, such as an IPAM.
 pub mod allocation {
+    pub use crate::estate_allocation::{
+        EstateCompensation, EstateCompensationProvider, EstateCompensationReceipt,
+        compensate_estate_slot, ensure_estate_slot, inspect_estate_compensation,
+        inspect_estate_slot,
+    };
+    #[cfg(unix)]
+    pub use crate::local_range::{LocalRange, LocalRangeConfig};
     #[doc(inline)]
     pub use bigip_execution::allocation::*;
 }
@@ -305,9 +321,18 @@ pub mod journal {
 pub use bigip_planner::order::{self, DraftPreview};
 /// Workload documents and release planning.
 pub mod application {
+    pub use crate::estate_preview::{EstatePreview, EstatePreviewError};
     pub use bigip_application::association;
     /// Native workload documents and their checked device placement.
     pub mod native {
+        pub use crate::estate_native::{
+            CONFIG_SYNC_CONVERGENCE, ConfigSyncExecutor, DirectHttpsBindings,
+            DirectHttpsStageAction, DirectHttpsStageSource, NativeEvidence, NativeExecutor,
+            NativeReceipt, NativeStage, NativeStageInput, PartitionSaveExecutor,
+            PartitionSaveReader, PartitionSaveSelection, PartitionSnapshot, ReviewedConfigSync,
+            ReviewedNativeStage, ReviewedPartitionSave, SAVED_PARTITION, STAGED_REVISION,
+            StagedNativeRevision, direct_https_document, direct_https_stages,
+        };
         pub use crate::workload_content::Artefacts;
         pub use crate::workload_placement::{
             PlacementAuthorities, compile_for_placement, names_for_placement,
@@ -356,6 +381,7 @@ pub mod application {
     /// AS3 declarations, and what a deployment of one tenant changes.
     #[cfg(feature = "document-types")]
     pub mod as3 {
+        pub use crate::estate_as3::{As3Task, verify_estate_task};
         pub use bigip_application::as3::*;
         pub use bigip_planner::as3::files::{FileState, Reason, TemporaryFile};
         pub use bigip_planner::as3::{Effect, ObjectChange, Review};
@@ -372,8 +398,33 @@ pub mod application {
         Scope, Share, Stage, StageIntent, Strategy, TrafficStage,
     };
 }
-#[doc(inline)]
-pub use bigip_orchestrator::estate;
+/// Estate definitions, planning, execution and stock providers.
+pub mod estate {
+    #[doc(inline)]
+    pub use bigip_orchestrator::estate::*;
+
+    /// Native transport-backed estate providers.
+    #[cfg(not(target_family = "wasm"))]
+    pub mod providers {
+        pub use crate::estate_providers::{
+            AcmeCertificate, AcmeClient, AcmeDirectory, AcmeDnsChallenge, AcmeDnsRoute,
+            AcmeObservation, AcmeOrderReceipt, AcmeRequest, AcmeStart, AcmeSubmission,
+        };
+        pub use crate::estate_providers::{
+            CertificateRequestEvidence, CertificateValidationError, CloudMapHttp, CloudMapScope,
+            CompleteCrl, ConsulHttp, ConsulScope, DnsHttp, DnsScope, DockerHttp, DockerScope,
+            Ec2Http, Ec2Scope, ImportedCertificate, IssuerTrust, KubernetesHttp, KubernetesScope,
+            NetBoxHttp, NetBoxScope, OpenBaoKv, OpenBaoLease, OpenBaoLeaseProof, OpenBaoLeaseScope,
+            OpenBaoPki, OpenBaoPkiScope, OpenBaoScope, Rfc2136Scope, Rfc2136Tcp, TargetGroupHttp,
+            TargetGroupScope, certificate_public_key, validate_complete_crl,
+            validate_imported_certificate,
+        };
+        pub use crate::estate_providers::{NtpEvidence, NtpScope, OpenBaoSigningAudit, read_ntp};
+        pub use crate::estate_providers::{
+            OpenBaoIssue, OpenBaoIssued, OpenBaoPkiSigner, OpenBaoSignRequest,
+        };
+    }
+}
 #[doc(inline)]
 pub use bigip_profiler as profile;
 

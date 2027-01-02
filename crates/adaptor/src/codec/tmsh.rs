@@ -874,6 +874,566 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
         }
         Ok(())
     }
+
+    fn pending_cache(
+        &self,
+        call: &Call,
+        group: &str,
+    ) -> Result<Option<crate::baseline::ha::CacheStatus>, Problem> {
+        use crate::baseline::ha;
+        use crate::codec::zonerunner::Shell as _;
+        use base64::Engine as _;
+
+        ha::validate_group(group)?;
+        if !self.driver.carrier().protects_replies() {
+            return Err(Problem::new(
+                Class::Integrity,
+                "bigip.connection.carrier",
+                "the ConfigSync cache requires protected device replies",
+            ));
+        }
+        let tmsh = format!(
+            "show /cm device-group {} incremental-config-sync-cache",
+            quote(group)
+        );
+        let encoded = base64::engine::general_purpose::STANDARD.encode(tmsh);
+        let command = format!("/usr/bin/python -Es - {encoded}");
+        let reply = ViaTmsh(&self.driver).sh(
+            call,
+            &command,
+            Some(include_str!("tmsh/ha-cache.py")),
+            crate::steps::TMSH_READ.class,
+        )?;
+        if reply.exit != Some(0) || !reply.stderr.is_empty() {
+            return Err(ha::incomplete());
+        }
+        ha::decode_cache(group, &reply.stdout).map(Some)
+    }
+
+    fn pending_delta(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+    ) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
+        self.pending_delta_with_predecessor(call, intent, &mut |_, _| Ok(false))
+    }
+
+    fn pending_delta_with_predecessor(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+        read_predecessor: &mut dyn FnMut(
+            &ObjectRef,
+            crate::baseline::ha::PredecessorObject,
+        ) -> Result<bool, Problem>,
+    ) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
+        use crate::baseline::ha;
+        use crate::codec::zonerunner::Shell as _;
+        use base64::Engine as _;
+
+        let group = &intent.target.group;
+        ha::validate_group(group)?;
+        let before = self.config_sync_group(call, group)?;
+        let Some(status) = &before else {
+            return Ok(None);
+        };
+        let expected = &intent.target.expected;
+        if !matches!(
+            status.kind,
+            Some(ha::GroupKind::SyncOnly | ha::GroupKind::SyncFailover)
+        ) || status.auto_sync != Some(false)
+            || status.full_load_on_sync != Some(false)
+            || status.local != expected.originator
+            || intent.previous.originator != expected.originator
+            || intent.previous.device_data_id != expected.device_data_id
+            || status.members.get(&status.local).and_then(Option::as_ref) != Some(expected)
+        {
+            return Ok(None);
+        }
+        let identity = self.identity(call)?;
+        if identity.version != "21.1.0.4" || identity.build != "0.0.3" {
+            return Ok(None);
+        }
+        let encode = |query: &str| base64::engine::general_purpose::STANDARD.encode(query);
+        let cache = encode(&format!(
+            "show /cm device-group {} incremental-config-sync-cache",
+            quote(group)
+        ));
+        let policy = encode(&format!(
+            "list /cm device-group {} asm-sync type network-failover",
+            quote(group)
+        ));
+        let reviewed = serde_json::to_string(intent).map_err(|_| ha::incomplete())?;
+        let command = format!(
+            "/usr/bin/python3 -Es - {cache} {} {policy}",
+            encode(&reviewed)
+        );
+        let reply = ViaTmsh(&self.driver).sh(
+            call,
+            &command,
+            Some(include_str!("tmsh/ha-cache.py")),
+            crate::steps::TMSH_READ.class,
+        )?;
+        if reply.exit != Some(0) || !reply.stderr.is_empty() {
+            return Err(ha::incomplete());
+        }
+        let delta = decode_pending_native_delta(&reply.stdout, intent)?;
+        if let Some(delta) = &delta {
+            for entry in &delta.entries {
+                let expected = match (entry.kind.as_str(), entry.before.is_none()) {
+                    (
+                        "ltm/profile/client-ssl"
+                        | "sys/folder"
+                        | "ltm/virtual"
+                        | "ltm/virtual-address",
+                        true,
+                    ) => Some(ha::PredecessorObject::Absent),
+                    ("ltm/policy", true) => {
+                        let parent = entry.object.rsplit_once('/').map(|(folder, _)| folder);
+                        let folder_is_created = delta.entries.iter().any(|other| {
+                            other.kind == "sys/folder"
+                                && other.before.is_none()
+                                && Some(other.object.as_str()) == parent
+                        });
+                        (!folder_is_created).then_some(ha::PredecessorObject::Absent)
+                    }
+                    ("ltm/virtual", false) if entry.path.as_slice() == ["enabled"] => {
+                        Some(ha::PredecessorObject::DisabledListener)
+                    }
+                    _ => None,
+                };
+                if let Some(expected) = expected
+                    && !read_predecessor(
+                        &ObjectRef::new(entry.kind.as_str(), &entry.object),
+                        expected,
+                    )?
+                {
+                    return Err(ha::incomplete());
+                }
+            }
+        }
+        if delta.is_some() && self.config_sync_group(call, group)? != before {
+            return Err(ha::incomplete());
+        }
+        Ok(delta)
+    }
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeChanges {
+    kind: NativeKind,
+    object: String,
+    changes: Vec<NativeChange>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeChange {
+    field: NativeField,
+    #[serde(deserialize_with = "serde::Deserialize::deserialize")]
+    before: Option<[u8; 32]>,
+    #[serde(deserialize_with = "serde::Deserialize::deserialize")]
+    after: Option<[u8; 32]>,
+}
+
+#[derive(Clone, Copy, Eq, PartialEq, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum NativeField {
+    Enabled,
+    DisabledListener,
+    FloatingAddress,
+    DraftFolder,
+    WafDraft,
+    WafPublished,
+    ClientSslProfile,
+    DefaultHttpMonitor,
+    Description,
+    EmptyPool,
+    ExistingNodesPool,
+    HttpRequestMonitor,
+    LoadBalancingMode,
+    SingleMemberPool,
+    StaticIpv4Node,
+    Timeout,
+    TransactionFence,
+}
+
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum NativeKind {
+    ListenerActivation,
+    DisabledListener,
+    FloatingAddress,
+    DraftFolder,
+    WafDraft,
+    WafPublished,
+    ClientSsl,
+    Fence,
+    Pool,
+    Monitor,
+    Node,
+}
+
+fn fenced_single_creation(evidence: &[NativeChanges]) -> bool {
+    evidence.len() == 2
+        && evidence.iter().any(|root| root.kind == NativeKind::Fence)
+        && evidence.iter().any(|root| {
+            matches!(
+                root.kind,
+                NativeKind::Pool | NativeKind::Monitor | NativeKind::Node | NativeKind::ClientSsl
+            )
+        })
+        && evidence
+            .iter()
+            .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none())
+}
+
+fn waf_draft_creation(evidence: &[NativeChanges]) -> bool {
+    let [draft, rest @ ..] = evidence else {
+        return false;
+    };
+    let Some((folder, _)) = draft.object.rsplit_once('/') else {
+        return false;
+    };
+    let Some(partition) = folder.strip_suffix("/Drafts") else {
+        return false;
+    };
+    if draft.kind != NativeKind::WafDraft
+        || !matches!(draft.changes.as_slice(),
+            [change] if change.field == NativeField::WafDraft && change.before.is_none())
+    {
+        return false;
+    }
+    let new_folder = |root: &NativeChanges| {
+        root.kind == NativeKind::DraftFolder
+            && root.object == folder
+            && matches!(root.changes.as_slice(),
+                [change] if change.field == NativeField::DraftFolder && change.before.is_none())
+    };
+    let new_fence = |root: &NativeChanges| {
+        root.kind == NativeKind::Fence
+            && root.object.rsplit_once('/').map(|(folder, _)| folder) == Some(partition)
+            && matches!(root.changes.as_slice(),
+                [change] if change.field == NativeField::TransactionFence && change.before.is_none())
+    };
+    match rest {
+        [root] => new_folder(root) || new_fence(root),
+        [folder, fence] => new_folder(folder) && new_fence(fence),
+        _ => false,
+    }
+}
+
+fn waf_publication(evidence: &[NativeChanges]) -> bool {
+    let [draft, published, rest @ ..] = evidence else {
+        return false;
+    };
+    let scoped_fence = match rest {
+        [] => true,
+        [fence] => {
+            fence.kind == NativeKind::Fence
+                && published.object.rsplit_once('/').map(|(folder, _)| folder)
+                    == fence.object.rsplit_once('/').map(|(folder, _)| folder)
+                && matches!(fence.changes.as_slice(),
+                    [change] if change.field == NativeField::TransactionFence && change.before.is_none())
+        }
+        _ => false,
+    };
+    scoped_fence
+        && draft.kind == NativeKind::WafDraft
+        && published.kind == NativeKind::WafPublished
+        && draft
+            .object
+            .split_once("/Drafts/")
+            .is_some_and(|(folder, leaf)| published.object == format!("{folder}/{leaf}"))
+        && matches!(draft.changes.as_slice(),
+            [change] if change.field == NativeField::WafDraft && change.before.is_some())
+        && matches!(published.changes.as_slice(),
+            [change] if change.field == NativeField::WafPublished && change.before.is_none())
+}
+
+fn listener_activation(evidence: &[NativeChanges]) -> bool {
+    let [listener, rest @ ..] = evidence else {
+        return false;
+    };
+    let expected = crate::baseline::ha::DeltaEntry::https_listener_enabled(&listener.object);
+    if listener.kind != NativeKind::ListenerActivation
+        || !matches!(listener.changes.as_slice(), [change]
+            if change.field == NativeField::Enabled
+                && change.before == expected.before && change.after == expected.after)
+    {
+        return false;
+    }
+    match rest {
+        [] => true,
+        [fence] => {
+            let key = ObjectRef::new("ltm/virtual", &listener.object);
+            let prefix = crate::port::fence_prefix(&key);
+            fence.kind == NativeKind::Fence
+                && fence.object.rsplit_once('/').is_some_and(|(folder, name)| {
+                    listener.object.rsplit_once('/').map(|(folder, _)| folder) == Some(folder)
+                        && name.strip_prefix(&prefix).is_some_and(|epoch| {
+                            epoch.len() == 16
+                                && epoch
+                                    .bytes()
+                                    .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+                        })
+                })
+                && matches!(fence.changes.as_slice(),
+                    [change] if change.field == NativeField::TransactionFence && change.before.is_none())
+        }
+        _ => false,
+    }
+}
+
+fn disabled_listener_creation(evidence: &[NativeChanges]) -> bool {
+    let [listener, address, rest @ ..] = evidence else {
+        return false;
+    };
+    let scoped_fence = match rest {
+        [] => true,
+        [fence] => {
+            fence.kind == NativeKind::Fence
+                && listener.object.rsplit_once('/').map(|(folder, _)| folder)
+                    == fence.object.rsplit_once('/').map(|(folder, _)| folder)
+                && matches!(fence.changes.as_slice(),
+                    [change] if change.field == NativeField::TransactionFence && change.before.is_none())
+        }
+        _ => false,
+    };
+    scoped_fence
+        && listener.kind == NativeKind::DisabledListener
+        && address.kind == NativeKind::FloatingAddress
+        && address.object.rsplit_once('/').is_some_and(|(folder, ip)| {
+            ip.parse::<std::net::Ipv4Addr>().is_ok()
+                && listener.object.rsplit_once('/').map(|(folder, _)| folder) == Some(folder)
+        })
+        && matches!(listener.changes.as_slice(),
+            [change] if change.field == NativeField::DisabledListener && change.before.is_none())
+        && matches!(address.changes.as_slice(),
+            [change] if change.field == NativeField::FloatingAddress && change.before.is_none())
+}
+
+fn pending_delta_in_scope(
+    intent: &crate::baseline::ha::GroupSync,
+    entries: std::collections::BTreeSet<crate::baseline::ha::DeltaEntry>,
+) -> Result<crate::baseline::ha::Delta, Problem> {
+    use crate::baseline::ha;
+
+    let delta = ha::Delta {
+        group: intent.target.group.clone(),
+        writer: intent.writer.clone(),
+        previous: intent.previous.clone(),
+        pending: intent.target.expected.clone(),
+        complete: true,
+        entries,
+    };
+    if !delta.matches(intent) {
+        return Err(ha::incomplete());
+    }
+    Ok(delta)
+}
+
+fn implicit_member_pool_creation(evidence: &[NativeChanges]) -> bool {
+    let creates = |kind, field| {
+        evidence.iter().any(|root| {
+            root.kind == kind
+                && matches!(root.changes.as_slice(), [change] if change.field == field && change.before.is_none())
+        })
+    };
+    creates(NativeKind::Pool, NativeField::SingleMemberPool)
+        && creates(NativeKind::Node, NativeField::StaticIpv4Node)
+}
+
+fn native_delta_records(bytes: &[u8]) -> Result<Option<Vec<NativeChanges>>, Problem> {
+    use crate::baseline::ha;
+
+    let evidence: Option<Vec<NativeChanges>> =
+        serde_json::from_slice(bytes).map_err(|_| ha::incomplete())?;
+    if evidence
+        .as_ref()
+        .is_some_and(|records| !matches!(records.len(), 1..=3))
+    {
+        return Err(ha::incomplete());
+    }
+    Ok(evidence)
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum NativeDeltaShape {
+    Ordinary,
+    Fenced,
+    PoolAndNode,
+    WafDraft,
+    WafPublication,
+    DisabledListener,
+    ListenerActivation,
+}
+
+impl NativeDeltaShape {
+    fn for_records(evidence: &[NativeChanges]) -> Self {
+        if fenced_single_creation(evidence) {
+            Self::Fenced
+        } else if implicit_member_pool_creation(evidence) {
+            Self::PoolAndNode
+        } else if waf_draft_creation(evidence) {
+            Self::WafDraft
+        } else if waf_publication(evidence) {
+            Self::WafPublication
+        } else if disabled_listener_creation(evidence) {
+            Self::DisabledListener
+        } else if listener_activation(evidence) {
+            Self::ListenerActivation
+        } else {
+            Self::Ordinary
+        }
+    }
+}
+
+fn native_delta_subject(
+    kind: NativeKind,
+    change: &NativeChange,
+    single_create: bool,
+    shape: NativeDeltaShape,
+) -> Result<(&'static str, Vec<String>), Problem> {
+    use crate::baseline::ha;
+
+    Ok(match (kind, change.field, change.before) {
+        (NativeKind::DisabledListener, NativeField::DisabledListener, None)
+            if shape == NativeDeltaShape::DisabledListener =>
+        {
+            ("ltm/virtual", Vec::new())
+        }
+        (NativeKind::FloatingAddress, NativeField::FloatingAddress, None)
+            if shape == NativeDeltaShape::DisabledListener =>
+        {
+            ("ltm/virtual-address", Vec::new())
+        }
+        (NativeKind::WafDraft, NativeField::WafDraft, Some(_))
+        | (NativeKind::WafPublished, NativeField::WafPublished, None)
+            if shape == NativeDeltaShape::WafPublication =>
+        {
+            ("ltm/policy", Vec::new())
+        }
+        (NativeKind::WafDraft, NativeField::WafDraft, None)
+            if shape == NativeDeltaShape::WafDraft =>
+        {
+            ("ltm/policy", Vec::new())
+        }
+        (NativeKind::DraftFolder, NativeField::DraftFolder, None)
+            if shape == NativeDeltaShape::WafDraft =>
+        {
+            ("sys/folder", Vec::new())
+        }
+        (NativeKind::ListenerActivation, NativeField::Enabled, Some(_))
+            if shape == NativeDeltaShape::ListenerActivation =>
+        {
+            ("ltm/virtual", vec!["enabled".into()])
+        }
+        (NativeKind::Pool, NativeField::Description, Some(_)) => {
+            ("ltm/pool", vec!["description".into()])
+        }
+        (NativeKind::Pool, NativeField::LoadBalancingMode, Some(_)) => {
+            ("ltm/pool", vec!["load-balancing-mode".into()])
+        }
+        (NativeKind::Monitor, NativeField::Timeout, Some(_)) => {
+            ("ltm/monitor/http", vec!["timeout".into()])
+        }
+        (NativeKind::ClientSsl, NativeField::ClientSslProfile, None)
+            if single_create || shape == NativeDeltaShape::Fenced =>
+        {
+            ("ltm/profile/client-ssl", Vec::new())
+        }
+        (
+            NativeKind::Monitor,
+            NativeField::DefaultHttpMonitor | NativeField::HttpRequestMonitor,
+            None,
+        ) if single_create || shape == NativeDeltaShape::Fenced => ("ltm/monitor/http", Vec::new()),
+        (NativeKind::Pool, NativeField::EmptyPool | NativeField::ExistingNodesPool, None)
+            if single_create || shape == NativeDeltaShape::Fenced =>
+        {
+            ("ltm/pool", Vec::new())
+        }
+        (NativeKind::Pool, NativeField::SingleMemberPool, None)
+            if shape == NativeDeltaShape::PoolAndNode =>
+        {
+            ("ltm/pool", Vec::new())
+        }
+        (NativeKind::Node, NativeField::StaticIpv4Node, None)
+            if shape == NativeDeltaShape::PoolAndNode
+                || single_create
+                || shape == NativeDeltaShape::Fenced =>
+        {
+            ("ltm/node", Vec::new())
+        }
+        (NativeKind::Fence, NativeField::TransactionFence, None)
+            if matches!(
+                shape,
+                NativeDeltaShape::Fenced
+                    | NativeDeltaShape::DisabledListener
+                    | NativeDeltaShape::WafDraft
+                    | NativeDeltaShape::WafPublication
+                    | NativeDeltaShape::ListenerActivation
+            ) =>
+        {
+            ("ltm/data-group/internal", Vec::new())
+        }
+        _ => return Err(ha::incomplete()),
+    })
+}
+
+fn decode_pending_native_delta(
+    bytes: &[u8],
+    intent: &crate::baseline::ha::GroupSync,
+) -> Result<Option<crate::baseline::ha::Delta>, Problem> {
+    use std::collections::BTreeSet;
+
+    use crate::baseline::ha;
+
+    let Some(evidence) = native_delta_records(bytes)? else {
+        return Ok(None);
+    };
+    let mut roots = BTreeSet::new();
+    let mut entries = BTreeSet::new();
+    let one_root = evidence.len() == 1;
+    let shape = NativeDeltaShape::for_records(&evidence);
+    if evidence.len() == 3
+        && !matches!(
+            shape,
+            NativeDeltaShape::DisabledListener
+                | NativeDeltaShape::WafDraft
+                | NativeDeltaShape::WafPublication
+        )
+    {
+        return Err(ha::incomplete());
+    }
+    for root in evidence {
+        if !ha::full_name(&root.object)
+            || root.changes.is_empty()
+            || !roots.insert((root.kind, root.object.clone()))
+        {
+            return Err(ha::incomplete());
+        }
+        let single_create = one_root && root.changes.len() == 1;
+        for change in root.changes {
+            let removed =
+                shape == NativeDeltaShape::WafPublication && root.kind == NativeKind::WafDraft;
+            if removed != change.after.is_none() {
+                return Err(ha::incomplete());
+            }
+            let (kind, path) = native_delta_subject(root.kind, &change, single_create, shape)?;
+            if !entries.insert(ha::DeltaEntry {
+                kind: kind.into(),
+                object: root.object.clone(),
+                path,
+                before: change.before,
+                after: change.after,
+            }) {
+                return Err(ha::incomplete());
+            }
+        }
+    }
+    pending_delta_in_scope(intent, entries).map(Some)
 }
 
 /// Whether a stanza is the folder. tmsh gives its name relative to `/`.
@@ -1977,6 +2537,7 @@ fn provision_unit(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
         guarantee: Guarantee::PerStep,
         baseline: object.provenance.revision,
         baseline_digest: crate::port::baseline_digest(object),
+        additional_baseline: None,
         fence: String::new(),
         guard: vec![],
         joined: vec![],
@@ -2093,6 +2654,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             guard: vec![],
             joined: vec![],
             baseline_digest: digest,
+            additional_baseline: None,
             steps,
             footprint,
             expect: ops.iter().map(|op| expect(op)).collect(),
@@ -3295,6 +3857,462 @@ fn the_request_limit_of_the_gui_comes_from_sys_httpd() {
         Some(300)
     );
     assert_eq!(request_timeout("sys httpd { }\n"), None);
+}
+
+#[cfg(test)]
+fn pending_create_intent() -> crate::baseline::ha::GroupSync {
+    use crate::baseline::ha::{GroupAudit, GroupSync, Revision};
+    let revision = |id| Revision {
+        originator: "/Common/writer".into(),
+        id,
+        device_data_id: 0,
+        timestamp: 100 + id,
+    };
+    GroupSync {
+        writer: "a".into(),
+        previous: revision(1),
+        target: GroupAudit {
+            group: "/Common/proof".into(),
+            peers: [
+                ("a".into(), "/Common/writer".into()),
+                ("b".into(), "/Common/receiver".into()),
+            ]
+            .into(),
+            expected: revision(2),
+        },
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn stock_created_pool_requires_one_whole_object_change() {
+    use crate::baseline::ha::{DeltaEntry, ReviewedPoolBalancing};
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let expected = DeltaEntry::empty_pool_created(
+        "/Test/new_pool",
+        "reviewed",
+        ReviewedPoolBalancing::RoundRobin,
+    );
+    let mut wire = json!([{
+        "kind": "pool",
+        "object": expected.object,
+        "changes": [{"field": "empty-pool", "before": null, "after": expected.after}]
+    }]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    let delta = read(&wire).unwrap().unwrap();
+    assert_eq!(delta.entries, [expected.clone()].into());
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_12fefe012345_0123456789abcdef",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let fence_wire = json!({
+        "kind": "fence",
+        "object": fence.object,
+        "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]
+    });
+    assert!(read(&json!([fence_wire.clone()])).is_err());
+    let mut fenced = json!([wire[0], fence_wire]);
+    assert_eq!(
+        read(&fenced).unwrap().unwrap().entries,
+        [expected, fence.clone()].into()
+    );
+    let monitor = DeltaEntry::default_http_monitor_created("/Test/probe", 5, 19);
+    let fenced_monitor = json!([{
+        "kind": "monitor", "object": monitor.object,
+        "changes": [{"field": "default-http-monitor", "before": null, "after": monitor.after}]
+    }, fenced[1]]);
+    assert_eq!(
+        read(&fenced_monitor).unwrap().unwrap().entries,
+        [monitor, fence.clone()].into()
+    );
+    let request = DeltaEntry::http_request_monitor_created(
+        "/Test/request",
+        5,
+        19,
+        r"GET /health HTTP/1.1\r\nHost: shop.estate.test\r\nConnection: close\r\n\r\n",
+        r"^HTTP/1\.[01] 200 ",
+    )
+    .unwrap();
+    let fenced_request = json!([{
+        "kind": "monitor", "object": request.object,
+        "changes": [{"field": "http-request-monitor", "before": null, "after": request.after}]
+    }, fenced[1]]);
+    assert_eq!(
+        read(&fenced_request).unwrap().unwrap().entries,
+        [request, fence].into()
+    );
+    fenced[1]["changes"][0]["before"] = json!(vec![0; 32]);
+    assert!(read(&fenced).is_err());
+    wire[0]["changes"][0]["before"] = json!(vec![0; 32]);
+    assert!(read(&wire).is_err());
+    wire[0]["changes"][0]["before"] = json!(null);
+    wire[0]["changes"].as_array_mut().unwrap().push(json!({
+        "field": "description",
+        "before": vec![0; 32],
+        "after": vec![1; 32],
+    }));
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_created_client_ssl_profile_has_one_complete_change() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let profile = DeltaEntry::client_ssl_profile_created(
+        "/Test/new_profile",
+        "/Common/f5-default",
+        "estate",
+        "/Common/default.crt",
+        "/Common/default.key",
+    );
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_12fefe012345_0123456789abcdef",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let mut wire = json!([
+        {"kind": "client-ssl", "object": profile.object,
+         "changes": [{"field": "client-ssl-profile", "before": null, "after": profile.after}]},
+        {"kind": "fence", "object": fence.object,
+         "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]}
+    ]);
+    let intent = pending_create_intent();
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&json!([wire[0]])).unwrap().unwrap().entries,
+        [profile.clone()].into()
+    );
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [profile, fence].into()
+    );
+    wire[0]["changes"][0]["before"] = json!(vec![1; 32]);
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn the_client_ssl_conditional_create_requires_receiver_absence() {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    use bigip_transport::TmshReply;
+    use serde_json::json;
+
+    use crate::baseline::ha::{DeltaEntry, GroupWriter};
+
+    struct Observed {
+        group: serde_json::Value,
+        delta: serde_json::Value,
+    }
+
+    impl TmshCarrier for Observed {
+        fn protects_replies(&self) -> bool {
+            true
+        }
+
+        fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+            let command = request.command.as_deref().unwrap();
+            let stdout = if command == "show sys version" {
+                "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
+            } else {
+                let script = command
+                    .strip_prefix("run util bash -c 'bash <(echo ")
+                    .unwrap()
+                    .split_once(" |")
+                    .unwrap()
+                    .0;
+                let script = String::from_utf8(STANDARD.decode(script).unwrap()).unwrap();
+                let reply = if script.contains("/usr/bin/python3 -Es -") {
+                    &self.delta
+                } else {
+                    assert!(script.contains("/usr/bin/python -Es -"));
+                    &self.group
+                };
+                format!("{reply}\n__bigip_shell_status=0\n")
+            };
+            Ok(TmshReply {
+                stdout,
+                exit: Some(0),
+                ..TmshReply::default()
+            })
+        }
+    }
+
+    let intent = pending_create_intent();
+    let profile = DeltaEntry::client_ssl_profile_created(
+        "/Test/new_profile",
+        "/Common/f5-default",
+        "estate",
+        "/Common/default.crt",
+        "/Common/default.key",
+    );
+    let codec = TmshCodec::new(Observed {
+        group: json!({
+            "groups": "cm device-group /Common/proof {\n auto-sync disabled\n full-load-on-sync false\n type sync-only\n devices {\n /Common/writer { }\n /Common/receiver { }\n }\n}",
+            "devices": "cm device /Common/writer {\n self-device true\n}\ncm device /Common/receiver {\n self-device false\n}\n",
+            "rows": [
+                {"group": "/Common/proof", "device": "/Common/writer", "revision": intent.target.expected},
+                {"group": "/Common/proof", "device": "/Common/receiver", "revision": intent.previous},
+            ]
+        }),
+        delta: json!([{
+            "kind": "client-ssl",
+            "object": profile.object,
+            "changes": [{"field": "client-ssl-profile", "before": null, "after": profile.after}]
+        }]),
+    });
+    let call = Call::new();
+    assert!(codec.pending_delta(&call, &intent).is_err());
+    let mut observed = None;
+    let pending = codec
+        .pending_delta_with_predecessor(&call, &intent, &mut |object, expected| {
+            assert_eq!(expected, crate::baseline::ha::PredecessorObject::Absent);
+            assert!(observed.replace(object.clone()).is_none());
+            Ok(true)
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        observed,
+        Some(ObjectRef::new("ltm/profile/client-ssl", &profile.object))
+    );
+    assert_eq!(pending.entries, [profile].into());
+}
+
+#[cfg(test)]
+#[test]
+fn the_first_waf_draft_includes_its_implicitly_created_folder() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let draft =
+        DeltaEntry::waf_policy_draft_created("/Test/Drafts/shop", "protect", "/Common/shop-waf");
+    let folder = DeltaEntry::policy_draft_folder_created("/Test/Drafts", &intent.target.group);
+    let mut wire = json!([
+        {"kind": "waf-draft", "object": draft.object,
+         "changes": [{"field": "waf-draft", "before": null, "after": draft.after}]},
+        {"kind": "draft-folder", "object": folder.object,
+         "changes": [{"field": "draft-folder", "before": null, "after": folder.after}]}
+    ]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [draft.clone(), folder.clone()].into()
+    );
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let receipt = json!({"kind": "fence", "object": fence.object,
+        "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]});
+    assert_eq!(
+        read(&json!([wire[0], receipt])).unwrap().unwrap().entries,
+        [draft.clone(), fence.clone()].into(),
+    );
+    assert_eq!(
+        read(&json!([wire[0], wire[1], receipt]))
+            .unwrap()
+            .unwrap()
+            .entries,
+        [draft, folder, fence].into(),
+    );
+    let mut foreign_receipt = receipt;
+    foreign_receipt["object"] = json!("/Other/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb");
+    assert!(read(&json!([wire[0], foreign_receipt])).is_err());
+    assert!(read(&json!([wire[0]])).is_err());
+    wire[1]["object"] = json!("/Other/Drafts");
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn waf_publication_pairs_the_exact_draft_removal_with_the_created_policy() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let draft =
+        DeltaEntry::waf_policy_draft_removed("/Test/Drafts/shop", "protect", "/Common/shop-waf");
+    let policy = DeltaEntry::waf_policy_published("/Test/shop", "protect", "/Common/shop-waf");
+    let mut wire = json!([
+        {"kind": "waf-draft", "object": draft.object,
+         "changes": [{"field": "waf-draft", "before": draft.before, "after": null}]},
+        {"kind": "waf-published", "object": policy.object,
+         "changes": [{"field": "waf-published", "before": null, "after": policy.after}]}
+    ]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [draft.clone(), policy.clone()].into()
+    );
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let mut fenced = json!([wire[0], wire[1], {"kind": "fence", "object": fence.object,
+        "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]}]);
+    assert_eq!(
+        read(&fenced).unwrap().unwrap().entries,
+        [draft, policy, fence].into(),
+    );
+    assert!(read(&json!([fenced[1], fenced[2]])).is_err());
+    fenced[2]["object"] = json!("/Other/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb");
+    assert!(read(&fenced).is_err());
+    assert!(read(&json!([wire[1]])).is_err());
+    wire[0]["changes"][0]
+        .as_object_mut()
+        .unwrap()
+        .remove("after");
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_disabled_listener_requires_the_generated_floating_address() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let ip = "192.0.2.65".parse().unwrap();
+    let listener = DeltaEntry::disabled_https_listener_created(
+        "/Test/new_listener",
+        ip,
+        "/Test/pool",
+        "/Test/routing",
+        "/Test/tls",
+        "/Test/ASM_waf",
+    );
+    let address = DeltaEntry::floating_listener_address_created(
+        "/Test/192.0.2.65",
+        ip,
+        "/Common/traffic-group-1",
+    );
+    let mut wire = json!([
+        {"kind": "disabled-listener", "object": listener.object,
+         "changes": [{"field": "disabled-listener", "before": null, "after": listener.after}]},
+        {"kind": "floating-address", "object": address.object,
+         "changes": [{"field": "floating-address", "before": null, "after": address.after}]}
+    ]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [listener.clone(), address.clone()].into()
+    );
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let mut fenced = json!([wire[0], wire[1], {"kind": "fence", "object": fence.object,
+        "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]}]);
+    assert_eq!(
+        read(&fenced).unwrap().unwrap().entries,
+        [listener, address, fence].into()
+    );
+    assert!(read(&json!([fenced[0], fenced[2]])).is_err());
+    fenced[2]["object"] = json!("/Foreign/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb");
+    assert!(read(&fenced).is_err());
+    assert!(read(&json!([wire[0]])).is_err());
+    wire[1]["object"] = json!("/Foreign/192.0.2.65");
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_fenced_listener_activation_carries_only_enablement_and_its_fence() {
+    use crate::baseline::ha::DeltaEntry;
+    use serde_json::json;
+
+    let intent = pending_create_intent();
+    let listener = DeltaEntry::https_listener_enabled("/Test/shop");
+    let key = ObjectRef::new("ltm/virtual", &listener.object);
+    let name = crate::port::fence_name(&key, "disabled-listener");
+    let fence = DeltaEntry::transaction_fence_created(
+        format!("/Test/{name}"),
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let mut wire = json!([
+        {"kind": "listener-activation", "object": listener.object,
+         "changes": [{"field": "enabled", "before": listener.before, "after": listener.after}]},
+        {"kind": "fence", "object": fence.object,
+         "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]}
+    ]);
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(
+        read(&json!([wire[0]])).unwrap().unwrap().entries,
+        [listener.clone()].into(),
+    );
+    assert_eq!(
+        read(&wire).unwrap().unwrap().entries,
+        [listener, fence].into(),
+    );
+    let mut changed = wire.clone();
+    changed[0]["changes"][0]["after"] = changed[0]["changes"][0]["before"].clone();
+    assert!(read(&changed).is_err());
+    wire[1]["object"] = json!(format!("/Foreign/{name}"));
+    assert!(read(&wire).is_err());
+    wire[1]["object"] = json!("/Test/bigip_fence_aaaaaaaaaaaa_bbbbbbbbbbbbbbbb");
+    assert!(read(&wire).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_created_pool_cannot_hide_its_generated_node() {
+    use crate::baseline::ha::{DeltaEntry, ReviewedPoolBalancing as Balancing};
+    use serde_json::json;
+
+    let address = "192.0.2.47".parse().unwrap();
+    let node = DeltaEntry::static_ipv4_node_created("/Test/192.0.2.47", address);
+    let pool = DeltaEntry::single_member_pool_created(
+        "/Test/web",
+        "reviewed",
+        Balancing::RoundRobin,
+        "/Test/http",
+        &node.object,
+        address,
+        8080,
+    );
+    let wire = json!([
+        {"kind": "pool", "object": pool.object,
+         "changes": [{"field": "single-member-pool", "before": null, "after": pool.after}]},
+        {"kind": "node", "object": node.object,
+         "changes": [{"field": "static-ipv4-node", "before": null, "after": node.after}]}
+    ]);
+    let intent = pending_create_intent();
+    let read = |value: &serde_json::Value| {
+        decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
+    };
+    assert_eq!(read(&wire).unwrap().unwrap().entries, [pool, node].into());
+    assert!(read(&json!([wire[0]])).is_err());
+    assert_eq!(
+        read(&json!([wire[1]])).unwrap().unwrap().entries,
+        [DeltaEntry::static_ipv4_node_created(
+            "/Test/192.0.2.47",
+            address
+        )]
+        .into()
+    );
+    assert!(read(&json!([wire[0], wire[1], wire[1]])).is_err());
 }
 
 #[cfg(test)]

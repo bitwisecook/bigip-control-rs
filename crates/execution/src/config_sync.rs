@@ -3,7 +3,8 @@
 
 //! Group-wide admission and readback for manual `ConfigSync`.
 
-use bigip_adaptor::baseline::ha::{Convergence, GroupStatus, GroupSync};
+use bigip_adaptor::baseline::ha::{Convergence, GroupStatus, GroupSync, SyncPreview};
+pub use bigip_adaptor::baseline::ha::{Delta, DeltaEntry};
 use bigip_call::{Call, Class, Delivery, Error, InDoubt, Problem, RunRef};
 use serde::{Deserialize, Serialize};
 
@@ -38,6 +39,9 @@ pub struct Record {
     pub id: String,
     /// The reviewed intent and the scope of the reservation.
     pub intent: GroupSync,
+    /// The approved whole-group delta when exact delivery was requested.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub delta: Option<Delta>,
     /// The most recent durable state.
     pub state: State,
     /// Whether the command was acknowledged, independent of convergence.
@@ -68,6 +72,21 @@ pub trait Backend {
     /// # Errors
     /// The writer cannot be qualified.
     fn qualify(&mut self, call: &Call, authority: &str) -> Result<(), Error>;
+
+    /// Read the whole pending delta using the same qualified connection used
+    /// for the final peer precondition and push. A route that cannot account
+    /// for every synchronisable change returns a gap.
+    ///
+    /// # Errors
+    /// An unsupported route, incomplete evidence or the problem of reading.
+    fn observe_delta(&mut self, _call: &Call, _intent: &GroupSync) -> Result<Delta, Error> {
+        Err(Problem::new(
+            Class::Unsupported,
+            "bigip.qualify.capability",
+            "the qualified ConfigSync route cannot read the complete pending group delta",
+        )
+        .into())
+    }
 
     /// Send the manual push through the qualified writer.
     ///
@@ -168,8 +187,7 @@ pub fn apply(
         call,
         request_id,
         intent,
-        accept_receiving_save,
-        None,
+        Scope::Group(accept_receiving_save),
     )
 }
 
@@ -187,7 +205,141 @@ pub fn apply_for_estate(
     estate: &str,
 ) -> Result<Record, Error> {
     crate::estate::check_handoff(store, estate, request_id, intent)?;
-    apply_reserved(store, backend, call, request_id, intent, true, Some(estate))
+    apply_reserved(
+        store,
+        backend,
+        call,
+        request_id,
+        intent,
+        Scope::Estate(estate),
+    )
+}
+
+/// Pushes only the complete reviewed group delta. The journal stores the exact
+/// intent and delta before sending. The caller accepts the receiving peers'
+/// save. A resumed attempt inspects the original revision without another send.
+/// All participating writers must share this journal's exclusion or be
+/// independently fenced until the push is sent.
+///
+/// # Errors
+/// As [`apply`], or if delta coverage or the native changes differ from the
+/// reviewed predecessor, writer, revision or scope.
+pub fn apply_reviewed_delta(
+    store: &dyn Store,
+    backend: &mut impl Backend,
+    call: &Call,
+    request_id: &str,
+    intent: &GroupSync,
+    approved: &Delta,
+) -> Result<Record, Error> {
+    if !approved.matches(intent) {
+        return Err(delta_changed().into());
+    }
+    apply_reserved(
+        store,
+        backend,
+        call,
+        request_id,
+        intent,
+        Scope::Exact(approved),
+    )
+}
+
+/// Qualify the exact pending writer delta and peer precondition using only
+/// reads. The sender must qualify again under its execution locks.
+///
+/// # Errors
+/// Invalid or changed review, unsupported writer, or incomplete peer evidence.
+pub fn qualify_reviewed_delta(
+    backend: &mut impl Backend,
+    call: &Call,
+    intent: &GroupSync,
+    approved: &Delta,
+) -> Result<SyncPreview, Error> {
+    if !approved.matches(intent) {
+        return Err(delta_changed().into());
+    }
+    if call.forbids_irreversible() {
+        return Err(receiving_save().into());
+    }
+    call.check()?;
+    // Validate the target before handing any declared authority to the carrier.
+    let before = intent.preview_for_delta(approved, |authority, group| {
+        backend.observe(call, authority, group)
+    })?;
+    check_preview(before.ready())?;
+    backend.qualify(call, &intent.writer)?;
+    let preview = intent.preview_for_delta(approved, |authority, group| {
+        backend.observe(call, authority, group)
+    })?;
+    check_preview(preview.ready())?;
+    check_delta(backend, call, intent, approved)?;
+    Ok(preview)
+}
+
+/// Reconcile a recorded exact push using only independent peer reads. A
+/// request without an execution record remains unproved and sends nothing.
+///
+/// # Errors
+/// Invalid or changed review, missing durable exclusion, journal failure, or
+/// a possibly delivered push whose convergence is still unknown.
+pub fn inspect_reviewed_delta(
+    store: &dyn Store,
+    backend: &mut impl Backend,
+    call: &Call,
+    request_id: &str,
+    intent: &GroupSync,
+    approved: &Delta,
+) -> Result<Option<Record>, Error> {
+    if !approved.matches(intent) {
+        return Err(delta_changed().into());
+    }
+    let id = request_key(store, request_id)?;
+    let _request = store.config_sync_lock(call, &id)?.ok_or_else(no_lock)?;
+    let Some(record) = recorded(store, &id, intent, Some(approved))? else {
+        return Ok(None);
+    };
+    if !record.state.unsettled() {
+        return Ok(Some(record));
+    }
+    let _peers = lock_peers(store, call, intent)?;
+    settle(store, backend, call, record, None).map(Some)
+}
+
+#[derive(Clone, Copy)]
+enum Scope<'a> {
+    Group(bool),
+    Estate(&'a str),
+    Exact(&'a Delta),
+}
+
+impl<'a> Scope<'a> {
+    fn preview(
+        self,
+        backend: &mut impl Backend,
+        call: &Call,
+        intent: &GroupSync,
+    ) -> Result<SyncPreview, Error> {
+        let read = |authority: &str, group: &str| backend.observe(call, authority, group);
+        match self {
+            Self::Exact(delta) => intent.preview_for_delta(delta, read),
+            Self::Group(_) | Self::Estate(_) => intent.preview(read),
+        }
+    }
+
+    fn estate(self) -> Option<&'a str> {
+        match self {
+            Self::Estate(estate) => Some(estate),
+            _ => None,
+        }
+    }
+
+    fn delta(self) -> Option<&'a Delta> {
+        match self {
+            Self::Exact(delta) => Some(delta),
+            _ => None,
+        }
+    }
 }
 
 fn apply_reserved(
@@ -196,35 +348,17 @@ fn apply_reserved(
     call: &Call,
     request_id: &str,
     intent: &GroupSync,
-    accept_receiving_save: bool,
-    estate: Option<&str>,
+    scope: Scope<'_>,
 ) -> Result<Record, Error> {
-    if request_id.is_empty() || !store.durable() {
-        return Err(Problem::new(
-            Class::Invalid,
-            "bigip.preview.requirements",
-            "a ConfigSync push requires a request ID and a durable journal",
-        )
-        .into());
-    }
-    let id = id_for(request_id);
+    let id = request_key(store, request_id)?;
     let _request = store.config_sync_lock(call, &id)?.ok_or_else(no_lock)?;
-    // All runs take peers in the same order, irrespective of the writer.
-    let existing = store.get_config_sync(&id)?;
+    let existing = recorded(store, &id, intent, scope.delta())?;
     if let Some(record) = &existing {
-        if &record.intent != intent {
-            return Err(Problem::new(
-                Class::Conflict,
-                "bigip.request.reused",
-                "the ConfigSync request ID is bound to another reviewed intent",
-            )
-            .into());
-        }
         match record.state {
             State::Satisfied => return Ok(record.clone()),
             // The estate may retry a conclusively unsent command after
             // checking the same journalled revision and peer baseline again.
-            State::NotSent if estate.is_some() => {}
+            State::NotSent if scope.estate().is_some() => {}
             State::NotSent => {
                 return Err(Problem::new(
                     Class::Stale,
@@ -236,18 +370,10 @@ fn apply_reserved(
             State::Attempted | State::Acknowledged => {}
         }
     }
-    let _peers = intent
-        .target
-        .peers
-        .keys()
-        .map(|authority| {
-            store
-                .execution_lock(call, authority, None)?
-                .ok_or_else(no_lock)
-        })
-        .collect::<Result<Vec<_>, _>>()?;
+    // All runs take peers in the same order, irrespective of the writer.
+    let _peers = lock_peers(store, call, intent)?;
     for authority in intent.target.peers.keys() {
-        crate::estate::check_sync_reserved(store, authority, estate)?;
+        crate::estate::check_sync_reserved(store, authority, scope.estate())?;
     }
     if let Some(record) = existing.filter(|record| record.state != State::NotSent) {
         return settle(store, backend, call, record, None);
@@ -261,7 +387,55 @@ fn apply_reserved(
         }
     }
 
-    submit(store, backend, call, id, intent, accept_receiving_save)
+    submit(store, backend, call, id, intent, scope)
+}
+
+fn request_key(store: &dyn Store, request_id: &str) -> Result<String, Problem> {
+    if request_id.is_empty() || !store.durable() {
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.preview.requirements",
+            "a ConfigSync push requires a request ID and a durable journal",
+        ));
+    }
+    Ok(id_for(request_id))
+}
+
+fn recorded(
+    store: &dyn Store,
+    id: &str,
+    intent: &GroupSync,
+    approved: Option<&Delta>,
+) -> Result<Option<Record>, Problem> {
+    let record = store.get_config_sync(id)?;
+    if record
+        .as_ref()
+        .is_some_and(|record| &record.intent != intent || record.delta.as_ref() != approved)
+    {
+        return Err(Problem::new(
+            Class::Conflict,
+            "bigip.request.reused",
+            "the ConfigSync request ID is bound to another reviewed intent",
+        ));
+    }
+    Ok(record)
+}
+
+fn lock_peers(
+    store: &dyn Store,
+    call: &Call,
+    intent: &GroupSync,
+) -> Result<Vec<Box<dyn Send>>, Problem> {
+    intent
+        .target
+        .peers
+        .keys()
+        .map(|authority| {
+            store
+                .execution_lock(call, authority, None)?
+                .ok_or_else(no_lock)
+        })
+        .collect()
 }
 
 fn no_lock() -> Problem {
@@ -278,38 +452,43 @@ fn submit(
     call: &Call,
     id: String,
     intent: &GroupSync,
-    accept_receiving_save: bool,
+    scope: Scope<'_>,
 ) -> Result<Record, Error> {
-    let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    let preview = scope.preview(backend, call, intent)?;
     let mut record = Record {
         id,
         intent: intent.clone(),
+        delta: scope.delta().cloned(),
         state: State::Satisfied,
         acknowledged: false,
         evidence: None,
     };
     if preview.evidence.converged {
+        if scope.delta().is_some() {
+            return Err(delta_changed().into());
+        }
         record.evidence = Some(preview.evidence);
         store.put_config_sync(&record)?;
         return Ok(record);
     }
     check_preview(preview.ready())?;
-    if !accept_receiving_save || call.forbids_irreversible() {
-        return Err(Problem::new(
-            Class::Invalid,
-            "bigip.preview.irreversible",
-            "the receiving ConfigSync peers can save their configuration",
-        )
-        .into());
+    if matches!(scope, Scope::Group(false)) || call.forbids_irreversible() {
+        return Err(receiving_save().into());
     }
     backend.qualify(call, &intent.writer)?;
-    let preview = intent.preview(|authority, group| backend.observe(call, authority, group))?;
+    let preview = scope.preview(backend, call, intent)?;
     if preview.evidence.converged {
+        if scope.delta().is_some() {
+            return Err(delta_changed().into());
+        }
         record.evidence = Some(preview.evidence);
         store.put_config_sync(&record)?;
         return Ok(record);
     }
     check_preview(preview.ready())?;
+    if let Some(approved) = scope.delta() {
+        check_delta(backend, call, intent, approved)?;
+    }
     call.check()?;
 
     record.state = State::Attempted;
@@ -334,6 +513,26 @@ fn submit(
     }
 }
 
+fn receiving_save() -> Problem {
+    Problem::new(
+        Class::Invalid,
+        "bigip.preview.irreversible",
+        "the receiving ConfigSync peers can save their configuration",
+    )
+}
+
+fn check_delta(
+    backend: &mut impl Backend,
+    call: &Call,
+    intent: &GroupSync,
+    approved: &Delta,
+) -> Result<(), Error> {
+    if &backend.observe_delta(call, intent)? != approved {
+        return Err(delta_changed().into());
+    }
+    Ok(())
+}
+
 fn check_preview(ready: bool) -> Result<(), Problem> {
     if !ready {
         return Err(Problem::new(
@@ -343,4 +542,12 @@ fn check_preview(ready: bool) -> Result<(), Problem> {
         ));
     }
     Ok(())
+}
+
+fn delta_changed() -> Problem {
+    Problem::new(
+        Class::Stale,
+        "bigip.preview.changed",
+        "the complete pending ConfigSync delta does not match the reviewed changes",
+    )
 }

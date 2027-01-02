@@ -27,6 +27,7 @@ const OWN: &str = "/mgmt/shared/appsvcs/declare/Shop";
 struct State {
     /// The tenant that AS3 has, on the device and in its stored declaration.
     tenant: Option<Json>,
+    native_partition: bool,
     key: u32,
     by_hand: bool,
     dry_runs: u32,
@@ -83,6 +84,10 @@ impl Exchange {
 }
 
 impl HttpExchange for Exchange {
+    fn protects_secrets(&self) -> bool {
+        true
+    }
+
     fn exchange(&self, _: &Call, request: &HttpRequest) -> Result<HttpReply, Problem> {
         let mut state = self.0.lock().unwrap();
         let missing = |text: &str| (404, json!({"code": 404, "message": text}));
@@ -101,10 +106,13 @@ impl HttpExchange for Exchange {
                 200,
                 json!({"version": "3.56.0", "release": "10", "schemaCurrent": "3.56.0", "schemaMinimum": "3.0.0"}),
             ),
-            ("GET", "/mgmt/tm/auth/partition/Shop") => match &state.tenant {
-                Some(_) => (200, json!({"name": "Shop"})),
-                None => missing("01020036:3: The requested folder (/Shop) was not found."),
-            },
+            ("GET", "/mgmt/tm/auth/partition/Shop") => {
+                if state.native_partition || state.tenant.is_some() {
+                    (200, json!({"name": "Shop"}))
+                } else {
+                    missing("01020036:3: The requested folder (/Shop) was not found.")
+                }
+            }
             ("GET", path) if path.starts_with("/mgmt/tm/sys/folder/~Common~appsvcs") => {
                 state.folder_reads += 1;
                 if state.without_as3 {
@@ -121,6 +129,12 @@ impl HttpExchange for Exchange {
             }
             ("GET", path) if path.starts_with("/mgmt/tm/ltm/pool/") => {
                 missing("01020036:3: The requested Pool (/Shop/other) was not found.")
+            }
+            ("GET", "/mgmt/tm/ltm/data-group/internal?$filter=partition+eq+Shop&$select=name") => {
+                (200, json!({"items": []}))
+            }
+            ("GET", "/mgmt/tm/ltm/data-group/internal/~Shop~bigip_fences") => {
+                missing("01020036:3: The requested data group (/Shop/bigip_fences) was not found.")
             }
             ("GET", path) if path.starts_with(OWN) && state.refusal.is_some() => {
                 let (code, message) = state.refusal.unwrap();
@@ -331,6 +345,12 @@ fn a_native_change_stops_in_a_partition_that_as3_has() {
     let nothing = (vec![], vec![]);
     let blocker = |code: &str| (vec![code.to_owned()], vec![]);
     assert_eq!(found("/Shop/other"), nothing, "AS3 does not have it");
+    exchange.edit(|state| state.native_partition = true);
+    assert_eq!(
+        found("/Shop/other"),
+        nothing,
+        "the partition exists independently of AS3"
+    );
     exchange.deploy(80);
     assert_eq!(found("/Shop/other"), blocker("bigip.ownership.other"));
 
@@ -356,6 +376,87 @@ fn a_native_change_stops_in_a_partition_that_as3_has() {
         assert_eq!(found("/Shop/other"), nothing);
     }
     exchange.edit(|state| assert_eq!(state.folder_reads, 1, "one read for all plans"));
+}
+
+#[test]
+fn a_reviewed_native_change_rechecks_a_new_as3_owner() {
+    let exchange = Exchange::default();
+    exchange.edit(|state| state.native_partition = true);
+    let device = device(&exchange);
+    let call = Call::new();
+    let mut native = device.transaction(Some("review-native-shop"));
+    native.push(bigip_planner::Edit::Add {
+        key: ObjectRef::new("ltm/pool", "/Shop/other"),
+        fields: std::collections::BTreeMap::default(),
+    });
+    native.load(&call).unwrap();
+    assert!(native.preview().is_ready());
+    let mut restored = device.restore(&native.stored()).unwrap();
+
+    exchange.deploy(80);
+    for transaction in [&mut restored, &mut native] {
+        let error = transaction.submit(&call).unwrap_err();
+        assert_eq!(error.problem().code, "bigip.ownership.other");
+    }
+
+    exchange.edit(|state| state.tenant = None);
+    let run = native.submit(&call).unwrap();
+    assert_eq!(run.status().unwrap().attempts, 0);
+    exchange.deploy(80);
+    let error = run.outcome(&call).unwrap_err();
+    assert_eq!(error.problem().code, "bigip.ownership.other");
+    let status = run.status().unwrap();
+    assert_eq!(status.state, "not-committed");
+    assert_eq!(status.attempts, 0);
+}
+
+#[test]
+fn an_exact_native_request_checks_for_as3_installed_since_review() {
+    use bigip_adaptor::codec::rest::RestCodec;
+    use bigip_adaptor::{Appliance, Bound, Writes};
+    use bigip_execution::{Executor, RunState, changed_partitions};
+
+    let exchange = Exchange::default();
+    exchange.edit(|state| (state.native_partition, state.without_as3) = (true, true));
+    let codec = Arc::new(RestCodec::new(exchange.clone()));
+    let appliance = Appliance::new(
+        "edge",
+        Bound::Codec(codec.clone()),
+        Some(Writes {
+            transactions: codec.clone(),
+            source: codec,
+        }),
+    );
+    let call = Call::new();
+    let key = ObjectRef::new("ltm/pool", "/Shop/other");
+    let baseline = appliance.load(&call, std::slice::from_ref(&key)).unwrap();
+    let edits = [bigip_planner::Edit::Add {
+        key,
+        fields: std::collections::BTreeMap::new(),
+    }];
+    let partitions = changed_partitions(&edits);
+    assert_eq!(appliance.as3_partitions(&call, &partitions).blockers, []);
+    let draft = appliance.preview(&baseline, &edits);
+    let approved = appliance.qualify(&call, &draft, &edits).unwrap();
+    let store = MemoryStore::default();
+    let executor = Executor::new(&store, &appliance).with_exact_fences(true);
+    let run = executor
+        .admit("exact-native-shop", &approved, &edits)
+        .unwrap();
+
+    exchange.edit(|state| state.without_as3 = false);
+    exchange.deploy(80);
+    assert_eq!(appliance.as3_partitions(&call, &partitions).blockers, []);
+    exchange.edit(|state| assert_eq!(state.folder_reads, 1));
+
+    let status = executor.drive(&call, &run).unwrap();
+    assert_eq!(status.state, RunState::NotCommitted);
+    assert_eq!(status.cause.unwrap().0, "bigip.ownership.other");
+    assert_eq!(status.attempts, []);
+    assert_eq!(
+        appliance.as3_partitions(&call, &partitions).blockers.len(),
+        1
+    );
 }
 
 fn rendered(device: &Device, port: u16) -> Rendered {

@@ -10,16 +10,30 @@
 //! - A [`VirtualTransaction`] makes the changes, and can restore them.
 
 pub(crate) mod allocation;
+pub mod consistency;
 mod coordinator;
+pub mod decision;
 #[cfg(unix)]
 mod durable;
+pub mod egress;
+pub mod engine;
 mod fence;
 pub mod fixture;
+pub mod frontend;
+pub mod graph;
+pub mod history;
+pub mod impact;
+pub mod onboarding;
 mod placed;
 mod plan;
 mod preview;
+pub mod private_path;
+pub mod publication;
+pub mod recovery;
 mod retirement;
 mod router;
+pub mod session;
+pub mod topology;
 
 pub use bigip_adaptor::projection::ObservationSource;
 #[doc(inline)]
@@ -30,6 +44,9 @@ pub use bigip_estate::{
     Link, LinkBy, Listener, Lookup, Management, Member, Nat, Network, Over, Part, Placement,
     Prefix, Question, Role, RoleBy, Route, Rule, Site, Snapshot, Snat, Space, Step, SyncMode, Tls,
     Unit, Use, Violation, Zone,
+};
+pub use bigip_estate::{
+    composition, contracts, definitions, endpoints, inventory, placement::qualification, vendor,
 };
 
 pub use allocation::{Allocation, WeightedTarget};

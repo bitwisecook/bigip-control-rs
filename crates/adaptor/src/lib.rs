@@ -383,6 +383,14 @@ pub trait Source: Send + Sync {
         Ok(None)
     }
 
+    /// Reads whether the AS3 service has a stored declaration in this exact
+    /// partition. `None` means this source has no dedicated ownership reader.
+    /// # Errors
+    /// The service refused the request or did not prove presence or absence.
+    fn as3_partition_owner(&self, _call: &Call, _partition: &str) -> Result<Option<bool>, Problem> {
+        Ok(None)
+    }
+
     /// Reads the plan.
     ///
     /// # Errors

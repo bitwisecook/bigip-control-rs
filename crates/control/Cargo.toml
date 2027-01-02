@@ -69,13 +69,21 @@ bigip-secrets.workspace = true
 bigip-transport.workspace = true
 bigip-transport-file.workspace = true
 http.workspace = true
-serde_json.workspace = true
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
 bigip-orchestrator.workspace = true
 bigip-profiler.workspace = true
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]
+bytes = "1"
+futures-executor = "0.3"
+http-body-util = "0.1"
+instant-acme = { version = "0.8.6", default-features = false, features = ["ring"] }
 hex.workspace = true
-x509-parser = "0.18"
+hickory-proto = { version = "0.26.4", default-features = false, features = ["dnssec-ring", "std"] }
+quick-xml = { version = "0.40.1", features = ["serialize"] }
+x509-parser = { version = "0.18", features = ["verify"] }
+time = { version = "0.3", features = ["parsing"] }
 bigip-transport-https.workspace = true
 bigip-transport-shell-over-rest.workspace = true
 bigip-transport-ssh = { workspace = true, optional = true }
@@ -93,7 +101,6 @@ bigip-transport-fixture.workspace = true
 flate2 = "1"
 rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs", "pem"] }
 rustls = { version = "0.23", default-features = false, features = ["std"] }
-serde.workspace = true
 serde_json.workspace = true
 tar = "0.4"
 

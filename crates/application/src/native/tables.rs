@@ -272,6 +272,23 @@ pub(super) fn target(entry: &ObjectRef) -> Option<(Vec<Kind>, &str)> {
     }
 }
 
+/// A named LTM member without an address or FQDN can depend on a node
+/// declared elsewhere in the workload.
+pub(super) fn referenced_ltm_node(edit: &Edit) -> Option<&str> {
+    let Edit::Converge { key, desired, .. } = edit else {
+        return None;
+    };
+    if key.kind.path() != "ltm/pool/members"
+        || desired.contains_key("address")
+        || desired.contains_key("fqdn")
+    {
+        return None;
+    }
+    let (node, _) = split_port(key.name.as_deref()?)?;
+    let (_, leaf) = node.rsplit_once('/')?;
+    leaf.parse::<Address>().is_err().then_some(node)
+}
+
 fn entry(key: ObjectRef, desired: BTreeMap<Box<str>, Desired>) -> Edit {
     Edit::Converge {
         key,

@@ -352,6 +352,17 @@ pub struct Need {
     pub route: String,
 }
 
+/// An additional object whose exact before-image a native step consumes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BeforeImage {
+    /// The object read independently of the unit's conflict key.
+    pub key: ObjectRef,
+    /// Its observed revision when the route supplies one.
+    pub revision: Option<u64>,
+    /// The digest of the complete object and its parts.
+    pub digest: String,
+}
+
 /// The atomic group of one device, one path and one principal.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Unit {
@@ -369,6 +380,8 @@ pub struct Unit {
     pub baseline: Option<u64>,
     /// The digest of the whole projection that the codec writes.
     pub baseline_digest: String,
+    /// A separate before-image that the last read must also match.
+    pub additional_baseline: Option<BeforeImage>,
     /// The name of the fence data group, from the key and the baseline.
     pub fence: String,
     /// Native steps before the fence that make the whole transaction fail
@@ -676,6 +689,11 @@ impl Unit {
         if let Some(driver) = &self.driver {
             unit["driver"] = json!(driver);
         }
+        if let Some(before) = &self.additional_baseline {
+            unit["additional_baseline"] = json!({
+                "key": key_json(&before.key), "revision": before.revision, "digest": before.digest,
+            });
+        }
         unit
     }
 
@@ -712,6 +730,17 @@ impl Unit {
             guarantee: Guarantee::parse(value["guarantee"].as_str()),
             baseline: value["baseline"].as_u64(),
             baseline_digest: text(&value["baseline_digest"])?,
+            additional_baseline: match value.get("additional_baseline") {
+                None => None,
+                Some(before) => Some(BeforeImage {
+                    key: json_key(&before["key"])?,
+                    revision: match before.get("revision")? {
+                        Json::Null => None,
+                        revision => Some(revision.as_u64()?),
+                    },
+                    digest: text(&before["digest"])?,
+                }),
+            },
             fence: text(&value["fence"])?,
             guard: list(&value["guard"])
                 .unwrap_or_default()
@@ -1896,17 +1925,34 @@ fn verify_one(source: &dyn Source, call: &Call, unit: &Unit, attempt: &str) -> O
 /// read.
 pub fn unchanged(source: &dyn Source, call: &Call, unit: &Unit) -> Result<(), Problem> {
     for one in unit.each().filter(|one| !one.operations.is_empty()) {
-        let view = crate::read_once(call, "commit", source, &Read::keys([one.key.clone()]))?;
-        if view
-            .observation(&one.key)
-            .is_none_or(|object| !is_baseline(object, one))
-        {
-            return Err(Problem::new(
+        let keys = std::iter::once(one.key.clone()).chain(
+            one.additional_baseline
+                .iter()
+                .map(|before| before.key.clone()),
+        );
+        let view = crate::read_once(call, "commit", source, &Read::keys(keys))?;
+        let changed = |key: &ObjectRef| {
+            Problem::new(
                 Class::Stale,
                 "bigip.preview.changed",
                 "another writer changed the object just before the commit",
             )
-            .target(one.key.to_string()));
+            .target(key.to_string())
+        };
+        if view
+            .observation(&one.key)
+            .is_none_or(|object| !is_baseline(object, one))
+        {
+            return Err(changed(&one.key));
+        }
+        if let Some(before) = &one.additional_baseline
+            && view.observation(&before.key).is_none_or(|object| {
+                let mut object = object.clone();
+                object.provenance.revision = object.provenance.revision.or(before.revision);
+                baseline_digest(&object) != before.digest
+            })
+        {
+            return Err(changed(&before.key));
         }
     }
     Ok(())
@@ -2774,6 +2820,7 @@ mod tests {
             guarantee: Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: String::new(),
+            additional_baseline: None,
             fence: "bigip_fence_a_b".into(),
             guard: vec![],
             joined: vec![],
@@ -2948,6 +2995,7 @@ mod tests {
             guarantee: Guarantee::AtomicFenced,
             baseline: None,
             baseline_digest: "d".into(),
+            additional_baseline: None,
             fence: "f".into(),
             guard: vec![],
             joined: vec![],
@@ -2996,6 +3044,7 @@ mod tests {
             guarantee: Guarantee::AtomicFenced,
             baseline: Some(7),
             baseline_digest: "d".into(),
+            additional_baseline: None,
             fence: fence_name(&pool, "d"),
             guard: vec![],
             joined: vec![],

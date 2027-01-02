@@ -11,6 +11,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::{Amounts, Custom, Labels, Management, Tls};
 
+pub mod qualification;
+
 /// What one application asks for.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 #[serde(default, deny_unknown_fields)]

@@ -5,19 +5,81 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use bigip_adaptor::Appliance;
-use bigip_adaptor::baseline::ha::{GroupStatus, GroupSync, GroupWriter};
+use bigip_adaptor::baseline::ha::{Delta, GroupStatus, GroupSync, GroupWriter, PredecessorObject};
+use bigip_adaptor::{Appliance, Read};
 use bigip_call::{Call, Class, Error, Problem};
 use bigip_execution::config_sync::{self, Backend, Record};
+use bigip_object::{ObjectRef, Presence, Value};
 
 use super::{Estate, Gate};
 
 /// The participants of a push, by management authority.
 type Participants = BTreeMap<String, (Arc<Appliance>, Arc<Gate>)>;
 
+#[derive(Clone, Copy)]
+enum PushScope<'a> {
+    Manual { accept_receiving_save: bool },
+    Reserved(&'a str),
+    Reviewed(&'a Delta),
+}
+
 struct Peers<'a> {
     appliances: &'a BTreeMap<String, Arc<Appliance>>,
     writer: Option<(String, &'a dyn GroupWriter)>,
+}
+
+impl Peers<'_> {
+    fn object_at_predecessor(
+        &self,
+        call: &Call,
+        intent: &GroupSync,
+        object: &ObjectRef,
+        required: PredecessorObject,
+    ) -> Result<bool, Problem> {
+        let mut observed = false;
+        for (alias, appliance) in self.appliances {
+            if alias == &intent.writer {
+                continue;
+            }
+            let local = &intent.target.peers[alias];
+            let group = &intent.target.group;
+            let (codec, _) = appliance.qualify_config_sync_writer(&call.fresh())?;
+            let at_predecessor = || -> Result<bool, Problem> {
+                Ok(codec
+                    .config_sync_group(&call.fresh(), group)?
+                    .is_some_and(|status| {
+                        status.local == *local
+                            && status.members.get(local).and_then(Option::as_ref)
+                                == Some(&intent.previous)
+                    }))
+            };
+            if !at_predecessor()? {
+                return Ok(false);
+            }
+            let view = appliance.config_sync_read(&call.fresh(), &Read::key(object.clone()))?;
+            let matches = view
+                .observation(object)
+                .is_some_and(|object| match required {
+                    PredecessorObject::Absent => object.presence == Presence::Absent,
+                    PredecessorObject::DisabledListener => {
+                        object.presence == Presence::Present
+                            && matches!(
+                                (
+                                    object.field("enabled").value(),
+                                    object.field("disabled").value()
+                                ),
+                                (Some(Value::Flag(false)), None | Some(Value::Flag(true)))
+                                    | (None, Some(Value::Flag(true)))
+                            )
+                    }
+                });
+            if !matches || !at_predecessor()? {
+                return Ok(false);
+            }
+            observed = true;
+        }
+        Ok(observed)
+    }
 }
 
 impl Backend for Peers<'_> {
@@ -52,6 +114,32 @@ impl Backend for Peers<'_> {
         }
         self.writer = Some((authority.into(), writer));
         Ok(())
+    }
+
+    fn observe_delta(&mut self, call: &Call, intent: &GroupSync) -> Result<Delta, Error> {
+        let (_, writer) = self
+            .writer
+            .as_ref()
+            .filter(|(authority, _)| authority == &intent.writer)
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Integrity,
+                    "bigip.preview.requirements",
+                    "the ConfigSync writer was not qualified",
+                )
+            })?;
+        writer
+            .pending_delta_with_predecessor(call, intent, &mut |object, required| {
+                self.object_at_predecessor(call, intent, object, required)
+            })?
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    "the qualified ConfigSync route cannot read the complete pending group delta",
+                )
+                .into()
+            })
     }
 
     fn push(&mut self, call: &Call, group: &str) -> Result<(), Problem> {
@@ -93,6 +181,15 @@ pub(super) fn qualify_group(
 }
 
 impl Estate {
+    pub(crate) fn qualify_group_writer(
+        &self,
+        call: &Call,
+        writer: &str,
+        group: &bigip_adaptor::baseline::ha::GroupAudit,
+    ) -> Result<(), Error> {
+        qualify_group(self, call, writer, group)
+    }
+
     /// Applies a reviewed manual `ConfigSync` push under the group's journal
     /// gates. Calling again with the same request ID resolves a possible
     /// submission using peer readback. The returned record distinguishes
@@ -111,7 +208,90 @@ impl Estate {
         intent: &GroupSync,
         accept_receiving_save: bool,
     ) -> Result<Record, Error> {
-        self.apply_config_sync_reserved(call, request_id, intent, accept_receiving_save, None)
+        self.apply_group(
+            call,
+            request_id,
+            intent,
+            PushScope::Manual {
+                accept_receiving_save,
+            },
+        )
+    }
+
+    /// Apply or resume the exact reviewed group delta. The same selected
+    /// writer must qualify and read its complete pending delta before the
+    /// journal permits a push. Calling this method accepts the receiving peers'
+    /// save for that exact delta. Independent writers must be fenced.
+    ///
+    /// # Errors
+    /// Missing full-delta capability, changed or foreign content, or an
+    /// unqualified target, journal or result.
+    pub fn apply_reviewed_config_sync(
+        &self,
+        call: &Call,
+        request_id: &str,
+        intent: &GroupSync,
+        approved: &Delta,
+    ) -> Result<Record, Error> {
+        self.apply_group(call, request_id, intent, PushScope::Reviewed(approved))
+    }
+
+    pub(crate) fn qualify_reviewed_config_sync(
+        &self,
+        call: &Call,
+        intent: &GroupSync,
+        approved: &Delta,
+    ) -> Result<bigip_adaptor::baseline::ha::SyncPreview, Error> {
+        let peers = self.participants(intent)?;
+        let appliances = appliances(&peers);
+        let mut backend = Peers {
+            appliances: &appliances,
+            writer: None,
+        };
+        config_sync::qualify_reviewed_delta(&mut backend, call, intent, approved)
+    }
+
+    /// Reconcile an existing exact push by reading the participating peers.
+    /// A missing execution record remains unknown and sends nothing.
+    ///
+    /// # Errors
+    /// Changed review, missing durable exclusion, journal failure, or an
+    /// existing attempt whose convergence is not independently proved.
+    pub fn inspect_reviewed_config_sync(
+        &self,
+        call: &Call,
+        request_id: &str,
+        intent: &GroupSync,
+        approved: &Delta,
+    ) -> Result<Option<Record>, Error> {
+        let peers = self.participants(intent)?;
+        let _local = peers
+            .values()
+            .map(|(_, gate)| gate.enter_exclusive(call))
+            .collect::<Result<Vec<_>, _>>()?;
+        let appliances = appliances(&peers);
+        let mut backend = Peers {
+            appliances: &appliances,
+            writer: None,
+        };
+        let inspected = config_sync::inspect_reviewed_delta(
+            self.adaptor.0.store.as_ref(),
+            &mut backend,
+            call,
+            request_id,
+            intent,
+            approved,
+        )?;
+        if let Some(record) = inspected
+            .as_ref()
+            .filter(|record| !record.state.unsettled())
+        {
+            let name = format!("config-sync {}", record.id);
+            for (appliance, _) in peers.values() {
+                appliance.changes().end(&name);
+            }
+        }
+        Ok(inspected)
     }
 
     pub(super) fn apply_config_sync_reserved(
@@ -122,24 +302,29 @@ impl Estate {
         accept_receiving_save: bool,
         estate: Option<&str>,
     ) -> Result<Record, Error> {
+        let scope = estate.map_or(
+            PushScope::Manual {
+                accept_receiving_save,
+            },
+            PushScope::Reserved,
+        );
+        self.apply_group(call, request_id, intent, scope)
+    }
+
+    fn apply_group(
+        &self,
+        call: &Call,
+        request_id: &str,
+        intent: &GroupSync,
+        scope: PushScope<'_>,
+    ) -> Result<Record, Error> {
         let peers = self.participants(intent)?;
-        let appliances = peers
-            .iter()
-            .map(|(authority, (appliance, _))| (authority.clone(), Arc::clone(appliance)))
-            .collect();
+        let appliances = appliances(&peers);
         let mut backend = Peers {
             appliances: &appliances,
             writer: None,
         };
-        self.apply_through(
-            &peers,
-            &mut backend,
-            call,
-            request_id,
-            intent,
-            accept_receiving_save,
-            estate,
-        )
+        self.apply_through(&peers, &mut backend, call, request_id, intent, scope)
     }
 
     fn participants(&self, intent: &GroupSync) -> Result<Participants, Error> {
@@ -152,7 +337,6 @@ impl Estate {
             .collect()
     }
 
-    #[expect(clippy::too_many_arguments)]
     fn apply_through(
         &self,
         peers: &Participants,
@@ -160,8 +344,7 @@ impl Estate {
         call: &Call,
         request_id: &str,
         intent: &GroupSync,
-        accept_receiving_save: bool,
-        estate: Option<&str>,
+        scope: PushScope<'_>,
     ) -> Result<Record, Error> {
         let _local = peers
             .values()
@@ -175,17 +358,23 @@ impl Estate {
         for (appliance, _) in peers.values() {
             appliance.changes().begin(&name);
         }
-        let applied = if let Some(estate) = estate {
-            config_sync::apply_for_estate(store, backend, call, request_id, intent, estate)
-        } else {
-            config_sync::apply(
+        let applied = match scope {
+            PushScope::Manual {
+                accept_receiving_save,
+            } => config_sync::apply(
                 store,
                 backend,
                 call,
                 request_id,
                 intent,
                 accept_receiving_save,
-            )
+            ),
+            PushScope::Reserved(estate) => {
+                config_sync::apply_for_estate(store, backend, call, request_id, intent, estate)
+            }
+            PushScope::Reviewed(delta) => {
+                config_sync::apply_reviewed_delta(store, backend, call, request_id, intent, delta)
+            }
         };
         let settled = match store.get_config_sync(&id) {
             Ok(record) => record.is_none_or(|record| !record.state.unsettled()),
@@ -212,12 +401,19 @@ impl Estate {
     }
 }
 
+fn appliances(peers: &Participants) -> BTreeMap<String, Arc<Appliance>> {
+    peers
+        .iter()
+        .map(|(authority, (appliance, _))| (authority.clone(), Arc::clone(appliance)))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use std::path::PathBuf;
     use std::time::Duration;
 
-    use bigip_adaptor::baseline::ha::{GroupAudit, GroupKind, Revision};
+    use bigip_adaptor::baseline::ha::{DeltaEntry, GroupAudit, GroupKind, Revision};
     use bigip_call::Delivery;
     use bigip_transport_fixture::Device as Fixture;
 
@@ -253,6 +449,7 @@ mod tests {
         receiver: u64,
         answer: Delivery,
         pushes: usize,
+        pending: Option<Delta>,
     }
 
     impl Backend for Group {
@@ -272,6 +469,17 @@ mod tests {
 
         fn qualify(&mut self, _: &Call, _: &str) -> Result<(), Error> {
             Ok(())
+        }
+
+        fn observe_delta(&mut self, _: &Call, _: &GroupSync) -> Result<Delta, Error> {
+            self.pending.clone().ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    "the fixture has no pending delta",
+                )
+                .into()
+            })
         }
 
         fn push(&mut self, _: &Call, _: &str) -> Result<(), Problem> {
@@ -326,10 +534,20 @@ mod tests {
             receiver: 1,
             answer: Delivery::NotSent,
             pushes: 0,
+            pending: None,
         };
         let apply = |estate: &Estate, group: &mut Group, request: &str| {
             let peers = estate.participants(&intent)?;
-            estate.apply_through(&peers, group, &call, request, &intent, true, None)
+            estate.apply_through(
+                &peers,
+                group,
+                &call,
+                request,
+                &intent,
+                PushScope::Manual {
+                    accept_receiving_save: true,
+                },
+            )
         };
         assert_eq!(asks_again(&estate, &devices)?, [false, false]);
 
@@ -351,6 +569,113 @@ mod tests {
         assert_eq!(group.pushes, 2);
         assert_eq!(asks_again(&estate, &devices)?, [false, false]);
         assert_eq!(asks_again(&next, &devices)?, [false, false]);
+        Ok(())
+    }
+
+    #[test]
+    fn a_reviewed_partition_save_protects_a_receivers_unsettled_native_run() -> Result<(), Error> {
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-reviewed-save-{}", std::process::id())),
+        );
+        let devices = [1, 2].map(|_| Fixture::with_pool(POOL, &[]).verified());
+        let estate = open(&directory, &devices)?;
+        let mut pending: bigip_execution::RunRecord = serde_json::from_value(serde_json::json!({
+            "id": "run-receiver", "request_id": "receiver", "authority": "b", "digest": "",
+            "edits": [], "units": [], "attempts": [], "state": "in-doubt",
+            "cause": null, "winner": null, "committed_at": null, "released": false,
+        }))
+        .unwrap();
+        estate.adaptor.0.store.put(&pending)?;
+        let writer = estate.adaptor.device("a")?;
+        let members = PEERS.map(|(name, _)| name.into()).into();
+        let refused = writer
+            .save_reviewed_partition(&Call::new(), "P", &members, || {
+                panic!("the receiver has an unresolved effect")
+            })
+            .unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.lock.held");
+        pending.state = bigip_execution::RunState::NotCommitted;
+        estate.adaptor.0.store.put(&pending)?;
+        let mut read = false;
+        writer.save_reviewed_partition(&Call::new(), "P", &members, || {
+            read = true;
+            Ok(false)
+        })?;
+        assert!(read);
+        assert!(devices.iter().all(|member| member.state().log.is_empty()));
+        Ok(())
+    }
+
+    #[test]
+    fn reviewed_group_push_uses_complete_delta_and_inspects_the_same_request() -> Result<(), Error>
+    {
+        let call = Call::new();
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-exact-sync-{}", std::process::id())),
+        );
+        let devices = [1, 2].map(|_| Fixture::with_pool(POOL, &[]).verified());
+        let estate = open(&directory, &devices)?;
+        let intent = GroupSync {
+            writer: "a".into(),
+            previous: revision(1),
+            target: GroupAudit {
+                group: GROUP.into(),
+                peers: PEERS.map(|(name, path)| (name.into(), path.into())).into(),
+                expected: revision(2),
+            },
+        };
+        let entry = |field: &str| DeltaEntry {
+            kind: "ltm/pool".into(),
+            object: POOL.into(),
+            path: vec![field.into()],
+            before: Some([1; 32]),
+            after: Some([2; 32]),
+        };
+        let approved = Delta {
+            group: GROUP.into(),
+            writer: "a".into(),
+            previous: revision(1),
+            pending: revision(2),
+            complete: true,
+            entries: [entry("load-balancing-mode")].into(),
+        };
+        let mut unexpected = approved.clone();
+        unexpected.entries.insert(entry("description"));
+        let mut group = Group {
+            receiver: 1,
+            answer: Delivery::MaybeDelivered,
+            pushes: 0,
+            pending: Some(unexpected),
+        };
+        let peers = estate.participants(&intent)?;
+        let run = |group: &mut Group| {
+            estate.apply_through(
+                &peers,
+                group,
+                &call,
+                "exact-config-sync",
+                &intent,
+                PushScope::Reviewed(&approved),
+            )
+        };
+        assert!(run(&mut group).is_err());
+        assert_eq!(group.pushes, 0);
+        assert!(estate.config_sync_status("exact-config-sync")?.is_none());
+        group.pending = Some(approved.clone());
+        assert!(run(&mut group).is_err());
+        assert_eq!(group.pushes, 1);
+        assert!(
+            estate
+                .config_sync_status("exact-config-sync")?
+                .unwrap()
+                .reserves("b")
+        );
+        group.receiver = 2;
+        group.pending = None;
+        let finished = run(&mut group)?;
+        assert_eq!(finished.delta.as_ref(), Some(&approved));
+        assert!(finished.evidence.unwrap().converged);
+        assert_eq!(group.pushes, 1);
         Ok(())
     }
 }

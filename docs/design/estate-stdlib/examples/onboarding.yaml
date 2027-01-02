@@ -1,0 +1,57 @@
+api: estate.design/draft-3
+kind: onboarding
+id: platform/application-delivery
+revision: "7"
+owner: network-platform
+parameters:
+  mode: {type: OnboardingMode, required: true, allowed: [verify, converge, bootstrap, replace]}
+  capabilities: {type: CapabilitySet, required: true}
+  attachments: {type: AttachmentRoleSet, required: true}
+requires:
+  inventory:
+    contract: std/inventory@1
+    purpose: device-inventory
+    disposition: read
+  resolver: {contract: std/inventory@1, purpose: management-resolvers, disposition: read}
+  clocks: {contract: std/inventory@1, purpose: management-time, disposition: read}
+  access:
+    contract: std/secrets@1
+    purpose: platform-access
+    disposition: read
+  addresses: {contract: std/capacity@1, purpose: interface-address, when: needs-managed-interface, disposition: ensure}
+spec:
+  selection: assignment-targets
+  access:
+    identity: match-pinned-member
+    bootstrapRoute: estate-bootstrap
+    credentials: access
+  operatingMode: {param: mode}
+  platform:
+    family: bigip
+    software: {policy: approved-build, disposition: verify}
+    licence: {policy: covers-required-capabilities, disposition: verify}
+    provisioning: {deriveFrom: {param: capabilities}, policy: permitted-module-levels}
+  management:
+    name: {rule: management-name}
+    dns: {read: resolver.query, input: {scope: target-site}}
+    ntp: {read: clocks.query, input: {scope: target-site}}
+    accessPolicy: platform-admin
+  network:
+    attachments: {param: attachments}
+    bindBy: [target, attachment-role]
+    interfaceAddress:
+      slot: per-device-per-attachment
+      fixed: {from: selected-site-attachment, disposition: verify}
+      managed: {source: addresses, when: needs-managed-interface}
+      lockdown: deny-unlisted-services
+      allowService: []
+    translations: verify-estate-paths
+    routes: verify-estate-paths
+  grouping: {membership: estate-authority, trust: platform-policy, delivery: estate-domain}
+  tenancy: {folders: estate-landing-area, principalPolicy: estate-access-policy}
+  persistence: {policy: approved-save-scope}
+  readiness: [identity, software, licence, services, time, network, delivery, persistence]
+exports:
+  eligible: {type: TargetReadiness, from: readiness, scope: physical-target}
+  interfaces: {type: VerifiedAttachmentSet, from: network, scope: physical-target}
+  domain: {type: AuthorityReadiness, from: grouping, scope: authority}

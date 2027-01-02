@@ -8,7 +8,7 @@ use std::time::Duration;
 
 use bigip_call::secret::{SecretLookup, SecretToken};
 use bigip_call::{Call, Class, Problem};
-use bigip_driver_archive::{ConfigSet, Format, PassphraseProvider, UcsError};
+use bigip_driver_archive::{ConfigSet, Format, Limits, PassphraseProvider, UcsError};
 use bigip_object::{Input, ObjectId, ObjectRef, View};
 use bigip_secrets::{SecretResolver, SecretValue};
 use bigip_transport::ByteSource;
@@ -26,6 +26,7 @@ use crate::{
 pub struct ArchiveCodec {
     bytes: Arc<dyn ByteSource>,
     format: Option<Format>,
+    limits: Limits,
     passphrase: Option<Passphrase>,
     opened: Mutex<Option<Arc<ConfigSet>>>,
 }
@@ -51,6 +52,7 @@ impl ArchiveCodec {
         Self {
             bytes,
             format: None,
+            limits: Limits::default(),
             passphrase: None,
             opened: Mutex::default(),
         }
@@ -60,6 +62,13 @@ impl ArchiveCodec {
     #[must_use]
     pub fn format(mut self, format: Format) -> Self {
         self.format = Some(format);
+        self
+    }
+
+    /// Applies this archive's explicit bounded read budget.
+    #[must_use]
+    pub fn with_limits(mut self, limits: Limits) -> Self {
+        self.limits = limits;
         self
     }
 
@@ -136,7 +145,8 @@ impl ArchiveCodec {
                 .is_some()
                 .then_some(&give as &PassphraseProvider<'_>),
         };
-        let result = bigip_driver_archive::open(call, self.bytes.as_ref(), open);
+        let result =
+            bigip_driver_archive::open_with_limits(call, self.bytes.as_ref(), open, self.limits);
         call.check()?;
         Ok(result?.set)
     }

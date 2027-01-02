@@ -935,6 +935,7 @@ fn unit(key: &ObjectRef, route: &str, ops: Vec<Operation>, digest: String) -> Un
         guarantee: Guarantee::AtomicFenced,
         baseline: None,
         baseline_digest: digest,
+        additional_baseline: None,
         fence: String::new(),
         guard: vec![],
         joined: vec![],

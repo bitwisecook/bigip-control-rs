@@ -7,7 +7,7 @@
 use std::sync::Arc;
 
 use bigip_adaptor::codec::{archive::ArchiveCodec, rest, rest::RestCodec, tmsh, tmsh::TmshCodec};
-use bigip_adaptor::port::{ChangeSet, Step, Unit, unchanged};
+use bigip_adaptor::port::{BeforeImage, ChangeSet, Step, Unit, baseline_digest, unchanged};
 use bigip_adaptor::{Bound, Read, Source, View, load, lock, variable};
 use bigip_call::{Call, Class, Problem};
 use bigip_object::{
@@ -320,6 +320,54 @@ fn a_range_or_a_default_that_changed_after_the_preview_stops_the_write() {
             let stopped = check(variables).unwrap_err();
             assert_eq!(stopped.class, Class::Stale, "{text}");
         }
+    }
+}
+
+#[test]
+fn a_second_before_image_is_checked_with_the_conflict_key_just_before_commit() {
+    let [view, _] = live();
+    let owner = find(&view, "lab.count");
+    let other = find(&view, "lab.mode");
+    let plan = plan_with(
+        view.observations(),
+        &[Edit::Set {
+            key: owner.key.clone(),
+            path: FieldPath::new([variables::VALUE]),
+            value: Value::Integer(9),
+        }],
+        Some(bigip_adaptor::schema()),
+    );
+    let mut units = rest::units(&ChangeSet {
+        baselines: vec![owner.clone()],
+        operations: plan.operations,
+    })
+    .unwrap();
+    let unit = &mut units[0];
+    assert!(unit.to_json().get("additional_baseline").is_none());
+    assert_eq!(Unit::from_json(&unit.to_json()).unwrap(), *unit);
+    unit.additional_baseline = Some(BeforeImage {
+        key: other.key.clone(),
+        revision: other.provenance.revision,
+        digest: baseline_digest(other),
+    });
+    let restored = Unit::from_json(&unit.to_json()).unwrap();
+    assert_eq!(&restored, unit);
+    let check = |variables| unchanged(&RestCodec::new(Device(variables)), &Call::new(), &restored);
+    check(VARIABLES).unwrap();
+    for (row, value) in [(0, "5"), (1, "slow")] {
+        let mut variables = VARIABLES;
+        variables[row][2] = value;
+        let stopped = check(variables).unwrap_err();
+        assert_eq!(stopped.class, Class::Stale);
+        assert_eq!(
+            stopped.target,
+            Some(
+                find(&view, variables[row][0])
+                    .key
+                    .to_string()
+                    .into_boxed_str()
+            )
+        );
     }
 }
 

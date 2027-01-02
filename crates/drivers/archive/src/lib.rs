@@ -9,13 +9,13 @@
 #[cfg(feature = "certificates")]
 pub mod certificates;
 
-use bigip_archive::open::{Error, Limits, Options};
+use bigip_archive::open::{Error, Options};
 use bigip_call::{Call, Class, Problem};
 use bigip_transport::ByteSource;
 
 pub use bigip_archive::{
     PassphraseProvider, UcsError,
-    open::{ConfigSet, File, Format, Scope},
+    open::{ConfigSet, File, Format, Limits, Scope},
 };
 
 /// Parses the explicit format name used by the archive bindings.
@@ -70,7 +70,19 @@ impl std::fmt::Debug for Open<'_> {
 /// passphrase, and `invalid` for bytes that are not an archive of the format.
 /// A failed read of the source keeps the class that its transport gave.
 pub fn open(call: &Call, source: &dyn ByteSource, how: Open<'_>) -> Result<Opened, Problem> {
-    let limits = Limits::default();
+    open_with_limits(call, source, how, Limits::default())
+}
+
+/// Opens an archive with the caller's explicit byte budgets.
+///
+/// # Errors
+/// As [`open`].
+pub fn open_with_limits(
+    call: &Call,
+    source: &dyn ByteSource,
+    how: Open<'_>,
+    limits: Limits,
+) -> Result<Opened, Problem> {
     let bytes = source.read_all(call, limits.input)?;
     let options = Options {
         format: how.format,
@@ -89,12 +101,16 @@ pub fn open(call: &Call, source: &dyn ByteSource, how: Open<'_>) -> Result<Opene
 #[derive(Debug)]
 pub struct ArchiveDriver<S> {
     source: S,
+    limits: Limits,
 }
 
 impl<S: ByteSource> ArchiveDriver<S> {
     /// A driver over the source.
     pub fn new(source: S) -> Self {
-        Self { source }
+        Self {
+            source,
+            limits: Limits::default(),
+        }
     }
 
     /// The source.
@@ -102,12 +118,25 @@ impl<S: ByteSource> ArchiveDriver<S> {
         &self.source
     }
 
+    /// Sets the bounded archive read budget for this driver.
+    #[must_use]
+    pub fn with_limits(mut self, limits: Limits) -> Self {
+        self.limits = limits;
+        self
+    }
+
+    /// This driver's archive read budget.
+    #[must_use]
+    pub const fn limits(&self) -> Limits {
+        self.limits
+    }
+
     /// Opens the archive of the source, as [`open`].
     ///
     /// # Errors
     /// As [`open`].
     pub fn open(&self, call: &Call, how: Open<'_>) -> Result<Opened, Problem> {
-        open(call, &self.source, how)
+        open_with_limits(call, &self.source, how, self.limits)
     }
 }
 

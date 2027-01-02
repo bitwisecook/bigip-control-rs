@@ -455,6 +455,15 @@ pub(super) fn folder_owner<E: HttpExchange>(
     }
 }
 
+fn as3_tenant_absent(reply: &Json, partition: &str) -> bool {
+    let expected = format!("specified Tenant(s) '{partition}' not found in declaration");
+    reply["code"] == 404
+        && reply.get("class").is_none()
+        && reply.get(partition).is_none()
+        && (reply["message"] == "declaration in specified path not found"
+            || (reply["statusCode"] == 404 && reply["errorMessage"] == expected))
+}
+
 impl<E: HttpExchange> Source for RestCodec<E> {
     fn sees_partition(&self, call: &Call, partition: &str) -> Result<bool, Problem> {
         sees_partition(&self.driver, call, partition)
@@ -462,6 +471,57 @@ impl<E: HttpExchange> Source for RestCodec<E> {
 
     fn folder_owner(&self, call: &Call, folder: &str) -> Result<Option<Box<str>>, Problem> {
         folder_owner(&self.driver, call, folder)
+    }
+
+    fn as3_partition_owner(&self, call: &Call, partition: &str) -> Result<Option<bool>, Problem> {
+        let tenant = bigip_planner::as3::key(partition).ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "invalid AS3 tenant name",
+            )
+        })?;
+        if !self.driver.exchange().protects_secrets() {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "AS3 ownership requires protected device replies",
+            ));
+        }
+        let encoded = bigip_driver_rest::routes::encode_object_name(partition);
+        let path = format!("/mgmt/shared/appsvcs/declare/{encoded}?showHash=true");
+        let response = self.driver.get_accepting(call, &path, |response| {
+            response.status == 404
+                && serde_json::from_slice::<Json>(&response.body)
+                    .is_ok_and(|reply| as3_tenant_absent(&reply, partition))
+        });
+        match response {
+            Ok(Json::Null) => Ok(Some(false)),
+            Ok(reply) if as3_tenant_absent(&reply, partition) => Ok(Some(false)),
+            Ok(reply)
+                if reply["class"] == "ADC"
+                    && reply[partition]["class"] == "Tenant"
+                    && reply[partition]["optimisticLockKey"]
+                        .as_str()
+                        .is_some_and(|key| !key.is_empty()) =>
+            {
+                Ok(Some(true))
+            }
+            Ok(_) => Err(Problem::new(
+                Class::Integrity,
+                "bigip.rest.reply",
+                "AS3 did not prove the declaration and lock key for this tenant",
+            )
+            .delivered(Delivery::Answered)),
+            Err(mut problem) => {
+                let missing_service = is_no_kind(&problem);
+                problem.native.text = None;
+                if missing_service {
+                    return Err(no_kind(&tenant.kind, problem));
+                }
+                Err(problem)
+            }
+        }
     }
 
     fn onboarding(&self) -> Option<&dyn crate::baseline::onboarding::OnboardingSource> {
@@ -1159,6 +1219,9 @@ pub(crate) fn rest_field(
     if let Some(property) = crate::codec::node::rest_property(kind, key, name, change) {
         return property;
     }
+    if let Some(value) = crate::codec::ssl::rest_options(kind, name, change) {
+        return Ok((rest_name_of(kind, name), value));
+    }
     if let Some(value) = crate::codec::blocks::rest_value(kind, name, change) {
         return Ok((name.to_owned(), value));
     }
@@ -1509,6 +1572,7 @@ pub fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
             guard: vec![],
             joined: vec![],
             baseline_digest: digest,
+            additional_baseline: None,
             steps,
             footprint,
             expect: ops.iter().map(|op| expect(op)).collect(),
@@ -2433,6 +2497,59 @@ impl<E: HttpExchange> Transactions for RestCodec<E> {
 #[must_use]
 pub fn pool(name: &str) -> ObjectRef {
     ObjectRef::new(POOL, name)
+}
+
+#[cfg(test)]
+mod as3_owner_tests {
+    use super::*;
+
+    struct TenantReply(u16, Json);
+
+    impl HttpExchange for TenantReply {
+        fn exchange(
+            &self,
+            _: &Call,
+            request: &bigip_transport::HttpRequest,
+        ) -> Result<bigip_transport::HttpReply, Problem> {
+            assert_eq!(request.method, "GET");
+            assert_eq!(
+                request.path,
+                "/mgmt/shared/appsvcs/declare/Shop?showHash=true"
+            );
+            Ok(bigip_transport::HttpReply {
+                status: self.0,
+                headers: Vec::new(),
+                body: serde_json::to_vec(&self.1).unwrap(),
+            })
+        }
+
+        fn protects_secrets(&self) -> bool {
+            true
+        }
+    }
+
+    #[test]
+    fn a_fresh_as3_ownership_read_requires_proof_for_the_exact_tenant() {
+        let query = |status, body| {
+            let source = Arc::new(RestCodec::new(TenantReply(status, body)));
+            crate::leaf::NamedSource::new("rest", source).as3_partition_owner(&Call::new(), "Shop")
+        };
+        let absent = |tenant| {
+            json!({
+                "code": 404, "statusCode": 404,
+                "errorMessage": format!("specified Tenant(s) '{tenant}' not found in declaration"),
+            })
+        };
+        assert_eq!(query(404, absent("Shop")).unwrap(), Some(false));
+        for reply in [absent("Elsewhere"), json!({"message": "Not Found"})] {
+            let error = query(404, reply).unwrap_err();
+            assert_eq!(error.native.text, None);
+        }
+        let declaration =
+            |key| json!({"class":"ADC", "Shop":{"class":"Tenant", "optimisticLockKey":key}});
+        assert_eq!(query(200, declaration("version-1")).unwrap(), Some(true));
+        assert!(query(200, declaration("")).is_err());
+    }
 }
 
 #[cfg(test)]

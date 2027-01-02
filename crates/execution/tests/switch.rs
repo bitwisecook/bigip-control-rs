@@ -187,6 +187,7 @@ fn unit(kind: &str, name: &str, operation: &str, path: &str) -> Unit {
         guarantee: bigip_adaptor::port::Guarantee::AtomicFenced,
         baseline: Some(100),
         baseline_digest: String::new(),
+        additional_baseline: None,
         fence: bigip_adaptor::port::fence_name(&key, operation),
         guard: vec![],
         joined: vec![],

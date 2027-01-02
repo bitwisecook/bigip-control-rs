@@ -132,6 +132,10 @@ impl Source for NamedSource {
         self.source.folder_owner(call, folder)
     }
 
+    fn as3_partition_owner(&self, call: &Call, partition: &str) -> Result<Option<bool>, Problem> {
+        self.source.as3_partition_owner(call, partition)
+    }
+
     fn identity(&self, call: &Call) -> Result<DeviceIdentity, Problem> {
         self.source.identity(call)
     }

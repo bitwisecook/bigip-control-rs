@@ -5,10 +5,10 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use bigip_call::{Problem, secret};
 use bigip_object::{Field, Form, Kind, ObjectRef, Schema, Value};
-use bigip_planner::{Desired, Edit, FieldPath};
+use bigip_planner::{Activation, Desired, Edit, FieldPath};
 
 use super::{
-    Document, Json, Management, Placement, Resource, SitePlacement, Workload,
+    ComponentActivation, Document, Json, Management, Placement, Resource, SitePlacement, Workload,
     dimensions::{Bindings, Instance, Instances, expand},
     expression, invalid, reference,
 };
@@ -242,6 +242,12 @@ fn compile_on(
         let placed = inputs.locations[&instance.id];
         if placed == Some(authority) || (placed.is_none() && include_all_borrowed) {
             let (mut edits, mut requires) = compile_component(schema, instance, inputs, authority)?;
+            if let Some(ComponentActivation::Draft) = instance.component.activation {
+                edits.push(Edit::Activation {
+                    key: inputs.keys[&instance.id].clone(),
+                    mode: Activation::Draft,
+                });
+            }
             // The entry of a server goes before the pool that names it.
             let mut before = Vec::new();
             for bridge in super::bridges::resolve(instance, inputs, schema, authority)? {
@@ -369,10 +375,16 @@ fn key_of(
         && (!component.spec.is_empty()
             || !component.uses.is_empty()
             || component.document.is_some()
+            || component.activation.is_some()
             || !component.bridges.is_empty())
     {
         return Err(invalid(format!(
             "read-only component {name} cannot declare writes"
+        )));
+    }
+    if component.activation.is_some() && kind.path() != "ltm/policy" {
+        return Err(invalid(format!(
+            "component {name} must be an LTM policy to store a draft"
         )));
     }
     if managed && let Some(why) = only_borrowed(&kind) {
@@ -702,6 +714,13 @@ impl Links<'_> {
             .filter_map(|edit| super::tables::target(edit.key()))
         {
             self.names(&kinds, name);
+        }
+        let ltm_node = [Kind::new("ltm/node")];
+        for node in entries
+            .iter()
+            .filter_map(super::tables::referenced_ltm_node)
+        {
+            self.names(&ltm_node, node);
         }
     }
 

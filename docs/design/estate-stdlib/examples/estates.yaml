@@ -1,0 +1,152 @@
+api: estate.design/draft-3
+kind: estate
+id: pair
+revision: "19"
+owner: network-platform
+imports:
+  defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "3"}, export: delivery, as: value}
+spec:
+  dependencies:
+    policy: {import: delivery}
+    resolve: std/path-dependencies@1
+  policy: {import: defaults}
+  inventory:
+    source: siteDefaults
+    sites: [east]
+    siteFacts: siteDefaults
+    select: {family: bigip, population: pair, require: [physicalId, incarnation, site, rack, role, authority]}
+  bindings:
+    device-inventory: siteDefaults
+    estate-ids: localRegistry
+    public-web: localRange
+    private-services: localRange
+    public-service: dnsPublic
+  publication:
+    mode: external-a
+    eligibleSites: [east]
+    delegation: direct-zone
+  placement: {handoff: none, selection: fixed-roles, eligibility: approved-operation-and-path@1, propose: prior-then-spread@1, delivery: site-capability-route@1}
+  roles:
+    web:
+      perSite: 1
+      authority: {delivery: manual-sync, serving: active-standby, members: 2, writerRule: qualified-group-writer}
+      attachments: [public, origins, internal]
+      capabilities: [tcp, http, tls, waf.enforce, irule]
+  paths: {public: [web, workload-http-origins], private: [web, workload-private-origins], redirect: [web]}
+  continuity:
+    public: {scope: per-site-and-required-port, desiredReplicas: 1, minimumServing: 1, activation: all-desired, onVerifiedLoss: hold}
+    private: {scope: per-site-and-private-service, minimumServingAuthorities: 1}
+---
+api: estate.design/draft-3
+kind: estate
+id: gtm
+revision: "19"
+owner: network-platform
+imports:
+  defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "3"}, export: delivery, as: value}
+spec:
+  dependencies:
+    policy: {import: delivery}
+    resolve: std/path-dependencies@1
+  policy: {import: defaults}
+  inventory:
+    source: inventory
+    sites: [east]
+    siteFacts: siteDefaults
+    select: {family: bigip, population: gtm, require: [physicalId, incarnation, site, rack, role, authority]}
+  bindings:
+    device-inventory: inventory
+    estate-ids: registry
+    public-web: estate-ipam
+    private-services: estate-ipam
+    public-service: bigipDns
+  publication:
+    mode: gtm-wide-ip-a
+    eligibleSites: [east]
+    delegation: verify-gtm-authority
+  placement: {handoff: none, selection: fixed-roles, eligibility: approved-operation-and-path@1, propose: prior-then-spread@1, delivery: site-capability-route@1}
+  roles:
+    web:
+      perSite: 1
+      authority: {delivery: manual-sync, serving: active-standby, members: 2, writerRule: qualified-group-writer}
+      attachments: [public, origins, internal]
+      capabilities: [tcp, http, tls, waf.enforce, irule]
+    private:
+      perSite: 1
+      authority: {delivery: manual-sync, serving: active-standby, members: 2, writerRule: qualified-group-writer}
+      attachments: [internal, origins]
+      capabilities: [tcp]
+    dns:
+      perSite: 1
+      authority: {delivery: independent, serving: standalone, members: 1, writerRule: qualified-member}
+      attachments: [dns]
+      capabilities: [dns]
+  paths: {public: [web, workload-http-origins], private: [private, workload-private-origins], redirect: [web]}
+  continuity:
+    public: {scope: per-site-and-required-port, desiredReplicas: 1, minimumServing: 1, activation: all-desired, onVerifiedLoss: hold}
+    private: {scope: per-site-and-private-service, minimumServingAuthorities: 1}
+---
+api: estate.design/draft-3
+kind: estate
+id: global
+revision: "19"
+owner: network-platform
+imports:
+  defaults: {pin: {kind: shared, id: platform/estate-policy, revision: "5"}, export: policy, as: value}
+  delivery: {pin: {kind: shared, id: platform/service-delivery, revision: "3"}, export: delivery, as: value}
+spec:
+  dependencies:
+    policy: {import: delivery}
+    resolve: std/path-dependencies@1
+    join: {edge: handoff, scope: all-selected}
+  policy: {import: defaults}
+  inventory:
+    source: inventory
+    sites: [east, west]
+    siteFacts: siteDefaults
+    select: {family: bigip, population: global, require: [physicalId, incarnation, site, rack, role, authority]}
+  bindings:
+    device-inventory: inventory
+    estate-ids: registry
+    public-web: estate-ipam
+    private-services: estate-ipam
+    public-service: bigipDns
+  publication:
+    mode: gtm-wide-ip-a
+    eligibleSites: [east, west]
+    delegation: verify-gtm-authority
+  placement:
+    handoff: deployed-frontend-per-port
+    selection: sealed-selection
+    eligibility: approved-operation-and-path@1
+    propose: prior-then-spread@1
+    delivery: site-capability-route@1
+  roles:
+    ingress:
+      perSite: 1
+      authority: {delivery: manual-sync, serving: active-standby, members: 2, writerRule: qualified-group-writer}
+      attachments: [public, handoff]
+      capabilities: [tcp]
+      handoff: {pool: ingress-snat, owner: platform, mode: borrow-verified, scope: per-site, translation: snat-pool}
+    web:
+      perSite: 2
+      authority: {delivery: independent, serving: standalone, members: 1, writerRule: qualified-member}
+      attachments: [handoff, origins, internal]
+      capabilities: [tcp, http, tls, waf.enforce, irule]
+      handoff: {ingress: handoff, sourceSet: ingress-snat, destination: deployed-frontend-per-port}
+    private:
+      perSite: 1
+      authority: {delivery: manual-sync, serving: active-standby, members: 2, writerRule: qualified-group-writer}
+      attachments: [internal, origins]
+      capabilities: [tcp]
+    dns:
+      perSite: 1
+      authority: {delivery: independent, serving: standalone, members: 1, writerRule: qualified-member}
+      attachments: [dns]
+      capabilities: [dns]
+  paths: {public: [ingress, web, workload-http-origins], private: [private, workload-private-origins], redirect: [ingress, web]}
+  continuity:
+    public: {scope: per-site-and-required-port, desiredReplicas: 2, minimumServing: 1, activation: all-desired, onVerifiedLoss: isolate-within-floor}
+    private: {scope: per-site-and-private-service, minimumServingAuthorities: 1}

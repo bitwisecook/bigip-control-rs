@@ -33,13 +33,19 @@
 mod address;
 mod call;
 mod change;
+pub mod composition;
+pub mod contracts;
+pub mod definitions;
+pub mod endpoints;
 mod error;
 mod field;
+pub mod inventory;
 mod item;
-mod placement;
+pub mod placement;
 mod snapshot;
 mod text;
 mod traffic;
+pub mod vendor;
 
 pub use address::{Endpoint, Prefix};
 /// The address value of `bigip-object`, which an [`Endpoint`] holds.

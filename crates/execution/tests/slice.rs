@@ -638,6 +638,7 @@ fn an_unsettled_group_push_blocks_ordinary_device_execution() {
                 expected: revision(2),
             },
         },
+        delta: None,
         state: State::Attempted,
         acknowledged: false,
         evidence: None,

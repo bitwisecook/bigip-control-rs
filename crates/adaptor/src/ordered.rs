@@ -503,6 +503,12 @@ impl Source for Ordered {
         Ok(owner?.flatten())
     }
 
+    fn as3_partition_owner(&self, call: &Call, partition: &str) -> Result<Option<bool>, Problem> {
+        self.first_given(call, not_sent, |source| {
+            source.as3_partition_owner(call, partition)
+        })
+    }
+
     fn baseline_readiness(
         &self,
         call: &Call,

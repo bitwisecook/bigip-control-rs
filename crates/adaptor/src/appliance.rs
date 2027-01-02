@@ -124,20 +124,20 @@ pub struct As3Partitions {
     pub warnings: Vec<Problem>,
 }
 
-/// Whether the device has an object, or why nothing shows it.
-fn is_present(
+/// Fresh evidence for an ownership check through the writer's account.
+fn ownership_observation(
     call: &Call,
     authority: &str,
     writes: &Writes,
     key: &ObjectRef,
-) -> Result<bool, Problem> {
+) -> Result<Option<Observation>, Problem> {
     let read = Read::key(key.clone());
     let view = crate::read_with(&call.fresh(), authority, writes.source.as_ref(), &read)?;
-    match view.observation(key).map(|found| &found.presence) {
-        Some(Presence::Present) => Ok(true),
-        Some(Presence::Absent) => Ok(false),
+    match view.observation(key) {
+        Some(found) if found.presence == Presence::Present => Ok(Some(found.clone())),
+        Some(found) if found.presence == Presence::Absent => Ok(None),
         // The device does not have the service that answers.
-        Some(Presence::Unknown(_)) => Err(Problem::new(
+        Some(_) => Err(Problem::new(
             Class::Unsupported,
             "bigip.rest.no-kind",
             "no service answers",
@@ -147,6 +147,25 @@ fn is_present(
             "bigip.rest.reply",
             "the read has no proof",
         )),
+    }
+}
+
+fn as3_owns_partition(observation: Option<Observation>) -> Result<bool, Problem> {
+    use bigip_planner::as3::{STATE, Stored};
+
+    let Some(observation) = observation else {
+        return Ok(false);
+    };
+    let stored: Stored = engine_evidence(&observation, STATE)?;
+    match stored.lock_key.as_deref() {
+        Some(key) if !key.is_empty() => Ok(true),
+        None if stored.partition
+            && stored.declaration.is_none()
+            && stored.applications.is_empty() =>
+        {
+            Ok(false)
+        }
+        _ => Err(missing_engine_evidence(&observation.key)),
     }
 }
 
@@ -616,6 +635,29 @@ impl Appliance {
         Ok((writer, identity))
     }
 
+    /// Reads the group and folder configuration through the qualified writer's
+    /// codec. The normal inventory route may omit synchronization settings.
+    ///
+    /// # Errors
+    /// No qualified writer or incomplete configuration evidence.
+    pub fn config_sync_objects(
+        &self,
+        call: &Call,
+        group: ObjectRef,
+        folder: ObjectRef,
+    ) -> Result<View, Problem> {
+        self.config_sync_read(call, &Read::keys([group, folder]))
+    }
+
+    /// Reads an exact view through the protected codec qualified for this
+    /// member's `ConfigSync` configuration.
+    /// # Errors
+    /// No qualified codec, or incomplete or refused object evidence.
+    pub fn config_sync_read(&self, call: &Call, read: &Read) -> Result<View, Problem> {
+        let (writer, _) = self.qualify_config_sync_writer(call)?;
+        crate::read_codec(call, &self.authority, writer, read)
+    }
+
     /// Reads the local device baseline readiness through a live driver.
     ///
     /// # Errors
@@ -865,8 +907,8 @@ impl Appliance {
     }
 
     /// What AS3 on the device means for a native change: a blocker for a partition
-    /// that it has, and a warning if nothing can ask it. The keys are the tenants,
-    /// each with an object of the change.
+    /// with a stored AS3 declaration, and a warning if nothing can ask AS3. The
+    /// keys are the tenants, each with an object of the change.
     ///
     /// A device without AS3 gets one read in ten minutes at most, and only for a
     /// change outside of `/Common`.
@@ -876,6 +918,26 @@ impl Appliance {
         call: &Call,
         partitions: &BTreeMap<ObjectRef, ObjectRef>,
     ) -> As3Partitions {
+        self.read_as3_partitions(call, partitions, false)
+    }
+
+    /// Reads the current AS3 ownership of partitions for an exact reviewed
+    /// effect, including when a previous read found no AS3 installation.
+    #[must_use]
+    pub fn fresh_as3_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeMap<ObjectRef, ObjectRef>,
+    ) -> As3Partitions {
+        self.read_as3_partitions(call, partitions, true)
+    }
+
+    fn read_as3_partitions(
+        &self,
+        call: &Call,
+        partitions: &BTreeMap<ObjectRef, ObjectRef>,
+        fresh: bool,
+    ) -> As3Partitions {
         let mut found = As3Partitions::default();
         let Some(writes) = &self.writes else {
             return found;
@@ -884,20 +946,38 @@ impl Appliance {
             let seen = self.without_as3.lock();
             seen.unwrap_or_else(PoisonError::into_inner)
         };
-        if partitions.is_empty() || seen().is_some_and(|at| at.elapsed() < WITHOUT_AS3) {
+        if partitions.is_empty() || !fresh && seen().is_some_and(|at| at.elapsed() < WITHOUT_AS3) {
             return found;
         }
         // AS3 makes this folder when it starts for the first time.
         let folder = ObjectRef::new("sys/folder", "/Common/appsvcs");
-        let folder = is_present(call, &self.authority, writes, &folder);
-        if matches!(folder, Ok(false)) {
-            *seen() = Some(Instant::now());
-            return found;
+        let folder = ownership_observation(call, &self.authority, writes, &folder);
+        match folder {
+            Ok(None) => {
+                *seen() = Some(Instant::now());
+                return found;
+            }
+            Ok(Some(_)) if fresh => *seen() = None,
+            _ => {}
         }
         for (tenant, object) in partitions {
             let name = tenant.name.as_deref().unwrap_or_default();
             let has = match &folder {
-                Ok(_) => is_present(call, &self.authority, writes, tenant),
+                Ok(_) => {
+                    let status = if fresh {
+                        writes
+                            .source
+                            .as3_partition_owner(&call.fresh(), name.trim_start_matches('/'))
+                    } else {
+                        Ok(None)
+                    };
+                    match status {
+                        Ok(None) => ownership_observation(call, &self.authority, writes, tenant)
+                            .and_then(as3_owns_partition),
+                        Ok(Some(owned)) => Ok(owned),
+                        Err(problem) => Err(problem),
+                    }
+                }
                 Err(problem) => Err(problem.clone()),
             };
             let problem = match has {
@@ -1550,6 +1630,7 @@ impl Appliance {
                     .map(|d| bigip_planner::root(&d.key).clone()),
             )
             .chain(edits.iter().map(|edit| edit.read_key().clone()))
+            .chain(crate::cycle::draft_reads(edits))
             .chain(bigip_planner::baseline::extensions::workload_read(edits))
             .chain(crate::copy::successor::records(edits))
             .collect();
@@ -1591,7 +1672,15 @@ impl Appliance {
                 let baseline = observations
                     .get(&unit.key)
                     .filter(|o| o.presence == Presence::Present);
-                unit.fence = crate::port::scope_fence_at(&unit.key, baseline, epoch, position);
+                let separate_publication = edits.iter().any(|edit| {
+                    matches!(edit, Edit::Activation { key, mode: bigip_planner::Activation::PublishDraft } if key == &unit.key)
+                });
+                unit.fence = crate::port::scope_fence_at(
+                    &unit.key,
+                    baseline,
+                    epoch,
+                    position + usize::from(separate_publication),
+                );
             }
         }
         Ok(preview)
@@ -2270,10 +2359,17 @@ fn activations(
             continue;
         };
         let choice = crate::cycle::cycle_of(&key.kind).filter(|cycle| {
+            use crate::cycle::Apply;
+            use bigip_planner::Activation;
+
             cycle.owner == key.kind
                 && matches!(
-                    cycle.apply,
-                    crate::cycle::Apply::Task | crate::cycle::Apply::Increment
+                    (mode, cycle.apply),
+                    (Activation::Draft | Activation::PublishDraft, Apply::Publish)
+                        | (
+                            Activation::Copy | Activation::InPlace,
+                            Apply::Task | Apply::Increment
+                        )
                 )
         });
         if choice.is_none() {
@@ -2282,7 +2378,8 @@ fn activations(
                     Class::Invalid,
                     "bigip.activation.kind",
                     format!(
-                        "{key} has no choice of activation: only a WAF policy and an access profile can go into effect by a copy or in place"
+                        "{key} does not support the requested activation mode {}",
+                        mode.as_str()
                     ),
                 )
                 .target(key.to_string()),

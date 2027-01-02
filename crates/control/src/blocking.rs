@@ -841,14 +841,7 @@ impl Device {
     /// not cover, a call that forbids irreversible steps, a run that is not
     /// settled, or a problem of the driver.
     pub fn save_partitions(&self, call: &Call, partitions: &[&str]) -> Result<(), Error> {
-        if call.forbids_irreversible() {
-            return Err(Problem::new(
-                Class::Invalid,
-                "bigip.preview.irreversible",
-                "a save of the configuration has no inverse",
-            )
-            .into());
-        }
+        Self::require_save_permission(call)?;
         let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
         let _local = gate.enter_exclusive(call)?;
         let store = self.adaptor.0.store.as_ref();
@@ -857,6 +850,103 @@ impl Device {
         bigip_execution::estate::check_reserved(store, &self.authority, None)?;
         let partitions = partitions.iter().map(|name| (*name).into()).collect();
         Ok(appliance.save_partitions(call, &partitions)?)
+    }
+
+    pub(crate) fn save_reviewed_partition(
+        &self,
+        call: &Call,
+        partition: &str,
+        members: &BTreeSet<String>,
+        recheck: impl FnOnce() -> Result<bool, Error>,
+    ) -> Result<(), Error> {
+        Self::require_save_permission(call)?;
+        let store = self.adaptor.0.store.as_ref();
+        let no_lock = || {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.journal.estate",
+                "the journal cannot exclude writes across the reviewed save participants",
+            )
+        };
+        if !store.durable() || !members.contains(&self.authority) {
+            return Err(no_lock().into());
+        }
+        let peers = members
+            .iter()
+            .map(|authority| self.adaptor.appliance_and_gate(authority))
+            .collect::<Result<Vec<_>, _>>()?;
+        let _local = peers
+            .iter()
+            .map(|(_, gate)| gate.enter_exclusive(call))
+            .collect::<Result<Vec<_>, _>>()?;
+        let _shared = members
+            .iter()
+            .map(|authority| {
+                store
+                    .execution_lock(call, authority, None)?
+                    .ok_or_else(no_lock)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        for authority in members {
+            bigip_execution::estate::check_reserved(store, authority, None)?;
+            if !bigip_execution::unsettled(store, authority)?.is_empty() {
+                return Err(Problem::new(
+                    Class::Conflict,
+                    "bigip.lock.held",
+                    "a reviewed save participant has an unresolved effect",
+                )
+                .operation("execution.gate")
+                .into());
+            }
+        }
+        if recheck()? {
+            self.adaptor
+                .appliance(&self.authority)?
+                .save_partitions(call, &[partition.into()].into())?;
+        }
+        Ok(())
+    }
+
+    fn require_save_permission(call: &Call) -> Result<(), Error> {
+        if call.forbids_irreversible() {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.irreversible",
+                "a save of the configuration has no inverse",
+            )
+            .into());
+        }
+        Ok(())
+    }
+
+    pub(crate) fn require_native_save_partition(
+        &self,
+        call: &Call,
+        partition: &str,
+    ) -> Result<(), Error> {
+        let appliance = self.adaptor.appliance(&self.authority)?;
+        let unsupported = || {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "the save requires a qualified native writer",
+            )
+        };
+        let tenant = bigip_planner::as3::key(partition).ok_or_else(unsupported)?;
+        if appliance.writes().is_none() {
+            return Err(unsupported().into());
+        }
+        let object = ObjectRef::new("sys/config", &format!("/{partition}"));
+        let ownership = appliance.fresh_as3_partitions(&call.fresh(), &[(tenant, object)].into());
+        if let Some(problem) = ownership
+            .blockers
+            .into_iter()
+            .chain(ownership.warnings)
+            .next()
+        {
+            return Err(problem.into());
+        }
+        Ok(())
     }
 
     /// Fetches a device artefact up to the caller's size limit and verifies its digest.
@@ -1012,6 +1102,7 @@ impl Device {
             owner: stored["owner"].as_str().map(str::to_owned),
             typed_intent,
             creation_claims,
+            draft_source: stored["draft_source"].as_str().map(str::to_owned),
             claimed: vec![],
             is_repeat: false,
             partitions: bigip_adaptor::As3Partitions::default(),
@@ -1098,6 +1189,25 @@ impl Device {
             .adaptor
             .appliance(&self.authority)?
             .config_sync_group(call, group)?)
+    }
+
+    pub(crate) fn config_sync_objects(
+        &self,
+        call: &Call,
+        group: ObjectRef,
+        folder: ObjectRef,
+    ) -> Result<View, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .config_sync_objects(call, group, folder)?)
+    }
+
+    pub(crate) fn config_sync_read(&self, call: &Call, read: &Read) -> Result<View, Error> {
+        Ok(self
+            .adaptor
+            .appliance(&self.authority)?
+            .config_sync_read(call, read)?)
     }
 
     /// Reads the status fields of the running licence report.
@@ -2399,6 +2509,31 @@ impl Device {
         request_id: Option<&str>,
     ) -> Result<Transaction, Error> {
         self.check_bound(workload)?;
+        Ok(self.native_workload_transaction(workload, request_id))
+    }
+
+    pub(crate) fn workload_for_writer(
+        &self,
+        workload: &crate::application::native::Workload,
+        selected: &crate::estate::qualification::AuthorityStamp,
+        request_id: Option<&str>,
+    ) -> Result<Transaction, Error> {
+        if workload.authority() != selected.authority || self.authority != selected.layout.writer {
+            return Err(Problem::new(
+                Class::Invalid,
+                "bigip.preview.path",
+                "the estate workload is outside the selected writer connection",
+            )
+            .into());
+        }
+        Ok(self.native_workload_transaction(workload, request_id))
+    }
+
+    fn native_workload_transaction(
+        &self,
+        workload: &crate::application::native::Workload,
+        request_id: Option<&str>,
+    ) -> Transaction {
         let mut tx = self.transaction(request_id);
         tx.set_owner(workload.owner());
         for edit in workload.edits() {
@@ -2406,7 +2541,7 @@ impl Device {
         }
         tx.creation_claims = Some(bigip_adaptor::CreationClaims::Create);
         tx.bind_intent();
-        Ok(tx)
+        tx
     }
 
     /// A transaction: a draft bound to this device and its journal. No I/O.
@@ -2427,6 +2562,7 @@ impl Device {
             hold_limit: HOLD_LIMIT,
             typed_intent: None,
             creation_claims: None,
+            draft_source: None,
             owner: None,
             claimed: vec![],
             is_repeat: false,
@@ -2925,6 +3061,8 @@ pub struct Transaction {
     /// The edits and owner supplied together by a typed onboarding or workload entry point.
     typed_intent: Option<String>,
     creation_claims: Option<bigip_adaptor::CreationClaims>,
+    /// The request ID of the exact native run that committed this draft.
+    draft_source: Option<String>,
     /// When the run audits a commit.
     audit: AuditPolicy,
     /// The objects that another owner claims, as the last load read them.
@@ -2984,6 +3122,7 @@ impl Transaction {
         self.owner.clone_from(&draft.owner);
         self.typed_intent.clone_from(&draft.typed_intent);
         self.creation_claims.clone_from(&draft.creation_claims);
+        self.draft_source.clone_from(&draft.draft_source);
         self.audit = draft.audit;
     }
 
@@ -3002,6 +3141,97 @@ impl Transaction {
             &self.edits,
             self.creation_claims.as_ref(),
         )
+    }
+
+    pub(crate) fn publish_owned_draft(&mut self, key: &ObjectRef, source: &str) {
+        self.activation(key, crate::Activation::PublishDraft);
+        self.draft_source = Some(source.to_owned());
+        self.bind_intent();
+    }
+
+    fn verify_draft_source(&self, call: &Call) -> Result<(), Error> {
+        let mut publications = self.edits.iter().filter_map(|edit| {
+            let Edit::Activation {
+                key,
+                mode: crate::Activation::PublishDraft,
+            } = edit
+            else {
+                return None;
+            };
+            Some(key)
+        });
+        let Some(key) = publications.next() else {
+            return Ok(());
+        };
+        let unproven = || {
+            Problem::new(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                "the publication needs the original committed native draft and its live fence",
+            )
+            .target(key.to_string())
+        };
+        let source = self
+            .draft_source
+            .as_deref()
+            .filter(|id| !id.is_empty())
+            .ok_or_else(unproven)?;
+        if publications.next().is_some()
+            || self.owner().is_none_or(str::is_empty)
+            || self.typed_intent.is_none()
+        {
+            return Err(unproven().into());
+        }
+        let run = self.device.adaptor.run_for_request(source)?;
+        let record = run.record()?;
+        if record.state != RunState::Committed
+            || !record.exact_fences
+            || record.cause.is_some()
+            || record.typed_intent.is_none()
+            || record.authority != self.device.authority
+            || record.owner.as_deref() != self.owner()
+            || !record.edits.iter().any(|edit| {
+                matches!(bigip_execution::json_edit(edit), Some(Edit::Activation { key: original, mode: crate::Activation::Draft }) if original == *key)
+            })
+        {
+            return Err(unproven().into());
+        }
+        let [original] = record.units.as_slice() else {
+            return Err(unproven().into());
+        };
+        let original = Unit::from_json(original)?;
+        let bigip_adaptor::port::Fence::Group(fence) = original.fence_form() else {
+            return Err(unproven().into());
+        };
+        if original.key != *key || bigip_adaptor::copy::made_draft(&original).is_none() {
+            return Err(unproven().into());
+        }
+        let winner = record.winner.as_deref().ok_or_else(unproven)?;
+        let fence = ObjectRef::new(
+            "ltm/data-group/internal",
+            &format!("/{}/{fence}", original.partition()),
+        );
+        let view = self
+            .device
+            .load_fresh(&call.fresh(), Read::key(fence.clone()))?;
+        let fence_entry = fence
+            .clone()
+            .part("ltm/data-group/internal/records", winner);
+        let recorded = view.observation(&fence).and_then(|seen| {
+            (seen.presence == bigip_object::Presence::Present
+                && seen.parts.len() == 1
+                && seen.field("type").value() == Some(&Value::from("string")))
+            .then(|| seen.parts.values().next())
+            .flatten()
+        });
+        if !recorded.is_some_and(|entry| {
+            entry.key == fence_entry
+                && entry.presence == bigip_object::Presence::Present
+                && entry.field("data").value() == Some(&Value::from(record.id.as_str()))
+        }) {
+            return Err(unproven().into());
+        }
+        Ok(())
     }
 
     fn attach_intent(&self, mut preview: Preview) -> Preview {
@@ -3187,6 +3417,10 @@ impl Transaction {
     /// # Errors
     /// The problem of the source.
     pub fn load(&mut self, call: &Call) -> Result<(), Error> {
+        self.load_for_qualification(call, false)
+    }
+
+    fn load_for_qualification(&mut self, call: &Call, exact: bool) -> Result<(), Error> {
         self.check_typed_intent()?;
         if self
             .edits
@@ -3197,6 +3431,7 @@ impl Transaction {
             return Ok(());
         }
         let mut keys: Vec<ObjectRef> = self.edits.iter().map(|e| e.read_key().clone()).collect();
+        keys.extend(bigip_adaptor::cycle::draft_reads(&self.edits));
         keys.extend(bigip_planner::baseline::extensions::workload_read(
             &self.edits,
         ));
@@ -3213,7 +3448,7 @@ impl Transaction {
                 bigip_adaptor::copy::successor::on_copies(&self.edits, baseline.observations())
         {
             self.edits = edits;
-            return self.load(call);
+            return self.load_for_qualification(call, exact);
         }
         // The evidence of each secret: the token that the journal says this
         // library last wrote to the field, if the object did not change after
@@ -3262,9 +3497,22 @@ impl Transaction {
         if let Some(baseline) = &self.baseline {
             self.facts = appliance.facts(call, baseline, &self.preview());
         }
-        self.partitions =
-            appliance.as3_partitions(call, &bigip_execution::changed_partitions(&self.edits));
+        self.read_as3_ownership(call, &appliance, exact);
         self.read_claims()
+    }
+
+    fn read_as3_ownership(
+        &mut self,
+        call: &Call,
+        appliance: &bigip_adaptor::Appliance,
+        exact: bool,
+    ) {
+        let changed = bigip_execution::changed_partitions(&self.edits);
+        self.partitions = if exact {
+            appliance.fresh_as3_partitions(call, &changed)
+        } else {
+            appliance.as3_partitions(call, &changed)
+        };
     }
 
     /// Compares each AS3 tenant of the transaction with the device, then reads the
@@ -3409,7 +3657,12 @@ impl Transaction {
     /// `stale` with the code `bigip.preview.changed` when a baseline changed;
     /// `unsupported` without a capability record.
     pub fn qualify(&mut self, call: &Call) -> Result<Preview, Error> {
+        self.qualify_native(call, false)
+    }
+
+    pub(crate) fn qualify_native(&mut self, call: &Call, exact: bool) -> Result<Preview, Error> {
         self.check_typed_intent()?;
+        self.verify_draft_source(call)?;
         let appliance = self.device.adaptor.appliance(&self.device.authority)?;
         // Ownership is read again at each qualify, so a claim that another
         // owner made after the preview stops the write.
@@ -3417,18 +3670,24 @@ impl Transaction {
         if let Some(problem) = self.claimed.first() {
             return Err(problem.clone().into());
         }
+        if self.approved.is_some() || self.baseline.is_none() {
+            self.load_for_qualification(call, exact)?;
+        } else {
+            self.read_as3_ownership(call, &appliance, exact);
+        }
+        if let Some(problem) = self.claimed.iter().chain(&self.partitions.blockers).next() {
+            return Err(problem.clone().into());
+        }
+        if exact && let Some(problem) = self.partitions.warnings.first() {
+            return Err(problem.clone().into());
+        }
         let Some(approved) = &self.approved else {
-            if self.baseline.is_none() {
-                self.load(call)?;
-            }
             let preview = self.preview();
             let qualified = appliance.qualify(call, &preview, &self.edits)?;
             return Ok(self.attach_intent(qualified));
         };
+        // After a change, preview() gives the new preview from the fresh read.
         let stored = Preview::from_units(approved.clone());
-        // A stored preview always qualifies against a fresh read. After a
-        // change, `preview()` gives the new preview from that read.
-        self.load(call)?;
         match appliance.qualify(call, &stored, &self.edits) {
             Ok(fresh) => match self.absent_deletes(&fresh).pop() {
                 Some(problem) => Err(problem.into()),
@@ -3453,7 +3712,7 @@ impl Transaction {
             None => self.preview(),
         }
         .to_json();
-        json!({
+        let mut stored = json!({
             "version": STORED_VERSION,
             "authority": self.device.authority,
             "request_id": self.request_id,
@@ -3462,7 +3721,11 @@ impl Transaction {
             "edits": self.edits.iter().map(bigip_execution::edit_json).collect::<Vec<_>>(),
             "digest": preview_digest(&preview),
             "preview": preview,
-        })
+        });
+        if let Some(source) = &self.draft_source {
+            stored["draft_source"] = source.as_str().into();
+        }
+        stored
     }
 
     /// Qualifies the preview and records the admitted run with the request
@@ -3475,11 +3738,23 @@ impl Transaction {
     /// whose run committed is also refused when the device no longer has the
     /// change, as after a restore.
     pub fn submit(&mut self, call: &Call) -> Result<Run, Error> {
+        self.submit_native(call, false)
+    }
+
+    pub(crate) fn submit_native(&mut self, call: &Call, exact_fences: bool) -> Result<Run, Error> {
         if let Some(run) = &self.run {
             return Ok(run.clone());
         }
         let is_committed = self.has_committed()?;
-        let preview = self.qualify(call)?;
+        let preview = self.qualify_native(call, exact_fences)?;
+        if exact_fences && !self.same_reviewed_fences(&preview) {
+            return Err(Problem::new(
+                Class::Stale,
+                "bigip.preview.changed",
+                "the approved native transaction fence changed before admission",
+            )
+            .into());
+        }
         if is_committed {
             self.check_change_is_there(&preview)?;
         }
@@ -3492,11 +3767,10 @@ impl Transaction {
             .device
             .adaptor
             .with_executor(&self.device.authority, |e| {
-                Ok(e.audit(self.audit).for_owner(self.owner.as_deref()).admit(
-                    &self.request_id,
-                    &preview,
-                    &self.edits,
-                )?)
+                Ok(e.audit(self.audit)
+                    .for_owner(self.owner.as_deref())
+                    .with_exact_fences(exact_fences)
+                    .admit(&self.request_id, &preview, &self.edits)?)
             })?;
         let run = Run {
             adaptor: self.device.adaptor.clone(),
@@ -3505,6 +3779,37 @@ impl Transaction {
         };
         self.run = Some(run.clone());
         Ok(run)
+    }
+
+    pub(crate) fn same_reviewed_fences(&self, preview: &Preview) -> bool {
+        self.approved.as_ref().is_some_and(|approved| {
+            bigip_execution::same_fences(approved, preview.units_for_execution())
+        })
+    }
+
+    pub(crate) fn seal_missing_native(&self) -> Result<Run, Error> {
+        let units = self.approved.as_ref().ok_or_else(|| {
+            Problem::new(
+                Class::Invalid,
+                "bigip.preview.requirements",
+                "inspection needs the stored native review",
+            )
+        })?;
+        let preview = self.attach_intent(Preview::from_units(units.clone()));
+        let adaptor = &self.device.adaptor;
+        let authority = &self.device.authority;
+        let id = adaptor.with_executor(authority, |executor| {
+            Ok(executor
+                .audit(self.audit)
+                .for_owner(self.owner.as_deref())
+                .with_exact_fences(true)
+                .seal_missing_native(&self.request_id, &preview, &self.edits)?)
+        })?;
+        Ok(Run {
+            adaptor: adaptor.clone(),
+            id,
+            authority: authority.clone(),
+        })
     }
 
     /// Whether the journal has a run of this request ID that committed.
@@ -3878,6 +4183,10 @@ impl Run {
         &self.id.0
     }
 
+    pub(crate) fn authority(&self) -> &str {
+        &self.authority
+    }
+
     /// Reads a journal snapshot with the state, attempt count and cause.
     /// This synchronous call makes no device requests. The [`RunStatus`]
     /// owns its data.
@@ -3885,8 +4194,12 @@ impl Run {
     /// # Errors
     /// The problem of the journal.
     pub fn status(&self) -> Result<RunStatus, Error> {
+        Ok(self.record()?.into())
+    }
+
+    pub(crate) fn record(&self) -> Result<RunRecord, Error> {
         self.adaptor
-            .with_executor(&self.authority, |e| Ok(e.status(&self.id)?.into()))
+            .with_executor(&self.authority, |e| Ok(e.status(&self.id)?))
     }
 
     /// Returns a recorded final outcome or continues the same run, which
@@ -3905,6 +4218,16 @@ impl Run {
             .adaptor
             .with_executor(&self.authority, |e| Ok(e.drive(call, &self.id)?))?;
         outcome_of(&self.adaptor, &self.authority, &record)
+    }
+
+    /// Inspect the original attempt without issuing a new device submission.
+    ///
+    /// # Errors
+    /// The problem of the journal or original inspection route.
+    pub fn inspect_attempt(&self, call: &Call) -> Result<RunStatus, Error> {
+        self.adaptor.with_executor(&self.authority, |executor| {
+            Ok(executor.inspect_attempt(call, &self.id)?.into())
+        })
     }
 
     /// The temporary files that an AS3 deployment made, and which of them stay on
@@ -4423,6 +4746,52 @@ impl Estate {
                 .device(authority)?
                 .config_sync_group(call, group)
         })
+    }
+
+    /// Reads the selected writer's native cache headers between independent
+    /// peer precondition reads. The result establishes a contiguous revision
+    /// window. An exact reviewed push also requires a complete change delta.
+    ///
+    /// # Errors
+    /// Changed peers, incomplete cache evidence, or an unqualified writer.
+    pub fn preview_config_sync_cache(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+    ) -> Result<crate::baseline::ha::CacheStatus, Error> {
+        let stale = || {
+            Problem::new(
+                Class::Stale,
+                "bigip.preview.incomplete-baseline",
+                "the exact pending revision window was not established on the selected peers",
+            )
+        };
+        let before = self.preview_config_sync(call, intent)?;
+        if !before.ready() {
+            return Err(stale().into());
+        }
+        let appliance = self.adaptor.appliance(&intent.writer)?;
+        let (writer, _) = appliance.qualify_config_sync_writer(call)?;
+        let cache = writer
+            .pending_cache(call, &intent.target.group)?
+            .ok_or_else(|| {
+                Problem::new(
+                    Class::Unsupported,
+                    "bigip.qualify.capability",
+                    "the ConfigSync route cannot read the group's native cache headers",
+                )
+            })?;
+        let after = self.preview_config_sync(call, intent)?;
+        if cache.group != intent.target.group
+            || cache
+                .window(&intent.previous, &intent.target.expected)
+                .is_none()
+            || !after.ready()
+            || before.evidence != after.evidence
+        {
+            return Err(stale().into());
+        }
+        Ok(cache)
     }
 
     /// The transaction of one stage of a release.

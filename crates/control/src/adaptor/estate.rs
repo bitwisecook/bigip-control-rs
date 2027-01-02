@@ -183,6 +183,22 @@ impl Estate {
         pool::run(move || estate.preview_config_sync(&call, &intent)).await
     }
 
+    /// Reads the selected writer's native cache headers for the pending revision.
+    ///
+    /// # Errors
+    /// As [`blocking::Estate::preview_config_sync_cache`].
+    pub async fn preview_config_sync_cache(
+        &self,
+        call: &Call,
+        intent: &crate::baseline::ha::GroupSync,
+    ) -> Result<crate::baseline::ha::CacheStatus, Error> {
+        if self.adaptor.0.has_caller_sources() {
+            return self.inner.preview_config_sync_cache(call, intent);
+        }
+        let (estate, call, intent) = (self.inner.clone(), call.clone(), intent.clone());
+        pool::run(move || estate.preview_config_sync_cache(&call, &intent)).await
+    }
+
     /// Applies or resumes a reviewed manual `ConfigSync` push.
     ///
     /// # Errors
@@ -207,6 +223,63 @@ impl Estate {
         );
         pool::run(move || {
             estate.apply_config_sync(&call, &request_id, &intent, accept_receiving_save)
+        })
+        .await
+    }
+
+    /// Apply or resume the fully reviewed `ConfigSync` delta.
+    ///
+    /// # Errors
+    /// As [`blocking::Estate::apply_reviewed_config_sync`].
+    pub async fn apply_reviewed_config_sync(
+        &self,
+        call: &Call,
+        request_id: &str,
+        intent: &crate::baseline::ha::GroupSync,
+        approved: &crate::baseline::ha::Delta,
+    ) -> Result<bigip_execution::config_sync::Record, Error> {
+        if self.adaptor.0.has_caller_sources() {
+            return self
+                .inner
+                .apply_reviewed_config_sync(call, request_id, intent, approved);
+        }
+        let (estate, call, request_id, intent, approved) = (
+            self.inner.clone(),
+            call.clone(),
+            request_id.to_owned(),
+            intent.clone(),
+            approved.clone(),
+        );
+        pool::run(move || estate.apply_reviewed_config_sync(&call, &request_id, &intent, &approved))
+            .await
+    }
+
+    /// Reconcile an existing exact push using peer reads. A missing request
+    /// remains unknown and sends nothing.
+    ///
+    /// # Errors
+    /// As [blocking inspection](blocking::Estate::inspect_reviewed_config_sync).
+    pub async fn inspect_reviewed_config_sync(
+        &self,
+        call: &Call,
+        request_id: &str,
+        intent: &crate::baseline::ha::GroupSync,
+        approved: &crate::baseline::ha::Delta,
+    ) -> Result<Option<bigip_execution::config_sync::Record>, Error> {
+        if self.adaptor.0.has_caller_sources() {
+            return self
+                .inner
+                .inspect_reviewed_config_sync(call, request_id, intent, approved);
+        }
+        let (estate, call, request_id, intent, approved) = (
+            self.inner.clone(),
+            call.clone(),
+            request_id.to_owned(),
+            intent.clone(),
+            approved.clone(),
+        );
+        pool::run(move || {
+            estate.inspect_reviewed_config_sync(&call, &request_id, &intent, &approved)
         })
         .await
     }

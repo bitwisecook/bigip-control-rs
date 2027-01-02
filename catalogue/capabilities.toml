@@ -1856,6 +1856,16 @@ route = "route:tmsh-network-object:1"
 version = "21.1.0.4"
 build = "0.0.3"
 
+# Protected tmsh trust enrolment on the 21.1.0.4 lab build (LAB-10 and LAB-70).
+[[capability]]
+id = "cm/device-trust#add-peer"
+operation = "add-peer"
+kind = "cm/device-trust"
+driver = "tmsh"
+route = "route:tmsh-device-trust:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
 # A device group, and its members.
 [[capability]]
 id = "cm/device-group/step#ensure-group"
@@ -1891,6 +1901,16 @@ operation = "remove-traffic-group"
 kind = "cm/traffic-group/step"
 driver = "tmsh"
 route = "route:tmsh-traffic-group:1"
+version = "21.1.0.4"
+build = "0.0.3"
+
+# A traffic-group handoff between the two live lab peers.
+[[capability]]
+id = "sys/failover/step#standby"
+operation = "standby"
+kind = "sys/failover/step"
+driver = "tmsh"
+route = "route:tmsh-failover:1"
 version = "21.1.0.4"
 build = "0.0.3"
 

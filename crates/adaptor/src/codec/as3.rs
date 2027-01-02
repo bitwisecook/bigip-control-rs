@@ -322,6 +322,7 @@ pub(super) fn units(change: &ChangeSet) -> Result<Vec<Unit>, Problem> {
                 guarantee: Guarantee::PerStep,
                 baseline: None,
                 baseline_digest: baseline_digest(baseline),
+                additional_baseline: None,
                 fence: String::new(),
                 guard: vec![],
                 joined: vec![],

@@ -788,6 +788,7 @@ pub(super) fn unit(change: &ChangeSet) -> Result<Option<Unit>, Problem> {
         guarantee: Guarantee::PerStep,
         baseline: baseline.provenance.revision,
         baseline_digest: baseline_digest(baseline),
+        additional_baseline: None,
         fence: String::new(),
         guard: vec![],
         joined: vec![],

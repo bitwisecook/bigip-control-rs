@@ -97,6 +97,7 @@ struct Component {
     for_each: Vec<String>,
     #[serde(default)]
     management: Management,
+    activation: Option<ComponentActivation>,
     #[serde(default)]
     spec: BTreeMap<String, Json>,
     #[serde(default)]
@@ -116,6 +117,12 @@ struct Content {
     format: String,
     #[serde(skip)]
     text: Option<String>,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum ComponentActivation {
+    Draft,
 }
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq)]

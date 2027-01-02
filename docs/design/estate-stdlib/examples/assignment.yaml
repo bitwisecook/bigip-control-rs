@@ -1,0 +1,383 @@
+id: baseline-pair
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: onboarding, id: platform/application-delivery, revision: "7"}
+estate: {kind: estate, id: pair, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: all-members}
+arguments: {mode: verify, attachments: {fromRole: attachments}, capabilities: {fromRole: capabilities}}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/bootstrap@1]
+---
+id: release-shop-waf-pair
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: application-security}
+incarnation: "1"
+definition: {kind: shared, id: commerce/shop-waf, revision: "12"}
+estate: {kind: estate, id: pair, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-http-pair
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: shared, id: platform/http, revision: "4"}
+estate: {kind: estate, id: pair, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-request-id-pair
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: shared, id: platform/request-id, revision: "3"}
+estate: {kind: estate, id: pair, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-origin-trust-pair
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: application-security}
+incarnation: "1"
+definition: {kind: shared, id: platform/origin-trust, revision: "5"}
+estate: {kind: estate, id: pair, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: shop-pair
+revision: "7"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "1"}
+estate: {kind: estate, id: pair, revision: "19"}
+subjectScope: {sites: [east], classes: [public-web]}
+arguments: {}
+purposeMap: {shared-certificates: shared-certificates}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1]
+---
+id: shop-pair
+revision: "8"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "2"}
+estate: {kind: estate, id: pair, revision: "19"}
+subjectScope: {sites: [east], classes: [public-web]}
+arguments: {}
+purposeMap: {shared-certificates: shared-certificates}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1]
+---
+id: shop-pair
+revision: "9"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "3"}
+estate: {kind: estate, id: pair, revision: "19"}
+subjectScope: {sites: [east], classes: [public-web, private-services]}
+arguments: {}
+purposeMap: {public-server: acme, application-origins: ec2, internal-service-catalogue: directory, private-service: dnsPrivate, health-credentials: secrets}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1, commerce/shop-services@1]
+---
+id: baseline-gtm
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: onboarding, id: platform/application-delivery, revision: "7"}
+estate: {kind: estate, id: gtm, revision: "19"}
+subjectScope: {sites: [east], roles: [web, private, dns], units: all-members}
+arguments: {mode: verify, attachments: {fromRole: attachments}, capabilities: {fromRole: capabilities}}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/bootstrap@1]
+---
+id: release-shop-waf-gtm
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: application-security}
+incarnation: "1"
+definition: {kind: shared, id: commerce/shop-waf, revision: "12"}
+estate: {kind: estate, id: gtm, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-http-gtm
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: shared, id: platform/http, revision: "4"}
+estate: {kind: estate, id: gtm, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-request-id-gtm
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: shared, id: platform/request-id, revision: "3"}
+estate: {kind: estate, id: gtm, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-origin-trust-gtm
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: application-security}
+incarnation: "1"
+definition: {kind: shared, id: platform/origin-trust, revision: "5"}
+estate: {kind: estate, id: gtm, revision: "19"}
+subjectScope: {sites: [east], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: shop-gtm
+revision: "7"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "1"}
+estate: {kind: estate, id: gtm, revision: "19"}
+subjectScope: {sites: [east], classes: [public-web]}
+arguments: {}
+purposeMap: {shared-certificates: shared-certificates}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1]
+---
+id: shop-gtm
+revision: "8"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "2"}
+estate: {kind: estate, id: gtm, revision: "19"}
+subjectScope: {sites: [east], classes: [public-web]}
+arguments: {}
+purposeMap: {shared-certificates: shared-certificates}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1]
+---
+id: shop-gtm
+revision: "9"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "3"}
+estate: {kind: estate, id: gtm, revision: "19"}
+subjectScope: {sites: [east], classes: [public-web, private-services]}
+arguments: {}
+purposeMap: {public-server: acme, application-origins: ec2, internal-service-catalogue: directory, private-service: dnsPrivate, health-credentials: secrets}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1, commerce/shop-services@1]
+---
+id: baseline-global
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: onboarding, id: platform/application-delivery, revision: "7"}
+estate: {kind: estate, id: global, revision: "19"}
+subjectScope: {sites: [east, west], roles: [ingress, web, private, dns], units: all-members}
+arguments: {mode: converge, attachments: {fromRole: attachments}, capabilities: {fromRole: capabilities}}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/bootstrap@1]
+---
+id: release-shop-waf-global
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: application-security}
+incarnation: "1"
+definition: {kind: shared, id: commerce/shop-waf, revision: "12"}
+estate: {kind: estate, id: global, revision: "19"}
+subjectScope: {sites: [east, west], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-http-global
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: shared, id: platform/http, revision: "4"}
+estate: {kind: estate, id: global, revision: "19"}
+subjectScope: {sites: [east, west], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-request-id-global
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: shared, id: platform/request-id, revision: "3"}
+estate: {kind: estate, id: global, revision: "19"}
+subjectScope: {sites: [east, west], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-origin-trust-global
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: application-security}
+incarnation: "1"
+definition: {kind: shared, id: platform/origin-trust, revision: "5"}
+estate: {kind: estate, id: global, revision: "19"}
+subjectScope: {sites: [east, west], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: shop-global
+revision: "7"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "1"}
+estate: {kind: estate, id: global, revision: "19"}
+subjectScope: {sites: [east, west], classes: [public-web]}
+arguments: {}
+purposeMap: {shared-certificates: shared-certificates}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1]
+---
+id: shop-global
+revision: "8"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "2"}
+estate: {kind: estate, id: global, revision: "19"}
+subjectScope: {sites: [east, west], classes: [public-web]}
+arguments: {}
+purposeMap: {shared-certificates: shared-certificates}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1]
+---
+id: shop-global
+revision: "9"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "3"}
+estate: {kind: estate, id: global, revision: "19"}
+subjectScope: {sites: [east, west], classes: [public-web, private-services]}
+arguments: {}
+purposeMap: {public-server: acme, application-origins: ec2, internal-service-catalogue: directory, private-service: dnsPrivate, health-credentials: secrets}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1, commerce/shop-services@1]
+---
+id: baseline-four-tier
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: onboarding, id: platform/application-delivery, revision: "7"}
+estate: {kind: estate, id: four-tier, revision: "3"}
+subjectScope: {sites: [east, west], roles: [dns, ingress, web, private], units: all-members}
+arguments: {mode: verify, attachments: {fromRole: attachments}, capabilities: {fromRole: capabilities}}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/bootstrap@1]
+---
+id: release-shop-waf-four-tier
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: application-security}
+incarnation: "1"
+definition: {kind: shared, id: commerce/shop-waf, revision: "12"}
+estate: {kind: estate, id: four-tier, revision: "3"}
+subjectScope: {sites: [east, west], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-http-four-tier
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: shared, id: platform/http, revision: "4"}
+estate: {kind: estate, id: four-tier, revision: "3"}
+subjectScope: {sites: [east, west], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-request-id-four-tier
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: network-platform}
+incarnation: "1"
+definition: {kind: shared, id: platform/request-id, revision: "3"}
+estate: {kind: estate, id: four-tier, revision: "3"}
+subjectScope: {sites: [east, west], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: release-origin-trust-four-tier
+revision: "3"
+deployment: {tenant: platform, domain: example, environment: production, ownerIdentity: application-security}
+incarnation: "1"
+definition: {kind: shared, id: platform/origin-trust, revision: "5"}
+estate: {kind: estate, id: four-tier, revision: "3"}
+subjectScope: {sites: [east, west], roles: [web], units: per-authority}
+arguments: {}
+purposeMap: {}
+overrides: []
+policyRefs: [platform/estate-policy@5, platform/release@1]
+---
+id: shop-four-tier
+revision: "7"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "1"}
+estate: {kind: estate, id: four-tier, revision: "3"}
+subjectScope: {sites: [east, west], classes: [public-web]}
+arguments: {}
+purposeMap: {shared-certificates: shared-certificates}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1]
+---
+id: shop-four-tier
+revision: "8"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "2"}
+estate: {kind: estate, id: four-tier, revision: "3"}
+subjectScope: {sites: [east, west], classes: [public-web]}
+arguments: {}
+purposeMap: {shared-certificates: shared-certificates}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1]
+---
+id: shop-four-tier
+revision: "9"
+deployment: {tenant: commerce, domain: example, environment: production, ownerIdentity: shop-source-1}
+incarnation: "1"
+definition: {kind: workload, id: commerce/shop, revision: "3"}
+estate: {kind: estate, id: four-tier, revision: "3"}
+subjectScope: {sites: [east, west], classes: [public-web, private-services]}
+arguments: {}
+purposeMap: {public-server: acme, application-origins: ec2, internal-service-catalogue: directory, private-service: dnsPrivate, health-credentials: secrets}
+overrides: []
+policyRefs: [platform/estate-policy@5, commerce/shop-access@1, commerce/shop-services@1]

@@ -128,6 +128,9 @@ pub struct RunRecord {
     /// Authorised creation or release of workload claims.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub creation_claims: Option<CreationClaims>,
+    /// An exact native review included fence names and verified ownership.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub exact_fences: bool,
     /// The digest of the approved preview.
     pub digest: String,
     /// The approved edits: key, path and value.
@@ -216,6 +219,27 @@ pub struct RunRecord {
 }
 
 impl RunRecord {
+    fn can_seal_unstarted(&self) -> bool {
+        self.exact_fences
+            && self.state == RunState::Admitted
+            && self.attempts.is_empty()
+            && self.done == 0
+            && self.hold.is_none()
+            && self.switch.is_none()
+            && self.deferred_estate.is_none()
+            && self.locks.is_empty()
+    }
+
+    fn seal_unstarted(&mut self) {
+        self.state = RunState::NotCommitted;
+        self.proof = Some(Proof::NotSent.as_str().into());
+        self.released = true;
+        self.cause = Some((
+            "bigip.preview.changed".into(),
+            "inspection sealed the original native request before its first submission".into(),
+        ));
+    }
+
     /// True for a run that can still have an effect or an outcome: it is not
     /// final, and no person closed it.
     #[must_use]
@@ -348,6 +372,12 @@ pub trait Store: Send + Sync {
         }
         self.put(run)?;
         Ok(true)
+    }
+
+    /// Whether `create_run` atomically wins or loses concurrent insertion of
+    /// the same ID across every executor sharing this store.
+    fn creates_runs_atomically(&self) -> bool {
+        false
     }
     /// Holds this authority for execution. A key takes the authority in
     /// shared mode and the key exclusively. No key takes it exclusively.
@@ -554,7 +584,18 @@ fn write_record(directory: &Path, id: &str, record: &impl Serialize) -> Result<(
     let file = fs::File::create(&temporary).map_err(store_problem)?;
     std::io::Write::write_all(&mut &file, &text).map_err(store_problem)?;
     file.sync_all().map_err(store_problem)?;
-    fs::rename(&temporary, &path).map_err(store_problem)
+    fs::rename(&temporary, &path).map_err(store_problem)?;
+    sync_directory(directory)
+}
+
+fn sync_directory(directory: &Path) -> Result<(), Problem> {
+    #[cfg(unix)]
+    fs::File::open(directory)
+        .and_then(|directory| directory.sync_all())
+        .map_err(store_problem)?;
+    #[cfg(not(unix))]
+    let _ = directory;
+    Ok(())
 }
 
 fn read_record<T: serde::de::DeserializeOwned>(
@@ -648,7 +689,10 @@ fn create_record(directory: &Path, id: &str, record: &impl Serialize) -> Result<
     let linked = fs::hard_link(&temporary, &path);
     fs::remove_file(&temporary).map_err(store_problem)?;
     match linked {
-        Ok(()) => Ok(true),
+        Ok(()) => {
+            sync_directory(directory)?;
+            Ok(true)
+        }
         Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(false),
         Err(e) => Err(store_problem(e)),
     }
@@ -665,6 +709,10 @@ impl Store for FileStore {
 
     fn create_run(&self, run: &RunRecord) -> Result<bool, Problem> {
         create_record(&self.directory, &run.id, run)
+    }
+
+    fn creates_runs_atomically(&self) -> bool {
+        true
     }
 
     fn execution_lock(
@@ -806,6 +854,10 @@ impl Store for MemoryStore {
         };
         slot.insert(run.clone());
         Ok(true)
+    }
+
+    fn creates_runs_atomically(&self) -> bool {
+        true
     }
 
     fn get(&self, id: &str) -> Result<Option<RunRecord>, Problem> {
@@ -1291,6 +1343,7 @@ pub struct Executor<'a> {
     owner: Option<&'a str>,
     estate: Option<&'a str>,
     audit: AuditPolicy,
+    exact_fences: bool,
 }
 
 /// When a run audits a commit: the readback with the three images of each
@@ -1416,6 +1469,7 @@ impl<'a> Executor<'a> {
             owner: None,
             estate: None,
             audit: AuditPolicy::OnRecovery,
+            exact_fences: false,
         }
     }
 
@@ -1500,6 +1554,13 @@ impl<'a> Executor<'a> {
         self
     }
 
+    /// Binds the fence names and their native form at admission and dispatch.
+    #[must_use]
+    pub fn with_exact_fences(mut self, exact: bool) -> Self {
+        self.exact_fences = exact;
+        self
+    }
+
     /// Sets the owner whose claims this run may change.
     #[must_use]
     pub fn for_owner(mut self, owner: Option<&'a str>) -> Self {
@@ -1535,6 +1596,48 @@ impl<'a> Executor<'a> {
         edits: &[Edit],
     ) -> Result<RunRef, Problem> {
         self.admit_with(request_id, preview, edits, None, None)
+    }
+
+    /// Seal an exact native attempt whose device journal entry is absent.
+    /// The same atomic create that would admit a writer run establishes that
+    /// it cannot start after this refusal. A racing admission keeps its record.
+    ///
+    /// # Errors
+    /// The reviewed intent is invalid, an existing request belongs to a
+    /// different scope, or the journal cannot confirm the write.
+    pub fn seal_missing_native(
+        &self,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+    ) -> Result<RunRef, Problem> {
+        if !self.exact_fences || preview.typed_intent.is_none() {
+            return Err(request_reused());
+        }
+        if !self.store.creates_runs_atomically() {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.capability",
+                "sealing an absent native attempt requires atomic run creation",
+            ));
+        }
+        let mut record = self.draft_record(request_id, preview, edits, None, None)?;
+        record.seal_unstarted();
+        let run = RunRef(record.id.clone());
+        if self.store.create_run(&record)? {
+            return Ok(run);
+        }
+        let existing = self.status(&run)?;
+        if existing.request_id != record.request_id
+            || existing.authority != record.authority
+            || existing.owner != record.owner
+            || existing.typed_intent != record.typed_intent
+            || existing.exact_fences != record.exact_fences
+            || existing.deferred_estate.is_some()
+        {
+            return Err(request_reused());
+        }
+        Ok(run)
     }
 
     /// Admits a qualified preview, as [`Self::admit`] does, for a run that
@@ -1574,6 +1677,42 @@ impl<'a> Executor<'a> {
         hold: Option<u64>,
         deferred_estate: Option<&str>,
     ) -> Result<RunRef, Problem> {
+        let record = self.draft_record(request_id, preview, edits, hold, deferred_estate)?;
+        let run = RunRef(record.id.clone());
+        if self.store.create_run(&record)? {
+            return Ok(run);
+        }
+        let existing = self.status(&run)?;
+        let requirements = |edits: &[Json]| {
+            edits
+                .iter()
+                .filter(|edit| {
+                    let checks = ["require-present", "require-link", "ensure"];
+                    edit["op"].as_str().is_some_and(|op| checks.contains(&op))
+                })
+                .cloned()
+                .collect::<Vec<_>>()
+        };
+        if existing.authority != record.authority
+            || existing.deferred_estate != record.deferred_estate
+            || existing.digest != record.digest
+            || existing.owner != record.owner
+            || existing.exact_fences != record.exact_fences
+            || requirements(&existing.edits) != requirements(&record.edits)
+        {
+            return Err(request_reused());
+        }
+        Ok(run)
+    }
+
+    fn draft_record(
+        &self,
+        request_id: &str,
+        preview: &Preview,
+        edits: &[Edit],
+        hold: Option<u64>,
+        deferred_estate: Option<&str>,
+    ) -> Result<RunRecord, Problem> {
         check_typed_intent(
             preview.typed_intent.as_deref(),
             self.owner,
@@ -1581,7 +1720,6 @@ impl<'a> Executor<'a> {
             preview.creation_claims.as_ref(),
         )?;
         self.check_durable(preview)?;
-        let id = run_id(request_id);
         let (units, mut switch) = arrange_request(request_id, preview.units_for_execution())?;
         // A satisfied participant still waits for the estate decision.
         // It has no native switch or locks, and rechecks the no-op on proceed.
@@ -1613,14 +1751,15 @@ impl<'a> Executor<'a> {
             _ => vec![],
         };
         let edits: Vec<Json> = edits.iter().map(edit_json).collect();
-        let record = RunRecord {
-            id: id.clone(),
+        Ok(RunRecord {
+            id: run_id(request_id),
             request_id: request_id.into(),
             deferred_estate: deferred_estate.map(str::to_owned),
             authority: self.appliance.authority().into(),
             owner: self.owner.map(str::to_owned),
             typed_intent: preview.typed_intent.clone(),
             creation_claims: preview.creation_claims.clone(),
+            exact_fences: self.exact_fences,
             digest,
             edits,
             units: units.iter().map(Unit::to_json).collect(),
@@ -1649,30 +1788,7 @@ impl<'a> Executor<'a> {
             hold,
             held_until: None,
             audit_policy: self.audit,
-        };
-        if self.store.create_run(&record)? {
-            return Ok(RunRef(id));
-        }
-        let existing = self.status(&RunRef(id.clone()))?;
-        let requirements = |edits: &[Json]| {
-            edits
-                .iter()
-                .filter(|edit| {
-                    let checks = ["require-present", "require-link", "ensure"];
-                    edit["op"].as_str().is_some_and(|op| checks.contains(&op))
-                })
-                .cloned()
-                .collect::<Vec<_>>()
-        };
-        if existing.authority != record.authority
-            || existing.deferred_estate != record.deferred_estate
-            || existing.digest != record.digest
-            || existing.owner != record.owner
-            || requirements(&existing.edits) != requirements(&record.edits)
-        {
-            return Err(request_reused());
-        }
-        Ok(RunRef(id))
+        })
     }
 
     /// Finds the run that a request ID already has for the same change, or
@@ -1880,7 +1996,14 @@ impl<'a> Executor<'a> {
         call: &Call,
         shared: &Mutex<RunRecord>,
     ) -> Result<Result<Unit, Outcome>, Problem> {
-        let (edits, approved, owner, run, request): (Vec<Edit>, Vec<Unit>, Option<String>, _, _) = {
+        let (edits, approved, owner, run, request, exact_fences): (
+            Vec<Edit>,
+            Vec<Unit>,
+            _,
+            _,
+            _,
+            _,
+        ) = {
             let record = shared.lock().map_err(store_problem)?;
             (
                 record.edits.iter().filter_map(json_edit).collect(),
@@ -1892,11 +2015,16 @@ impl<'a> Executor<'a> {
                 record.owner.clone(),
                 record.id.clone(),
                 record.request_id.clone(),
+                record.exact_fences,
             )
         };
         let authority = self.appliance.authority();
         let claimed = claims_against(self.store, authority, &edits, owner.as_deref(), Some(&run))?;
-        if let Some(cause) = claimed.into_iter().next() {
+        let blocker = claimed
+            .into_iter()
+            .next()
+            .or_else(|| self.as3_blocker(call, &edits, exact_fences));
+        if let Some(cause) = blocker {
             return Ok(Err(Outcome::NotCommitted {
                 proof: Proof::NotSent,
                 cause,
@@ -1947,34 +2075,38 @@ impl<'a> Executor<'a> {
                 },
             }));
         }
-        let Some(unit) = units.first().cloned() else {
-            let cause = fresh.blockers.first().cloned().unwrap_or_else(|| {
-                Problem::new(
-                    Class::Stale,
-                    "bigip.preview.changed",
-                    "the baseline changed",
-                )
-            });
-            return Ok(Err(Outcome::NotCommitted {
-                proof: Proof::Stale,
-                cause,
-            }));
-        };
         if let Some(outcome) = self.stopped_by_other(call, shared, &units) {
             return Ok(Err(outcome));
         }
-        if approved.first().is_none_or(|old| material(old, &unit)) {
-            let cause = Problem::new(
+        Ok(reviewed_unit(
+            approved.first(),
+            units.into_iter().next(),
+            exact_fences,
+        )
+        .ok_or_else(|| Outcome::NotCommitted {
+            proof: Proof::Stale,
+            cause: Problem::new(
                 Class::Stale,
                 "bigip.preview.changed",
-                "a managed field, the footprint or the guarantee changed after admission",
-            );
-            return Ok(Err(Outcome::NotCommitted {
-                proof: Proof::Stale,
-                cause,
-            }));
-        }
-        Ok(Ok(unit))
+                "a managed field, the footprint, the guarantee or a reviewed fence changed after admission",
+            ),
+        }))
+    }
+
+    fn as3_blocker(&self, call: &Call, edits: &[Edit], exact_fences: bool) -> Option<Problem> {
+        let changed = changed_partitions(edits);
+        let partitions = if exact_fences {
+            self.appliance.fresh_as3_partitions(call, &changed)
+        } else {
+            self.appliance.as3_partitions(call, &changed)
+        };
+        partitions.blockers.into_iter().next().or_else(|| {
+            if exact_fences {
+                partitions.warnings.into_iter().next()
+            } else {
+                None
+            }
+        })
     }
 
     /// The outcome that ends a revert or a retry before its send, as
@@ -2071,6 +2203,63 @@ impl<'a> Executor<'a> {
     /// The problem of the store. Outcomes of the device are states of the run.
     pub fn drive(&self, call: &Call, run: &RunRef) -> Result<RunRecord, Problem> {
         self.drive_with(call, run, false)
+    }
+
+    /// Inspect one recorded attempt without sending a fresh unit or retrying
+    /// a possible effect. If a run has never submitted, this returns its
+    /// durable state without entering the forward executor.
+    ///
+    /// # Errors
+    /// The problem of the journal, or missing access to the original route.
+    pub fn inspect_attempt(&self, call: &Call, run: &RunRef) -> Result<RunRecord, Problem> {
+        let record = self.status(run)?;
+        if !record.is_open() || record.attempts.is_empty() && !record.can_seal_unstarted() {
+            return Ok(record);
+        }
+        let guard = self.execution_guard(call, &record)?;
+        let mut record = self.status(run)?;
+        if guard.shared.is_some() && record.can_seal_unstarted() {
+            self.release_created_reservations(&record)?;
+            record.seal_unstarted();
+            self.store.put(&record)?;
+            return Ok(record);
+        }
+        let Some(last) = record
+            .attempts
+            .last()
+            .filter(|attempt| attempt.index == record.done && !attempt.revoked && record.is_open())
+        else {
+            return Ok(record);
+        };
+        let transactions = self.appliance.writes().ok_or_else(|| {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.qualify.read-only",
+                "the original inspection route is unavailable",
+            )
+        })?;
+        let transactions = transactions.transactions.as_ref();
+        let unit = Unit::from_json(&last.unit)?;
+        if !transactions.owns(&unit) {
+            return Err(Problem::new(
+                Class::Unsupported,
+                "bigip.connection.carrier",
+                "inspect through the original delivery route",
+            ));
+        }
+        let receipt = last.receipt.as_ref().and_then(Receipt::from_json);
+        let outcome = transactions.resolve(call, &unit, &run.0, &last.id, receipt.as_ref());
+        let switch = record.switch == Some(record.done);
+        let shared = Mutex::new(record);
+        self.settle_created_claims(&shared, &outcome)?;
+        if switch && matches!(outcome, Outcome::Committed { .. }) {
+            self.switched(&shared)?;
+        }
+        if self.advance(&shared, &outcome)? {
+            return shared.into_inner().map_err(store_problem);
+        }
+        self.note_places(call, &shared, &outcome);
+        self.end(call, &shared, transactions, &outcome)
     }
 
     fn drive_with(&self, call: &Call, run: &RunRef, proceed: bool) -> Result<RunRecord, Problem> {
@@ -2626,6 +2815,28 @@ pub fn material(old: &Unit, new: &Unit) -> bool {
             .iter()
             .zip(&new.joined)
             .any(|(a, b)| material(a, b))
+}
+
+/// Whether two plans use the same fences for the same ordered units.
+#[must_use]
+pub fn same_fences(approved: &[Unit], current: &[Unit]) -> bool {
+    fn scopes(units: &[Unit]) -> impl Iterator<Item = (&ObjectRef, &str)> {
+        units
+            .iter()
+            .flat_map(Unit::each)
+            .map(|unit| (&unit.key, unit.fence.as_str()))
+    }
+    scopes(approved).eq(scopes(current))
+}
+
+fn reviewed_unit(old: Option<&Unit>, fresh: Option<Unit>, exact_fences: bool) -> Option<Unit> {
+    fresh.filter(|fresh| {
+        old.is_some_and(|old| {
+            !material(old, fresh)
+                && (!exact_fences
+                    || same_fences(std::slice::from_ref(old), std::slice::from_ref(fresh)))
+        })
+    })
 }
 
 /// The targets that the edits delete and that the read does not show. An object

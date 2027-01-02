@@ -4358,3 +4358,32 @@ fn a_document_of_entries_is_made_one_time_and_reverted_over_each_driver() {
         }
     }
 }
+
+#[test]
+fn a_native_workload_can_prepare_a_policy_draft_without_a_publish_step() {
+    let (device, _) = fixture();
+    let document = ROUTING.replace(
+        "    name: /P/a-routing\n",
+        "    name: /P/a-routing\n    activation: draft\n",
+    );
+    let mut transaction = device
+        .workload(&workload(&document), Some("routing-draft"))
+        .unwrap();
+    transaction.load(&Call::new()).unwrap();
+    let preview = transaction.preview();
+    assert!(preview.blockers.is_empty(), "{:?}", preview.blockers);
+    let policy = preview.units.last().unwrap();
+    assert!(policy.native.contains(r#""subPath":"Drafts""#));
+    assert!(!policy.native.contains(r#""command":"publish""#));
+}
+
+#[test]
+fn a_policy_publication_requires_its_original_native_draft_attempt() {
+    let (device, _) = fixture();
+    let mut transaction = device.transaction(Some("publish-without-draft-proof"));
+    let policy = ObjectRef::new("ltm/policy", "/P/routing");
+    transaction.activation(&policy, bigip_control::Activation::PublishDraft);
+    let failure = transaction.qualify(&Call::new()).unwrap_err();
+    assert_eq!(failure.problem().code, "bigip.preview.incomplete-baseline");
+    assert_eq!(failure.problem().delivery, bigip_control::Delivery::NotSent);
+}
