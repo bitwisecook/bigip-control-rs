@@ -1,6 +1,7 @@
 # Change a program from `bigip-control-v5` to `bigip-control-v6`
 
-This page tells what changes for a program.
+This page tells what changes for a program. The tests of v6 use fixtures and simulated
+devices. Nobody has run v6 on a real BIG-IP yet, so try it on a test device first.
 
 ## Every language
 
