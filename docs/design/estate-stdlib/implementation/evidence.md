@@ -711,6 +711,14 @@ read-only inspection path sent zero updates. The temporary server and its
 files were removed. Stock TXT challenge custody and the complete application
 deployment publication trace remain open.
 
+The stock provider also rejects a positive answer synthesized from a
+wildcard. Under the same bracketed SOA revision it checks the applicable
+literal wildcard names before accepting a positive address or receipt.
+Lab2 supplied a synthesized A answer for an absent owner. The provider
+rejected it before submission. The lost reply, stale SOA, TTL change and
+AAAA cases still passed through the authenticated route.
+
+
 The floating handoff fixture keeps its two public port projections on the
 same authority across a writer change, updates the receiver views, and
 invalidates the selection material. The remote-private fixture uses one

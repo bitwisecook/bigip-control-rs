@@ -125,13 +125,9 @@ impl Rfc2136Tcp {
             return Err(scope_problem());
         }
         let revision = self.revision(call)?;
-        let response = self.tcp.query(call, self.address.clone(), self.rr_type)?;
-        let (ttl, values) = address_records(
-            self.answers(&response, &revision)?,
-            &self.address,
-            self.rr_type,
-            self.scope.owner,
-        )?;
+        let records = self.rrset(call, self.address.clone(), self.rr_type, &revision)?;
+        let (ttl, values) =
+            address_records(&records, &self.address, self.rr_type, self.scope.owner)?;
         let marker = witness
             .map(|witness| self.marker(call, witness, &revision))
             .transpose()?
@@ -213,6 +209,42 @@ impl Rfc2136Tcp {
         }
     }
 
+    fn rrset(
+        &mut self,
+        call: &Call,
+        name: Name,
+        kind: RecordType,
+        revision: &ZoneRevision,
+    ) -> Result<Vec<hickory_proto::rr::Record>, Problem> {
+        let response = self.tcp.query(call, name.clone(), kind)?;
+        if !self.answers(&response, revision)?.is_empty() {
+            self.check_wildcards(call, name, kind, revision)?;
+        }
+        Ok(response.answers)
+    }
+
+    fn check_wildcards(
+        &mut self,
+        call: &Call,
+        mut name: Name,
+        kind: RecordType,
+        revision: &ZoneRevision,
+    ) -> Result<(), Problem> {
+        // An authoritative answer can have the requested owner name even
+        // when it was synthesized. Qualify explicit address and receipt
+        // records only where no applicable wildcard answer is exposed.
+        while name != self.zone {
+            name = name.base_name();
+            let wildcard =
+                Name::from_ascii(format!("*.{}", name.to_ascii())).map_err(|_| scope_problem())?;
+            let reply = self.tcp.query(call, wildcard, kind)?;
+            if !self.answers(&reply, revision)?.is_empty() {
+                return Err(unauthoritative());
+            }
+        }
+        Ok(())
+    }
+
     fn marker(
         &mut self,
         call: &Call,
@@ -220,8 +252,8 @@ impl Rfc2136Tcp {
         revision: &ZoneRevision,
     ) -> Result<Option<Digest>, Problem> {
         let name = absolute(witness.name())?;
-        let response = self.tcp.query(call, name.clone(), RecordType::TXT)?;
-        match self.answers(&response, revision)? {
+        let records = self.rrset(call, name.clone(), RecordType::TXT, revision)?;
+        match records.as_slice() {
             [] => Ok(None),
             [record] if record.name == name && record.dns_class == DNSClass::IN => {
                 let RData::TXT(txt) = &record.data else {
