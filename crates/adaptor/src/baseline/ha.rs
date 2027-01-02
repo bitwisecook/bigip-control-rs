@@ -114,6 +114,30 @@ impl DeltaEntry {
         }
     }
 
+    /// Review one new HTTP monitor inherited from the standard HTTP template.
+    /// The interval and timeout are explicit seconds. The stock creation
+    /// proof requires unchanged default parameters and no credentials.
+    #[must_use]
+    pub fn default_http_monitor_created(
+        object: impl Into<String>,
+        interval: u32,
+        timeout: u32,
+    ) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-default-http-monitor-v1");
+        material.update(interval.to_be_bytes());
+        material.update(timeout.to_be_bytes());
+        Self {
+            kind: "ltm/monitor/http".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
+    }
+
     /// The reviewed change between two explicitly set pool descriptions.
     /// Each value is the SHA-256 digest of its UTF-8 bytes.
     #[must_use]

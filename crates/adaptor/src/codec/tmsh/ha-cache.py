@@ -82,7 +82,7 @@ proc native_fields {action} {
     set object [lindex $command 1]
     if {[llength $object] != 2} { exit 1 }
     set kind [lindex $object 0]
-    if {$kind ni {pool monitor}} { exit 1 }
+    if {$kind ni {pool monitor} && !($action eq {create} && $kind eq {monitor_param})} { exit 1 }
     set words [lindex $object 1]
     if {[llength $words] % 2} { exit 1 }
     set fields [dict create]
@@ -97,10 +97,10 @@ proc emit_change {field previous pending} {
     binary scan [encoding convertto utf-8 $pending] H* after_hex
     puts "field $field $before_hex $after_hex"
 }
-proc http_timeout {fields} {
+proc monitor_seconds {fields key} {
     # Native seconds and milliseconds are two representations of one value.
-    set seconds [dict get $fields monitor_timeout]
-    set milliseconds [dict get $fields monitor_timeout_ms]
+    set seconds [dict get $fields monitor_$key]
+    set milliseconds [dict get $fields monitor_${key}_ms]
     if {![regexp {^[1-9][0-9]{0,6}$} $seconds] || $seconds > 4294967 ||
         ![regexp {^[1-9][0-9]{0,9}$} $milliseconds] || $milliseconds != 1000 * $seconds} {
         exit 1
@@ -113,8 +113,8 @@ proc monitor_changes {before after} {
         if {$key ni {monitor_timeout monitor_timeout_ms monitor_transaction_id} &&
             [dict get $before $key] ne [dict get $after $key]} { exit 1 }
     }
-    set previous [http_timeout $before]
-    set pending [http_timeout $after]
+    set previous [monitor_seconds $before timeout]
+    set pending [monitor_seconds $after timeout]
     if {$previous eq $pending} { return 0 }
     emit_change timeout $previous $pending
     return 1
@@ -156,6 +156,17 @@ proc record_set {count action} {
         dict set records $key $fields
     }
     return $records
+}
+proc checked_fields {observed fixed variable} {
+    if {[lsort [dict keys $observed]] ne [lsort [concat [dict keys $fixed] $variable]]} { exit 1 }
+    dict for {key expected} $fixed {
+        if {[dict get $observed $key] ne $expected} { exit 1 }
+    }
+}
+proc native_identifiers {kind fields} {
+    foreach suffix {object_id transaction_id} {
+        if {![regexp {^[0-9]{1,20}$} [dict get $fields ${kind}_$suffix]]} { exit 1 }
+    }
 }
 proc empty_pool_create {} {
     set records [record_set 1 create]
@@ -199,16 +210,10 @@ proc empty_pool_create {} {
     dict set defaults pool_folder_name [file dirname $object]
     dict set defaults pool_leaf_name [file tail $object]
     dict set defaults pool_partition_id [lindex [split $object /] 1]
-    set variable_fields {pool_description pool_lb_mode pool_object_id pool_status pool_transaction_id}
-    if {[lsort [dict keys $pool]] ne [lsort [concat [dict keys $defaults] $variable_fields]]} { exit 1 }
-    dict for {key expected} $defaults {
-        if {[dict get $pool $key] ne $expected} { exit 1 }
-    }
-    # The two generated identifiers are local bookkeeping. The fresh status
-    # must be the exact enabled, unevaluated status of an empty pool.
-    foreach key {pool_object_id pool_transaction_id} {
-        if {![regexp {^[0-9]{1,20}$} [dict get $pool $key]]} { exit 1 }
-    }
+    checked_fields $pool $defaults {pool_description pool_lb_mode pool_object_id pool_status pool_transaction_id}
+    # The generated identifiers are local bookkeeping. Require the exact
+    # enabled and unevaluated status of a newly created empty pool.
+    native_identifiers pool $pool
     set status [dict get $pool pool_status]
     set expected_status {
         generic_status_last_error {}
@@ -228,9 +233,89 @@ proc empty_pool_create {} {
     puts "object $kind $object"
     puts "create $description_hex $mode"
 }
-if {[gets stdin count] < 1 || $count ni {0 1 2}} { exit 1 }
-if {$count == 0} {
+proc default_http_monitor_create {} {
+    lassign [native_fields create] kind monitor
+    if {$kind ne {monitor}} { exit 1 }
+    set object [dict get $monitor monitor_name]
+    if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $object]} { exit 1 }
+    set folder [file dirname $object]
+    set leaf [file tail $object]
+    set partition [lindex [split $object /] 1]
+    set fixed {
+        monitor_owner 1
+        monitor_strict_app_updates 0
+        monitor_app_id {}
+        monitor_adaptive_sampling_timespan 300
+        monitor_adaptive_limit 200
+        monitor_adaptive_divergence_value 25
+        monitor_adaptive_divergence_type 1
+        monitor_adaptive 0
+        monitor_flags 140
+        monitor_enabled 1
+        monitor_ignore_down_response 0
+        monitor_check_until_up 0
+        monitor_manual_resume 0
+        monitor_transparent 0
+        monitor_reverse 0
+        monitor_host_addr {}
+        monitor_port any
+        monitor_addr 0.0.0.0
+        monitor_addr_type 1
+        monitor_probe_num_successes 0
+        monitor_probe_num_probes 0
+        monitor_probe_timeout 0
+        monitor_probe_interval 0
+        monitor_time_until_up 0
+        monitor_up_interval 0
+        monitor_down_interval 0
+        monitor_time_until_up_ms 0
+        monitor_up_interval_ms 0
+        monitor_down_interval_ms 0
+        monitor_mon_type 4
+        monitor_get_defaults_from /Common/http
+        monitor_description {}
+    }
+    dict set fixed monitor_name $object
+    dict set fixed monitor_folder_name $folder
+    dict set fixed monitor_leaf_name $leaf
+    dict set fixed monitor_partition_id $partition
+    checked_fields $monitor $fixed {
+        monitor_interval monitor_interval_ms monitor_timeout monitor_timeout_ms
+        monitor_object_id monitor_transaction_id
+    }
+    native_identifiers monitor $monitor
+    set interval [monitor_seconds $monitor interval]
+    set timeout [monitor_seconds $monitor timeout]
+    set parameters {
+        IP_TOS= {100 0}
+        PASSWORD= {5 ***}
+        RECVDISABLE= {34 {}}
+        RECV_I= {3 {}}
+        SEND= {1 {GET /\\r\\n}}
+        USERNAME= {4 {}}
+    }
+    set fixed [dict create monitor_param_owner 1 monitor_param_strict_app_updates 0 monitor_param_app_id {}         monitor_param_mon_name $object monitor_param_folder_name $folder monitor_param_leaf_name $leaf         monitor_param_partition_id $partition monitor_param_transaction_id [dict get $monitor monitor_transaction_id]]
+    set seen [dict create]
+    for {set index 0} {$index < [dict size $parameters]} {incr index} {
+        lassign [native_fields create] kind fields
+        if {$kind ne {monitor_param}} { exit 1 }
+        checked_fields $fields $fixed {monitor_param_object_id monitor_param_pkey monitor_param_ptype monitor_param_pvalue}
+        native_identifiers monitor_param $fields
+        set key [dict get $fields monitor_param_pkey]
+        set actual [list [dict get $fields monitor_param_ptype] [dict get $fields monitor_param_pvalue]]
+        if {[dict exists $seen $key] || $actual ne [dict get $parameters $key]} { exit 1 }
+        dict set seen $key 1
+    }
+    puts "object monitor $object"
+    puts "create-monitor $interval $timeout"
+}
+if {[gets stdin count] < 1 || $count ni {-7 -1 1 2}} { exit 1 }
+if {$count == -1} {
     empty_pool_create
+    exit 0
+}
+if {$count == -7} {
+    default_http_monitor_create
     exit 0
 }
 set prior [record_set $count create_if]
@@ -260,7 +345,7 @@ def native_fields(before, after):
         inputs = [entry.encode("utf-8") for entry in before + after]
         if any(len(entry) > 4096 for entry in inputs):
             return None
-        data = str(len(before)).encode("ascii") + b"\n"
+        data = str(len(before) or -len(after)).encode("ascii") + b"\n"
         data += b"".join(str(len(entry)).encode("ascii") + b"\n" + entry for entry in inputs)
         with open("/dev/null", "wb") as diagnostics:
             interpreter = subprocess.Popen(
@@ -293,9 +378,16 @@ def native_fields(before, after):
                 sha = lambda value: hashlib.sha256(value).digest()
                 material = b"estate-reviewed-empty-pool-v1" + sha(bytes.fromhex(description)) + sha(mode.encode("ascii"))
                 records[0]["changes"].append(dict(field="empty-pool", before=None, after=list(sha(material))))
+            elif record[0] == "create-monitor" and len(record) == 3 and not before and len(records) == 1:
+                interval, timeout = (int(value).to_bytes(4, "big") for value in record[1:])
+                material = b"estate-reviewed-default-http-monitor-v1" + interval + timeout
+                records[0]["changes"].append(dict(
+                    field="default-http-monitor", before=None, after=list(hashlib.sha256(material).digest()),
+                ))
             else:
                 return None
-        if len(records) != len(after) or not all(item["changes"] for item in records):
+        expected_objects = 1 if not before else len(after)
+        if len(records) != expected_objects or not all(item["changes"] for item in records):
             return None
         return records
     finally:
@@ -318,6 +410,42 @@ def cached_messages(root):
 
 def matches(mark, revision_tuple):
     return mark == {key: revision_tuple[key] for key in ("originator", "id", "timestamp")}
+
+
+def monitor_has_no_credentials(name):
+    # The cache masks the password even for a credential-free monitor.
+    # Prove absence using the same protected, revision-bracketed writer.
+    if not re.fullmatch(r"/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+", name):
+        return False
+    if any(segment in (".", "..") for segment in name.split("/")):
+        return False
+    view = read_command("list /ltm monitor http " + name + " password username defaults-from")
+    lines = view.splitlines()
+    if not lines or lines[-1] != b"}":
+        return False
+    header = re.fullmatch(br"ltm monitor http ([A-Za-z0-9_./-]+) \{", lines[0])
+    if header is None:
+        return False
+    native_name = name.encode("ascii")
+    fields = {}
+    for line in lines[1:-1]:
+        match = re.fullmatch(br"    (adaptive|password|username|defaults-from|partition) ([A-Za-z0-9_./-]+)", line)
+        if match is None or match[1] in fields:
+            return False
+        fields[match[1]] = match[2]
+    partition = name.split("/")[1].encode("ascii")
+    selected = fields.pop(b"partition", None)
+    if header[1].lstrip(b"/") != native_name.lstrip(b"/"):
+        if selected != partition or header[1] != native_name.rsplit(b"/", 1)[1]:
+            return False
+    parent = fields.pop(b"defaults-from", b"")
+    adaptive = fields.pop(b"adaptive", None)
+    return (
+        selected in (None, partition)
+        and adaptive in (None, b"disabled")
+        and parent in (b"/Common/http", b"http")
+        and fields == {b"password": b"none", b"username": b"none"}
+    )
 
 
 def compare_native(cache, configuration, intent):
@@ -351,6 +479,11 @@ def compare_native(cache, configuration, intent):
         # A full predecessor leaves no incremental message for that commit.
         # An own create plus the exact baseline header proves prior absence.
         return native_fields([], after_messages)
+    if len(after_messages) == 7:
+        created = native_fields([], after_messages)
+        if created is not None and monitor_has_no_credentials(created[0]["object"]):
+            return created
+        return None
     if len(before_messages) not in (1, 2) or len(before_messages) != len(after_messages):
         return None
     return native_fields(before_messages, after_messages)

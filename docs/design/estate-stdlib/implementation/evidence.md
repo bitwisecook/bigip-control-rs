@@ -760,3 +760,14 @@ pending on the writer. After submission with a discarded reply, a fresh
 Rust process using a send-blocking carrier resolved the original recorded
 request through peer reads. Both peers converged, and the original command
 acknowledgement remained unknown.
+
+The HTTP monitor creation path checks the whole native transaction of seven
+messages. The root identifies the standard HTTP template, default probe
+settings, explicit interval and timeout in seconds and milliseconds, and
+six parameter records on the same monitor and transaction. The native
+cache masks the password field. The reader also confirms credential absence
+through the protected running configuration on the same revision. The lab
+pair refused a different reviewed timeout and preserved the receiver's
+predecessor. The approved monitor converged and had a 5-second interval,
+a 19-second timeout and no credentials in both running and saved
+configuration on each peer after the scoped writer save.

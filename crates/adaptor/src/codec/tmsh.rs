@@ -1000,6 +1000,7 @@ fn decode_pending_native_delta(
     #[derive(serde::Deserialize)]
     #[serde(rename_all = "kebab-case")]
     enum NativeField {
+        DefaultHttpMonitor,
         Description,
         EmptyPool,
         LoadBalancingMode,
@@ -1042,6 +1043,9 @@ fn decode_pending_native_delta(
                 }
                 (NativeKind::Monitor, NativeField::Timeout, Some(_)) => {
                     ("ltm/monitor/http", vec!["timeout".into()])
+                }
+                (NativeKind::Monitor, NativeField::DefaultHttpMonitor, None) if single_create => {
+                    ("ltm/monitor/http", Vec::new())
                 }
                 (NativeKind::Pool, NativeField::EmptyPool, None) if single_create => {
                     ("ltm/pool", Vec::new())
