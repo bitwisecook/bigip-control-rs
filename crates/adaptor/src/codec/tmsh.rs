@@ -973,6 +973,41 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
     }
 }
 
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeChanges {
+    kind: NativeKind,
+    object: String,
+    changes: Vec<NativeChange>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct NativeChange {
+    field: NativeField,
+    before: Option<[u8; 32]>,
+    after: [u8; 32],
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum NativeField {
+    DefaultHttpMonitor,
+    Description,
+    EmptyPool,
+    LoadBalancingMode,
+    Timeout,
+    TransactionFence,
+}
+
+#[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum NativeKind {
+    Fence,
+    Pool,
+    Monitor,
+}
+
 fn decode_pending_native_delta(
     bytes: &[u8],
     intent: &crate::baseline::ha::GroupSync,
@@ -980,39 +1015,6 @@ fn decode_pending_native_delta(
     use std::collections::BTreeSet;
 
     use crate::baseline::ha;
-
-    #[derive(serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    struct NativeChanges {
-        kind: NativeKind,
-        object: String,
-        changes: Vec<NativeChange>,
-    }
-
-    #[derive(serde::Deserialize)]
-    #[serde(deny_unknown_fields)]
-    struct NativeChange {
-        field: NativeField,
-        before: Option<[u8; 32]>,
-        after: [u8; 32],
-    }
-
-    #[derive(serde::Deserialize)]
-    #[serde(rename_all = "kebab-case")]
-    enum NativeField {
-        DefaultHttpMonitor,
-        Description,
-        EmptyPool,
-        LoadBalancingMode,
-        Timeout,
-    }
-
-    #[derive(Clone, Copy, Eq, Ord, PartialEq, PartialOrd, serde::Deserialize)]
-    #[serde(rename_all = "kebab-case")]
-    enum NativeKind {
-        Pool,
-        Monitor,
-    }
 
     let evidence: Option<Vec<NativeChanges>> =
         serde_json::from_slice(bytes).map_err(|_| ha::incomplete())?;
@@ -1025,6 +1027,12 @@ fn decode_pending_native_delta(
     let mut roots = BTreeSet::new();
     let mut entries = BTreeSet::new();
     let one_root = evidence.len() == 1;
+    let fenced_pool = evidence.len() == 2
+        && evidence.iter().any(|root| root.kind == NativeKind::Fence)
+        && evidence.iter().any(|root| root.kind == NativeKind::Pool)
+        && evidence
+            .iter()
+            .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none());
     for root in evidence {
         if !ha::full_name(&root.object)
             || root.changes.is_empty()
@@ -1047,8 +1055,13 @@ fn decode_pending_native_delta(
                 (NativeKind::Monitor, NativeField::DefaultHttpMonitor, None) if single_create => {
                     ("ltm/monitor/http", Vec::new())
                 }
-                (NativeKind::Pool, NativeField::EmptyPool, None) if single_create => {
+                (NativeKind::Pool, NativeField::EmptyPool, None)
+                    if single_create || fenced_pool =>
+                {
                     ("ltm/pool", Vec::new())
+                }
+                (NativeKind::Fence, NativeField::TransactionFence, None) if fenced_pool => {
+                    ("ltm/data-group/internal", Vec::new())
                 }
                 _ => return Err(ha::incomplete()),
             };
@@ -3537,7 +3550,25 @@ fn stock_created_pool_requires_one_whole_object_change() {
         decode_pending_native_delta(&serde_json::to_vec(value).unwrap(), &intent)
     };
     let delta = read(&wire).unwrap().unwrap();
-    assert_eq!(delta.entries, [expected].into());
+    assert_eq!(delta.entries, [expected.clone()].into());
+    let fence = DeltaEntry::transaction_fence_created(
+        "/Test/bigip_fence_12fefe012345_0123456789abcdef",
+        "run-0000000000000001",
+        "run-0000000000000001.1",
+    );
+    let fence_wire = json!({
+        "kind": "fence",
+        "object": fence.object,
+        "changes": [{"field": "transaction-fence", "before": null, "after": fence.after}]
+    });
+    assert!(read(&json!([fence_wire.clone()])).is_err());
+    let mut fenced = json!([wire[0], fence_wire]);
+    assert_eq!(
+        read(&fenced).unwrap().unwrap().entries,
+        [expected, fence].into()
+    );
+    fenced[1]["changes"][0]["before"] = json!(vec![0; 32]);
+    assert!(read(&fenced).is_err());
     wire[0]["changes"][0]["before"] = json!(vec![0; 32]);
     assert!(read(&wire).is_err());
     wire[0]["changes"][0]["before"] = json!(null);

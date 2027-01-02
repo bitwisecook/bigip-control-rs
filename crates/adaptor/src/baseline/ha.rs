@@ -114,6 +114,26 @@ impl DeltaEntry {
         }
     }
 
+    /// Review the one-record string data group written as the native fence of
+    /// an atomic pool create. The receipt binds the journal's exact run and
+    /// winning attempt. The cache reader qualifies the group's other fields.
+    #[must_use]
+    pub fn transaction_fence_created(object: impl Into<String>, run: &str, attempt: &str) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-native-fence-v1");
+        material.update(Sha256::digest(attempt.as_bytes()));
+        material.update(Sha256::digest(run.as_bytes()));
+        Self {
+            kind: "ltm/data-group/internal".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
+    }
+
     /// Review one new HTTP monitor inherited from the standard HTTP template.
     /// The interval and timeout are explicit seconds. The stock creation
     /// proof requires unchanged default parameters and no credentials.
