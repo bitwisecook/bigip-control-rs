@@ -270,7 +270,16 @@ pub fn direct_https_stages(
     definition: &bigip_orchestrator::estate::definitions::Document,
     bindings: &DirectHttpsBindings<'_>,
 ) -> Result<Vec<DirectHttpsStageSource>, Problem> {
-    let (native, supplies) = direct_https_material(definition, bindings)?;
+    let (mut native, supplies) = direct_https_material(definition, bindings)?;
+    let components = &mut native["components"];
+    components["waf"]["role"] = bindings.role.into();
+    components["routing"]["spec"]["rules"] = serde_json::json!({
+        "protect": {"ordinal": 0, "actions": [format!("asm enable policy {}", bindings.waf_policy)]}
+    });
+    let listener = &mut components["listener"];
+    listener["bridges"] = serde_json::json!([]);
+    listener["uses"]["policies"] = serde_json::json!(["routing"]);
+    listener["uses"]["profiles"] = serde_json::json!(["http", "web-security", "tls"]);
     let components = &native["components"];
     let node_names: Vec<_> = components
         .as_object()
@@ -324,10 +333,11 @@ pub fn direct_https_stages(
         ("monitor", &[][..], &[][..]),
         ("tls", &["certificate", "private-key"][..], &[][..]),
         ("pool", &[][..], pool_predecessors.as_slice()),
+        ("routing", &["waf"][..], &[][..]),
         (
             "listener",
-            &["http", "waf", "routing"][..],
-            &["pool", "tls"][..],
+            &["http", "web-security"][..],
+            &["pool", "tls", "routing"][..],
         ),
     ] {
         stages.push(stage_source(component, component, imports, predecessors)?);
@@ -504,6 +514,10 @@ fn direct_https_components(
             "certificate": borrowed("sys/file/ssl-cert", bindings.certificate),
             "private-key": borrowed("sys/file/ssl-key", bindings.private_key),
             "http": borrowed("ltm/profile/http", bindings.http_profile),
+            "web-security": {
+                "role": bindings.role, "kind": "ltm/profile/web-security",
+                "name": "/Common/websecurity", "management": "borrowed"
+            },
             "waf": borrowed("asm/policy", bindings.waf_policy),
             "monitor": {
                 "role": bindings.role, "kind": "ltm/monitor/http", "name": bindings.monitor_name,

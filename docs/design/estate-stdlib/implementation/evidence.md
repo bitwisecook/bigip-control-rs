@@ -998,3 +998,10 @@ saved reads on each peer confirmed the published policy, exact WAF
 reference, absence of the old draft, and no listener attachment. The
 writer save was scoped to the isolated proof partition and issued
 separately from the guarded group operation.
+
+The staged Shop projection now gives the WAF routing policy its own
+native unit. That unit requires the imported ASM policy. The disabled
+listener consumes the separately prepared routing policy, pool, and
+client SSL profile, and requires the HTTP and web security profiles.
+The compiler fixture verifies these references and the combined
+write footprint from the same Shop definition.

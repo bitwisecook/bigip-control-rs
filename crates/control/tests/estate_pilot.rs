@@ -392,6 +392,13 @@ fn assert_staged_shop_footprint(
     for (consumer, kind, object) in [
         ("pool", "ltm/monitor/http", bindings.monitor_name),
         ("listener", "ltm/pool", bindings.pool_name),
+        ("listener", "ltm/policy", bindings.routing_policy_name),
+        (
+            "listener",
+            "ltm/profile/web-security",
+            "/Common/websecurity",
+        ),
+        ("routing", "asm/policy", bindings.waf_policy),
         (
             "listener",
             "ltm/profile/client-ssl",
