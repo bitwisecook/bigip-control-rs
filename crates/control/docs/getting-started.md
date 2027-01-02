@@ -88,7 +88,7 @@ one transaction, so the device creates all the objects or none. The program
 then reads the objects back, changes them, and removes them.
 
 ```sh
-cargo run --locked -p bigip-control --example https_listener
+cargo run --locked -p bigip-control --features model-ltm --example https_listener
 ```
 
 ```text
