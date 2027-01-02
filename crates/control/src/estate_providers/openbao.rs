@@ -16,6 +16,10 @@ use serde::{
 };
 use serde_json::value::RawValue;
 
+mod lease;
+
+pub use lease::{OpenBaoLease, OpenBaoLeaseProof, OpenBaoLeaseScope};
+
 use super::valid_bearer;
 use crate::{
     Call,
@@ -152,6 +156,30 @@ pub(super) fn segment(text: &str) -> bool {
         && text
             .bytes()
             .all(|byte| byte.is_ascii_alphanumeric() || b"-_.".contains(&byte))
+}
+
+#[derive(Deserialize)]
+struct Cluster {
+    initialized: bool,
+    sealed: bool,
+    #[serde(rename = "cluster_id")]
+    id: String,
+}
+
+pub(super) fn matches_cluster(body: &[u8], expected: &str) -> bool {
+    serde_json::from_slice::<Cluster>(body)
+        .is_ok_and(|cluster| cluster.initialized && !cluster.sealed && cluster.id == expected)
+}
+
+pub(super) fn uuid(value: &str) -> bool {
+    value.len() == 36
+        && value.bytes().enumerate().all(|(index, byte)| {
+            if matches!(index, 8 | 13 | 18 | 23) {
+                byte == b'-'
+            } else {
+                byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)
+            }
+        })
 }
 
 #[derive(Deserialize)]

@@ -32,7 +32,7 @@ pub use dns::{DnsHttp, DnsScope};
 pub use docker::{DockerHttp, DockerScope};
 pub use ec2::{Ec2Http, Ec2Scope};
 pub use netbox::{NetBoxHttp, NetBoxScope};
-pub use openbao::{OpenBaoKv, OpenBaoScope};
+pub use openbao::{OpenBaoKv, OpenBaoLease, OpenBaoLeaseProof, OpenBaoLeaseScope, OpenBaoScope};
 pub use pki::{
     OpenBaoIssue, OpenBaoIssued, OpenBaoPki, OpenBaoPkiScope, OpenBaoPkiSigner, OpenBaoSignRequest,
     OpenBaoSigningAudit,

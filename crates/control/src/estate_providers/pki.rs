@@ -15,9 +15,12 @@ use bigip_orchestrator::estate::{
     history::certificates::{StatusProof, Version},
     inventory::Time,
 };
-use serde::Deserialize;
 
-use super::{CompleteCrl, openbao::segment, validate_complete_crl};
+use super::{
+    CompleteCrl,
+    openbao::{matches_cluster, segment, uuid},
+    validate_complete_crl,
+};
 use crate::{
     Call, Class, Error, Problem,
     transport::{HttpExchange, HttpRequest},
@@ -127,8 +130,7 @@ impl<'a> OpenBaoPki<'a> {
             "application/json",
             64 * 1024,
         )?;
-        let installed: Cluster = serde_json::from_slice(&reply).map_err(|_| scope_mismatch())?;
-        if !installed.initialized || installed.sealed || installed.id != self.scope.cluster_id {
+        if !matches_cluster(&reply, &self.scope.cluster_id) {
             return Err(scope_mismatch().into());
         }
         Ok(())
@@ -161,31 +163,12 @@ impl<'a> OpenBaoPki<'a> {
     }
 }
 
-#[derive(Deserialize)]
-struct Cluster {
-    initialized: bool,
-    sealed: bool,
-    #[serde(rename = "cluster_id")]
-    id: String,
-}
-
 fn scope_mismatch() -> Problem {
     Problem::new(
         Class::Denied,
         "bigip.ownership.other",
         "the OpenBao PKI route does not match the reviewed issuer",
     )
-}
-
-fn uuid(value: &str) -> bool {
-    value.len() == 36
-        && value.bytes().enumerate().all(|(index, byte)| {
-            if matches!(index, 8 | 13 | 18 | 23) {
-                byte == b'-'
-            } else {
-                byte.is_ascii_digit() || (b'a'..=b'f').contains(&byte)
-            }
-        })
 }
 
 #[cfg(test)]

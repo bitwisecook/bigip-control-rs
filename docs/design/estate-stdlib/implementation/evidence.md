@@ -673,8 +673,15 @@ only when the worker resolves the token. Fixtures reject a different
 version, a version marked for deletion, a leased result and duplicate values
 for the selected field. The KV response and its transport credential stay
 outside the estate journal. This covers static text values with no deletion
-time in the returned metadata. Live OpenBao and lease inspection require
-separate evidence.
+time in the returned metadata. An isolated TLS OpenBao 2.7.3 instance
+returned the pinned older version in one lookup after a newer version was
+written. A separate worker credential inspected the exact dynamic lease
+between two verified cluster reads. A version mismatch made zero native
+requests. A simulated clock skew and a revoked lease both withheld proof.
+The worker had metadata lookup and scoped static-read permissions. The
+private process and its test values were removed. The offsite index includes
+`estate-openbao-lease-live-proof.json`.
+[OpenBao secret lease concepts](https://openbao.org/docs/concepts/lease/)
 
 ## Live onboarding of the estate lab pair
 
