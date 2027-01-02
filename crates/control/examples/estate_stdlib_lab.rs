@@ -92,14 +92,16 @@ impl ProtectedAdmin {
     }
 
     fn nonsecret(&self, call: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
-        let sync = request.command.as_deref()
-            == Some(
-                format!(
-                    "run /cm config-sync to-group {}",
-                    bigip_conf_tree::objects::quote(PROOF_GROUP)
+        let sync = [PROOF_GROUP, GROUP].into_iter().any(|group| {
+            request.command.as_deref()
+                == Some(
+                    format!(
+                        "run /cm config-sync to-group {}",
+                        bigip_conf_tree::objects::quote(group)
+                    )
+                    .as_str(),
                 )
-                .as_str(),
-            );
+        });
         let lost = self.lost.load(Ordering::SeqCst);
         if sync && (lost || self.fault == SyncFault::InspectOnly) {
             return Err(Problem::new(
@@ -275,6 +277,7 @@ fn reviewed_sync_lab(
     adaptor: Adaptor,
     peers: &BTreeMap<String, String>,
     request: &str,
+    fault: SyncFault,
 ) -> Result<(), Box<dyn std::error::Error>> {
     #[derive(serde::Deserialize)]
     struct Reviewed {
@@ -283,7 +286,10 @@ fn reviewed_sync_lab(
     }
     let reviewed: Reviewed = serde_json::from_reader(std::io::stdin().lock())?;
     assert_eq!(reviewed.intent.writer, "a");
-    assert_eq!(reviewed.intent.target.group, PROOF_GROUP);
+    assert!(
+        reviewed.intent.target.group == PROOF_GROUP
+            || (fault != SyncFault::LoseReply && reviewed.intent.target.group == GROUP)
+    );
     assert_eq!(&reviewed.intent.target.peers, peers);
     let outcome = Estate::new(adaptor, vec![]).apply_reviewed_config_sync(
         call,
@@ -430,6 +436,7 @@ fn provision(args: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             adaptor,
             &BTreeMap::from([("a".into(), a_before.local), ("b".into(), b_before.local)]),
             request,
+            fault,
         ),
         [mode, target, request] if mode == "failover" => failover_lab(
             &call,

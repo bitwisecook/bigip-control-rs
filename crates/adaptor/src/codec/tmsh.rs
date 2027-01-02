@@ -926,8 +926,10 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
             return Ok(None);
         };
         let expected = &intent.target.expected;
-        if status.kind != Some(ha::GroupKind::SyncOnly)
-            || status.auto_sync != Some(false)
+        if !matches!(
+            status.kind,
+            Some(ha::GroupKind::SyncOnly | ha::GroupKind::SyncFailover)
+        ) || status.auto_sync != Some(false)
             || status.full_load_on_sync != Some(false)
             || status.local != expected.originator
             || intent.previous.originator != expected.originator
@@ -945,7 +947,10 @@ impl<C: TmshCarrier> crate::baseline::ha::GroupWriter for TmshCodec<C> {
             "show /cm device-group {} incremental-config-sync-cache",
             quote(group)
         ));
-        let policy = encode(&format!("list /cm device-group {} asm-sync", quote(group)));
+        let policy = encode(&format!(
+            "list /cm device-group {} asm-sync type network-failover",
+            quote(group)
+        ));
         let reviewed = serde_json::to_string(intent).map_err(|_| ha::incomplete())?;
         let command = format!(
             "/usr/bin/python3 -Es - {cache} {} {policy}",

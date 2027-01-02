@@ -240,7 +240,11 @@ def matches(mark, revision_tuple):
 
 def compare_native(cache, configuration, intent):
     group = intent["target"]["group"]
-    if not re.search(br"(?m)^\s+asm-sync disabled\s*$", configuration):
+    def has(line):
+        return re.search(br"(?m)^[ \t]+" + line + br"[ \t]*$", configuration) is not None
+    if not has(b"asm-sync disabled"):
+        return None
+    if not (has(b"type sync-only") or (has(b"type sync-failover") and has(b"network-failover enabled"))):
         return None
     parser = ET.XMLParser(target=ET.TreeBuilder(insert_comments=True))
     root = document(cache, parser)

@@ -654,8 +654,14 @@ monitor timeout and a pool description in one transaction. The reader proved
 the identical two object names in the pending and predecessor records. A
 review omitting the monitor was refused and both receiver values stayed at
 their predecessor. The complete review shipped both values, with independent
-readback and convergence. Other native changes and Shop's complete push
-footprint need their own coverage evidence.
+readback and convergence. The same guard also qualified a pool description on
+the manually synchronized failover group while ASM synchronization was
+explicitly disabled. Both appliances observed the exact pushed description.
+Restoring ASM synchronization produced independent device revisions. A new
+scratch revision on lab2 reconciled them. Both members confirmed the original
+policy and scratch description, the same multi-module fixture, and a
+converged revision. Other native changes and Shop's complete push footprint
+need their own coverage evidence.
 
 The NetBox 4.7 service reader resolves one explicitly selected physical-device
 service through its address and interface records. It verifies native tenant,
@@ -673,8 +679,10 @@ authenticated resolver. The fixture checks the exact query and address family,
 rejects an out-of-zone or recurring CNAME, and preserves the shortest remaining
 TTL across the alias and address responses after subtracting their HTTP ages.
 A negative answer with a scoped SOA has its own expiry. A resolver failure
-supplies no endpoint observation. Live resolver, SRV and DNS publication
-coverage remain open. The transport follows
+supplies no endpoint observation. A separate verified HTTPS session with
+Google Public DNS resolved both address families for `example.com.` and
+returned usable lifetimes. SRV and DNS publication coverage remain open.
+The transport follows
 [RFC 8484](https://www.rfc-editor.org/rfc/rfc8484.html) and uses the wire codec
 from [Hickory DNS 0.26.4](https://github.com/hickory-dns/hickory-dns/releases/tag/v0.26.4).
 
