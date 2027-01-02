@@ -168,6 +168,49 @@ impl Estate {
         self.apply_group(call, request_id, intent, PushScope::Reviewed(approved))
     }
 
+    /// Reconcile an existing exact push by reading the participating peers.
+    /// A missing execution record remains unknown and sends nothing.
+    ///
+    /// # Errors
+    /// Changed review, missing durable exclusion, journal failure, or an
+    /// existing attempt whose convergence is not independently proved.
+    pub fn inspect_reviewed_config_sync(
+        &self,
+        call: &Call,
+        request_id: &str,
+        intent: &GroupSync,
+        approved: &Delta,
+    ) -> Result<Option<Record>, Error> {
+        let peers = self.participants(intent)?;
+        let _local = peers
+            .values()
+            .map(|(_, gate)| gate.enter_exclusive(call))
+            .collect::<Result<Vec<_>, _>>()?;
+        let appliances = appliances(&peers);
+        let mut backend = Peers {
+            appliances: &appliances,
+            writer: None,
+        };
+        let inspected = config_sync::inspect_reviewed_delta(
+            self.adaptor.0.store.as_ref(),
+            &mut backend,
+            call,
+            request_id,
+            intent,
+            approved,
+        )?;
+        if let Some(record) = inspected
+            .as_ref()
+            .filter(|record| !record.state.unsettled())
+        {
+            let name = format!("config-sync {}", record.id);
+            for (appliance, _) in peers.values() {
+                appliance.changes().end(&name);
+            }
+        }
+        Ok(inspected)
+    }
+
     pub(super) fn apply_config_sync_reserved(
         &self,
         call: &Call,
@@ -193,10 +236,7 @@ impl Estate {
         scope: PushScope<'_>,
     ) -> Result<Record, Error> {
         let peers = self.participants(intent)?;
-        let appliances = peers
-            .iter()
-            .map(|(authority, (appliance, _))| (authority.clone(), Arc::clone(appliance)))
-            .collect();
+        let appliances = appliances(&peers);
         let mut backend = Peers {
             appliances: &appliances,
             writer: None,
@@ -276,6 +316,13 @@ impl Estate {
             .store
             .get_config_sync(&config_sync::id_for(request_id))?)
     }
+}
+
+fn appliances(peers: &Participants) -> BTreeMap<String, Arc<Appliance>> {
+    peers
+        .iter()
+        .map(|(authority, (appliance, _))| (authority.clone(), Arc::clone(appliance)))
+        .collect()
 }
 
 #[cfg(test)]

@@ -291,12 +291,14 @@ fn reviewed_sync_lab(
             || (fault != SyncFault::LoseReply && reviewed.intent.target.group == GROUP)
     );
     assert_eq!(&reviewed.intent.target.peers, peers);
-    let outcome = Estate::new(adaptor, vec![]).apply_reviewed_config_sync(
-        call,
-        request,
-        &reviewed.intent,
-        &reviewed.delta,
-    )?;
+    let estate = Estate::new(adaptor, vec![]);
+    let outcome = if fault == SyncFault::InspectOnly {
+        estate
+            .inspect_reviewed_config_sync(call, request, &reviewed.intent, &reviewed.delta)?
+            .ok_or("the exact ConfigSync attempt is not in the journal")?
+    } else {
+        estate.apply_reviewed_config_sync(call, request, &reviewed.intent, &reviewed.delta)?
+    };
     println!("{}", serde_json::to_string(&outcome)?);
     Ok(())
 }

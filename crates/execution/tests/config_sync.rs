@@ -10,7 +10,10 @@ use bigip_adaptor::baseline::ha::{GroupAudit, GroupKind, GroupStatus, GroupSync,
 use bigip_call::{Call, Class, Delivery, Error, Problem};
 use bigip_execution::{
     FileStore, Store,
-    config_sync::{Backend, Delta, DeltaEntry, State, apply, apply_reviewed_delta, id_for},
+    config_sync::{
+        Backend, Delta, DeltaEntry, State, apply, apply_reviewed_delta, id_for,
+        inspect_reviewed_delta,
+    },
 };
 
 const WRITER: &str = "/Common/a";
@@ -383,6 +386,18 @@ fn exact_sync_requires_the_entire_owned_delta_and_reopens_the_same_attempt() {
         delta_reads: 0,
     };
     let call = Call::new();
+    let missing = inspect_reviewed_delta(
+        &directory.open(),
+        &mut lab,
+        &call,
+        "push",
+        &intent,
+        &approved,
+    )
+    .unwrap();
+    assert!(missing.is_none());
+    assert_eq!((lab.sends, lab.delta_reads), (0, 0));
+    assert!(!lab.qualified);
     for observed in [extra, partial] {
         lab.delta = Some(observed);
         let store = directory.open();
@@ -410,10 +425,15 @@ fn exact_sync_requires_the_entire_owned_delta_and_reopens_the_same_attempt() {
     assert_eq!(attempted.state, State::Attempted);
     let error = apply(&store, &mut lab, &call, "push", &intent, true).unwrap_err();
     assert_eq!(error.problem().class, Class::Conflict);
-    lab.peer_revision = 2;
     lab.qualified = false;
     lab.delta = None;
-    let done = apply_reviewed_delta(&store, &mut lab, &call, "push", &intent, &approved).unwrap();
+    let error =
+        inspect_reviewed_delta(&store, &mut lab, &call, "push", &intent, &approved).unwrap_err();
+    assert!(matches!(error, Error::InDoubt(_)));
+    lab.peer_revision = 2;
+    let done = inspect_reviewed_delta(&store, &mut lab, &call, "push", &intent, &approved)
+        .unwrap()
+        .unwrap();
     assert!(done.evidence.unwrap().converged);
     assert_eq!(lab.sends, 1);
     assert_eq!(lab.delta_reads, 3);

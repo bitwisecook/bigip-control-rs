@@ -245,6 +245,35 @@ pub fn apply_reviewed_delta(
     )
 }
 
+/// Reconcile a recorded exact push using only independent peer reads. A
+/// request without an execution record remains unproved and sends nothing.
+///
+/// # Errors
+/// Invalid or changed review, missing durable exclusion, journal failure, or
+/// a possibly delivered push whose convergence is still unknown.
+pub fn inspect_reviewed_delta(
+    store: &dyn Store,
+    backend: &mut impl Backend,
+    call: &Call,
+    request_id: &str,
+    intent: &GroupSync,
+    approved: &Delta,
+) -> Result<Option<Record>, Error> {
+    if !approved.matches(intent) {
+        return Err(delta_changed().into());
+    }
+    let id = request_key(store, request_id)?;
+    let _request = store.config_sync_lock(call, &id)?.ok_or_else(no_lock)?;
+    let Some(record) = recorded(store, &id, intent, Some(approved))? else {
+        return Ok(None);
+    };
+    if !record.state.unsettled() {
+        return Ok(Some(record));
+    }
+    let _peers = lock_peers(store, call, intent)?;
+    settle(store, backend, call, record, None).map(Some)
+}
+
 #[derive(Clone, Copy)]
 enum Scope<'a> {
     Group(bool),
@@ -276,27 +305,10 @@ fn apply_reserved(
     intent: &GroupSync,
     scope: Scope<'_>,
 ) -> Result<Record, Error> {
-    if request_id.is_empty() || !store.durable() {
-        return Err(Problem::new(
-            Class::Invalid,
-            "bigip.preview.requirements",
-            "a ConfigSync push requires a request ID and a durable journal",
-        )
-        .into());
-    }
-    let id = id_for(request_id);
+    let id = request_key(store, request_id)?;
     let _request = store.config_sync_lock(call, &id)?.ok_or_else(no_lock)?;
-    // All runs take peers in the same order, irrespective of the writer.
-    let existing = store.get_config_sync(&id)?;
+    let existing = recorded(store, &id, intent, scope.delta())?;
     if let Some(record) = &existing {
-        if &record.intent != intent || record.delta.as_ref() != scope.delta() {
-            return Err(Problem::new(
-                Class::Conflict,
-                "bigip.request.reused",
-                "the ConfigSync request ID is bound to another reviewed intent",
-            )
-            .into());
-        }
         match record.state {
             State::Satisfied => return Ok(record.clone()),
             // The estate may retry a conclusively unsent command after
@@ -313,16 +325,8 @@ fn apply_reserved(
             State::Attempted | State::Acknowledged => {}
         }
     }
-    let _peers = intent
-        .target
-        .peers
-        .keys()
-        .map(|authority| {
-            store
-                .execution_lock(call, authority, None)?
-                .ok_or_else(no_lock)
-        })
-        .collect::<Result<Vec<_>, _>>()?;
+    // All runs take peers in the same order, irrespective of the writer.
+    let _peers = lock_peers(store, call, intent)?;
     for authority in intent.target.peers.keys() {
         crate::estate::check_sync_reserved(store, authority, scope.estate())?;
     }
@@ -339,6 +343,54 @@ fn apply_reserved(
     }
 
     submit(store, backend, call, id, intent, scope)
+}
+
+fn request_key(store: &dyn Store, request_id: &str) -> Result<String, Problem> {
+    if request_id.is_empty() || !store.durable() {
+        return Err(Problem::new(
+            Class::Invalid,
+            "bigip.preview.requirements",
+            "a ConfigSync push requires a request ID and a durable journal",
+        ));
+    }
+    Ok(id_for(request_id))
+}
+
+fn recorded(
+    store: &dyn Store,
+    id: &str,
+    intent: &GroupSync,
+    approved: Option<&Delta>,
+) -> Result<Option<Record>, Problem> {
+    let record = store.get_config_sync(id)?;
+    if record
+        .as_ref()
+        .is_some_and(|record| &record.intent != intent || record.delta.as_ref() != approved)
+    {
+        return Err(Problem::new(
+            Class::Conflict,
+            "bigip.request.reused",
+            "the ConfigSync request ID is bound to another reviewed intent",
+        ));
+    }
+    Ok(record)
+}
+
+fn lock_peers(
+    store: &dyn Store,
+    call: &Call,
+    intent: &GroupSync,
+) -> Result<Vec<Box<dyn Send>>, Problem> {
+    intent
+        .target
+        .peers
+        .keys()
+        .map(|authority| {
+            store
+                .execution_lock(call, authority, None)?
+                .ok_or_else(no_lock)
+        })
+        .collect()
 }
 
 fn no_lock() -> Problem {

@@ -737,3 +737,10 @@ A save scoped to the proof partition on the writer left the revision
 unchanged. Independent reads verified the pool in running and saved
 configuration on both lab2 and lab3. The pool had no members, monitor or
 listener attached.
+
+The explicit inspection API was exercised on the same pair. It returned an
+unknown result for an absent request while the approved change was still
+pending on the writer. After submission with a discarded reply, a fresh
+Rust process using a send-blocking carrier resolved the original recorded
+request through peer reads. Both peers converged, and the original command
+acknowledgement remained unknown.
