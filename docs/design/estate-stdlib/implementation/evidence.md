@@ -902,3 +902,13 @@ generated node on both devices. A scoped writer save left matching saved pool
 and node entries on both peers. This qualifies the guarded group push after an
 independently staged pool creation. The BIG-IP API also documents the
 [member address used when a named node is absent](https://clouddocs.f5.com/api/icontrol-rest/APIRef_tm_ltm_pool_members.html).
+
+A subsequent rehearsal qualified static IPv4 node creation on the same pair.
+The guarded reader refused a standalone node review with a different address
+and converged the exact one-message creation. The stock Rust session then
+created a separate named node and its journal fence in one writer transaction.
+A fresh process recovered its exact receipt and a separately approved push
+converged. Independent running and saved reads after the scoped writer save
+confirmed the address, fence and absence of pool attachments on both members.
+The session accepted eight obligations in report
+`fb06915e95ff0796c245655deff24e46b7366fdb17c5236b8eab710b95346357`.

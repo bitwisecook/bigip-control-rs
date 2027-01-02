@@ -995,10 +995,10 @@ enum NativeField {
     DefaultHttpMonitor,
     Description,
     EmptyPool,
-    GeneratedIpv4Node,
     HttpRequestMonitor,
     LoadBalancingMode,
     SingleMemberPool,
+    StaticIpv4Node,
     Timeout,
     TransactionFence,
 }
@@ -1033,9 +1033,12 @@ fn decode_pending_native_delta(
     let one_root = evidence.len() == 1;
     let fenced_single = evidence.len() == 2
         && evidence.iter().any(|root| root.kind == NativeKind::Fence)
-        && evidence
-            .iter()
-            .any(|root| matches!(root.kind, NativeKind::Pool | NativeKind::Monitor))
+        && evidence.iter().any(|root| {
+            matches!(
+                root.kind,
+                NativeKind::Pool | NativeKind::Monitor | NativeKind::Node
+            )
+        })
         && evidence
             .iter()
             .all(|root| root.changes.len() == 1 && root.changes[0].before.is_none());
@@ -1046,7 +1049,7 @@ fn decode_pending_native_delta(
         })
     };
     let member_pool = creates(NativeKind::Pool, NativeField::SingleMemberPool)
-        && creates(NativeKind::Node, NativeField::GeneratedIpv4Node);
+        && creates(NativeKind::Node, NativeField::StaticIpv4Node);
     for root in evidence {
         if !ha::full_name(&root.object)
             || root.changes.is_empty()
@@ -1079,7 +1082,9 @@ fn decode_pending_native_delta(
                 (NativeKind::Pool, NativeField::SingleMemberPool, None) if member_pool => {
                     ("ltm/pool", Vec::new())
                 }
-                (NativeKind::Node, NativeField::GeneratedIpv4Node, None) if member_pool => {
+                (NativeKind::Node, NativeField::StaticIpv4Node, None)
+                    if member_pool || single_create || fenced_single =>
+                {
                     ("ltm/node", Vec::new())
                 }
                 (NativeKind::Fence, NativeField::TransactionFence, None) if fenced_single => {
@@ -3640,7 +3645,7 @@ fn a_created_pool_cannot_hide_its_generated_node() {
     use serde_json::json;
 
     let address = "192.0.2.47".parse().unwrap();
-    let node = DeltaEntry::generated_ipv4_node_created("/Test/192.0.2.47", address);
+    let node = DeltaEntry::static_ipv4_node_created("/Test/192.0.2.47", address);
     let pool = DeltaEntry::single_member_pool_created(
         "/Test/web",
         "reviewed",
@@ -3654,7 +3659,7 @@ fn a_created_pool_cannot_hide_its_generated_node() {
         {"kind": "pool", "object": pool.object,
          "changes": [{"field": "single-member-pool", "before": null, "after": pool.after}]},
         {"kind": "node", "object": node.object,
-         "changes": [{"field": "generated-ipv4-node", "before": null, "after": node.after}]}
+         "changes": [{"field": "static-ipv4-node", "before": null, "after": node.after}]}
     ]);
     let intent = pending_create_intent();
     let read = |value: &serde_json::Value| {
@@ -3662,7 +3667,14 @@ fn a_created_pool_cannot_hide_its_generated_node() {
     };
     assert_eq!(read(&wire).unwrap().unwrap().entries, [pool, node].into());
     assert!(read(&json!([wire[0]])).is_err());
-    assert!(read(&json!([wire[1]])).is_err());
+    assert_eq!(
+        read(&json!([wire[1]])).unwrap().unwrap().entries,
+        [DeltaEntry::static_ipv4_node_created(
+            "/Test/192.0.2.47",
+            address
+        )]
+        .into()
+    );
     assert!(read(&json!([wire[0], wire[1], wire[1]])).is_err());
 }
 

@@ -278,21 +278,18 @@ proc enabled_status {status} {
     } {generic_status_status_reason generic_status_disabled_parent_type generic_status_availability_state}
     if {[dict get $status generic_status_availability_state] ni {0 1 2 3 4}} { exit 1 }
 }
-proc pool_member_create {pool node member object} {
-    set monitor [dict get $pool pool_monitor_rule]
-    if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $monitor]} { exit 1 }
-    set folder [file dirname $object]
-    set partition [lindex [split $object /] 1]
-    set transaction [dict get $pool pool_transaction_id]
-    set address [dict get $node node_address_addr]
+proc check_ipv4 {address} {
     set octets [split $address .]
     if {[llength $octets] != 4} { exit 1 }
     foreach octet $octets {
         if {![regexp {^(0|[1-9][0-9]{0,2})$} $octet] || $octet > 255} { exit 1 }
     }
-    set port [dict get $member pool_member_port]
-    if {![regexp {^[1-9][0-9]{0,4}$} $port] || $port > 65535} { exit 1 }
-    set node_name $folder/$address
+}
+proc node_create {node object transaction} {
+    set address [dict get $node node_address_addr]
+    check_ipv4 $address
+    set folder [file dirname $object]
+    set partition [lindex [split $object /] 1]
     set node_defaults {
         node_address_strict_app_updates 0 node_address_app_id {} node_address_monitor_rule {}
         node_address_new_session_enable 2 node_address_monitor_state 0 node_address_delay_timeout 0
@@ -301,13 +298,27 @@ proc pool_member_create {pool node member object} {
         node_address_fqdn_up_interval 3600 node_address_fqdn_down_interval 5 node_address_fqdn_addr_type 0
         node_address_fqdn {} node_address_traffic_acceleration_status 0 node_address_description {}
     }
-    foreach {key value} [list name $node_name leaf_name $address folder_name $folder partition_id $partition \
+    foreach {key value} [list name $object leaf_name [file tail $object] folder_name $folder partition_id $partition \
                               transaction_id $transaction addr $address] {
         dict set node_defaults node_address_$key $value
     }
     checked_fields $node $node_defaults {node_address_object_id node_address_status}
     native_identifiers node_address $node
     enabled_status [dict get $node node_address_status]
+    puts "object node $object"
+    puts "create-ipv4-node $address"
+}
+proc pool_member_create {pool node member object} {
+    set monitor [dict get $pool pool_monitor_rule]
+    if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $monitor]} { exit 1 }
+    set folder [file dirname $object]
+    set partition [lindex [split $object /] 1]
+    set transaction [dict get $pool pool_transaction_id]
+    set address [dict get $node node_address_addr]
+    check_ipv4 $address
+    set port [dict get $member pool_member_port]
+    if {![regexp {^[1-9][0-9]{0,4}$} $port] || $port > 65535} { exit 1 }
+    set node_name $folder/$address
     set member_defaults {
         pool_member_strict_app_updates 0 pool_member_app_id {} pool_member_pva_id 0
         pool_member_inherit_profile 1 pool_member_profile_cnt 0 pool_member_update_status 0
@@ -328,27 +339,29 @@ proc pool_member_create {pool node member object} {
     lassign [pool_create $pool $object $monitor] description mode
     puts "object pool $object"
     puts "create-member-pool $description $mode $monitor $node_name $address $port"
-    puts "object node $node_name"
-    puts "create-generated-node $address"
+    node_create $node $node_name $transaction
 }
-proc pool_transaction_create {} {
+proc transaction_create {} {
     for {set index 0} {$index < 3} {incr index} {
         lassign [native_fields create] kind fields
         if {[info exists roots($kind)]} { exit 1 }
         set roots($kind) $fields
     }
-    set object [dict get $roots(pool) pool_name]
+    set root [expr {[info exists roots(pool)] ? "pool" : "node_address"}]
+    set object [dict get $roots($root) ${root}_name]
+    set transaction [dict get $roots($root) ${root}_transaction_id]
     if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $object]} { exit 1 }
     set kinds [lsort [array names roots]]
     switch -exact -- $kinds {
         {class_string_item pool value_list} { empty_pool_create $roots(pool) $object }
+        {class_string_item node_address value_list} { node_create $roots(node_address) $object $transaction }
         {node_address pool pool_member} {
             pool_member_create $roots(pool) $roots(node_address) $roots(pool_member) $object
         }
         default { exit 1 }
     }
     if {[info exists roots(value_list)]} {
-        transaction_fence_create $object [dict get $roots(pool) pool_transaction_id] $roots(value_list) $roots(class_string_item)
+        transaction_fence_create $object $transaction $roots(value_list) $roots(class_string_item)
     }
 }
 proc http_monitor_create {monitor} {
@@ -442,12 +455,16 @@ if {[gets stdin count] < 1 || $count ni {-9 -7 -3 -1 1 2}} { exit 1 }
 if {$count == -1} {
     set records [record_set 1 create]
     lassign [lindex [dict keys $records] 0] kind object
-    if {$kind ne {pool}} { exit 1 }
-    empty_pool_create [dict get $records [list $kind $object]] $object
+    set fields [dict get $records [list $kind $object]]
+    switch -exact -- $kind {
+        pool { empty_pool_create $fields $object }
+        node_address { node_create $fields $object [dict get $fields node_address_transaction_id] }
+        default { exit 1 }
+    }
     exit 0
 }
 if {$count == -3} {
-    pool_transaction_create
+    transaction_create
     exit 0
 }
 if {$count in {-9 -7}} {
@@ -560,9 +577,9 @@ def native_fields(before, after):
                 material = b"estate-reviewed-single-member-pool-v1" + b"".join(sha(value) for value in contents)
                 material += ipaddress.IPv4Address(address).packed + int(port).to_bytes(2, "big")
                 records[-1]["changes"].append(dict(field="single-member-pool", before=None, after=list(sha(material))))
-            elif record[0] == "create-generated-node" and len(record) == 2 and not before and len(records) == 2:
+            elif record[0] == "create-ipv4-node" and len(record) == 2 and not before:
                 material = b"estate-reviewed-generated-ipv4-node-v1" + ipaddress.IPv4Address(record[1]).packed
-                records[-1]["changes"].append(dict(field="generated-ipv4-node", before=None, after=list(hashlib.sha256(material).digest())))
+                records[-1]["changes"].append(dict(field="static-ipv4-node", before=None, after=list(hashlib.sha256(material).digest())))
             elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 9):
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()
@@ -575,8 +592,8 @@ def native_fields(before, after):
         if before:
             return records if len(records) == len(after) else None
         expected = {
-            1: (("pool",),),
-            3: (("pool", "fence"), ("pool", "node")),
+            1: (("pool",), ("node",)),
+            3: (("pool", "fence"), ("pool", "node"), ("node", "fence")),
             7: (("monitor",),),
             9: (("monitor", "fence"),),
         }
@@ -585,7 +602,7 @@ def native_fields(before, after):
             return None
         if kinds[-1] == "fence":
             resource, fence = records[0], records[-1]
-            native_kind = "monitor http" if resource["kind"] == "monitor" else "pool"
+            native_kind = {"monitor": "monitor http", "pool": "pool", "node": "node"}[resource["kind"]]
             label = "ltm " + native_kind + " " + resource["object"]
             prefix = "bigip_fence_" + hashlib.sha256(label.encode()).hexdigest()[:12] + "_"
             if not fence["object"].rsplit("/", 1)[-1].startswith(prefix):

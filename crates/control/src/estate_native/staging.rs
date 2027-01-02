@@ -153,6 +153,7 @@ impl GroupStage {
         let change = match unit.key.kind.path().as_str() {
             "ltm/pool" => empty_pool(object, fields)?,
             "ltm/monitor/http" => http_monitor(object, fields)?,
+            "ltm/node" => static_node(object, fields)?,
             _ => return Err(scope()),
         };
         Ok(Self {
@@ -365,6 +366,19 @@ fn http_monitor(object: &str, fields: &BTreeMap<Box<str>, Value>) -> Result<Delt
     }
 }
 
+fn static_node(object: &str, fields: &BTreeMap<Box<str>, Value>) -> Result<DeltaEntry, Problem> {
+    let Some(Value::Address(address)) = fields.get("address") else {
+        return Err(scope());
+    };
+    let std::net::IpAddr::V4(ip) = address.ip else {
+        return Err(scope());
+    };
+    if fields.len() != 1 || address.route_domain.is_some() {
+        return Err(scope());
+    }
+    Ok(DeltaEntry::static_ipv4_node_created(object, ip))
+}
+
 fn revision_digest(
     authority: &AuthorityStamp,
     stage: &str,
@@ -404,7 +418,7 @@ fn scope() -> Problem {
     Problem::new(
         Class::Unsupported,
         "bigip.qualify.capability",
-        "the stock writer stage requires a reviewed, fenced empty pool or qualified HTTP monitor create",
+        "the stock writer stage requires a reviewed, fenced empty pool, HTTP monitor or static IPv4 node with qualified fields",
     )
 }
 
@@ -477,4 +491,26 @@ fn a_request_monitor_requires_the_complete_credential_free_shape() {
     fields.remove("username");
     fields.insert("send".into(), Value::from(r"GET /health HTTP/1.1\r\nHost: shop.estate.test\r\nAuthorization: opaque\r\nConnection: close\r\n\r\n"));
     assert!(http_monitor(path, &fields).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_static_node_stage_requires_only_an_unqualified_ipv4_address() {
+    let node = "/P/origin";
+    let mut fields = BTreeMap::new();
+    for outside in ["192.0.2.49%1", "2001:db8::49"] {
+        fields.insert("address".into(), Value::Address(outside.parse().unwrap()));
+        assert!(static_node(node, &fields).is_err());
+    }
+    let ip = "192.0.2.49";
+    fields.insert("address".into(), Value::Address(ip.parse().unwrap()));
+    assert_eq!(
+        static_node(node, &fields).unwrap(),
+        DeltaEntry::static_ipv4_node_created(node, ip.parse().unwrap())
+    );
+    fields.insert(
+        "description".into(),
+        Value::from("additional configuration"),
+    );
+    assert!(static_node(node, &fields).is_err());
 }
