@@ -17,6 +17,9 @@ use crate::{
     blocking::{Adaptor, Estate, Run},
 };
 
+mod existing_pool;
+use existing_pool::{ExistingPool, NodeAddresses, node_addresses};
+
 /// Output of one verified writer operation, ready for a separate group review.
 pub const STAGED_REVISION: &str = "staged-revision";
 
@@ -116,6 +119,7 @@ pub(super) struct GroupStage {
     change: DeltaEntry,
     fence: String,
     partition: String,
+    nodes: NodeAddresses,
 }
 
 impl GroupStage {
@@ -123,14 +127,9 @@ impl GroupStage {
         baseline: GroupAudit,
         selected: &AuthorityStamp,
         units: &[Unit],
+        nodes: NodeAddresses,
     ) -> Result<Self, Problem> {
         let [unit] = units else { return Err(scope()) };
-        let [operation] = unit.operations.as_slice() else {
-            return Err(scope());
-        };
-        let Change::Create(fields) = &operation.change else {
-            return Err(scope());
-        };
         let Fence::Group(fence) = unit.fence_form() else {
             return Err(scope());
         };
@@ -139,9 +138,7 @@ impl GroupStage {
         };
         let partition = unit.partition();
         let folder = format!("/{partition}");
-        if unit.route != "route:rest-object:1"
-            || unit.guarantee != Guarantee::AtomicFenced
-            || unit.key != operation.target
+        if unit.guarantee != Guarantee::AtomicFenced
             || !unit.joined.is_empty()
             || !unit.guard.is_empty()
             || baseline.peers.keys().ne(selected.layout.members.iter())
@@ -150,18 +147,55 @@ impl GroupStage {
         {
             return Err(scope());
         }
-        let change = match unit.key.kind.path().as_str() {
-            "ltm/pool" => empty_pool(object, fields)?,
-            "ltm/monitor/http" => http_monitor(object, fields)?,
-            "ltm/node" => static_node(object, fields)?,
-            _ => return Err(scope()),
+        let change = match ExistingPool::from_unit(unit)? {
+            Some(pool) => pool.delta(&nodes)?,
+            None if nodes.is_empty() => single_create(unit, object)?,
+            None => return Err(scope()),
         };
         Ok(Self {
             baseline,
             change,
             fence: format!("/{partition}/{fence}"),
             partition: partition.into(),
+            nodes,
         })
+    }
+
+    pub(super) fn read_pool_nodes(
+        call: &Call,
+        adaptor: &Adaptor,
+        selected: &AuthorityStamp,
+        units: &[Unit],
+    ) -> Result<NodeAddresses, Error> {
+        let [unit] = units else {
+            return Err(scope().into());
+        };
+        let Some(pool) = ExistingPool::from_unit(unit)? else {
+            return Ok(BTreeMap::new());
+        };
+        let mut expected = None;
+        for member in &selected.layout.members {
+            let observed =
+                node_addresses(&call.fresh(), &adaptor.device(member)?, pool.node_names())?;
+            if expected
+                .as_ref()
+                .is_some_and(|expected| expected != &observed)
+            {
+                return Err(baseline_changed(
+                    member,
+                    "the group peers disagree on the named nodes",
+                )
+                .into());
+            }
+            expected = Some(observed);
+        }
+        expected.ok_or_else(|| scope().into())
+    }
+
+    pub(super) fn node_references(&self) -> impl Iterator<Item = ObjectRef> {
+        self.nodes
+            .keys()
+            .map(|name| ObjectRef::new("ltm/node", name))
     }
 
     pub(super) fn check_baseline(
@@ -244,6 +278,23 @@ impl GroupStage {
             )
             .into());
         }
+        if !self.nodes.is_empty() {
+            for authority in self.baseline.peers.keys() {
+                let device = adaptor.device(authority)?;
+                let observed = node_addresses(
+                    &call.fresh(),
+                    &device,
+                    self.nodes.keys().map(String::as_str),
+                )?;
+                if observed != self.nodes {
+                    return Err(baseline_changed(
+                        authority,
+                        "a reviewed pool node address changed",
+                    )
+                    .into());
+                }
+            }
+        }
         Ok(())
     }
 
@@ -313,6 +364,27 @@ impl GroupStage {
             delta,
             receipt,
         })
+    }
+}
+
+fn single_create(unit: &Unit, object: &str) -> Result<DeltaEntry, Problem> {
+    let [operation] = unit.operations.as_slice() else {
+        return Err(scope());
+    };
+    let Change::Create(fields) = &operation.change else {
+        return Err(scope());
+    };
+    if unit.route != "route:rest-object:1"
+        || unit.key != operation.target
+        || operation.field.is_some()
+    {
+        return Err(scope());
+    }
+    match unit.key.kind.path().as_str() {
+        "ltm/pool" => empty_pool(object, fields),
+        "ltm/monitor/http" => http_monitor(object, fields),
+        "ltm/node" => static_node(object, fields),
+        _ => Err(scope()),
     }
 }
 
@@ -418,7 +490,7 @@ fn scope() -> Problem {
     Problem::new(
         Class::Unsupported,
         "bigip.qualify.capability",
-        "the stock writer stage requires a reviewed, fenced empty pool, HTTP monitor or static IPv4 node with qualified fields",
+        "the stock writer stage requires a fenced pool, HTTP monitor or static IPv4 node with qualified fields and references",
     )
 }
 

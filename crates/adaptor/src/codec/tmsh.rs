@@ -995,6 +995,7 @@ enum NativeField {
     DefaultHttpMonitor,
     Description,
     EmptyPool,
+    ExistingNodesPool,
     HttpRequestMonitor,
     LoadBalancingMode,
     SingleMemberPool,
@@ -1074,11 +1075,11 @@ fn decode_pending_native_delta(
                     NativeField::DefaultHttpMonitor | NativeField::HttpRequestMonitor,
                     None,
                 ) if single_create || fenced_single => ("ltm/monitor/http", Vec::new()),
-                (NativeKind::Pool, NativeField::EmptyPool, None)
-                    if single_create || fenced_single =>
-                {
-                    ("ltm/pool", Vec::new())
-                }
+                (
+                    NativeKind::Pool,
+                    NativeField::EmptyPool | NativeField::ExistingNodesPool,
+                    None,
+                ) if single_create || fenced_single => ("ltm/pool", Vec::new()),
                 (NativeKind::Pool, NativeField::SingleMemberPool, None) if member_pool => {
                     ("ltm/pool", Vec::new())
                 }

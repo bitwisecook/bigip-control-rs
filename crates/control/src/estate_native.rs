@@ -544,7 +544,7 @@ impl ReviewedNativeStage {
         baseline: GroupAudit,
     ) -> Result<Self, Error> {
         let device = adaptor.device(&stage.authority.layout.writer)?;
-        let review = Self::preview_with_group(stage, &device, call, Some(baseline))?;
+        let review = Self::preview_with_group(stage, &device, call, Some((adaptor, baseline)))?;
         review.check_group_baseline(call, adaptor)?;
         Ok(review)
     }
@@ -553,7 +553,7 @@ impl ReviewedNativeStage {
         stage: NativeStage,
         device: &crate::blocking::Device,
         call: &Call,
-        baseline: Option<GroupAudit>,
+        group: Option<(&Adaptor, GroupAudit)>,
     ) -> Result<Self, Error> {
         let mut transaction = device.workload_for_writer(
             &stage.workload,
@@ -565,9 +565,19 @@ impl ReviewedNativeStage {
         let mut stored = transaction.stored();
         stored["preview"] = preview.to_json();
         stored["digest"] = preview.digest().into();
-        if let Some(baseline) = baseline {
+        if let Some((adaptor, baseline)) = group {
+            let nodes = staging::GroupStage::read_pool_nodes(
+                call,
+                adaptor,
+                &stage.authority,
+                preview.units_for_execution(),
+            )?;
             stored["config_sync"] = serde_json::to_value(baseline)
                 .map_err(|_| invalid("the group baseline cannot be encoded"))?;
+            if !nodes.is_empty() {
+                stored["config_sync_nodes"] = serde_json::to_value(nodes)
+                    .map_err(|_| invalid("the group node bindings cannot be encoded"))?;
+            }
         }
         Self::from_review(
             stage,
@@ -642,11 +652,23 @@ impl ReviewedNativeStage {
             .map(|value| {
                 let baseline = serde_json::from_value(value.clone())
                     .map_err(|_| invalid("the saved group baseline is invalid"))?;
-                staging::GroupStage::from_review(baseline, &stage.authority, units)
+                let nodes = stored
+                    .get("config_sync_nodes")
+                    .map(|nodes| serde_json::from_value(nodes.clone()))
+                    .transpose()
+                    .map_err(|_| invalid("the saved group node bindings are invalid"))?
+                    .unwrap_or_default();
+                staging::GroupStage::from_review(baseline, &stage.authority, units, nodes)
             })
             .transpose()?;
-        if group.is_some() {
+        if let Some(group) = &group {
             footprint.representation = "bigip/native-writer-stage@1".into();
+            footprint
+                .references
+                .extend(group.node_references().map(|object| ObjectId {
+                    authority: stage.authority.authority.clone(),
+                    object,
+                }));
         }
         let fence_changes = units.iter().flat_map(|unit| {
             unit.each().filter_map(|unit| {

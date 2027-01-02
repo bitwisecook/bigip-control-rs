@@ -168,6 +168,40 @@ impl DeltaEntry {
         }
     }
 
+    /// Review a new pool whose members reference already configured named
+    /// nodes. Each member binds the node name, service port and IPv4 address.
+    /// The order of member records in the device cache is immaterial.
+    #[must_use]
+    pub fn existing_nodes_pool_created<'a>(
+        object: impl Into<String>,
+        description: &str,
+        balancing: ReviewedPoolBalancing,
+        monitor: &str,
+        members: impl IntoIterator<Item = (&'a str, u16, std::net::Ipv4Addr)>,
+    ) -> Self {
+        use sha2::{Digest, Sha256};
+
+        let mut members: Vec<_> = members.into_iter().collect();
+        members.sort_unstable();
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-existing-nodes-pool-v1");
+        for field in [description, balancing.native(), monitor] {
+            material.update(Sha256::digest(field.as_bytes()));
+        }
+        for (node, port, address) in members {
+            material.update(Sha256::digest(node.as_bytes()));
+            material.update(port.to_be_bytes());
+            material.update(address.octets());
+        }
+        Self {
+            kind: "ltm/pool".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        }
+    }
+
     /// Review the one-record string data group written as the native fence of
     /// an atomic pool create. The receipt binds the journal's exact run and
     /// winning attempt. The cache reader qualifies the group's other fields.

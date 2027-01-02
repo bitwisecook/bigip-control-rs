@@ -912,3 +912,20 @@ converged. Independent running and saved reads after the scoped writer save
 confirmed the address, fence and absence of pool attachments on both members.
 The session accepted eight obligations in report
 `fb06915e95ff0796c245655deff24e46b7366fdb17c5236b8eab710b95346357`.
+
+A guarded pool creation through two existing named nodes used three native
+messages without a node creation. An attempt to reference a missing named
+node without supplying an address was refused before either peer's revision
+changed. A review missing one of the two members also withheld convergence.
+The exact pool delta converged with the original node addresses and monitor.
+
+For the stock Rust stage, preview read and pinned those addresses on both
+peers. The native writer committed the pool and fence once. The cache's
+monitor diagnostic initially withheld the group push. The decoder now checks
+the known monitor evaluation states without treating their operational
+diagnostic as configuration. The restarted executor recovered the original
+five-message revision and a separate approval permitted the push. After a scoped writer
+save, independent running and saved reads confirmed both exact members, the
+monitor, the fence and the absence of listener attachments. The session
+accepted eight obligations in report
+`f55af1a88e96a062df4562db9fe6c0af521851db2b8e11fa3b74257ce08a6c2f`.
