@@ -410,11 +410,14 @@ The Cloud Map reader checks the regional namespace and service ARNs on the
 signed management route and brackets each bounded page with the membership
 revision from the signed discovery route. It carries the native continuation
 through the endpoint registry, retains the registration identity and reported
-port, and leaves health unknown. A filtered page cannot prove removal, and an
-older revision cannot supersede a newer one. Recorded wire tests exercise both
-routes, pagination, a foreign namespace and a revision change. The caller
-provides the authenticated AWS exchanges. The tests use fixtures.
+port, and leaves health unknown by default. An opt-in health observation
+reads the exact selected instance IDs inside the membership bracket. A
+status filter yields partial coverage and cannot prove removal or readiness.
+Recorded wire tests cover pagination, foreign scope and replies, missing
+health statuses, and a membership revision change. The caller provides the
+authenticated AWS exchanges. The tests use fixtures.
 [AWS Cloud Map ListInstances](https://docs.aws.amazon.com/cloud-map/latest/api/API_ListInstances.html)
+[AWS Cloud Map GetInstancesHealthStatus](https://docs.aws.amazon.com/cloud-map/latest/api/API_GetInstancesHealthStatus.html)
 [AWS Cloud Map DiscoverInstancesRevision](https://docs.aws.amazon.com/cloud-map/latest/api/API_DiscoverInstancesRevision.html)
 
 The EC2 wire tests run `DescribeVpcs` around a bounded `DescribeInstances`

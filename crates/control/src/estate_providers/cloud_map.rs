@@ -46,7 +46,9 @@ pub struct CloudMapScope {
 /// A Cloud Map reader over a protected, service-specific AWS exchange. The
 /// exchange pins the regional service endpoint and signs requests using the
 /// configured AWS credentials. The reader sends only scoped read operations.
-/// Membership and declared ports are independent of health.
+/// Membership and declared ports are independent of health. The optional
+/// selector field `health` accepts `observe`, `healthy`, `unhealthy` or
+/// `unknown`. A status filter yields filtered coverage.
 pub struct CloudMapHttp<'a> {
     call: &'a Call,
     management: &'a dyn HttpExchange,
@@ -172,7 +174,9 @@ impl<'a> CloudMapHttp<'a> {
         &self,
         next: Option<&str>,
         max_rows: usize,
-    ) -> Result<(u64, ListedRegistrations), SourceError> {
+        query: &Query,
+        selector: &Selector,
+    ) -> Result<(u64, Vec<Row>, Option<String>), SourceError> {
         let namespace_id = &self.scope.namespace_id;
         let namespace_arn = self.arn("namespace", namespace_id);
         let result: Value = self.read("GetNamespace", &json!({"Id": namespace_arn}))?;
@@ -195,14 +199,47 @@ impl<'a> CloudMapHttp<'a> {
         if !self.owns(found.resource_owner.as_deref()) {
             return Err(SourceError::Denied);
         }
-        if found.instances.len() > max_rows
-            || !bounded_token(found.next_token.as_deref())
-            || before != self.revision()?
-        {
+        if found.instances.len() > max_rows || !bounded_token(found.next_token.as_deref()) {
+            return Err(SourceError::Unsupported);
+        }
+        let mut rows = self.rows(query, selector, found.instances, before)?;
+        if let Some(selection) = selector.health {
+            self.observe_health(selection, &mut rows)?;
+        }
+        if before != self.revision()? {
             return Err(SourceError::Unsupported);
         }
         self.verify_service()?;
-        Ok((before, found))
+        Ok((before, rows, found.next_token))
+    }
+
+    fn observe_health(
+        &self,
+        selection: HealthSelection,
+        rows: &mut Vec<Row>,
+    ) -> Result<(), SourceError> {
+        if rows.is_empty() {
+            return Ok(());
+        }
+        let ids: BTreeSet<_> = rows.iter().map(|row| row.entity.id.as_str()).collect();
+        if ids.iter().any(|id| id.len() > 64) {
+            return Err(SourceError::Unsupported);
+        }
+        let health: InstanceHealth = self.read(
+            "GetInstancesHealthStatus",
+            &json!({"ServiceId": self.arn("service", &self.scope.service_id),
+                "Instances": ids, "MaxResults": ids.len()}),
+        )?;
+        if health.next_token.is_some() || !health.status.keys().map(String::as_str).eq(ids) {
+            return Err(SourceError::Unsupported);
+        }
+        rows.retain_mut(|row| {
+            row.health = health.status[&row.entity.id].into();
+            selection
+                .filter()
+                .is_none_or(|required| row.health == required)
+        });
+        Ok(())
     }
 
     fn rows(
@@ -333,14 +370,14 @@ impl Reader for CloudMapHttp<'_> {
         {
             return Err(SourceError::Unsupported);
         }
-        let (revision, found) = self.instances(next, max_rows.min(100))?;
-        let rows = self.rows(query, &selector, found.instances, revision)?;
-        let visibility =
-            if selector.attributes.is_empty() || self.scope.visibility == Visibility::Partial {
-                self.scope.visibility
-            } else {
-                Visibility::Filtered
-            };
+        let (revision, rows, next) = self.instances(next, max_rows.min(100), query, &selector)?;
+        let filtered = !selector.attributes.is_empty()
+            || selector.health.and_then(HealthSelection::filter).is_some();
+        let visibility = if filtered && self.scope.visibility == Visibility::Complete {
+            Visibility::Filtered
+        } else {
+            self.scope.visibility
+        };
         Ok(Page {
             source: binding.source.clone(),
             pin: binding.pin.clone(),
@@ -349,7 +386,7 @@ impl Reader for CloudMapHttp<'_> {
             generation: revision.to_string(),
             visibility,
             valid_until: self.scope.valid_until,
-            next: found.next_token,
+            next,
             rows,
         })
     }
@@ -361,6 +398,52 @@ struct Selector {
     space: String,
     #[serde(default)]
     attributes: BTreeMap<String, String>,
+    health: Option<HealthSelection>,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "lowercase")]
+enum HealthSelection {
+    Observe,
+    Healthy,
+    Unhealthy,
+    Unknown,
+}
+
+impl HealthSelection {
+    fn filter(self) -> Option<Health> {
+        match self {
+            Self::Observe => None,
+            Self::Healthy => Some(Health::Ready),
+            Self::Unhealthy => Some(Health::Unhealthy),
+            Self::Unknown => Some(Health::Unknown),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "PascalCase")]
+struct InstanceHealth {
+    status: BTreeMap<String, NativeHealth>,
+    next_token: Option<String>,
+}
+
+#[derive(Clone, Copy, Deserialize)]
+#[serde(rename_all = "UPPERCASE")]
+enum NativeHealth {
+    Healthy,
+    Unhealthy,
+    Unknown,
+}
+
+impl From<NativeHealth> for Health {
+    fn from(value: NativeHealth) -> Self {
+        match value {
+            NativeHealth::Healthy => Self::Ready,
+            NativeHealth::Unhealthy => Self::Unhealthy,
+            NativeHealth::Unknown => Self::Unknown,
+        }
+    }
 }
 
 #[derive(Deserialize)]
@@ -398,7 +481,7 @@ mod tests {
 
     use bigip_orchestrator::estate::{
         contracts::{Binding, Disposition, OperationKey, ReadRequest, Registry},
-        endpoints::{Limits, Space, Transport, read, register},
+        endpoints::{EndpointSet, Limits, ReadError, Space, Transport, read, register},
         inventory::Coverage,
     };
 
@@ -504,6 +587,159 @@ mod tests {
         )
     }
 
+    fn query() -> Query {
+        Query {
+            profile: Profile::CloudMap,
+            scope: [
+                ("account".into(), "123456789012".into()),
+                ("region".into(), "us-west-2".into()),
+                ("namespace".into(), "ns-lab123".into()),
+                ("service".into(), "srv-lab456".into()),
+            ]
+            .into(),
+            selector: json!({"space": "private"}),
+            family: Family::V4,
+            port: Port::Reported,
+            transport: Transport::Tcp,
+            spaces: [(
+                "private".into(),
+                Space {
+                    ranges: vec!["192.0.2.0/24".parse().unwrap()],
+                    route_domain: Some(9),
+                },
+            )]
+            .into(),
+            minimum: 1,
+            maximum: 25,
+            required_ready: 0,
+            allow_restricted_addresses: false,
+        }
+    }
+
+    fn read_query(
+        query: &Query,
+        provider: &mut CloudMapHttp<'_>,
+    ) -> Result<EndpointSet, ReadError> {
+        let mut registry = Registry::default();
+        register(&mut registry).unwrap();
+        let operation = OperationKey {
+            contract: "std/endpoints@1".into(),
+            operation: query.profile.operation().into(),
+        };
+        let binding = Binding {
+            pin: "fixture/cloud-map@1".into(),
+            source: "shop-registrations".into(),
+            purpose: "shop-origins".into(),
+            scope: query.scope.clone(),
+            operations: [operation.clone()].into(),
+        };
+        let wire = query.wire().unwrap();
+        let question = registry
+            .read(
+                ReadRequest {
+                    operation,
+                    disposition: Disposition::Read,
+                    purpose: &binding.purpose,
+                    scope: &query.scope,
+                    query: &wire,
+                },
+                &binding,
+            )
+            .unwrap();
+        let limits = Limits { pages: 2, rows: 25 };
+        read(&question, query, limits, Time(40), provider)
+    }
+
+    fn health_fixture(reply: Value, complete: bool) -> Exchange {
+        let mut registrations = list(None, 25);
+        registrations.2.as_object_mut().unwrap().remove("NextToken");
+        let response = (
+            "GetInstancesHealthStatus",
+            json!({"ServiceId":"arn:aws:servicediscovery:us-west-2:123456789012:service/srv-lab456",
+                "Instances":["instance-1"],"MaxResults":1}),
+            reply,
+        );
+        let mut replies = VecDeque::from([namespace(), service(), registrations, response]);
+        if complete {
+            replies.push_back(service());
+        }
+        Exchange {
+            endpoint: "servicediscovery.us-west-2.amazonaws.com",
+            replies: Mutex::new(replies),
+        }
+    }
+
+    #[test]
+    fn health_annotations_preserve_membership_and_filters_withhold_readiness() {
+        for (selection, status, coverage, member) in [
+            (
+                "observe",
+                "HEALTHY",
+                Coverage::Complete,
+                Some(Health::Ready),
+            ),
+            (
+                "observe",
+                "UNKNOWN",
+                Coverage::Complete,
+                Some(Health::Unknown),
+            ),
+            ("healthy", "HEALTHY", Coverage::Partial, Some(Health::Ready)),
+            ("healthy", "UNHEALTHY", Coverage::Partial, None),
+            (
+                "unhealthy",
+                "UNHEALTHY",
+                Coverage::Partial,
+                Some(Health::Unhealthy),
+            ),
+        ] {
+            let management = health_fixture(json!({"Status":{"instance-1":status}}), true);
+            let discovery = revisions(81);
+            let call = Call::new();
+            let mut reader = CloudMapHttp::new(&call, &management, &discovery, scope()).unwrap();
+            let mut query = query();
+            query.selector["health"] = json!(selection);
+            query.required_ready = 1;
+            let result = read_query(&query, &mut reader).unwrap();
+            assert_eq!(result.coverage, coverage);
+            assert_eq!(
+                result.members.values().next().map(|member| member.health),
+                member
+            );
+            assert_eq!(
+                result.ready(&query, Time(40)),
+                selection == "observe" && status == "HEALTHY"
+            );
+            assert!(management.replies.lock().unwrap().is_empty());
+            assert!(discovery.replies.lock().unwrap().is_empty());
+        }
+    }
+
+    #[test]
+    fn incomplete_or_foreign_health_and_membership_races_withhold_the_page() {
+        for (reply, revision) in [
+            (json!({"Status":{}}), 81),
+            (json!({"Status":{"foreign":"HEALTHY"}}), 81),
+            (
+                json!({"Status":{"instance-1":"HEALTHY"},"NextToken":"page-2"}),
+                81,
+            ),
+            (json!({"Status":{"instance-1":"HEALTHY"}}), 82),
+        ] {
+            let management = health_fixture(reply, false);
+            let discovery = revisions(revision);
+            let call = Call::new();
+            let mut reader = CloudMapHttp::new(&call, &management, &discovery, scope()).unwrap();
+            let mut query = query();
+            query.selector["health"] = json!("observe");
+            assert!(matches!(
+                read_query(&query, &mut reader),
+                Err(ReadError::Source(SourceError::Unsupported))
+            ));
+            assert!(management.replies.lock().unwrap().is_empty());
+        }
+    }
+
     #[test]
     fn cloud_map_pins_the_arn_and_preserves_a_native_page_token() {
         let mut last = list(Some("token/?&="), 24);
@@ -532,60 +768,8 @@ mod tests {
             .extend(revisions(81).replies.into_inner().unwrap());
         let call = Call::new();
         let mut provider = CloudMapHttp::new(&call, &management, &discovery, scope()).unwrap();
-        let query = Query {
-            profile: Profile::CloudMap,
-            scope: [
-                ("account".into(), "123456789012".into()),
-                ("region".into(), "us-west-2".into()),
-                ("namespace".into(), "ns-lab123".into()),
-                ("service".into(), "srv-lab456".into()),
-            ]
-            .into(),
-            selector: json!({"space": "private"}),
-            family: Family::V4,
-            port: Port::Reported,
-            transport: Transport::Tcp,
-            spaces: [(
-                "private".into(),
-                Space {
-                    ranges: vec!["192.0.2.0/24".parse().unwrap()],
-                    route_domain: Some(9),
-                },
-            )]
-            .into(),
-            minimum: 1,
-            maximum: 25,
-            required_ready: 0,
-            allow_restricted_addresses: false,
-        };
-        let mut registry = Registry::default();
-        register(&mut registry).unwrap();
-        let operation = OperationKey {
-            contract: "std/endpoints@1".into(),
-            operation: query.profile.operation().into(),
-        };
-        let binding = Binding {
-            pin: "fixture/cloud-map@1".into(),
-            source: "shop-registrations".into(),
-            purpose: "shop-origins".into(),
-            scope: query.scope.clone(),
-            operations: [operation.clone()].into(),
-        };
-        let wire = query.wire().unwrap();
-        let question = registry
-            .read(
-                ReadRequest {
-                    operation,
-                    disposition: Disposition::Read,
-                    purpose: &binding.purpose,
-                    scope: &query.scope,
-                    query: &wire,
-                },
-                &binding,
-            )
-            .unwrap();
-        let limits = Limits { pages: 2, rows: 25 };
-        let result = read(&question, &query, limits, Time(40), &mut provider).unwrap();
+        let query = query();
+        let result = read_query(&query, &mut provider).unwrap();
         assert_eq!(result.generation, "81");
         assert_eq!(result.coverage, Coverage::Complete);
         assert_eq!(result.members.len(), 1);
@@ -624,13 +808,15 @@ mod tests {
         let discovery = revisions(82);
         let call = Call::new();
         let provider = CloudMapHttp::new(&call, &management, &discovery, scope()).unwrap();
+        let query = query();
+        let selector: Selector = serde_json::from_value(query.selector.clone()).unwrap();
         assert!(matches!(
-            provider.instances(None, 25),
+            provider.instances(None, 25, &query, &selector),
             Err(SourceError::Denied)
         ));
         assert_eq!(discovery.replies.lock().unwrap().len(), 2);
         assert!(matches!(
-            provider.instances(None, 25),
+            provider.instances(None, 25, &query, &selector),
             Err(SourceError::Unsupported)
         ));
         assert_eq!(management.replies.lock().unwrap().len(), 0);
