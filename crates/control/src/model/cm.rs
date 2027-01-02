@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// cm.
@@ -880,9 +882,11 @@ impl<'v> DeviceGroup<'v> {
     }
 
     /// devices.
-    #[must_use]
-    pub fn devices(&self) -> BTreeMap<&'v str, DeviceGroupDevice<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn devices(&self) -> Result<BTreeMap<&'v str, DeviceGroupDevice<'v>>, Error> {
+        self.0.parts("devices")
     }
 }
 

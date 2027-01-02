@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// auth.
@@ -1209,9 +1211,11 @@ impl<'v> RemoteRole<'v> {
     }
 
     /// role-info.
-    #[must_use]
-    pub fn role_info(&self) -> BTreeMap<&'v str, RemoteRoleRoleInfo<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn role_info(&self) -> Result<BTreeMap<&'v str, RemoteRoleRoleInfo<'v>>, Error> {
+        self.0.parts("role-info")
     }
 }
 

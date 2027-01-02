@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// apm.
@@ -2370,9 +2372,11 @@ impl<'v> AaaOam<'v> {
     }
 
     /// accessgates.
-    #[must_use]
-    pub fn accessgates(&self) -> BTreeMap<&'v str, AaaOamAccessgate<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn accessgates(&self) -> Result<BTreeMap<&'v str, AaaOamAccessgate<'v>>, Error> {
+        self.0.parts("accessgates")
     }
 }
 
@@ -4952,9 +4956,11 @@ impl<'v> AaaSecurid<'v> {
     }
 
     /// config-files.
-    #[must_use]
-    pub fn config_files(&self) -> BTreeMap<&'v str, AaaSecuridConfigFile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn config_files(&self) -> Result<BTreeMap<&'v str, AaaSecuridConfigFile<'v>>, Error> {
+        self.0.parts("config-files")
     }
 }
 
@@ -6673,9 +6679,13 @@ impl<'v> EphemeralAuthRadiusAuthProfile<'v> {
     }
 
     /// clients.
-    #[must_use]
-    pub fn clients(&self) -> BTreeMap<&'v str, EphemeralAuthRadiusAuthProfileClient<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn clients(
+        &self,
+    ) -> Result<BTreeMap<&'v str, EphemeralAuthRadiusAuthProfileClient<'v>>, Error> {
+        self.0.parts("clients")
     }
 
     /// defaults-from.
@@ -8330,9 +8340,11 @@ impl<'v> OauthJwtConfig<'v> {
     }
 
     /// allowed-keys.
-    #[must_use]
-    pub fn allowed_keys(&self) -> BTreeMap<&'v str, OauthJwtConfigAllowedKey<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn allowed_keys(&self) -> Result<BTreeMap<&'v str, OauthJwtConfigAllowedKey<'v>>, Error> {
+        self.0.parts("allowed-keys")
     }
 
     /// allowed-signing-algorithms.
@@ -8380,9 +8392,11 @@ impl<'v> OauthJwtConfig<'v> {
     }
 
     /// blocked-keys.
-    #[must_use]
-    pub fn blocked_keys(&self) -> BTreeMap<&'v str, OauthJwtConfigBlockedKey<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn blocked_keys(&self) -> Result<BTreeMap<&'v str, OauthJwtConfigBlockedKey<'v>>, Error> {
+        self.0.parts("blocked-keys")
     }
 
     /// blocked-signing-algorithms.
@@ -8595,9 +8609,11 @@ impl<'v> OauthJwtProviderList<'v> {
     }
 
     /// providers.
-    #[must_use]
-    pub fn providers(&self) -> BTreeMap<&'v str, OauthJwtProviderListProvider<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn providers(&self) -> Result<BTreeMap<&'v str, OauthJwtProviderListProvider<'v>>, Error> {
+        self.0.parts("providers")
     }
 }
 
@@ -8981,9 +8997,13 @@ impl<'v> OauthOauthClientApp<'v> {
     }
 
     /// id-token-claims.
-    #[must_use]
-    pub fn id_token_claims(&self) -> BTreeMap<&'v str, OauthOauthClientAppIdTokenClaim<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn id_token_claims(
+        &self,
+    ) -> Result<BTreeMap<&'v str, OauthOauthClientAppIdTokenClaim<'v>>, Error> {
+        self.0.parts("id-token-claims")
     }
 
     /// id-token-lifetime. Default: `5`.
@@ -8995,11 +9015,13 @@ impl<'v> OauthOauthClientApp<'v> {
     }
 
     /// jwt-access-token-claims.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn jwt_access_token_claims(
         &self,
-    ) -> BTreeMap<&'v str, OauthOauthClientAppJwtAccessTokenClaim<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, OauthOauthClientAppJwtAccessTokenClaim<'v>>, Error> {
+        self.0.parts("jwt-access-token-claims")
     }
 
     /// jwt-access-token-lifetime. Default: `5`.
@@ -9067,9 +9089,13 @@ impl<'v> OauthOauthClientApp<'v> {
     }
 
     /// userinfo-claims.
-    #[must_use]
-    pub fn userinfo_claims(&self) -> BTreeMap<&'v str, OauthOauthClientAppUserinfoClaim<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn userinfo_claims(
+        &self,
+    ) -> Result<BTreeMap<&'v str, OauthOauthClientAppUserinfoClaim<'v>>, Error> {
+        self.0.parts("userinfo-claims")
     }
 }
 
@@ -13351,9 +13377,13 @@ impl<'v> PolicyAgentEndpointCheckSoftware<'v> {
     }
 
     /// items.
-    #[must_use]
-    pub fn items(&self) -> BTreeMap<&'v str, PolicyAgentEndpointCheckSoftwareItem<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn items(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyAgentEndpointCheckSoftwareItem<'v>>, Error> {
+        self.0.parts("items")
     }
 }
 
@@ -17601,9 +17631,13 @@ impl<'v> PolicyCustomizationGroup<'v> {
     }
 
     /// templates.
-    #[must_use]
-    pub fn templates(&self) -> BTreeMap<&'v str, PolicyCustomizationGroupTemplate<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn templates(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyCustomizationGroupTemplate<'v>>, Error> {
+        self.0.parts("templates")
     }
 
     /// source.
@@ -19347,9 +19381,11 @@ impl<'v> ProfileAccess<'v> {
     }
 
     /// domain-groups.
-    #[must_use]
-    pub fn domain_groups(&self) -> BTreeMap<&'v str, ProfileAccessDomainGroup<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn domain_groups(&self) -> Result<BTreeMap<&'v str, ProfileAccessDomainGroup<'v>>, Error> {
+        self.0.parts("domain-groups")
     }
 
     /// log-settings.
@@ -20467,9 +20503,13 @@ impl<'v> ProfileConnectivity<'v> {
     }
 
     /// client-policy.
-    #[must_use]
-    pub fn client_policy(&self) -> BTreeMap<&'v str, ProfileConnectivityClientPolicy<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn client_policy(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileConnectivityClientPolicy<'v>>, Error> {
+        self.0.parts("client-policy")
     }
 
     /// allow-tls-fallback.
@@ -22125,9 +22165,13 @@ impl<'v> ProfileOauth<'v> {
     }
 
     /// dynamic-client-scopes.
-    #[must_use]
-    pub fn dynamic_client_scopes(&self) -> BTreeMap<&'v str, ProfileOauthDynamicClientScope<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn dynamic_client_scopes(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileOauthDynamicClientScope<'v>>, Error> {
+        self.0.parts("dynamic-client-scopes")
     }
 
     /// dynamic-client-secret-auth-location.
@@ -22157,15 +22201,23 @@ impl<'v> ProfileOauth<'v> {
     }
 
     /// iat-client-apps.
-    #[must_use]
-    pub fn iat_client_apps(&self) -> BTreeMap<&'v str, ProfileOauthIatClientApp<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn iat_client_apps(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileOauthIatClientApp<'v>>, Error> {
+        self.0.parts("iat-client-apps")
     }
 
     /// id-token-claims.
-    #[must_use]
-    pub fn id_token_claims(&self) -> BTreeMap<&'v str, ProfileOauthIdTokenClaim<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn id_token_claims(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileOauthIdTokenClaim<'v>>, Error> {
+        self.0.parts("id-token-claims")
     }
 
     /// id-token-lifetime.
@@ -22218,11 +22270,13 @@ impl<'v> ProfileOauth<'v> {
     }
 
     /// jwt-access-token-claims.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn jwt_access_token_claims(
         &self,
-    ) -> BTreeMap<&'v str, ProfileOauthJwtAccessTokenClaim<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, ProfileOauthJwtAccessTokenClaim<'v>>, Error> {
+        self.0.parts("jwt-access-token-claims")
     }
 
     /// jwt-access-token-lifetime.
@@ -22325,9 +22379,11 @@ impl<'v> ProfileOauth<'v> {
     }
 
     /// rotation-keys.
-    #[must_use]
-    pub fn rotation_keys(&self) -> BTreeMap<&'v str, ProfileOauthRotationKey<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rotation_keys(&self) -> Result<BTreeMap<&'v str, ProfileOauthRotationKey<'v>>, Error> {
+        self.0.parts("rotation-keys")
     }
 
     /// subject.
@@ -22357,9 +22413,13 @@ impl<'v> ProfileOauth<'v> {
     }
 
     /// userinfo-claims.
-    #[must_use]
-    pub fn userinfo_claims(&self) -> BTreeMap<&'v str, ProfileOauthUserinfoClaim<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn userinfo_claims(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileOauthUserinfoClaim<'v>>, Error> {
+        self.0.parts("userinfo-claims")
     }
 
     /// userinfo-primary-key.
@@ -23410,9 +23470,11 @@ impl<'v> ResourceAppTunnel<'v> {
     }
 
     /// apps.
-    #[must_use]
-    pub fn apps(&self) -> BTreeMap<&'v str, ResourceAppTunnelApp<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn apps(&self) -> Result<BTreeMap<&'v str, ResourceAppTunnelApp<'v>>, Error> {
+        self.0.parts("apps")
     }
 }
 
@@ -23805,9 +23867,13 @@ impl<'v> ResourceClientTrafficClassifier<'v> {
     }
 
     /// entries.
-    #[must_use]
-    pub fn entries(&self) -> BTreeMap<&'v str, ResourceClientTrafficClassifierEntry<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn entries(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ResourceClientTrafficClassifierEntry<'v>>, Error> {
+        self.0.parts("entries")
     }
 }
 
@@ -24725,25 +24791,33 @@ impl<'v> ResourceNetworkAccess<'v> {
     }
 
     /// optimized-app.
-    #[must_use]
-    pub fn optimized_app(&self) -> BTreeMap<&'v str, ResourceNetworkAccessOptimizedApp<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn optimized_app(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ResourceNetworkAccessOptimizedApp<'v>>, Error> {
+        self.0.parts("optimized-app")
     }
 
     /// address-space-exclude.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn address_space_exclude(
         &self,
-    ) -> BTreeMap<&'v str, ResourceNetworkAccessAddressSpaceExclude<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, ResourceNetworkAccessAddressSpaceExclude<'v>>, Error> {
+        self.0.parts("address-space-exclude")
     }
 
     /// address-space-include.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn address_space_include(
         &self,
-    ) -> BTreeMap<&'v str, ResourceNetworkAccessAddressSpaceInclude<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, ResourceNetworkAccessAddressSpaceInclude<'v>>, Error> {
+        self.0.parts("address-space-include")
     }
 }
 
@@ -25110,9 +25184,11 @@ impl<'v> ResourcePortalAccess<'v> {
     }
 
     /// items.
-    #[must_use]
-    pub fn items(&self) -> BTreeMap<&'v str, ResourcePortalAccessItem<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn items(&self) -> Result<BTreeMap<&'v str, ResourcePortalAccessItem<'v>>, Error> {
+        self.0.parts("items")
     }
 
     /// ephemeral-auth. Default: `false`.
@@ -26618,9 +26694,11 @@ impl<'v> ResourceSandbox<'v> {
     }
 
     /// files.
-    #[must_use]
-    pub fn files(&self) -> BTreeMap<&'v str, ResourceSandboxFile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn files(&self) -> Result<BTreeMap<&'v str, ResourceSandboxFile<'v>>, Error> {
+        self.0.parts("files")
     }
 }
 
@@ -27537,9 +27615,13 @@ impl<'v> SamlAttributeConsumingService<'v> {
     }
 
     /// attributes.
-    #[must_use]
-    pub fn attributes(&self) -> BTreeMap<&'v str, SamlAttributeConsumingServiceAttribute<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn attributes(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SamlAttributeConsumingServiceAttribute<'v>>, Error> {
+        self.0.parts("attributes")
     }
 
     /// service-description.
@@ -28320,9 +28402,11 @@ impl<'v> SsoFormBasedv2<'v> {
     }
 
     /// forms.
-    #[must_use]
-    pub fn forms(&self) -> BTreeMap<&'v str, SsoFormBasedv2Form<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn forms(&self) -> Result<BTreeMap<&'v str, SsoFormBasedv2Form<'v>>, Error> {
+        self.0.parts("forms")
     }
 
     /// headers.
@@ -30178,9 +30262,13 @@ impl<'v> SsoSamlSpAutomation<'v> {
     }
 
     /// metadata-urls.
-    #[must_use]
-    pub fn metadata_urls(&self) -> BTreeMap<&'v str, SsoSamlSpAutomationMetadataUrl<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn metadata_urls(
+        &self,
+    ) -> Result<BTreeMap<&'v str, SsoSamlSpAutomationMetadataUrl<'v>>, Error> {
+        self.0.parts("metadata-urls")
     }
 
     /// serverssl-profile-name.

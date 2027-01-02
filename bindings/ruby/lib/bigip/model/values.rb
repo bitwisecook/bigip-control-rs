@@ -45,6 +45,56 @@ module BigIP
     end
   end
 
+  # Where a monitor sends its probes, such as <tt>*:80</tt> or <tt>192.0.2.5:*</tt>. It is frozen.
+  class ProbeTarget
+    # The Address. Nil is the address of the member or the node that uses the monitor.
+    attr_reader :address
+    # The number of the port. Nil is the port of the member.
+    attr_reader :port
+
+    # Whether the text has no port, such as <tt>*</tt> for a monitor of the type +icmp+.
+    def bare?
+      @bare
+    end
+
+    # Reads the text of the BIG-IP. Raises an ArgumentError for another text.
+    def self.parse(text)
+      leaf = text.rpartition("/").last
+      six = leaf.start_with?("*.") || leaf.count(":") > 1
+      host, separator, port = leaf.rpartition(six ? "." : ":")
+      return new(leaf == "*" ? nil : Address.parse(leaf), bare: true) if separator.empty?
+
+      new(host == "*" ? nil : Address.parse(host), port == "*" ? nil : Integer(port, 10))
+    end
+
+    def initialize(address = nil, port = nil, bare: false)
+      @address = address.nil? || address.is_a?(Address) ? address : Address.parse(address)
+      raise ArgumentError, "#{port} is not the port of this target" if port && (bare || !(0..65_535).cover?(port))
+
+      @port = port
+      @bare = bare
+      freeze
+    end
+
+    def ==(other)
+      other.is_a?(ProbeTarget) && address == other.address && port == other.port && bare? == other.bare?
+    end
+    alias eql? ==
+
+    def hash
+      [ProbeTarget, address, port, bare?].hash
+    end
+
+    def to_s
+      host = address ? address.to_s : "*"
+      bare? ? host : "#{host}#{address&.ip&.ipv6? ? "." : ":"}#{port || "*"}"
+    end
+
+    def inspect
+      "#<#{self.class} #{self}>"
+    end
+  end
+
   # An address and the number of its fixed bits, such as <tt>10.0.0.1%5/8</tt>. It keeps the bits of
   # a host. It is frozen.
   class Network

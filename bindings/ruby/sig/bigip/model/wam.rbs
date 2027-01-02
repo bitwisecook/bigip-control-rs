@@ -378,11 +378,11 @@ module BigIP
         # matching.
         def matching: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesMatching]
 
-        # proxy.
-        def proxy: () -> String?
+        # Proxy settings.
+        def proxy: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesProxy]
 
-        # proxy-override.
-        def proxy_override: () -> String?
+        # Overrides of the proxy settings.
+        def proxy_override: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesProxyOverride]
 
         # substitutions.
         def substitutions: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesSubstitutions]
@@ -710,8 +710,8 @@ module BigIP
         # cache-content.
         def cache_content: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesInvalidationsCacheContent]
 
-        # request.
-        def request: () -> String?
+        # Requests that the trigger selects.
+        def request: () -> Hash[String, ::BigIP::Model::Wam::PolicyNodesInvalidationsRequest]
       end
 
       # The state of each link of a <tt>wam/policy/nodes/invalidations</tt>.

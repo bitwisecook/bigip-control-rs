@@ -150,6 +150,18 @@ struct Network {
     friend bool operator!=(const Network &one, const Network &other) { return !(one == other); }
 };
 
+/** Where a monitor sends its probes, such as `*:80` or `192.0.2.5:*`. */
+struct ProbeTarget {
+    std::optional<Address> address; /**< Without one, the address of the member or the node that uses the monitor. */
+    std::optional<std::uint16_t> port; /**< Without one, the port of the member. */
+    /** True if the text has no port, such as `*` for a monitor of the type `icmp`. */
+    bool bare = false;
+    friend bool operator==(const ProbeTarget &one, const ProbeTarget &other) {
+        return one.address == other.address && one.port == other.port && one.bare == other.bare;
+    }
+    friend bool operator!=(const ProbeTarget &one, const ProbeTarget &other) { return !(one == other); }
+};
+
 namespace detail {
 inline bool starts_with(std::string_view text, std::string_view start) { return text.substr(0, start.size()) == start; }
 
@@ -198,6 +210,40 @@ inline Network parse_network(std::string_view source) {
     return {address, prefix};
 }
 
+/**
+ * Parses the destination of a monitor.
+ * @throws std::invalid_argument If the text is not such a destination.
+ */
+inline ProbeTarget parse_probe_target(std::string_view source) {
+    const auto bad = [&] { return std::invalid_argument("Not the destination of a monitor: " + std::string(source)); };
+    const auto leaf = source.substr(source.rfind('/') + 1);
+    if (leaf == "*") return {std::nullopt, std::nullopt, true};
+    const bool any = detail::starts_with(leaf, "*");
+    if (!any) {
+        try {
+            return {parse_address(leaf), std::nullopt, true};
+        } catch (const std::invalid_argument &) {
+            // The text has a port.
+        }
+    }
+    const bool six = detail::starts_with(leaf, "*.") || leaf.find(':') != leaf.rfind(':');
+    const auto split = leaf.rfind(six ? '.' : ':');
+    if (split == std::string_view::npos) throw bad();
+    const auto host = leaf.substr(0, split), number = leaf.substr(split + 1);
+    ProbeTarget target;
+    if (host != "*") target.address = parse_address(host);
+    if (number == "*") return target;
+    unsigned port = 0;
+    for (const char digit : number) {
+        if (digit < '0' || digit > '9') throw bad();
+        port = port * 10 + static_cast<unsigned>(digit - '0');
+        if (port > 65535) throw bad();
+    }
+    if (number.empty()) throw bad();
+    target.port = static_cast<std::uint16_t>(port);
+    return target;
+}
+
 /** The text of an IPv4 address. */
 inline std::string to_string(const IPv4Address &address) {
     std::string text;
@@ -238,6 +284,14 @@ inline std::string to_string(const IPv6Address &address) {
 inline std::string to_string(const Address &address) {
     return std::visit([](const auto &ip) { return to_string(ip); }, address.ip) +
            detail::route_domain_text(address.route_domain);
+}
+
+/** The text in the syntax of the BIG-IP, such as `*:80`. */
+inline std::string to_string(const ProbeTarget &target) {
+    const std::string host = target.address ? to_string(*target.address) : "*";
+    if (target.bare) return host;
+    const bool six = target.address && std::holds_alternative<IPv6Address>(target.address->ip);
+    return host + (six ? "." : ":") + (target.port ? std::to_string(*target.port) : "*");
 }
 
 /** The text in the syntax of the BIG-IP, such as `10.0.0.0%5/8`. */

@@ -51,12 +51,28 @@ proc ::lists_test::a_list_of_integers_or_networks_keeps_the_text_of_the_device {
     same [lrange $allow 1 2] {192.0.2.5 ALL} "text of the networks"
 }
 
+proc ::lists_test::a_monitor_has_the_address_and_the_port_of_its_probes {view} {
+    foreach {class name address port bare} {
+        ltm::MonitorTcp own-port {} 8080 0
+        ltm::MonitorHttps six 2001:db8::5 443 0
+        ltm::MonitorIcmp one-host 192.0.2.5 {} 1
+    } {
+        set target [[$view get $class /Common/$name] destination]
+        same [list [$target address] [$target port] [$target bare]] [list $address $port $bare] $name
+    }
+    foreach text {web *:http 192.0.2.5:70000} {
+        if {![catch {::bigip::ProbeTarget new $text}]} {error "$text is the destination of a monitor"}
+    }
+}
+
 apply {{} {
     set device [archive scf lists.scf]
     set view [$device load -kinds {ltm::ProfileHttp ltm::ProfileHttp2
-        ltm::MessageRoutingDiameterProfileSession sys::Sshd}]
+        ltm::MessageRoutingDiameterProfileSession sys::Sshd
+        ltm::MonitorTcp ltm::MonitorIcmp ltm::MonitorHttps}]
     a_list_of_texts_has_each_word $view
     an_open_set_keeps_a_new_word $view $device
     a_list_of_integers_or_networks_keeps_the_text_of_the_device $view
+    a_monitor_has_the_address_and_the_port_of_its_probes $view
 } ::lists_test}
 puts "Tcl [info patchlevel]: model lists verified"

@@ -1,0 +1,335 @@
+# Copyright (C) 2026 James Deucker (bitwisecook) <https://github.com/bitwisecook>
+# SPDX-License-Identifier: MIT
+#
+# The fields that hold objects which the owner has, and which the device makes
+# from another object, such as the rules of the firewall policy of a self IP. REST
+# gives them in a collection under the owner. A program reads them and does not
+# change them: it changes the policy or the file. The nodes of a WAM policy have
+# entries of their own, which no lab record lets a program change.
+
+[source]
+name = "owned-objects"
+origin = "F5's public REST property tables give each field as an array of structures, and a page for its items; the routes of 21.1 have each one as a collection under its owner, and its items take GET only"
+scope = "public"
+layer = "reviewed"
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#fw-active"
+facts = { form = "parts", to = ["ltm/virtual/fw-active"], display = "Active firewall rules", device = "true", unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#fw-enforced-policy-rules"
+facts = { form = "parts", to = ["ltm/virtual/fw-enforced-policy-rules"], display = "Rules of the enforced firewall policy", device = "true", unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#fw-staged-policy-rules"
+facts = { form = "parts", to = ["ltm/virtual/fw-staged-policy-rules"], display = "Rules of the staged firewall policy", device = "true", unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "ltm/virtual#security-nat-rules"
+facts = { form = "parts", to = ["ltm/virtual/security-nat-rules"], display = "Rules of the NAT policy", device = "true", unstated = "unread", reviewed = "true" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/route-domain#fw-active"
+facts = { form = "parts", to = ["net/route-domain/fw-active"], display = "Active firewall rules", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/route-domain#fw-enforced-policy-rules"
+facts = { form = "parts", to = ["net/route-domain/fw-enforced-policy-rules"], display = "Rules of the enforced firewall policy", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/route-domain#fw-staged-policy-rules"
+facts = { form = "parts", to = ["net/route-domain/fw-staged-policy-rules"], display = "Rules of the staged firewall policy", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/route-domain#security-nat-rules"
+facts = { form = "parts", to = ["net/route-domain/security-nat-rules"], display = "Rules of the NAT policy", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/self#fw-active"
+facts = { form = "parts", to = ["net/self/fw-active"], display = "Active firewall rules", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/self#fw-enforced-policy-rules"
+facts = { form = "parts", to = ["net/self/fw-enforced-policy-rules"], display = "Rules of the enforced firewall policy", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "net/self#fw-staged-policy-rules"
+facts = { form = "parts", to = ["net/self/fw-staged-policy-rules"], display = "Rules of the staged firewall policy", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/firewall/global-rules#active"
+facts = { form = "parts", to = ["security/firewall/global-rules/active"], display = "Active firewall rules", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/firewall/global-rules#enforced-policy-rules"
+facts = { form = "parts", to = ["security/firewall/global-rules/enforced-policy-rules"], display = "Rules of the enforced firewall policy", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/firewall/global-rules#staged-policy-rules"
+facts = { form = "parts", to = ["security/firewall/global-rules/staged-policy-rules"], display = "Rules of the staged firewall policy", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "security/device/device-context#nat-rules"
+facts = { form = "parts", to = ["security/device/device-context/nat-rules"], display = "Rules of the NAT policy", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/apache-ssl-cert#bundle-certificates"
+facts = { form = "parts", to = ["sys/file/apache-ssl-cert/bundle-certificates"], display = "Certificates of the file", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "sys/file/system-ssl-cert#bundle-certificates"
+facts = { form = "parts", to = ["sys/file/system-ssl-cert/bundle-certificates"], display = "Certificates of the file", device = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#proxy"
+facts = { form = "parts", to = ["wam/policy/nodes/proxy"], display = "Proxy settings", unproven-write = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes#proxy-override"
+facts = { form = "parts", to = ["wam/policy/nodes/proxy-override"], display = "Overrides of the proxy settings", unproven-write = "true", unstated = "unread" }
+
+[[record]]
+part = "model"
+record = "field"
+id = "wam/policy/nodes/invalidations#request"
+facts = { form = "parts", to = ["wam/policy/nodes/invalidations/request"], display = "Requests that the trigger selects", unproven-write = "true", unstated = "unread" }
+
+# F5's page gives the name of the collection in the path. The reply writes it in
+# the style of the other properties, as in `virtualServersReference`.
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#fw-active"
+facts = { name = "fwActive" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#fw-enforced-policy-rules"
+facts = { name = "fwEnforcedPolicyRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#fw-staged-policy-rules"
+facts = { name = "fwStagedPolicyRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/virtual#security-nat-rules"
+facts = { name = "securityNatRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/route-domain#fw-active"
+facts = { name = "fwActive" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/route-domain#fw-enforced-policy-rules"
+facts = { name = "fwEnforcedPolicyRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/route-domain#fw-staged-policy-rules"
+facts = { name = "fwStagedPolicyRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/route-domain#security-nat-rules"
+facts = { name = "securityNatRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/self#fw-active"
+facts = { name = "fwActive" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/self#fw-enforced-policy-rules"
+facts = { name = "fwEnforcedPolicyRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/self#fw-staged-policy-rules"
+facts = { name = "fwStagedPolicyRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/firewall/global-rules#enforced-policy-rules"
+facts = { name = "enforcedPolicyRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/firewall/global-rules#staged-policy-rules"
+facts = { name = "stagedPolicyRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/device/device-context#nat-rules"
+facts = { name = "natRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/apache-ssl-cert#bundle-certificates"
+facts = { name = "bundleCertificates" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/file/system-ssl-cert#bundle-certificates"
+facts = { name = "bundleCertificates" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes#proxy-override"
+facts = { name = "proxyOverride" }
+
+# The same names of collections that the model already has as parts.
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/aaa/securid#config-files"
+facts = { name = "configFiles" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/profile/connectivity#client-policy"
+facts = { name = "clientPolicy" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "apm/resource/network-access#optimized-app"
+facts = { name = "optimizedApp" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "auth/remote-role#role-info"
+facts = { name = "roleInfo" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/analytics#traffic-capture"
+facts = { name = "trafficCapture" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "ltm/profile/rewrite#uri-rules"
+facts = { name = "uriRules" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "net/bwc/priority-group#priority-classes"
+facts = { name = "priorityClasses" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "pem/policy/rules#flow-info-filters"
+facts = { name = "flowInfoFilters" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile#dos-network"
+facts = { name = "dosNetwork" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile#protocol-dns"
+facts = { name = "protocolDns" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/dos/profile#protocol-sip"
+facts = { name = "protocolSip" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/log/profile#protocol-dns"
+facts = { name = "protocolDns" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/log/profile#protocol-sip"
+facts = { name = "protocolSip" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "security/ssh/profile#auth-info"
+facts = { name = "authInfo" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "sys/crypto/cert#cert-validators"
+facts = { name = "certValidators" }
+
+[[record]]
+part = "rest"
+record = "field"
+id = "wam/policy/nodes/invalidations#cache-content"
+facts = { name = "cacheContent" }

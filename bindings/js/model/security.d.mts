@@ -3961,8 +3961,8 @@ export class DeviceDeviceContext extends $kinds.KindObject<
   get natPolicy(): NatPolicy | null;
   /** The full path that `natPolicy` gives, also if the load did not read the object. */
   get natPolicyName(): string | null;
-  /** nat-rules. */
-  get natRules(): string | null;
+  /** Rules of the NAT policy. The device sets it. */
+  get natRules(): $kinds.Parts<DeviceDeviceContextNatRules>;
 }
 
 /**
@@ -3975,6 +3975,8 @@ export class DeviceDeviceContextNatRules extends $kinds.KindObject<
 > {
   static readonly KIND: "security/device/device-context/nat-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): DeviceDeviceContext;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -6341,12 +6343,14 @@ export class FirewallGlobalRules extends $kinds.KindObject<
   get stagedPolicy(): FirewallPolicy | null;
   /** The full path that `stagedPolicy` gives, also if the load did not read the object. */
   get stagedPolicyName(): string | null;
-  /** active. The device sets it. */
-  get active(): string | null;
-  /** enforced-policy-rules. */
-  get enforcedPolicyRules(): string | null;
-  /** staged-policy-rules. */
-  get stagedPolicyRules(): string | null;
+  /** Active firewall rules. The device sets it. */
+  get active(): $kinds.Parts<FirewallGlobalRulesActive>;
+  /** Rules of the enforced firewall policy. The device sets it. */
+  get enforcedPolicyRules(): $kinds.Parts<
+    FirewallGlobalRulesEnforcedPolicyRules
+  >;
+  /** Rules of the staged firewall policy. The device sets it. */
+  get stagedPolicyRules(): $kinds.Parts<FirewallGlobalRulesStagedPolicyRules>;
 }
 
 /**
@@ -6359,6 +6363,8 @@ export class FirewallGlobalRulesActive extends $kinds.KindObject<
 > {
   static readonly KIND: "security/firewall/global-rules/active";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallGlobalRules;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -6375,6 +6381,8 @@ export class FirewallGlobalRulesEnforcedPolicyRules extends $kinds.KindObject<
 > {
   static readonly KIND: "security/firewall/global-rules/enforced-policy-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallGlobalRules;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */
@@ -6391,6 +6399,8 @@ export class FirewallGlobalRulesStagedPolicyRules extends $kinds.KindObject<
 > {
   static readonly KIND: "security/firewall/global-rules/staged-policy-rules";
   static readonly ACCESS: "read";
+  /** The object that has this part or this nested block. */
+  get parent(): FirewallGlobalRules;
   /** app-service. */
   get appService(): $sys.ApplicationService | null;
   /** The full path that `appService` gives, also if the load did not read the object. */

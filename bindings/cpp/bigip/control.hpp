@@ -9,6 +9,7 @@
 #include "transport.hpp"
 #include "model.hpp"
 #include "../../c/bigip/control.h"
+#include "../../c/bigip/report.h"
 
 #include <algorithm>
 #include <chrono>
@@ -1292,8 +1293,19 @@ public:
 private:
     friend class Transaction;
     friend class Prepared;
-    explicit Preview(bigip_preview *preview) noexcept : preview_(preview) {}
-    detail::Owned<bigip_preview, bigip_preview_free> preview_;
+    friend class EstateTransaction;
+    explicit Preview(bigip_preview *preview) : preview_(preview, bigip_preview_free) {}
+    /** A preview that a report owns. */
+    explicit Preview(std::shared_ptr<const bigip_preview> preview) noexcept : preview_(std::move(preview)) {}
+    std::shared_ptr<const bigip_preview> preview_;
+};
+
+/** The decision of a person to end a run in doubt. */
+struct RunClosure {
+    std::string actor; /**< Who decided. */
+    std::string reason; /**< Why. */
+    std::chrono::system_clock::time_point at; /**< When. */
+    std::string digest; /**< Digest of the evidence that the person saw. */
 };
 
 /** The status of a run, from the journal. */
@@ -1302,6 +1314,7 @@ struct RunStatus {
     std::string state; /**< Such as `admitted`, `committed`, `satisfied` or `in-doubt`. */
     std::uint32_t attempts; /**< Number of attempts. */
     std::optional<error> cause; /**< Why the run did not commit or is in doubt, or what a revert did not find. */
+    std::optional<RunClosure> closed; /**< The decision of a person to end the run. */
 };
 
 class Outcome;
@@ -1309,6 +1322,9 @@ class Outcome;
 class FastApplication;
 struct TenantReview;
 struct TemporaryFile;
+// The header report.hpp has these.
+struct RunEvidence;
+struct CommitAudit;
 
 /**
  * An owning handle for an admitted run. Its destructor releases the handle.
@@ -1346,6 +1362,29 @@ public:
         detail::control_call([&](bigip_error **error) { return bigip_run_stop(run_.get(), call.native(), &status, error); });
         return status_of(status);
     }
+    /**
+     * Reads what the device shows for a run in doubt that no later read can settle. It changes nothing
+     * on the device. Include `bigip/report.hpp`.
+     * @throws conflict_error `bigip.run.not-closable` for another run: call outcome().
+     */
+    RunEvidence review(const Call &call = Call::none()) const;
+    /**
+     * Ends a run in doubt with the digest of its review(). The run no longer holds the device and is
+     * never sent again. Its state stays `in-doubt`, because its result is still not known.
+     * @throws error `bigip.preview.changed` if the device shows something else than the review.
+     * @throws conflict_error `bigip.lock.held` before RunEvidence::close_after.
+     */
+    RunStatus close(std::string_view digest, std::string_view actor, std::string_view reason,
+                    const Call &call = Call::none()) const {
+        const auto seen = detail::c_text(digest);
+        const auto who = detail::c_text(actor);
+        const auto why = detail::c_text(reason);
+        bigip_run_status *status = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_run_close(run_.get(), seen.c_str(), who.c_str(), why.c_str(), call.native(), &status, error);
+        });
+        return status_of(status);
+    }
 
 private:
     friend class Adaptor;
@@ -1357,10 +1396,19 @@ private:
         const detail::Owned<bigip_run_status, bigip_run_status_free> owned(native);
         return copy_status(native);
     }
+    static std::optional<RunClosure> closure_of(const char *json) {
+        if (!json) return std::nullopt;
+        bigip_run_closure *closure = nullptr;
+        detail::control_call([&](bigip_error **error) { return bigip_run_closure_parse(json, &closure, error); });
+        const detail::Owned<bigip_run_closure, bigip_run_closure_free> owned(closure);
+        return RunClosure{closure->actor, closure->reason,
+                          std::chrono::system_clock::time_point(std::chrono::seconds(closure->at)), closure->digest};
+    }
     static RunStatus copy_status(const bigip_run_status *status) {
         const auto *cause = bigip_run_status_cause(status);
         return {bigip_run_status_id(status), bigip_run_status_state(status), bigip_run_status_attempts(status),
-                cause ? std::optional<error>(detail::error_record(cause)) : std::nullopt};
+                cause ? std::optional<error>(detail::error_record(cause)) : std::nullopt,
+                closure_of(bigip_run_status_closed(status))};
     }
     detail::Owned<bigip_run, bigip_run_free> run_;
 };
@@ -1375,6 +1423,8 @@ public:
         const auto *attempt = bigip_outcome_attempt(outcome_.get());
         return attempt ? std::optional<std::string_view>(attempt) : std::nullopt;
     }
+    /** The readback of the commit. Empty for a run without an audit. Include `bigip/report.hpp`. */
+    std::optional<CommitAudit> audit() const;
     /** The run of the outcome. */
     Run run() const {
         bigip_run *run = nullptr;
@@ -1802,6 +1852,30 @@ public:
         });
         return Prepared(prepared);
     }
+    /**
+     * Sets when the run audits its commit: `on-recovery`, the default, or `always`, which also audits a
+     * commit without a failure. No I/O.
+     */
+    void set_audit(std::string_view policy) {
+        const auto text = detail::c_text(policy);
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_set_audit(tx_.get(), text.c_str(), error);
+        });
+    }
+    /**
+     * Finds the run that the request ID already has for the same change, such as one of an earlier
+     * process. It reads only the journal, so call it before load(). A found run is then also the run of
+     * this transaction.
+     * @throws conflict_error `bigip.request.reused` if the run has another device, owner or edits.
+     */
+    std::optional<Run> find_run(const Call &call = Call::none()) {
+        bigip_run *run = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_transaction_find_run(tx_.get(), call.native(), &run, error);
+        });
+        if (!run) return std::nullopt;
+        return Run(run);
+    }
     /** Sets how long a prepared transaction waits for the program before it aborts. */
     void set_hold_limit(std::chrono::seconds limit) {
         if (limit.count() < 0) detail::throw_argument("The hold limit is negative");
@@ -1897,6 +1971,20 @@ struct AccountAccess {
     std::map<std::string, std::string> roles; /**< The role in each partition, or in `all-partitions`. */
     bool sees_all_partitions; /**< The account sees every partition. */
 };
+
+// The reports of `bigip/report.hpp`.
+struct BaselineReadiness;
+struct ConfigSyncGroup;
+struct DnsSettings;
+struct FirstContact;
+struct LicenseStatus;
+struct NtpSettings;
+struct ObjectStatus;
+struct OnboardingChanges;
+struct OnboardingPreview;
+struct SoftwareInventory;
+struct StagePreview;
+struct Statistics;
 
 /** Installed Declarative Onboarding (DO) extension and its schema range. */
 struct OnboardingExtension {
@@ -2180,8 +2268,121 @@ public:
         }
         return found;
     }
-    /** Reads statistics joined to a loaded view of this device. Returns the facet as JSON. */
-    std::string statistics(const View &view, std::string_view kind, const Call &call = Call::none()) const {
+    /**
+     * Tries the first password of a new device on the account of its REST driver. It changes nothing.
+     * Include `bigip/report.hpp`.
+     */
+    FirstContact first_contact(const SecretToken &current, const Call &call = Call::none()) const;
+
+    /** Reads if the device can take changes. Include `bigip/report.hpp`. */
+    BaselineReadiness baseline_readiness(const Call &call = Call::none()) const;
+
+    /** Reads the licence. Include `bigip/report.hpp`. */
+    LicenseStatus license_status(const Call &call = Call::none()) const;
+
+    /** Reads the management DNS lists with tmsh. Include `bigip/report.hpp`. */
+    DnsSettings dns_settings(const Call &call = Call::none()) const;
+
+    /** Reads the management NTP list with tmsh. Include `bigip/report.hpp`. */
+    NtpSettings ntp_settings(const Call &call = Call::none()) const;
+
+    /** Reads the software images and the boot volumes with tmsh. Include `bigip/report.hpp`. */
+    SoftwareInventory software_inventory(const Call &call = Call::none()) const;
+
+    /** Drafts a change of the DNS lists that the settings give. No I/O. Include `bigip/report.hpp`. */
+    Transaction network_baseline(const DnsSettings &settings,
+                                 std::optional<std::string_view> request_id = std::nullopt) const;
+
+    /** Drafts a change of the NTP list. No I/O. Include `bigip/report.hpp`. */
+    Transaction network_baseline(const NtpSettings &settings,
+                                 std::optional<std::string_view> request_id = std::nullopt) const;
+
+    /** Drafts the installation of an ISO file, which is on the device, on a volume that is not active. No I/O. */
+    Transaction software_install(std::string_view image, std::string_view sha256, std::string_view volume,
+                                 std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto file = detail::c_text(image);
+        const auto digest = detail::c_text(sha256);
+        const auto target = detail::c_text(volume);
+        return draft(request_id, [&](const char *id, bigip_transaction **tx, bigip_error **error) {
+            return bigip_device_software_install(device_.get(), file.c_str(), digest.c_str(), target.c_str(), id, tx,
+                                                 error);
+        });
+    }
+
+    /** Drafts a new password for an account whose password expired. Each token has a version. No I/O. */
+    Transaction first_contact_password(const SecretToken &current, const SecretToken &replacement,
+                                       std::optional<std::string_view> request_id = std::nullopt) const {
+        const detail::NativeSecretToken before(current);
+        const detail::NativeSecretToken after(replacement);
+        return draft(request_id, [&](const char *id, bigip_transaction **tx, bigip_error **error) {
+            return bigip_device_first_contact_password(device_.get(), before.get(), after.get(), id, tx, error);
+        });
+    }
+
+    /** Drafts the level of a module: `none`, `minimum`, `nominal` or `dedicated`. No I/O. */
+    Transaction provisioning(std::string_view module, std::string_view level,
+                             std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto name = detail::c_text(module);
+        const auto wanted = detail::c_text(level);
+        return draft(request_id, [&](const char *id, bigip_transaction **tx, bigip_error **error) {
+            return bigip_device_provisioning(device_.get(), name.c_str(), wanted.c_str(), id, tx, error);
+        });
+    }
+
+    /**
+     * Drafts the installation of an extension package, which is on the device. With `sha256`, the
+     * installation starts only if the file has this digest. No I/O.
+     */
+    Transaction extension_install(std::string_view package, std::optional<std::string_view> sha256 = std::nullopt,
+                                  std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto name = detail::c_text(package);
+        const auto digest = detail::c_text(sha256.value_or(""));
+        return draft(request_id, [&](const char *id, bigip_transaction **tx, bigip_error **error) {
+            return sha256 ? bigip_device_extension_with_digest(device_.get(), name.c_str(), nullptr, digest.c_str(), id,
+                                                               tx, error)
+                          : bigip_device_extension_package(device_.get(), "install", name.c_str(), id, tx, error);
+        });
+    }
+
+    /** Drafts the change of an extension package to another version. `sha256` is as in extension_install(). No I/O. */
+    Transaction extension_upgrade(std::string_view previous, std::string_view replacement,
+                                  std::optional<std::string_view> sha256 = std::nullopt,
+                                  std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto before = detail::c_text(previous);
+        const auto after = detail::c_text(replacement);
+        const auto digest = detail::c_text(sha256.value_or(""));
+        return draft(request_id, [&](const char *id, bigip_transaction **tx, bigip_error **error) {
+            return sha256 ? bigip_device_extension_with_digest(device_.get(), after.c_str(), before.c_str(),
+                                                               digest.c_str(), id, tx, error)
+                          : bigip_device_extension_upgrade(device_.get(), before.c_str(), after.c_str(), id, tx, error);
+        });
+    }
+
+    /** Drafts the removal of an extension package. No I/O. */
+    Transaction extension_uninstall(std::string_view package,
+                                    std::optional<std::string_view> request_id = std::nullopt) const {
+        const auto name = detail::c_text(package);
+        return draft(request_id, [&](const char *id, bigip_transaction **tx, bigip_error **error) {
+            return bigip_device_extension_package(device_.get(), "uninstall", name.c_str(), id, tx, error);
+        });
+    }
+
+    /** Reads one ConfigSync group by its full path. Include `bigip/report.hpp`. */
+    ConfigSyncGroup config_sync_group(std::string_view group, const Call &call = Call::none()) const;
+
+    /** Reads the same group as JSON. */
+    std::string config_sync_group_json(std::string_view group, const Call &call = Call::none()) const {
+        const auto name = detail::c_text(group);
+        return read_json([&](char **out, bigip_error **error) {
+            return bigip_device_config_sync_group(device_.get(), name.c_str(), call.native(), out, error);
+        });
+    }
+
+    /** Reads statistics joined to a loaded view of this device. Include `bigip/report.hpp`. */
+    Statistics statistics(const View &view, std::string_view kind, const Call &call = Call::none()) const;
+
+    /** Reads the same statistics as JSON. */
+    std::string statistics_json(const View &view, std::string_view kind, const Call &call = Call::none()) const {
         const auto kind_text = detail::c_text(kind);
         return read_json([&](char **out, bigip_error **error) {
             return bigip_device_statistics(device_.get(), view.view_.get(), kind_text.c_str(),
@@ -2254,16 +2455,22 @@ public:
         });
     }
 
-    /** Reads the proposed scope of a DO document as JSON, with object names and without values. */
-    std::string onboarding_preview(std::string_view document, const Call &call = Call::none()) const {
+    /** Reads what a deployment of a DO document would change. It changes nothing. Include `bigip/report.hpp`. */
+    OnboardingPreview onboarding_preview(std::string_view document, const Call &call = Call::none()) const;
+
+    /** Reads the same preview as JSON. */
+    std::string onboarding_preview_json(std::string_view document, const Call &call = Call::none()) const {
         const auto text = detail::c_text(document);
         return read_json([&](char **out, bigip_error **error) {
             return bigip_device_onboarding_preview(device_.get(), text.c_str(), call.native(), out, error);
         });
     }
 
-    /** Reads the current and proposed native field values of a DO document as JSON. */
-    std::string onboarding_changes(std::string_view document, const Call &call = Call::none()) const {
+    /** Reads the values of now and after for each native field that a DO document sets. Include `bigip/report.hpp`. */
+    OnboardingChanges onboarding_changes(std::string_view document, const Call &call = Call::none()) const;
+
+    /** Reads the same comparison as JSON. */
+    std::string onboarding_changes_json(std::string_view document, const Call &call = Call::none()) const {
         const auto text = detail::c_text(document);
         return read_json([&](char **out, bigip_error **error) {
             return bigip_device_onboarding_changes(device_.get(), text.c_str(), call.native(), out, error);
@@ -2344,8 +2551,12 @@ public:
         return Transaction(tx);
     }
 
-    /** Reads each native workload object's device-reported status as JSON. */
-    std::string workload_status(std::string_view document, std::string_view placement,
+    /** Reads the state that the device reports for each object of a native workload. Include `bigip/report.hpp`. */
+    std::vector<ObjectStatus> workload_status(std::string_view document, std::string_view placement,
+                                              const Call &call = Call::none()) const;
+
+    /** Reads the same states as JSON. */
+    std::string workload_status_json(std::string_view document, std::string_view placement,
                                 const Call &call = Call::none()) const {
         const auto text = detail::c_text(document);
         const auto roles = detail::c_text(placement);
@@ -2535,6 +2746,16 @@ public:
 private:
     friend class Adaptor;
     explicit Device(bigip_device *device) noexcept : device_(device) {}
+    template <class Function>
+    static Transaction draft(std::optional<std::string_view> request_id, Function operation) {
+        const auto id = detail::c_text(request_id.value_or(""));
+        bigip_transaction *tx = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return operation(request_id ? id.c_str() : nullptr, &tx, error);
+        });
+        return Transaction(tx);
+    }
+
     template<class Read>
     static std::string read_json(Read read) {
         char *result = nullptr;
@@ -3305,6 +3526,15 @@ public:
         bigip_run *run = nullptr;
         detail::control_call([&](bigip_error **error) {
             return bigip_adaptor_run(adaptor_.get(), text.c_str(), call.native(), &run, error);
+        });
+        return Run(run);
+    }
+    /** Opens the admitted run of a request ID in the journal of this adaptor. */
+    Run run_for_request(std::string_view request_id, const Call &call = Call::none()) const {
+        const auto text = detail::c_text(request_id);
+        bigip_run *run = nullptr;
+        detail::control_call([&](bigip_error **error) {
+            return bigip_adaptor_run_for_request(adaptor_.get(), text.c_str(), call.native(), &run, error);
         });
         return Run(run);
     }

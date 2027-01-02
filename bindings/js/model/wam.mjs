@@ -131,8 +131,8 @@ export const {
   ["PolicyNodes", "wam/policy/nodes", "read", [
     ["invalidations", "invalidations", "parts", { to: ["wam/policy/nodes/invalidations"], fixed: true }],
     ["matching", "matching", "parts", { to: ["wam/policy/nodes/matching"], fixed: true }],
-    ["proxy", "proxy", "structure"],
-    ["proxyOverride", "proxy-override", "structure"],
+    ["proxy", "proxy", "parts", { to: ["wam/policy/nodes/proxy"], fixed: true }],
+    ["proxyOverride", "proxy-override", "parts", { to: ["wam/policy/nodes/proxy-override"], fixed: true }],
     ["substitutions", "substitutions", "parts", { to: ["wam/policy/nodes/substitutions"], fixed: true }],
     ["variation", "variation", "parts", { to: ["wam/policy/nodes/variation"], fixed: true }],
     ["alwaysProxy", "always-proxy", "text", { switch: ["yes", "no"] }],
@@ -233,7 +233,7 @@ export const {
     ["broadcast", "broadcast", "text", { switch: ["yes", "no"] }],
     ["description", "description", "text"],
     ["cacheContent", "cache-content", "parts", { to: ["wam/policy/nodes/invalidations/cache-content"], fixed: true }],
-    ["request", "request", "structure"],
+    ["request", "request", "parts", { to: ["wam/policy/nodes/invalidations/request"], fixed: true }],
   ]],
   ["PolicyNodesInvalidationsCacheContent", "wam/policy/nodes/invalidations/cache-content", "read", [
     ["appService", "app-service", "link", { to: ["sys/application/service"] }],

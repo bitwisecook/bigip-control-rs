@@ -2203,7 +2203,7 @@ terms = ["Fixture", "Journal", "Run"]
 [families.address-values]
 title = "BIG-IP address values"
 source = "bindings/python/examples/model/address_values.py"
-expected = "Endpoint: /Common/App/[2001:db8::10%0]:0\nScoped addresses: 192.0.2.10%5, 2001:db8::10%7\nDestinations: 192.0.2.10%5:443, 2001:db8::10%7.443\nNetwork: 192.0.2.10%5/24, prefix 192.0.2.0/24"
+expected = "Endpoint: /Common/App/[2001:db8::10%0]:0\nScoped addresses: 192.0.2.10%5, 2001:db8::10%7\nDestinations: 192.0.2.10%5:443, 2001:db8::10%7.443\nNetwork: 192.0.2.10%5/24, prefix 192.0.2.0/24\nProbe targets: *:8080, 2001:db8::5.443, *"
 example_caption = "Inspect route domains, port values and network prefixes"
 diagram_caption = "Separate BIG-IP endpoint text from typed IP, port and network values"
 diagram_alt = "BIG-IP text can give an endpoint, a scoped address or a network. An IP address and port give a typed IP destination."
@@ -2335,6 +2335,17 @@ diagram = "python-address-values"
 example = "address-python-example"
 snippet = "read_network"
 terms = ["Network prefix", "Route domain"]
+
+[entities."bigip_control.model.addresses.ProbeTarget"]
+family = "address-values"
+context = "ProbeTarget is the destination of a monitor. An address or a port of None is the one of the member or the node that uses the monitor."
+effect_title = "Read where a monitor sends its probes"
+effect = "address and port give the two parts. The bare flag tells that the text has no port, as for a monitor of the type icmp. str() gives the BIG-IP text, which has * for a part that is None."
+usage = "The example reads a target with the address of the member, a target with one IPv6 address, and a target without a port."
+diagram = "python-address-values"
+example = "address-python-example"
+snippet = "read_probe_targets"
+terms = ["Destination", "Route domain"]
 
 [entities."bigip_control.model.addresses.Address"]
 family = "address-values"
@@ -7284,7 +7295,7 @@ legacy_generated_effect = "read-description"
 family = "gtm-application-monitor-fields"
 context = "Read the configured POP3 probe destination and timeout of a BIG-IP DNS monitor."
 effect_title = "Read the POP3 destination and probe timeout"
-effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorPop3.destination>` as the destination text stored for the probe. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorPop3.probe_timeout>` for the configured probe timeout."
+effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorPop3.destination>` as the address and the port of the probe. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorPop3.probe_timeout>` for the configured probe timeout."
 usage = "The fixture gives destination text ``192.0.2.34:110`` and probe timeout ``4``."
 terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
 diagram = "gtm-monitor-messaging"
@@ -7418,7 +7429,7 @@ related = [{ action = "Load the keys for a new view", target = "bigip_control.De
 family = "gtm-network-monitor-fields"
 context = "Read the target and attempt settings of a BIG-IP DNS Gateway ICMP monitor."
 effect_title = "Read the gateway target and attempt settings"
-effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorGatewayIcmp.destination>` as the configured target text. Read :attr:`probe_attempts <bigip_control.model.gtm.MonitorGatewayIcmp.probe_attempts>` for the attempt count and :attr:`probe_interval <bigip_control.model.gtm.MonitorGatewayIcmp.probe_interval>` for the interval between probes."
+effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorGatewayIcmp.destination>` as the address and the port of the target. Read :attr:`probe_attempts <bigip_control.model.gtm.MonitorGatewayIcmp.probe_attempts>` for the attempt count and :attr:`probe_interval <bigip_control.model.gtm.MonitorGatewayIcmp.probe_interval>` for the interval between probes."
 usage = "The fixture gives target text ``192.0.2.41:0``, three attempts and probe interval ``4``."
 terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
 diagram = "gtm-monitor-network"
@@ -7457,7 +7468,7 @@ legacy_generated_effect = "read-description"
 family = "gtm-network-monitor-fields"
 context = "Read the target and attempt settings of a BIG-IP DNS SNMP Link monitor."
 effect_title = "Read the SNMP Link target and attempt settings"
-effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorSnmpLink.destination>` as the configured link target text. Read :attr:`probe_attempts <bigip_control.model.gtm.MonitorSnmpLink.probe_attempts>` for the configured attempt count and :attr:`probe_interval <bigip_control.model.gtm.MonitorSnmpLink.probe_interval>` for the interval between probes."
+effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorSnmpLink.destination>` as the address and the port of the link target. Read :attr:`probe_attempts <bigip_control.model.gtm.MonitorSnmpLink.probe_attempts>` for the configured attempt count and :attr:`probe_interval <bigip_control.model.gtm.MonitorSnmpLink.probe_interval>` for the interval between probes."
 usage = "The fixture gives target text ``192.0.2.44:161``, four attempts and probe interval ``6``."
 terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
 diagram = "gtm-monitor-network"
@@ -7552,7 +7563,7 @@ related = [{ action = "Load the keys for a new view", target = "bigip_control.De
 family = "gtm-service-monitor-fields"
 context = "Read the configured RADIUS probe destination and timeout of a BIG-IP DNS monitor."
 effect_title = "Read the RADIUS destination and probe timeout"
-effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorRadius.destination>` as the destination text stored for the probe. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorRadius.probe_timeout>` for the configured probe timeout."
+effect = "Read :attr:`destination <bigip_control.model.gtm.MonitorRadius.destination>` as the address and the port of the probe. Read :attr:`probe_timeout <bigip_control.model.gtm.MonitorRadius.probe_timeout>` for the configured probe timeout."
 usage = "The fixture gives destination text ``192.0.2.60:1812`` and probe timeout ``12``. The fixture uses no shared secret."
 terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
 diagram = "gtm-monitor-service"
@@ -7632,7 +7643,7 @@ legacy_generated_effect = "read-description"
 family = "gtm-firepass-real-server-fields"
 context = "Read the configured agent, metrics and destination of a BIG-IP DNS RealServer monitor."
 effect_title = "Read the RealServer agent and metrics settings"
-effect = "Read :attr:`agent <bigip_control.model.gtm.MonitorRealServer.agent>` and :attr:`metrics <bigip_control.model.gtm.MonitorRealServer.metrics>` as separate configured text fields. Read :attr:`destination <bigip_control.model.gtm.MonitorRealServer.destination>` for the configured target text. Use separate runtime evidence to inspect metrics returned by an agent."
+effect = "Read :attr:`agent <bigip_control.model.gtm.MonitorRealServer.agent>` and :attr:`metrics <bigip_control.model.gtm.MonitorRealServer.metrics>` as separate configured text fields. Read :attr:`destination <bigip_control.model.gtm.MonitorRealServer.destination>` for the address and the port of the target. Use separate runtime evidence to inspect metrics returned by an agent."
 usage = "The fixture gives agent text ``agent.example.test``, metrics text ``health`` and destination ``192.0.2.75:80``. The read opens no connection to that target."
 terms = ["Health monitor", "Probe", "Fixture", "Observation", "View"]
 diagram = "gtm-monitor-firepass-real-server"

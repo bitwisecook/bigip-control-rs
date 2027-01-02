@@ -915,36 +915,36 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
     }
 
     /**
-     * fw-active. The device sets it.
+     * Active firewall rules. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwActive() {
-        return readText("fw-active");
+    public Map<String, VirtualFwActive> fwActive() {
+        return readParts("fw-active", VirtualFwActive.class);
     }
 
     /**
-     * fw-enforced-policy-rules.
+     * Rules of the enforced firewall policy. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwEnforcedPolicyRules() {
-        return readText("fw-enforced-policy-rules");
+    public Map<String, VirtualFwEnforcedPolicyRule> fwEnforcedPolicyRules() {
+        return readParts("fw-enforced-policy-rules", VirtualFwEnforcedPolicyRule.class);
     }
 
     /**
-     * fw-staged-policy-rules.
+     * Rules of the staged firewall policy. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwStagedPolicyRules() {
-        return readText("fw-staged-policy-rules");
+    public Map<String, VirtualFwStagedPolicyRule> fwStagedPolicyRules() {
+        return readParts("fw-staged-policy-rules", VirtualFwStagedPolicyRule.class);
     }
 
     /**
@@ -982,14 +982,14 @@ public final class Virtual extends TypedObject implements Named<Virtual> {
     }
 
     /**
-     * security-nat-rules.
+     * Rules of the NAT policy. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> securityNatRules() {
-        return readText("security-nat-rules");
+    public Map<String, VirtualSecurityNatRule> securityNatRules() {
+        return readParts("security-nat-rules", VirtualSecurityNatRule.class);
     }
 
     /**

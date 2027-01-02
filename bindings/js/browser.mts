@@ -84,7 +84,7 @@ export type {
   EncryptedUCSEvidence, EncryptedUCSReview, HostedEncryptedUCSReader, HostedEncryptedUCSReceipt, HostedEncryptedUCSRequest,
 } from "./browser-ucs.mjs";
 export { EstateFixture, EstateObjectId, estateSecrets } from "./estate/estate.mjs";
-export { Endpoint, Folder, MonitorPolicy, ObjectPath } from "./model/_values.mjs";
+export { Endpoint, Folder, MonitorPolicy, ObjectPath, ProbeTarget } from "./model/_values.mjs";
 export { DecodedBytecode, RuleTiming, disassemble, replay } from "./profile/profile.mjs";
 export { SecretMap, SecretToken } from "./secret/secret.mjs";
 export type { Statistics, StatisticObject, StatisticSample, StatisticValue } from "./adaptor/statistics.mjs";

@@ -14,6 +14,17 @@ module BigIP
     def to_s: () -> String
   end
 
+  # Where a monitor sends its probes.
+  class ProbeTarget
+    attr_reader address: Address?
+    attr_reader port: Integer?
+
+    def self.parse: (String text) -> ProbeTarget
+    def initialize: (?(Address | String)? address, ?Integer? port, ?bare: bool) -> void
+    def bare?: () -> bool
+    def to_s: () -> String
+  end
+
   # An address and the number of its fixed bits.
   class Network
     attr_reader address: Address

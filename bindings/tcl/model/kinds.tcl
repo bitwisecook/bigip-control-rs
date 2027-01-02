@@ -295,6 +295,7 @@ oo::class create ::bigip::model::Object {
             address {return [my Value $id ::bigip::IPAddress $value]}
             endpoint {return [my Value $id ::bigip::Endpoint $value]}
             network {return [my Value $id ::bigip::IPNetwork $value]}
+            target {return [my Value $id ::bigip::ProbeTarget $value]}
             monitors {
                 if {![dict exists $values $id] || ![info object isa object [dict get $values $id]]} {
                     if {[catch {::bigip::_offline {} monitor_policy $value} policy]} {my Misfit $id $value}

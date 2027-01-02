@@ -5286,9 +5286,9 @@ static inline bigip_got bigip_gtm_monitor_bigip_get_description(bigip_gtm_monito
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_bigip_get_destination(bigip_gtm_monitor_bigip object,
-                                                                const char **value,
+                                                                const bigip_probe_target **value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -5377,10 +5377,9 @@ bigip_gtm_monitor_bigip_link_get_description(bigip_gtm_monitor_bigip_link object
     return bigip_model_text(object.object, "description", value, error);
 }
 /** destination. */
-static inline bigip_got
-bigip_gtm_monitor_bigip_link_get_destination(bigip_gtm_monitor_bigip_link object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+static inline bigip_got bigip_gtm_monitor_bigip_link_get_destination(
+    bigip_gtm_monitor_bigip_link object, const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -5474,9 +5473,9 @@ bigip_gtm_monitor_external_get_description(bigip_gtm_monitor_external object, co
 }
 /** destination. */
 static inline bigip_got
-bigip_gtm_monitor_external_get_destination(bigip_gtm_monitor_external object, const char **value,
-                                           bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+bigip_gtm_monitor_external_get_destination(bigip_gtm_monitor_external object,
+                                           const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -5631,9 +5630,9 @@ bigip_gtm_monitor_firepass_get_description(bigip_gtm_monitor_firepass object, co
 }
 /** destination. */
 static inline bigip_got
-bigip_gtm_monitor_firepass_get_destination(bigip_gtm_monitor_firepass object, const char **value,
-                                           bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+bigip_gtm_monitor_firepass_get_destination(bigip_gtm_monitor_firepass object,
+                                           const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -5751,9 +5750,9 @@ static inline bigip_got bigip_gtm_monitor_ftp_get_description(bigip_gtm_monitor_
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_ftp_get_destination(bigip_gtm_monitor_ftp object,
-                                                              const char **value,
+                                                              const bigip_probe_target **value,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** filename. */
 static inline bigip_got bigip_gtm_monitor_ftp_get_filename(bigip_gtm_monitor_ftp object,
@@ -5872,10 +5871,9 @@ bigip_gtm_monitor_gateway_icmp_get_description(bigip_gtm_monitor_gateway_icmp ob
     return bigip_model_text(object.object, "description", value, error);
 }
 /** destination. */
-static inline bigip_got
-bigip_gtm_monitor_gateway_icmp_get_destination(bigip_gtm_monitor_gateway_icmp object,
-                                               const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+static inline bigip_got bigip_gtm_monitor_gateway_icmp_get_destination(
+    bigip_gtm_monitor_gateway_icmp object, const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -5988,9 +5986,9 @@ static inline bigip_got bigip_gtm_monitor_gtp_get_description(bigip_gtm_monitor_
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_gtp_get_destination(bigip_gtm_monitor_gtp object,
-                                                              const char **value,
+                                                              const bigip_probe_target **value,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got bigip_gtm_monitor_gtp_get_ignore_down_response(bigip_gtm_monitor_gtp object,
@@ -6101,9 +6099,9 @@ static inline bigip_got bigip_gtm_monitor_http_get_description(bigip_gtm_monitor
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_http_get_destination(bigip_gtm_monitor_http object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -6257,9 +6255,9 @@ static inline bigip_got bigip_gtm_monitor_https_get_description(bigip_gtm_monito
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_https_get_destination(bigip_gtm_monitor_https object,
-                                                                const char **value,
+                                                                const bigip_probe_target **value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -6413,9 +6411,9 @@ static inline bigip_got bigip_gtm_monitor_imap_get_description(bigip_gtm_monitor
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_imap_get_destination(bigip_gtm_monitor_imap object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** folder. */
 static inline bigip_got bigip_gtm_monitor_imap_get_folder(bigip_gtm_monitor_imap object,
@@ -6546,9 +6544,9 @@ static inline bigip_got bigip_gtm_monitor_ldap_get_description(bigip_gtm_monitor
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_ldap_get_destination(bigip_gtm_monitor_ldap object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** filter. */
 static inline bigip_got bigip_gtm_monitor_ldap_get_filter(bigip_gtm_monitor_ldap object,
@@ -6706,9 +6704,9 @@ static inline bigip_got bigip_gtm_monitor_mssql_get_description(bigip_gtm_monito
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_mssql_get_destination(bigip_gtm_monitor_mssql object,
-                                                                const char **value,
+                                                                const bigip_probe_target **value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -6861,9 +6859,9 @@ static inline bigip_got bigip_gtm_monitor_mysql_get_description(bigip_gtm_monito
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_mysql_get_destination(bigip_gtm_monitor_mysql object,
-                                                                const char **value,
+                                                                const bigip_probe_target **value,
                                                                 bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -6995,9 +6993,9 @@ static inline bigip_got bigip_gtm_monitor_nntp_get_description(bigip_gtm_monitor
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_nntp_get_destination(bigip_gtm_monitor_nntp object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -7102,9 +7100,9 @@ static inline bigip_got bigip_gtm_monitor_none_get_defaults_from_name(bigip_gtm_
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_none_get_destination(bigip_gtm_monitor_none object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** The word of `ignore-down-response`, also one that this version does not know. */
 static inline bigip_got
@@ -7247,9 +7245,9 @@ static inline bigip_got bigip_gtm_monitor_oracle_get_description(bigip_gtm_monit
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_oracle_get_destination(bigip_gtm_monitor_oracle object,
-                                                                 const char **value,
+                                                                 const bigip_probe_target **value,
                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -7381,9 +7379,9 @@ static inline bigip_got bigip_gtm_monitor_pop3_get_description(bigip_gtm_monitor
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_pop3_get_destination(bigip_gtm_monitor_pop3 object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -7518,10 +7516,9 @@ bigip_gtm_monitor_postgresql_get_description(bigip_gtm_monitor_postgresql object
     return bigip_model_text(object.object, "description", value, error);
 }
 /** destination. */
-static inline bigip_got
-bigip_gtm_monitor_postgresql_get_destination(bigip_gtm_monitor_postgresql object,
-                                             const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+static inline bigip_got bigip_gtm_monitor_postgresql_get_destination(
+    bigip_gtm_monitor_postgresql object, const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -7656,9 +7653,9 @@ static inline bigip_got bigip_gtm_monitor_radius_get_description(bigip_gtm_monit
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_radius_get_destination(bigip_gtm_monitor_radius object,
-                                                                 const char **value,
+                                                                 const bigip_probe_target **value,
                                                                  bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -7787,8 +7784,9 @@ bigip_gtm_monitor_radius_accounting_get_description(bigip_gtm_monitor_radius_acc
 /** destination. */
 static inline bigip_got
 bigip_gtm_monitor_radius_accounting_get_destination(bigip_gtm_monitor_radius_accounting object,
-                                                    const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+                                                    const bigip_probe_target **value,
+                                                    bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got bigip_gtm_monitor_radius_accounting_get_ignore_down_response(
@@ -7929,10 +7927,9 @@ bigip_gtm_monitor_real_server_get_description(bigip_gtm_monitor_real_server obje
     return bigip_model_text(object.object, "description", value, error);
 }
 /** destination. */
-static inline bigip_got
-bigip_gtm_monitor_real_server_get_destination(bigip_gtm_monitor_real_server object,
-                                              const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+static inline bigip_got bigip_gtm_monitor_real_server_get_destination(
+    bigip_gtm_monitor_real_server object, const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -8043,9 +8040,9 @@ bigip_gtm_monitor_scripted_get_description(bigip_gtm_monitor_scripted object, co
 }
 /** destination. */
 static inline bigip_got
-bigip_gtm_monitor_scripted_get_destination(bigip_gtm_monitor_scripted object, const char **value,
-                                           bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+bigip_gtm_monitor_scripted_get_destination(bigip_gtm_monitor_scripted object,
+                                           const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** filename. */
 static inline bigip_got bigip_gtm_monitor_scripted_get_filename(bigip_gtm_monitor_scripted object,
@@ -8174,9 +8171,9 @@ static inline bigip_got bigip_gtm_monitor_sip_get_description(bigip_gtm_monitor_
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_sip_get_destination(bigip_gtm_monitor_sip object,
-                                                              const char **value,
+                                                              const bigip_probe_target **value,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** The word of `filter`, also one that this version does not know. */
 static inline bigip_got bigip_gtm_monitor_sip_get_filter_text(bigip_gtm_monitor_sip object,
@@ -8350,9 +8347,9 @@ static inline bigip_got bigip_gtm_monitor_smtp_get_description(bigip_gtm_monitor
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_smtp_get_destination(bigip_gtm_monitor_smtp object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** domain. */
 static inline bigip_got bigip_gtm_monitor_smtp_get_domain(bigip_gtm_monitor_smtp object,
@@ -8456,9 +8453,9 @@ static inline bigip_got bigip_gtm_monitor_snmp_get_description(bigip_gtm_monitor
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_snmp_get_destination(bigip_gtm_monitor_snmp object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -8586,9 +8583,9 @@ bigip_gtm_monitor_snmp_link_get_description(bigip_gtm_monitor_snmp_link object, 
 }
 /** destination. */
 static inline bigip_got
-bigip_gtm_monitor_snmp_link_get_destination(bigip_gtm_monitor_snmp_link object, const char **value,
-                                            bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+bigip_gtm_monitor_snmp_link_get_destination(bigip_gtm_monitor_snmp_link object,
+                                            const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -8718,9 +8715,9 @@ static inline bigip_got bigip_gtm_monitor_soap_get_description(bigip_gtm_monitor
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_soap_get_destination(bigip_gtm_monitor_soap object,
-                                                               const char **value,
+                                                               const bigip_probe_target **value,
                                                                bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** expect-fault. */
 static inline bigip_got bigip_gtm_monitor_soap_get_expect_fault(bigip_gtm_monitor_soap object,
@@ -8909,9 +8906,9 @@ static inline bigip_got bigip_gtm_monitor_tcp_get_description(bigip_gtm_monitor_
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_tcp_get_destination(bigip_gtm_monitor_tcp object,
-                                                              const char **value,
+                                                              const bigip_probe_target **value,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got bigip_gtm_monitor_tcp_get_ignore_down_response(bigip_gtm_monitor_tcp object,
@@ -9026,10 +9023,9 @@ bigip_gtm_monitor_tcp_half_open_get_description(bigip_gtm_monitor_tcp_half_open 
     return bigip_model_text(object.object, "description", value, error);
 }
 /** destination. */
-static inline bigip_got
-bigip_gtm_monitor_tcp_half_open_get_destination(bigip_gtm_monitor_tcp_half_open object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+static inline bigip_got bigip_gtm_monitor_tcp_half_open_get_destination(
+    bigip_gtm_monitor_tcp_half_open object, const bigip_probe_target **value, bigip_error **error) {
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got
@@ -9146,9 +9142,9 @@ static inline bigip_got bigip_gtm_monitor_udp_get_description(bigip_gtm_monitor_
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_udp_get_destination(bigip_gtm_monitor_udp object,
-                                                              const char **value,
+                                                              const bigip_probe_target **value,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got bigip_gtm_monitor_udp_get_ignore_down_response(bigip_gtm_monitor_udp object,
@@ -9295,9 +9291,9 @@ static inline bigip_got bigip_gtm_monitor_wap_get_description(bigip_gtm_monitor_
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_wap_get_destination(bigip_gtm_monitor_wap object,
-                                                              const char **value,
+                                                              const bigip_probe_target **value,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** framed-address. */
 static inline bigip_got bigip_gtm_monitor_wap_get_framed_address(bigip_gtm_monitor_wap object,
@@ -9439,9 +9435,9 @@ static inline bigip_got bigip_gtm_monitor_wmi_get_description(bigip_gtm_monitor_
 }
 /** destination. */
 static inline bigip_got bigip_gtm_monitor_wmi_get_destination(bigip_gtm_monitor_wmi object,
-                                                              const char **value,
+                                                              const bigip_probe_target **value,
                                                               bigip_error **error) {
-    return bigip_model_text(object.object, "destination", value, error);
+    return bigip_model_probe_target(object.object, "destination", value, error);
 }
 /** ignore-down-response. */
 static inline bigip_got bigip_gtm_monitor_wmi_get_ignore_down_response(bigip_gtm_monitor_wmi object,

@@ -99,6 +99,9 @@ for language in "$@"; do
                 "${compiler[@]}" bindings/c/tests/adaptor/adaptor_test.c "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
             else
                 "${compiler[@]}" bindings/cpp/tests/adaptor/adaptor_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/adaptor-test"
+                "${compiler[@]}" bindings/cpp/tests/adaptor/report_test.cpp "$library" -lpthread -ldl -lm -o "$scratch/report-test"
+                mkdir "$scratch/report-journals"
+                "$scratch/report-test" fixtures/onboarding "$scratch/report-journals"
             fi
             "$scratch/adaptor-test" >&2
             "${compiler[@]}" "bindings/$language/tests/adaptor/cache_test.$extension" "$library" -lpthread -ldl -lm -o "$scratch/cache-test"

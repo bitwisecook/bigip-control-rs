@@ -5708,9 +5708,9 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _integer("version") }
         }
 
-        /// bundle-certificates. The device sets it.
-        public var bundleCertificates: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bundle-certificates") }
+        /// Certificates of the file. The device sets it.
+        public var bundleCertificates: BigipModel.Parts<BigipModel.Sys.FileApacheSslCertBundleCertificate> {
+            get throws(BigipErrors.BigipError) { try _parts("bundle-certificates") }
         }
 
         /// ca-file.
@@ -7892,9 +7892,9 @@ extension Sys {
             get throws(BigipErrors.BigipError) { try _integer("version") }
         }
 
-        /// bundle-certificates. The device sets it.
-        public var bundleCertificates: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("bundle-certificates") }
+        /// Certificates of the file. The device sets it.
+        public var bundleCertificates: BigipModel.Parts<BigipModel.Sys.FileSystemSslCertBundleCertificate> {
+            get throws(BigipErrors.BigipError) { try _parts("bundle-certificates") }
         }
     }
 

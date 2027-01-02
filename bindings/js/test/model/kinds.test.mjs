@@ -9,7 +9,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import {
-  Adaptor, ArchiveDriver, Connection, Endpoint, FixtureDevice, NotLoadedError, RestDriver, SecretToken,
+  Adaptor, ArchiveDriver, Connection, Endpoint, FixtureDevice, NotLoadedError, ProbeTarget, RestDriver, SecretToken,
   UnsupportedError,
 } from "bigip-control";
 import * as sync from "bigip-control/sync";
@@ -195,6 +195,15 @@ test("a list of words is an array, and an empty list is not a field that is not 
   const sshd = await all(sys.Sshd);
   assert.equal(sshd.length, 1);
   assert.deepEqual(sshd[0].allow, ["10.0.0.0/8", "192.0.2.5", "ALL"]);
+
+  // The destination of a monitor has an address and a port, and each can be that of the member.
+  const [own] = (await all(ltm.MonitorTcp)).map(monitor => monitor.destination);
+  assert.deepEqual([own.address, own.port, own.bare, String(own)], [null, 8080, false, "*:8080"]);
+  const [six] = (await all(ltm.MonitorHttps)).map(monitor => monitor.destination);
+  assert.deepEqual([six.address, six.port], ["2001:db8::5", 443]);
+  const [one] = (await all(ltm.MonitorIcmp)).map(monitor => monitor.destination);
+  assert.ok(one.bare && one.equals(ProbeTarget.parse("192.0.2.5")));
+  for (const text of ["web", "*:http", "192.0.2.5:70000"]) assert.throws(() => ProbeTarget.parse(text), text);
 });
 
 test("a program goes from a virtual server to its certificate and key, and back", async () => {

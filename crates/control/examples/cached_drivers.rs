@@ -55,7 +55,7 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     // Show each pool. The types and the links are the same as without a cache.
     for (name, pool) in model::all::<ltm::Pool>(&view)? {
-        println!("{name}: {} members", pool.members().len());
+        println!("{name}: {} members", pool.members()?.len());
     }
 
     // Show the age of the data. The view keeps the time at which the device answered.

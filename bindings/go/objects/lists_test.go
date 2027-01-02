@@ -29,6 +29,7 @@ func TestAListHasTypedItems(t *testing.T) {
 	view := must[*native.View](t)(device.Load(ctx, native.LoadOptions{Kinds: []string{
 		objects.KindLTMProfileHTTP, objects.KindLTMProfileHttp2,
 		objects.KindLTMMessageRoutingDiameterProfileSession, objects.KindSysSshd,
+		objects.KindLTMMonitorTCP, objects.KindLTMMonitorICMP, objects.KindLTMMonitorHTTPS,
 	}}))
 
 	for name, want := range map[string][]string{
@@ -65,6 +66,32 @@ func TestAListHasTypedItems(t *testing.T) {
 	}
 	if text, ok := allow[2].Text(); !ok || text != "ALL" {
 		t.Errorf("the third item is %v", allow[2])
+	}
+
+	own := must[model.ProbeTarget](t)(
+		must[objects.LTMMonitorTCP](t)(objects.Get[objects.LTMMonitorTCP](view, "/Common/own-port")).Destination())
+	if own != (model.ProbeTarget{Port: 8080, HasPort: true}) {
+		t.Errorf("the first monitor probes %v", own)
+	}
+	six := must[model.ProbeTarget](t)(
+		must[objects.LTMMonitorHTTPS](t)(objects.Get[objects.LTMMonitorHTTPS](view, "/Common/six")).Destination())
+	if six.Port != 443 || six.String() != "2001:db8::5.443" {
+		t.Errorf("the second monitor probes %v", six)
+	}
+	one := must[model.ProbeTarget](t)(
+		must[objects.LTMMonitorICMP](t)(objects.Get[objects.LTMMonitorICMP](view, "/Common/one-host")).Destination())
+	if one != (model.ProbeTarget{Address: must[model.Address](t)(model.ParseAddress("192.0.2.5")), Bare: true}) {
+		t.Errorf("the third monitor probes %v", one)
+	}
+	for _, text := range []string{"*:*", "*:80", "*", "192.0.2.5%2:*", "2001:db8::5.*", "2001:db8::5"} {
+		if target := must[model.ProbeTarget](t)(model.ParseProbeTarget(text)); target.String() != text {
+			t.Errorf("%s became %s", text, target)
+		}
+	}
+	for _, text := range []string{"", "web", "*:http", "192.0.2.5:70000"} {
+		if _, err := model.ParseProbeTarget(text); err == nil {
+			t.Errorf("%q is the destination of a monitor", text)
+		}
 	}
 
 	tx := must[*native.Transaction](t)(device.Transaction("lists-1"))

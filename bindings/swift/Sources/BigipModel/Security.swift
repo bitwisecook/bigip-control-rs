@@ -8818,9 +8818,9 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _link("nat-policy") }
         }
 
-        /// nat-rules.
-        public var natRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("nat-rules") }
+        /// Rules of the NAT policy. The device sets it.
+        public var natRules: BigipModel.Parts<BigipModel.Security.DeviceDeviceContextNatRules> {
+            get throws(BigipErrors.BigipError) { try _parts("nat-rules") }
         }
     }
 
@@ -15452,19 +15452,19 @@ extension Security {
             get throws(BigipErrors.BigipError) { try _link("staged-policy") }
         }
 
-        /// active. The device sets it.
-        public var active: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("active") }
+        /// Active firewall rules. The device sets it.
+        public var active: BigipModel.Parts<BigipModel.Security.FirewallGlobalRulesActive> {
+            get throws(BigipErrors.BigipError) { try _parts("active") }
         }
 
-        /// enforced-policy-rules.
-        public var enforcedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("enforced-policy-rules") }
+        /// Rules of the enforced firewall policy. The device sets it.
+        public var enforcedPolicyRules: BigipModel.Parts<BigipModel.Security.FirewallGlobalRulesEnforcedPolicyRules> {
+            get throws(BigipErrors.BigipError) { try _parts("enforced-policy-rules") }
         }
 
-        /// staged-policy-rules.
-        public var stagedPolicyRules: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("staged-policy-rules") }
+        /// Rules of the staged firewall policy. The device sets it.
+        public var stagedPolicyRules: BigipModel.Parts<BigipModel.Security.FirewallGlobalRulesStagedPolicyRules> {
+            get throws(BigipErrors.BigipError) { try _parts("staged-policy-rules") }
         }
     }
 

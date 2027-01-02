@@ -108,13 +108,13 @@ public final class PolicyNodesInvalidations extends TypedObject
     }
 
     /**
-     * request.
+     * Requests that the trigger selects.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> request() {
-        return readText("request");
+    public Map<String, PolicyNodesInvalidationsRequest> request() {
+        return readParts("request", PolicyNodesInvalidationsRequest.class);
     }
 }

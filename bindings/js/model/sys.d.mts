@@ -2235,8 +2235,8 @@ export class FileApacheSslCert extends $kinds.KindObject<
   get updatedByName(): string | null;
   /** version. */
   get version(): number | null;
-  /** bundle-certificates. The device sets it. */
-  get bundleCertificates(): string | null;
+  /** Certificates of the file. The device sets it. */
+  get bundleCertificates(): $kinds.Parts<FileApacheSslCertBundleCertificate>;
   /** ca-file. */
   get caFile(): FileSslCert | null;
   /** The full path that `caFile` gives, also if the load did not read the object. */
@@ -2255,6 +2255,8 @@ export class FileApacheSslCertBundleCertificate extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/file/apache-ssl-cert/bundle-certificates";
   static readonly ACCESS: "refer";
+  /** The object that has this part or this nested block. */
+  get parent(): FileApacheSslCert;
 }
 
 /**
@@ -3155,8 +3157,8 @@ export class FileSystemSslCert extends $kinds.KindObject<
   get updatedByName(): string | null;
   /** version. */
   get version(): number | null;
-  /** bundle-certificates. The device sets it. */
-  get bundleCertificates(): string | null;
+  /** Certificates of the file. The device sets it. */
+  get bundleCertificates(): $kinds.Parts<FileSystemSslCertBundleCertificate>;
 }
 
 /**
@@ -3169,6 +3171,8 @@ export class FileSystemSslCertBundleCertificate extends $kinds.KindObject<
 > {
   static readonly KIND: "sys/file/system-ssl-cert/bundle-certificates";
   static readonly ACCESS: "refer";
+  /** The object that has this part or this nested block. */
+  get parent(): FileSystemSslCert;
 }
 
 /**

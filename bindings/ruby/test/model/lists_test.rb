@@ -31,6 +31,21 @@ class ListsTest < Minitest::Test
     assert_equal [*networks, "ALL"], @view.fetch(Sys::Sshd, "").allow
   end
 
+  def test_a_monitor_has_the_address_and_the_port_of_its_probes
+    view = @device.load(Ltm::MonitorTcp, Ltm::MonitorIcmp, Ltm::MonitorHttps)
+    assert_equal BigIP::ProbeTarget.new(nil, 8080), view.fetch(Ltm::MonitorTcp, "/Common/own-port").destination
+    six = view.fetch(Ltm::MonitorHttps, "/Common/six").destination
+    assert_equal ["2001:db8::5", 443], [six.address.to_s, six.port]
+    one = view.fetch(Ltm::MonitorIcmp, "/Common/one-host").destination
+    assert_equal BigIP::ProbeTarget.new("192.0.2.5", bare: true), one
+    ["*:*", "*:80", "*", "192.0.2.5%2:*", "2001:db8::5.*", "2001:db8::5"].each do |text|
+      assert_equal text, BigIP::ProbeTarget.parse(text).to_s
+    end
+    ["web", "*:http", "192.0.2.5:70000"].each do |text|
+      assert_raises(ArgumentError) { BigIP::ProbeTarget.parse(text) }
+    end
+  end
+
   def test_an_edit_takes_the_items
     edit = @device.transaction.edit(Ltm::ProfileHttp2.ref("/Common/modes"))
     edit.activation_modes = [:npn, "h3"]

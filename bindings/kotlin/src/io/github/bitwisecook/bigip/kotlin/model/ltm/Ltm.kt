@@ -25,6 +25,7 @@ import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.Network
 import io.github.bitwisecook.bigip.model.NumberOrWord
 import io.github.bitwisecook.bigip.model.PartsEdit
+import io.github.bitwisecook.bigip.model.ProbeTarget
 import io.github.bitwisecook.bigip.model.Target
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.ltm.AlgLogProfile
@@ -5286,7 +5287,7 @@ val MonitorArp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorArp.destination: String?
+val MonitorArp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -5342,7 +5343,7 @@ val MonitorDiameter.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorDiameter.destination: String?
+val MonitorDiameter.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** host-ip-address. */
@@ -5462,7 +5463,7 @@ val MonitorDns.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorDns.destination: String?
+val MonitorDns.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -5538,7 +5539,7 @@ val MonitorExternal.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorExternal.destination: String?
+val MonitorExternal.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -5614,7 +5615,7 @@ val MonitorFirepass.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorFirepass.destination: String?
+val MonitorFirepass.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -5698,7 +5699,7 @@ val MonitorFtp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorFtp.destination: String?
+val MonitorFtp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** filename. */
@@ -5787,7 +5788,7 @@ val MonitorGatewayIcmp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorGatewayIcmp.destination: String?
+val MonitorGatewayIcmp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -5867,7 +5868,7 @@ val MonitorHttp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorHttp.destination: String?
+val MonitorHttp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -5979,7 +5980,7 @@ val MonitorHttp2.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorHttp2.destination: String?
+val MonitorHttp2.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -6099,7 +6100,7 @@ val MonitorHttps.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorHttps.destination: String?
+val MonitorHttps.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -6223,7 +6224,7 @@ val MonitorIcmp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorIcmp.destination: String?
+val MonitorIcmp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -6283,7 +6284,7 @@ val MonitorImap.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorImap.destination: String?
+val MonitorImap.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** folder. */
@@ -6347,7 +6348,7 @@ val MonitorInband.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorInband.destination: String?
+val MonitorInband.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** failure-interval. */
@@ -6407,7 +6408,7 @@ val MonitorLdap.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorLdap.destination: String?
+val MonitorLdap.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** filter. */
@@ -6484,7 +6485,7 @@ val MonitorModuleScore.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorModuleScore.destination: String?
+val MonitorModuleScore.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -6564,7 +6565,7 @@ val MonitorMqtt.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorMqtt.destination: String?
+val MonitorMqtt.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -6636,7 +6637,7 @@ val MonitorMssql.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorMssql.destination: String?
+val MonitorMssql.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -6724,7 +6725,7 @@ val MonitorMysql.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorMysql.destination: String?
+val MonitorMysql.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -6804,7 +6805,7 @@ val MonitorNntp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorNntp.destination: String?
+val MonitorNntp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -6864,7 +6865,7 @@ val MonitorNone.defaultsFromLink: Link<MonitorNone>?
     get() = defaultsFromLink().orElse(null)
 
 /** destination. */
-val MonitorNone.destination: String?
+val MonitorNone.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -6932,7 +6933,7 @@ val MonitorOracle.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorOracle.destination: String?
+val MonitorOracle.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7012,7 +7013,7 @@ val MonitorPop3.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorPop3.destination: String?
+val MonitorPop3.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7085,7 +7086,7 @@ val MonitorPostgresql.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorPostgresql.destination: String?
+val MonitorPostgresql.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7165,7 +7166,7 @@ val MonitorRadius.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorRadius.destination: String?
+val MonitorRadius.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7238,7 +7239,7 @@ val MonitorRadiusAccounting.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorRadiusAccounting.destination: String?
+val MonitorRadiusAccounting.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7311,7 +7312,7 @@ val MonitorRealServer.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorRealServer.destination: String?
+val MonitorRealServer.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7367,7 +7368,7 @@ val MonitorRpc.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorRpc.destination: String?
+val MonitorRpc.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7431,7 +7432,7 @@ val MonitorSasp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSasp.destination: String?
+val MonitorSasp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7503,7 +7504,7 @@ val MonitorScripted.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorScripted.destination: String?
+val MonitorScripted.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** filename. */
@@ -7579,7 +7580,7 @@ val MonitorSip.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSip.destination: String?
+val MonitorSip.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** filter. */
@@ -7671,7 +7672,7 @@ val MonitorSmb.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSmb.destination: String?
+val MonitorSmb.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** get. */
@@ -7747,7 +7748,7 @@ val MonitorSmtp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSmtp.destination: String?
+val MonitorSmtp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** domain. */
@@ -7819,7 +7820,7 @@ val MonitorSnmpDca.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSnmpDca.destination: String?
+val MonitorSnmpDca.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** disk-coefficient. */
@@ -7892,7 +7893,7 @@ val MonitorSnmpDcaBase.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSnmpDcaBase.destination: String?
+val MonitorSnmpDcaBase.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -7960,7 +7961,7 @@ val MonitorSoap.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSoap.destination: String?
+val MonitorSoap.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** expect-fault. */
@@ -8084,7 +8085,7 @@ val MonitorTcp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorTcp.destination: String?
+val MonitorTcp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -8184,7 +8185,7 @@ val MonitorTcpEcho.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorTcpEcho.destination: String?
+val MonitorTcpEcho.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -8245,7 +8246,7 @@ val MonitorTcpHalfOpen.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorTcpHalfOpen.destination: String?
+val MonitorTcpHalfOpen.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -8329,7 +8330,7 @@ val MonitorUdp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorUdp.destination: String?
+val MonitorUdp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -8406,7 +8407,7 @@ val MonitorVirtualLocation.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorVirtualLocation.destination: String?
+val MonitorVirtualLocation.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -8478,7 +8479,7 @@ val MonitorWap.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorWap.destination: String?
+val MonitorWap.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** framed-address. */
@@ -8562,7 +8563,7 @@ val MonitorWmi.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorWmi.destination: String?
+val MonitorWmi.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** interval. */
@@ -22662,17 +22663,17 @@ val Virtual.vlansDisabled: Boolean?
 val Virtual.vsIndex: Long?
     get() = vsIndex().orNull()
 
-/** fw-active. The device sets it. */
-val Virtual.fwActive: String?
-    get() = fwActive().orElse(null)
+/** Active firewall rules. The device sets it. */
+val Virtual.fwActive: Map<String, VirtualFwActive>
+    get() = fwActive()
 
-/** fw-enforced-policy-rules. */
-val Virtual.fwEnforcedPolicyRules: String?
-    get() = fwEnforcedPolicyRules().orElse(null)
+/** Rules of the enforced firewall policy. The device sets it. */
+val Virtual.fwEnforcedPolicyRules: Map<String, VirtualFwEnforcedPolicyRule>
+    get() = fwEnforcedPolicyRules()
 
-/** fw-staged-policy-rules. */
-val Virtual.fwStagedPolicyRules: String?
-    get() = fwStagedPolicyRules().orElse(null)
+/** Rules of the staged firewall policy. The device sets it. */
+val Virtual.fwStagedPolicyRules: Map<String, VirtualFwStagedPolicyRule>
+    get() = fwStagedPolicyRules()
 
 /** policies. */
 val Virtual.policies: Map<String, VirtualPolicy>
@@ -22689,9 +22690,9 @@ val Virtual.profiles: Links<BigipObject>
 val Virtual.profilesEntries: Map<String, VirtualProfile>
     get() = profilesEntries()
 
-/** security-nat-rules. */
-val Virtual.securityNatRules: String?
-    get() = securityNatRules().orElse(null)
+/** Rules of the NAT policy. The device sets it. */
+val Virtual.securityNatRules: Map<String, VirtualSecurityNatRule>
+    get() = securityNatRules()
 
 /** auth. */
 val Virtual.auth: Links<AuthProfile>
@@ -23246,22 +23247,6 @@ var VirtualEdit.vsIndex: Long
         setVsIndex(value)
     }
 
-/** fw-enforced-policy-rules. */
-var VirtualEdit.fwEnforcedPolicyRules: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
-    get() = writeOnly("fw-enforced-policy-rules")
-    set(value) {
-        setFwEnforcedPolicyRules(value)
-    }
-
-/** fw-staged-policy-rules. */
-var VirtualEdit.fwStagedPolicyRules: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR)
-    get() = writeOnly("fw-staged-policy-rules")
-    set(value) {
-        setFwStagedPolicyRules(value)
-    }
-
 /** policies. */
 val VirtualEdit.policies: PartsEdit<VirtualPolicyEdit>
     get() = policies()
@@ -23272,13 +23257,6 @@ val VirtualEdit.policies: PartsEdit<VirtualPolicyEdit>
  */
 val VirtualEdit.profiles: PartsEdit<VirtualProfileEdit>
     get() = profiles()
-
-/** security-nat-rules. */
-var VirtualEdit.securityNatRules: String
-    @Deprecated(WRITE_ONLY, level = DeprecationLevel.ERROR) get() = writeOnly("security-nat-rules")
-    set(value) {
-        setSecurityNatRules(value)
-    }
 
 /** auth. */
 var VirtualEdit.auth: List<Named<AuthProfile>>

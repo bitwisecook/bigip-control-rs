@@ -30,6 +30,8 @@ change which routes are available and the shapes of the fields.
 - `lists.toml` names the fields that hold a list of words, such as the content
   types that a profile compresses.
 - `monitor-variables.toml` describes the variables that a monitor gives to its program.
+- `owned-objects.toml` names the fields that hold objects which the device makes below
+  an object, such as the active firewall rules of a self IP.
 - `snmp-defaults.toml` has the defaults that tmsh leaves out of the entries of SNMP.
 - `times.toml` names the fields that hold a point in time.
 - `accounts.toml` names the fields that say which account did something.

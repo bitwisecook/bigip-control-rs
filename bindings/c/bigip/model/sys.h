@@ -9648,11 +9648,23 @@ bigip_sys_file_apache_ssl_cert_get_version(bigip_sys_file_apache_ssl_cert object
                                            bigip_error **error) {
     return bigip_model_integer(object.object, "version", value, error);
 }
-/** bundle-certificates. The device sets it. */
-static inline bigip_got
-bigip_sys_file_apache_ssl_cert_get_bundle_certificates(bigip_sys_file_apache_ssl_cert object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "bundle-certificates", value, error);
+/** Certificates of the file. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY
+ * if there is none. */
+static inline bigip_got bigip_sys_file_apache_ssl_cert_get_bundle_certificates(
+    bigip_sys_file_apache_ssl_cert object, const char *name,
+    bigip_sys_file_apache_ssl_cert_bundle_certificate *part, bigip_error **error) {
+    return bigip_model_part(object.object, "bundle-certificates",
+                            "sys/file/apache-ssl-cert/bundle-certificates", name, &part->object,
+                            error);
+}
+/** The next part of `bundle-certificates`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_sys_file_apache_ssl_cert_next_bundle_certificates(
+    bigip_sys_file_apache_ssl_cert object, size_t *cursor,
+    bigip_sys_file_apache_ssl_cert_bundle_certificate *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "bundle-certificates",
+                                 "sys/file/apache-ssl-cert/bundle-certificates", cursor,
+                                 &part->object, error);
 }
 /** ca-file. */
 static inline bigip_got
@@ -12099,11 +12111,23 @@ bigip_sys_file_system_ssl_cert_get_version(bigip_sys_file_system_ssl_cert object
                                            bigip_error **error) {
     return bigip_model_integer(object.object, "version", value, error);
 }
-/** bundle-certificates. The device sets it. */
-static inline bigip_got
-bigip_sys_file_system_ssl_cert_get_bundle_certificates(bigip_sys_file_system_ssl_cert object,
-                                                       const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "bundle-certificates", value, error);
+/** Certificates of the file. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY
+ * if there is none. */
+static inline bigip_got bigip_sys_file_system_ssl_cert_get_bundle_certificates(
+    bigip_sys_file_system_ssl_cert object, const char *name,
+    bigip_sys_file_system_ssl_cert_bundle_certificate *part, bigip_error **error) {
+    return bigip_model_part(object.object, "bundle-certificates",
+                            "sys/file/system-ssl-cert/bundle-certificates", name, &part->object,
+                            error);
+}
+/** The next part of `bundle-certificates`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_sys_file_system_ssl_cert_next_bundle_certificates(
+    bigip_sys_file_system_ssl_cert object, size_t *cursor,
+    bigip_sys_file_system_ssl_cert_bundle_certificate *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "bundle-certificates",
+                                 "sys/file/system-ssl-cert/bundle-certificates", cursor,
+                                 &part->object, error);
 }
 
 // sys/file/system-ssl-cert/bundle-certificates

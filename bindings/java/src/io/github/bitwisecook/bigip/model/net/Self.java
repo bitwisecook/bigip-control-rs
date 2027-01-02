@@ -16,6 +16,7 @@ import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -273,36 +274,36 @@ public final class Self extends TypedObject implements Named<Self> {
     }
 
     /**
-     * fw-active. The device sets it.
+     * Active firewall rules. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwActive() {
-        return readText("fw-active");
+    public Map<String, SelfFwActive> fwActive() {
+        return readParts("fw-active", SelfFwActive.class);
     }
 
     /**
-     * fw-enforced-policy-rules.
+     * Rules of the enforced firewall policy. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwEnforcedPolicyRules() {
-        return readText("fw-enforced-policy-rules");
+    public Map<String, SelfFwEnforcedPolicyRule> fwEnforcedPolicyRules() {
+        return readParts("fw-enforced-policy-rules", SelfFwEnforcedPolicyRule.class);
     }
 
     /**
-     * fw-staged-policy-rules.
+     * Rules of the staged firewall policy. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> fwStagedPolicyRules() {
-        return readText("fw-staged-policy-rules");
+    public Map<String, SelfFwStagedPolicyRule> fwStagedPolicyRules() {
+        return readParts("fw-staged-policy-rules", SelfFwStagedPolicyRule.class);
     }
 
     /**

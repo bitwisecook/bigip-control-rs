@@ -1065,7 +1065,7 @@
         description {description text 1 {} {} 0 {}}
         tm_name {tm-name text 1 {} {} 0 {}}
         nat_policy {nat-policy link 1 security/nat/policy {} 0 {}}
-        nat_rules {nat-rules text 1 {} {} 0 {}}
+        nat_rules {nat-rules parts 0 security/device/device-context/nat-rules {} 0 {}}
     }}
     DeviceDeviceContextNatRules {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}
@@ -1709,9 +1709,9 @@
         tm_name {tm-name text 1 {} {} 0 {}}
         service_policy {service-policy link 1 net/service-policy {} 0 {}}
         staged_policy {staged-policy link 1 security/firewall/policy {} 0 {}}
-        active {active text 0 {} {} 0 {}}
-        enforced_policy_rules {enforced-policy-rules text 1 {} {} 0 {}}
-        staged_policy_rules {staged-policy-rules text 1 {} {} 0 {}}
+        active {active parts 0 security/firewall/global-rules/active {} 0 {}}
+        enforced_policy_rules {enforced-policy-rules parts 0 security/firewall/global-rules/enforced-policy-rules {} 0 {}}
+        staged_policy_rules {staged-policy-rules parts 0 security/firewall/global-rules/staged-policy-rules {} 0 {}}
     }}
     FirewallGlobalRulesActive {read {
         app_service {app-service link 1 sys/application/service {} 0 {}}

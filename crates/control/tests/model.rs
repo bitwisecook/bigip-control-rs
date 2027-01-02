@@ -94,7 +94,7 @@ fn a_type_reads_typed_fields_of_an_observation() -> Result<(), Error> {
         Some("round-robin")
     );
     assert_eq!(checkout.description()?, None);
-    let members = checkout.members();
+    let members = checkout.members()?;
     assert_eq!(members.keys().copied().collect::<Vec<_>>(), [WEB1, WEB2]);
     let member: ltm::PoolMember = members[WEB1];
     assert_eq!(member.ratio()?, Some(2));

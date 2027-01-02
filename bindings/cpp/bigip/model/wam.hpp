@@ -949,10 +949,15 @@ class PolicyNodes : public ::bigip::model::Typed<PolicyNodes> {
     ::bigip::model::Parts<::bigip::model::wam::PolicyNodesMatching> matching() const {
         return parts_<::bigip::model::wam::PolicyNodesMatching>("matching", "wam/policy/nodes/matching");
     }
-    /** proxy. */
-    ::std::optional<::std::string> proxy() const { return text_("proxy"); }
-    /** proxy-override. */
-    ::std::optional<::std::string> proxy_override() const { return text_("proxy-override"); }
+    /** Proxy settings. */
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesProxy> proxy() const {
+        return parts_<::bigip::model::wam::PolicyNodesProxy>("proxy", "wam/policy/nodes/proxy");
+    }
+    /** Overrides of the proxy settings. */
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesProxyOverride> proxy_override() const {
+        return parts_<::bigip::model::wam::PolicyNodesProxyOverride>("proxy-override",
+                                                                     "wam/policy/nodes/proxy-override");
+    }
     /** substitutions. */
     ::bigip::model::Parts<::bigip::model::wam::PolicyNodesSubstitutions> substitutions() const {
         return parts_<::bigip::model::wam::PolicyNodesSubstitutions>("substitutions", "wam/policy/nodes/substitutions");
@@ -1289,8 +1294,11 @@ class PolicyNodesInvalidations : public ::bigip::model::Typed<PolicyNodesInvalid
         return parts_<::bigip::model::wam::PolicyNodesInvalidationsCacheContent>(
             "cache-content", "wam/policy/nodes/invalidations/cache-content");
     }
-    /** request. */
-    ::std::optional<::std::string> request() const { return text_("request"); }
+    /** Requests that the trigger selects. */
+    ::bigip::model::Parts<::bigip::model::wam::PolicyNodesInvalidationsRequest> request() const {
+        return parts_<::bigip::model::wam::PolicyNodesInvalidationsRequest>("request",
+                                                                            "wam/policy/nodes/invalidations/request");
+    }
 };
 
 /** The words of `arg-direction` of `wam/policy/nodes/invalidations/cache-content`. A field gives them as a

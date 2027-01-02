@@ -1429,7 +1429,7 @@ class MonitorBigip : public ::bigip::model::Typed<MonitorBigip> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -1467,7 +1467,7 @@ class MonitorBigipLink : public ::bigip::model::Typed<MonitorBigipLink> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -1507,7 +1507,7 @@ class MonitorExternal : public ::bigip::model::Typed<MonitorExternal> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -1578,7 +1578,7 @@ class MonitorFirepass : public ::bigip::model::Typed<MonitorFirepass> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -1626,7 +1626,7 @@ class MonitorFtp : public ::bigip::model::Typed<MonitorFtp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** ignore-down-response. */
@@ -1674,7 +1674,7 @@ class MonitorGatewayIcmp : public ::bigip::model::Typed<MonitorGatewayIcmp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -1720,7 +1720,7 @@ class MonitorGtp : public ::bigip::model::Typed<MonitorGtp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -1766,7 +1766,7 @@ class MonitorHttp : public ::bigip::model::Typed<MonitorHttp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -1828,7 +1828,7 @@ class MonitorHttps : public ::bigip::model::Typed<MonitorHttps> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -1890,7 +1890,7 @@ class MonitorImap : public ::bigip::model::Typed<MonitorImap> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** folder. */
     ::std::optional<::std::string> folder() const { return text_("folder"); }
     /** ignore-down-response. */
@@ -1956,7 +1956,7 @@ class MonitorLdap : public ::bigip::model::Typed<MonitorLdap> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** filter. */
     ::std::optional<::std::string> filter() const { return text_("filter"); }
     /** ignore-down-response. */
@@ -2023,7 +2023,7 @@ class MonitorMssql : public ::bigip::model::Typed<MonitorMssql> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2090,7 +2090,7 @@ class MonitorMysql : public ::bigip::model::Typed<MonitorMysql> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2144,7 +2144,7 @@ class MonitorNntp : public ::bigip::model::Typed<MonitorNntp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2199,7 +2199,7 @@ class MonitorNone : public ::bigip::model::Typed<MonitorNone> {
         return link_<::bigip::model::gtm::MonitorNone>("defaults-from");
     }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<::bigip::model::Word<MonitorNoneIgnoreDownResponse>> ignore_down_response() const {
         return word_<MonitorNoneIgnoreDownResponse>("ignore-down-response");
@@ -2262,7 +2262,7 @@ class MonitorOracle : public ::bigip::model::Typed<MonitorOracle> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2316,7 +2316,7 @@ class MonitorPop3 : public ::bigip::model::Typed<MonitorPop3> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2377,7 +2377,7 @@ class MonitorPostgresql : public ::bigip::model::Typed<MonitorPostgresql> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2431,7 +2431,7 @@ class MonitorRadius : public ::bigip::model::Typed<MonitorRadius> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2481,7 +2481,7 @@ class MonitorRadiusAccounting : public ::bigip::model::Typed<MonitorRadiusAccoun
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<::std::string> ignore_down_response() const { return text_("ignore-down-response"); }
     /** interval. */
@@ -2537,7 +2537,7 @@ class MonitorRealServer : public ::bigip::model::Typed<MonitorRealServer> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2583,7 +2583,7 @@ class MonitorScripted : public ::bigip::model::Typed<MonitorScripted> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** filename. */
     ::std::optional<::std::string> filename() const { return text_("filename"); }
     /** ignore-down-response. */
@@ -2672,7 +2672,7 @@ class MonitorSip : public ::bigip::model::Typed<MonitorSip> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** filter. */
     ::std::optional<::bigip::model::Word<MonitorSipFilter>> filter() const { return word_<MonitorSipFilter>("filter"); }
     /** filter-neg. */
@@ -2732,7 +2732,7 @@ class MonitorSmtp : public ::bigip::model::Typed<MonitorSmtp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** domain. */
     ::std::optional<::std::string> domain() const { return text_("domain"); }
     /** ignore-down-response. */
@@ -2776,7 +2776,7 @@ class MonitorSnmp : public ::bigip::model::Typed<MonitorSnmp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2828,7 +2828,7 @@ class MonitorSnmpLink : public ::bigip::model::Typed<MonitorSnmpLink> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -2905,7 +2905,7 @@ class MonitorSoap : public ::bigip::model::Typed<MonitorSoap> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** expect-fault. */
     ::std::optional<bool> expect_fault() const { return flag_("expect-fault"); }
     /** ignore-down-response. */
@@ -2975,7 +2975,7 @@ class MonitorTcp : public ::bigip::model::Typed<MonitorTcp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -3023,7 +3023,7 @@ class MonitorTcpHalfOpen : public ::bigip::model::Typed<MonitorTcpHalfOpen> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -3071,7 +3071,7 @@ class MonitorUdp : public ::bigip::model::Typed<MonitorUdp> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */
@@ -3131,7 +3131,7 @@ class MonitorWap : public ::bigip::model::Typed<MonitorWap> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** framed-address. */
     ::std::optional<::bigip::Address> framed_address() const { return address_("framed-address"); }
     /** ignore-down-response. */
@@ -3189,7 +3189,7 @@ class MonitorWmi : public ::bigip::model::Typed<MonitorWmi> {
     /** description. */
     ::std::optional<::std::string> description() const { return text_("description"); }
     /** destination. */
-    ::std::optional<::std::string> destination() const { return text_("destination"); }
+    ::std::optional<::bigip::ProbeTarget> destination() const { return probe_target_("destination"); }
     /** ignore-down-response. */
     ::std::optional<bool> ignore_down_response() const { return flag_("ignore-down-response"); }
     /** interval. */

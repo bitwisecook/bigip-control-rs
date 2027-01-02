@@ -869,7 +869,7 @@ export const {
     ["systemPath", "system-path", "text"],
     ["updatedBy", "updated-by", "link", { to: ["auth/user"], fixed: true }],
     ["version", "version", "integer"],
-    ["bundleCertificates", "bundle-certificates", "structure", { fixed: true }],
+    ["bundleCertificates", "bundle-certificates", "parts", { to: ["sys/file/apache-ssl-cert/bundle-certificates"], fixed: true }],
     ["caFile", "ca-file", "link", { to: ["sys/file/ssl-cert"] }],
     ["certificateVerification", "certificate-verification", "text", { switch: ["true", "false"] }],
   ]],
@@ -1159,7 +1159,7 @@ export const {
     ["systemPath", "system-path", "text"],
     ["updatedBy", "updated-by", "link", { to: ["auth/user"], fixed: true }],
     ["version", "version", "integer"],
-    ["bundleCertificates", "bundle-certificates", "structure", { fixed: true }],
+    ["bundleCertificates", "bundle-certificates", "parts", { to: ["sys/file/system-ssl-cert/bundle-certificates"], fixed: true }],
   ]],
   ["FileSystemSslCertBundleCertificate", "sys/file/system-ssl-cert/bundle-certificates", "refer", []],
   ["FileSystemSslKey", "sys/file/system-ssl-key", "read", [

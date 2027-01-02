@@ -27,9 +27,9 @@ import type { Inspect } from "../internal.mjs";
 import { SecretToken } from "../secret/secret.mjs";
 import { MODULES } from "./_catalogue.mjs";
 import type { KindName } from "./_catalogue.mjs";
-import { Endpoint, MonitorPolicy } from "./_values.mjs";
+import { Endpoint, MonitorPolicy, ProbeTarget } from "./_values.mjs";
 
-export { Endpoint, Key, SecretToken };
+export { Endpoint, Key, ProbeTarget, SecretToken };
 
 /** What a program can do with the objects of a kind. */
 export type Access = "manage" | "read" | "refer";
@@ -60,7 +60,7 @@ export type LinksInput<K extends string = string> = readonly LinkInput<K>[] | Li
 /** The class of a kind, such as `ltm.Pool`. */
 export type KindClass<T extends KindObject = KindObject> = ObjectClass<T>;
 
-type Form = "text" | "integer" | "flag" | "address" | "endpoint" | "network" | "link" | "links" | "monitors" | "parts"
+type Form = "text" | "integer" | "flag" | "address" | "endpoint" | "network" | "target" | "link" | "links" | "monitors" | "parts"
   | "code" | "structure" | "time" | "secret" | "list" | "block" | "block-list" | "block-map";
 
 /** The facts of a field that its form does not give. */
@@ -157,6 +157,7 @@ function converted(object: ObservedObject, id: string, form: Form, facts: FieldF
       return new Date(seconds * 1000);
     }
     case "endpoint": return Endpoint.parse(textOf(value));
+    case "target": return ProbeTarget.parse(textOf(value));
     case "list": {
       const items = namesOf(value);
       if (facts.items !== "integer") return Object.freeze([...items]);
@@ -551,7 +552,7 @@ function inputOf([name, id, form, facts = NO_FACTS]: FieldRow, value: unknown): 
       return value;
     case "monitors":
     case "endpoint":
-      return typeof value === "string" || value instanceof Endpoint || value instanceof MonitorRule ? String(value)
+      return typeof value === "string" || value instanceof Endpoint || value instanceof ProbeTarget || value instanceof MonitorRule ? String(value)
         : refuse("a string");
     default:
       if (typeof value !== "string") return refuse("a string");

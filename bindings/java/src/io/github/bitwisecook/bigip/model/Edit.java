@@ -197,6 +197,14 @@ public abstract class Edit implements Target {
     protected final void change(String id, Network value) { change(id, present(id, value).toString()); }
 
     /**
+     * Sets the destination of a monitor.
+     *
+     * @param id field of the catalogue
+     * @param value the value
+     */
+    protected final void change(String id, ProbeTarget value) { change(id, present(id, value).toString()); }
+
+    /**
      * Sets a monitor rule.
      *
      * @param id catalogue name

@@ -2522,8 +2522,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -2635,8 +2635,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -2711,8 +2711,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -2833,8 +2833,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -2929,8 +2929,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// filename.
@@ -3025,8 +3025,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -3116,8 +3116,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -3207,8 +3207,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -3338,8 +3338,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -3469,8 +3469,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// folder.
@@ -3580,8 +3580,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// filter.
@@ -3730,8 +3730,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -3881,8 +3881,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4022,8 +4022,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4108,8 +4108,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4239,8 +4239,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4380,8 +4380,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4481,8 +4481,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4622,8 +4622,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4723,8 +4723,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4839,8 +4839,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -4930,8 +4930,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// filename.
@@ -5036,8 +5036,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// filter.
@@ -5263,8 +5263,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// domain.
@@ -5349,8 +5349,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -5455,8 +5455,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -5561,8 +5561,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// expect-fault.
@@ -5774,8 +5774,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -5870,8 +5870,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -5966,8 +5966,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.
@@ -6092,8 +6092,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// framed-address.
@@ -6213,8 +6213,8 @@ extension Gtm {
         }
 
         /// destination.
-        public var destination: Swift.String? {
-            get throws(BigipErrors.BigipError) { try _text("destination") }
+        public var destination: BigipModel.ProbeTarget? {
+            get throws(BigipErrors.BigipError) { try _probeTarget("destination") }
         }
 
         /// ignore-down-response.

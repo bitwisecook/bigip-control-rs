@@ -22,6 +22,7 @@ import io.github.bitwisecook.bigip.model.Links
 import io.github.bitwisecook.bigip.model.MonitorRule
 import io.github.bitwisecook.bigip.model.Named
 import io.github.bitwisecook.bigip.model.NumberOrWord
+import io.github.bitwisecook.bigip.model.ProbeTarget
 import io.github.bitwisecook.bigip.model.ValueOrText
 import io.github.bitwisecook.bigip.model.gtm.Datacenter
 import io.github.bitwisecook.bigip.model.gtm.DatacenterMetadata
@@ -1047,7 +1048,7 @@ val MonitorBigip.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorBigip.destination: String?
+val MonitorBigip.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1091,7 +1092,7 @@ val MonitorBigipLink.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorBigipLink.destination: String?
+val MonitorBigipLink.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1139,7 +1140,7 @@ val MonitorExternal.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorExternal.destination: String?
+val MonitorExternal.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1211,7 +1212,7 @@ val MonitorFirepass.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorFirepass.destination: String?
+val MonitorFirepass.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1275,7 +1276,7 @@ val MonitorFtp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorFtp.destination: String?
+val MonitorFtp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** filename. */
@@ -1340,7 +1341,7 @@ val MonitorGatewayIcmp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorGatewayIcmp.destination: String?
+val MonitorGatewayIcmp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1400,7 +1401,7 @@ val MonitorGtp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorGtp.destination: String?
+val MonitorGtp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1460,7 +1461,7 @@ val MonitorHttp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorHttp.destination: String?
+val MonitorHttp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1552,7 +1553,7 @@ val MonitorHttps.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorHttps.destination: String?
+val MonitorHttps.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1644,7 +1645,7 @@ val MonitorImap.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorImap.destination: String?
+val MonitorImap.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** folder. */
@@ -1720,7 +1721,7 @@ val MonitorLdap.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorLdap.destination: String?
+val MonitorLdap.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** filter. */
@@ -1800,7 +1801,7 @@ val MonitorMssql.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorMssql.destination: String?
+val MonitorMssql.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1884,7 +1885,7 @@ val MonitorMysql.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorMysql.destination: String?
+val MonitorMysql.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -1960,7 +1961,7 @@ val MonitorNntp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorNntp.destination: String?
+val MonitorNntp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2016,7 +2017,7 @@ val MonitorNone.defaultsFromLink: Link<MonitorNone>?
     get() = defaultsFromLink().orElse(null)
 
 /** destination. */
-val MonitorNone.destination: String?
+val MonitorNone.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2084,7 +2085,7 @@ val MonitorOracle.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorOracle.destination: String?
+val MonitorOracle.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2160,7 +2161,7 @@ val MonitorPop3.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorPop3.destination: String?
+val MonitorPop3.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2229,7 +2230,7 @@ val MonitorPostgresql.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorPostgresql.destination: String?
+val MonitorPostgresql.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2305,7 +2306,7 @@ val MonitorRadius.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorRadius.destination: String?
+val MonitorRadius.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2374,7 +2375,7 @@ val MonitorRadiusAccounting.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorRadiusAccounting.destination: String?
+val MonitorRadiusAccounting.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2455,7 +2456,7 @@ val MonitorRealServer.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorRealServer.destination: String?
+val MonitorRealServer.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2515,7 +2516,7 @@ val MonitorScripted.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorScripted.destination: String?
+val MonitorScripted.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** filename. */
@@ -2587,7 +2588,7 @@ val MonitorSip.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSip.destination: String?
+val MonitorSip.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** filter. */
@@ -2671,7 +2672,7 @@ val MonitorSmtp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSmtp.destination: String?
+val MonitorSmtp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** domain. */
@@ -2727,7 +2728,7 @@ val MonitorSnmp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSnmp.destination: String?
+val MonitorSnmp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2799,7 +2800,7 @@ val MonitorSnmpLink.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSnmpLink.destination: String?
+val MonitorSnmpLink.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -2871,7 +2872,7 @@ val MonitorSoap.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorSoap.destination: String?
+val MonitorSoap.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** expect-fault. */
@@ -2971,7 +2972,7 @@ val MonitorTcp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorTcp.destination: String?
+val MonitorTcp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -3036,7 +3037,7 @@ val MonitorTcpHalfOpen.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorTcpHalfOpen.destination: String?
+val MonitorTcpHalfOpen.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -3100,7 +3101,7 @@ val MonitorUdp.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorUdp.destination: String?
+val MonitorUdp.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */
@@ -3188,7 +3189,7 @@ val MonitorWap.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorWap.destination: String?
+val MonitorWap.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** framed-address. */
@@ -3272,7 +3273,7 @@ val MonitorWmi.description: String?
     get() = description().orElse(null)
 
 /** destination. */
-val MonitorWmi.destination: String?
+val MonitorWmi.destination: ProbeTarget?
     get() = destination().orElse(null)
 
 /** ignore-down-response. */

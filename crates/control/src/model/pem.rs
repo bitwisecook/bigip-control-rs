@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// pem.
@@ -1014,9 +1016,11 @@ impl<'v> Policy<'v> {
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, PolicyRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 }
 
@@ -1167,9 +1171,13 @@ impl<'v> PolicyRule<'v> {
     }
 
     /// flow-info-filters.
-    #[must_use]
-    pub fn flow_info_filters(&self) -> BTreeMap<&'v str, PolicyRuleFlowInfoFilter<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn flow_info_filters(
+        &self,
+    ) -> Result<BTreeMap<&'v str, PolicyRuleFlowInfoFilter<'v>>, Error> {
+        self.0.parts("flow-info-filters")
     }
 
     /// dtos-tethering.

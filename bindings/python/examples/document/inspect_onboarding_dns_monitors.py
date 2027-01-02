@@ -39,7 +39,7 @@ def inspect_gateway_icmp(document: Document) -> None:
     # A gateway ICMP monitor has no port, so the native object has an asterisk in its place.
     native_icmp = icmp.object
     assert isinstance(native_icmp, gtm.MonitorGatewayIcmp)
-    assert native_icmp.destination == icmp.target == "192.0.2.61:*"
+    assert str(native_icmp.destination) == icmp.target == "192.0.2.61:*"
     assert (native_icmp.probe_attempts, native_icmp.probe_interval) == (icmp.probe_attempts, icmp.probe_interval) == (4, 2)
     print(f"Gateway ICMP: {icmp.probe_attempts} configured attempts, probe interval {icmp.probe_interval}")
 
@@ -51,7 +51,7 @@ def inspect_http(document: Document) -> None:
     # The monitor sends this request and looks for the text in the response.
     native_http = http.object
     assert isinstance(native_http, gtm.MonitorHttp)
-    assert native_http.destination == http.target == "192.0.2.62:80"
+    assert str(native_http.destination) == http.target == "192.0.2.62:80"
     assert native_http.send == http.send == HTTP_REQUEST and native_http.recv == http.receive == "200 OK"
     print(f"HTTP response text: {http.receive}")
 
@@ -62,7 +62,7 @@ def inspect_https(document: Document) -> None:
     inspect_common(https)
     native_https = https.object
     assert isinstance(native_https, gtm.MonitorHttps)
-    assert native_https.destination == https.target == "192.0.2.63:443"
+    assert str(native_https.destination) == https.target == "192.0.2.63:443"
     assert native_https.send == https.send == HTTP_REQUEST and native_https.recv == https.receive == "200 OK"
     assert native_https.cipherlist == https.ciphers == "DEFAULT"
     # The certificate must already be on the device, so the declaration has only a reference.
@@ -80,7 +80,7 @@ def inspect_tcp(document: Document) -> None:
     # A TCP monitor sends a text and looks for another one.
     native_tcp = tcp.object
     assert isinstance(native_tcp, gtm.MonitorTcp)
-    assert native_tcp.destination == tcp.target == "192.0.2.64:2345"
+    assert str(native_tcp.destination) == tcp.target == "192.0.2.64:2345"
     assert native_tcp.send == tcp.send == "ping" and native_tcp.recv == tcp.receive == "pong"
     print(f"TCP text: {tcp.send} -> {tcp.receive}")
 
@@ -92,7 +92,7 @@ def inspect_udp(document: Document) -> None:
     # UDP has no connection, so the number of the attempts is important.
     native_udp = udp.object
     assert isinstance(native_udp, gtm.MonitorUdp)
-    assert native_udp.destination == udp.target == "192.0.2.65:3456"
+    assert str(native_udp.destination) == udp.target == "192.0.2.65:3456"
     assert native_udp.send == udp.send == "status" and native_udp.recv == udp.receive == "ready"
     assert (native_udp.probe_attempts, native_udp.probe_interval) == (udp.probe_attempts, udp.probe_interval) == (2, 3)
     assert native_udp.debug == udp.debug_enabled is False

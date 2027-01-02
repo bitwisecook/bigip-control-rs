@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// ltm.
@@ -3920,9 +3922,11 @@ impl<'v> DataGroupInternal<'v> {
     }
 
     /// records.
-    #[must_use]
-    pub fn records(&self) -> BTreeMap<&'v str, DataGroupInternalRecord<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn records(&self) -> Result<BTreeMap<&'v str, DataGroupInternalRecord<'v>>, Error> {
+        self.0.parts("records")
     }
 }
 
@@ -5642,9 +5646,13 @@ impl<'v> DnsDnssecZone<'v> {
     }
 
     /// external-delegations.
-    #[must_use]
-    pub fn external_delegations(&self) -> BTreeMap<&'v str, DnsDnssecZoneExternalDelegation<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn external_delegations(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DnsDnssecZoneExternalDelegation<'v>>, Error> {
+        self.0.parts("external-delegations")
     }
 
     /// nsec3-salt. Default: `enabled`.
@@ -9386,9 +9394,13 @@ impl<'v> MessageRoutingDiameterTransportConfig<'v> {
     }
 
     /// profiles.
-    #[must_use]
-    pub fn profiles(&self) -> BTreeMap<&'v str, MessageRoutingDiameterTransportConfigProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn profiles(
+        &self,
+    ) -> Result<BTreeMap<&'v str, MessageRoutingDiameterTransportConfigProfile<'v>>, Error> {
+        self.0.parts("profiles")
     }
 
     /// rules.
@@ -10055,9 +10067,13 @@ impl<'v> MessageRoutingGenericTransportConfig<'v> {
     }
 
     /// profiles.
-    #[must_use]
-    pub fn profiles(&self) -> BTreeMap<&'v str, MessageRoutingGenericTransportConfigProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn profiles(
+        &self,
+    ) -> Result<BTreeMap<&'v str, MessageRoutingGenericTransportConfigProfile<'v>>, Error> {
+        self.0.parts("profiles")
     }
 
     /// rules.
@@ -10602,9 +10618,13 @@ impl<'v> MessageRoutingMqttTransportConfig<'v> {
     }
 
     /// profiles.
-    #[must_use]
-    pub fn profiles(&self) -> BTreeMap<&'v str, MessageRoutingMqttTransportConfigProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn profiles(
+        &self,
+    ) -> Result<BTreeMap<&'v str, MessageRoutingMqttTransportConfigProfile<'v>>, Error> {
+        self.0.parts("profiles")
     }
 
     /// rules.
@@ -11641,9 +11661,13 @@ impl<'v> MessageRoutingSipTransportConfig<'v> {
     }
 
     /// profiles.
-    #[must_use]
-    pub fn profiles(&self) -> BTreeMap<&'v str, MessageRoutingSipTransportConfigProfile<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn profiles(
+        &self,
+    ) -> Result<BTreeMap<&'v str, MessageRoutingSipTransportConfigProfile<'v>>, Error> {
+        self.0.parts("profiles")
     }
 
     /// rules.
@@ -11860,8 +11884,8 @@ impl<'v> MonitorArp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -11992,8 +12016,8 @@ impl<'v> MonitorDiameter<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// host-ip-address.
@@ -12257,8 +12281,8 @@ impl<'v> MonitorDns<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -12456,8 +12480,8 @@ impl<'v> MonitorExternal<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -12633,8 +12657,8 @@ impl<'v> MonitorFirepass<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -12815,8 +12839,8 @@ impl<'v> MonitorFtp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filename.
@@ -13007,8 +13031,8 @@ impl<'v> MonitorGatewayIcmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -13191,8 +13215,8 @@ impl<'v> MonitorHttp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -13439,8 +13463,8 @@ impl<'v> MonitorHttp2<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -13704,8 +13728,8 @@ impl<'v> MonitorHttps<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -13979,8 +14003,8 @@ impl<'v> MonitorIcmp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -14121,8 +14145,8 @@ impl<'v> MonitorImap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// folder.
@@ -14263,8 +14287,8 @@ impl<'v> MonitorInband<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// failure-interval.
@@ -14397,8 +14421,8 @@ impl<'v> MonitorLdap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filter.
@@ -14572,8 +14596,8 @@ impl<'v> MonitorModuleScore<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -14747,8 +14771,8 @@ impl<'v> MonitorMqtt<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -14904,8 +14928,8 @@ impl<'v> MonitorMssql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15094,8 +15118,8 @@ impl<'v> MonitorMysql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15268,8 +15292,8 @@ impl<'v> MonitorNntp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15402,8 +15426,8 @@ impl<'v> MonitorNone<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// ignore-down-response.
@@ -15552,8 +15576,8 @@ impl<'v> MonitorOracle<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15726,8 +15750,8 @@ impl<'v> MonitorPop3<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -15884,8 +15908,8 @@ impl<'v> MonitorPostgresql<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16058,8 +16082,8 @@ impl<'v> MonitorRadius<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16216,8 +16240,8 @@ impl<'v> MonitorRadiusAccounting<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16374,8 +16398,8 @@ impl<'v> MonitorRealServer<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16500,8 +16524,8 @@ impl<'v> MonitorRpc<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16650,8 +16674,8 @@ impl<'v> MonitorSasp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -16824,8 +16848,8 @@ impl<'v> MonitorScripted<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filename.
@@ -16992,8 +17016,8 @@ impl<'v> MonitorSip<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// filter.
@@ -17225,8 +17249,8 @@ impl<'v> MonitorSmb<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// get.
@@ -17391,8 +17415,8 @@ impl<'v> MonitorSmtp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// domain.
@@ -17549,8 +17573,8 @@ impl<'v> MonitorSnmpDca<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// disk-coefficient.
@@ -17717,8 +17741,8 @@ impl<'v> MonitorSnmpDcaBase<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -17887,8 +17911,8 @@ impl<'v> MonitorSoap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// expect-fault.
@@ -18183,8 +18207,8 @@ impl<'v> MonitorTcp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -18407,8 +18431,8 @@ impl<'v> MonitorTcpEcho<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -18549,8 +18573,8 @@ impl<'v> MonitorTcpHalfOpen<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -18733,8 +18757,8 @@ impl<'v> MonitorUdp<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -18907,8 +18931,8 @@ impl<'v> MonitorVirtualLocation<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -19066,8 +19090,8 @@ impl<'v> MonitorWap<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// framed-address.
@@ -19248,8 +19272,8 @@ impl<'v> MonitorWmi<'v> {
     ///
     /// # Errors
     /// The source does not give it, or the load did not read it.
-    pub fn destination(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("destination")
+    pub fn destination(&self) -> Result<Option<ProbeTarget>, Error> {
+        self.0.probe_target("destination")
     }
 
     /// interval.
@@ -21908,9 +21932,11 @@ impl<'v> Policy<'v> {
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, PolicyRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, PolicyRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 
     /// references.
@@ -21975,9 +22001,11 @@ impl<'v> PolicyStrategy<'v> {
     }
 
     /// operands.
-    #[must_use]
-    pub fn operands(&self) -> BTreeMap<&'v str, PolicyStrategyOperand<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn operands(&self) -> Result<BTreeMap<&'v str, PolicyStrategyOperand<'v>>, Error> {
+        self.0.parts("operands")
     }
 }
 
@@ -22763,15 +22791,19 @@ impl<'v> PolicyRule<'v> {
     }
 
     /// actions.
-    #[must_use]
-    pub fn actions(&self) -> BTreeMap<&'v str, PolicyRuleAction<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn actions(&self) -> Result<BTreeMap<&'v str, PolicyRuleAction<'v>>, Error> {
+        self.0.parts("actions")
     }
 
     /// conditions.
-    #[must_use]
-    pub fn conditions(&self) -> BTreeMap<&'v str, PolicyRuleCondition<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn conditions(&self) -> Result<BTreeMap<&'v str, PolicyRuleCondition<'v>>, Error> {
+        self.0.parts("conditions")
     }
 }
 
@@ -24706,9 +24738,11 @@ impl<'v> Pool<'v> {
     }
 
     /// Members.
-    #[must_use]
-    pub fn members(&self) -> BTreeMap<&'v str, PoolMember<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn members(&self) -> Result<BTreeMap<&'v str, PoolMember<'v>>, Error> {
+        self.0.parts("members")
     }
 
     /// Gateway failsafe device.
@@ -26307,15 +26341,21 @@ impl<'v> ProfileAnalytics<'v> {
     }
 
     /// alerts.
-    #[must_use]
-    pub fn alerts(&self) -> BTreeMap<&'v str, ProfileAnalyticsAlert<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn alerts(&self) -> Result<BTreeMap<&'v str, ProfileAnalyticsAlert<'v>>, Error> {
+        self.0.parts("alerts")
     }
 
     /// traffic-capture.
-    #[must_use]
-    pub fn traffic_capture(&self) -> BTreeMap<&'v str, ProfileAnalyticsTrafficCapture<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn traffic_capture(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileAnalyticsTrafficCapture<'v>>, Error> {
+        self.0.parts("traffic-capture")
     }
 
     /// countries-for-stat-collection.
@@ -28131,9 +28171,13 @@ impl<'v> ProfileClientSsl<'v> {
     }
 
     /// cert-key-chain.
-    #[must_use]
-    pub fn cert_key_chain(&self) -> BTreeMap<&'v str, ProfileClientSslCertKeyChain<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn cert_key_chain(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileClientSslCertKeyChain<'v>>, Error> {
+        self.0.parts("cert-key-chain")
     }
 }
 
@@ -41048,9 +41092,11 @@ impl<'v> ProfileRewrite<'v> {
     }
 
     /// uri-rules.
-    #[must_use]
-    pub fn uri_rules(&self) -> BTreeMap<&'v str, ProfileRewriteUriRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn uri_rules(&self) -> Result<BTreeMap<&'v str, ProfileRewriteUriRule<'v>>, Error> {
+        self.0.parts("uri-rules")
     }
 
     /// request.
@@ -47730,9 +47776,11 @@ impl<'v> ProfileTdr<'v> {
     }
 
     /// filters.
-    #[must_use]
-    pub fn filters(&self) -> BTreeMap<&'v str, ProfileTdrFilter<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn filters(&self) -> Result<BTreeMap<&'v str, ProfileTdrFilter<'v>>, Error> {
+        self.0.parts("filters")
     }
 
     /// log-publisher.
@@ -51980,34 +52028,40 @@ impl<'v> Virtual<'v> {
         self.0.integer("vs-index")
     }
 
-    /// fw-active. The device sets it.
+    /// Active firewall rules. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_active(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-active")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_active(&self) -> Result<BTreeMap<&'v str, VirtualFwActive<'v>>, Error> {
+        self.0.parts("fw-active")
     }
 
-    /// fw-enforced-policy-rules.
+    /// Rules of the enforced firewall policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_enforced_policy_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-enforced-policy-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_enforced_policy_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwEnforcedPolicyRule<'v>>, Error> {
+        self.0.parts("fw-enforced-policy-rules")
     }
 
-    /// fw-staged-policy-rules.
+    /// Rules of the staged firewall policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn fw_staged_policy_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("fw-staged-policy-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn fw_staged_policy_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualFwStagedPolicyRule<'v>>, Error> {
+        self.0.parts("fw-staged-policy-rules")
     }
 
     /// policies.
-    #[must_use]
-    pub fn policies(&self) -> BTreeMap<&'v str, VirtualPolicy<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn policies(&self) -> Result<BTreeMap<&'v str, VirtualPolicy<'v>>, Error> {
+        self.0.parts("policies")
     }
 
     /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
@@ -52021,17 +52075,21 @@ impl<'v> Virtual<'v> {
     /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
     ///
     /// Each link with its settings, by the name of its target.
-    #[must_use]
-    pub fn profiles_links(&self) -> BTreeMap<&'v str, VirtualProfile<'v>> {
-        self.0.parts()
-    }
-
-    /// security-nat-rules.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn security_nat_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("security-nat-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn profiles_links(&self) -> Result<BTreeMap<&'v str, VirtualProfile<'v>>, Error> {
+        self.0.parts("profiles")
+    }
+
+    /// Rules of the NAT policy. The device sets it.
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn security_nat_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, VirtualSecurityNatRule<'v>>, Error> {
+        self.0.parts("security-nat-rules")
     }
 
     /// auth.
@@ -53103,36 +53161,6 @@ impl VirtualEdit<'_> {
         self
     }
 
-    /// Sets `fw-enforced-policy-rules`.
-    ///
-    /// fw-enforced-policy-rules.
-    pub fn set_fw_enforced_policy_rules(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("fw-enforced-policy-rules", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `fw-enforced-policy-rules`.
-    pub fn clear_fw_enforced_policy_rules(&mut self) -> &mut Self {
-        self.0.clear("fw-enforced-policy-rules");
-        self
-    }
-
-    /// Sets `fw-staged-policy-rules`.
-    ///
-    /// fw-staged-policy-rules.
-    pub fn set_fw_staged_policy_rules(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0
-            .set("fw-staged-policy-rules", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `fw-staged-policy-rules`.
-    pub fn clear_fw_staged_policy_rules(&mut self) -> &mut Self {
-        self.0.clear("fw-staged-policy-rules");
-        self
-    }
-
     /// policies.
     pub fn policies(&mut self) -> PartsEdit<'_, VirtualPolicyEdit<'_>> {
         self.0.parts("policies")
@@ -53141,20 +53169,6 @@ impl VirtualEdit<'_> {
     /// profiles. Profiles associated with the virtual. REST can return these as a subcollection reference.
     pub fn profiles(&mut self) -> PartsEdit<'_, VirtualProfileEdit<'_>> {
         self.0.parts("profiles")
-    }
-
-    /// Sets `security-nat-rules`.
-    ///
-    /// security-nat-rules.
-    pub fn set_security_nat_rules(&mut self, value: impl Into<Box<str>>) -> &mut Self {
-        self.0.set("security-nat-rules", Value::Text(value.into()));
-        self
-    }
-
-    /// Clears `security-nat-rules`.
-    pub fn clear_security_nat_rules(&mut self) -> &mut Self {
-        self.0.clear("security-nat-rules");
-        self
     }
 
     /// Sets `auth`.

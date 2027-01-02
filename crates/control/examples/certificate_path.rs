@@ -47,7 +47,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         let profile = profile?;
 
         // A profile can have more than one pair, for example one for RSA and one for ECDSA.
-        for entry in profile.cert_key_chain().values() {
+        for entry in profile.cert_key_chain()?.values() {
             // Follow the links to the certificate and to the key.
             let (Some(certificate), Some(key)) = (entry.cert()?, entry.key()?) else {
                 continue;

@@ -496,13 +496,14 @@ fn getters(
     };
     let shape = field.shape();
     let simple = match shape {
-        Shape::Text | Shape::Target => Some(("String".to_owned(), "readText")),
+        Shape::Text => Some(("String".to_owned(), "readText")),
         Shape::IntegerOrWord => Some((imports.model("NumberOrWord"), "readNumberOrWord")),
         Shape::Flag | Shape::Switch(..) => Some(("Boolean".into(), "readFlag")),
         Shape::Time => Some((imports.name("java.time.Instant"), "readTime")),
         Shape::Address => Some((imports.model("Address"), "readAddress")),
         Shape::Endpoint => Some((imports.model("Endpoint"), "readEndpoint")),
         Shape::Network => Some((imports.model("Network"), "readNetwork")),
+        Shape::Target => Some((imports.model("ProbeTarget"), "readProbeTarget")),
         Shape::Monitors => Some((imports.model("MonitorRule"), "readMonitors")),
         _ => None,
     };
@@ -726,7 +727,6 @@ fn set_type(
     }
     match shape {
         Shape::Text
-        | Shape::Target
         | Shape::Parts
         | Shape::Attachments
         | Shape::Block
@@ -747,6 +747,7 @@ fn set_type(
         Shape::Address => simple(imports.model("Address")),
         Shape::Endpoint => simple(imports.model("Endpoint")),
         Shape::Network => simple(imports.model("Network")),
+        Shape::Target => simple(imports.model("ProbeTarget")),
         Shape::Monitors => simple(imports.model("MonitorRule")),
         Shape::Link | Shape::LinkOrWord | Shape::Links => {
             let one = match &*field.to {

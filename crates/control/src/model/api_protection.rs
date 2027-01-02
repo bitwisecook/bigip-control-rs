@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// api-protection.
@@ -78,9 +80,13 @@ impl<'v> ProfileApiprotection<'v> {
     }
 
     /// black-white-lists.
-    #[must_use]
-    pub fn black_white_lists(&self) -> BTreeMap<&'v str, ProfileApiprotectionBlackWhiteList<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn black_white_lists(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileApiprotectionBlackWhiteList<'v>>, Error> {
+        self.0.parts("black-white-lists")
     }
 
     /// create-security-policy.
@@ -201,9 +207,11 @@ impl<'v> ProfileApiprotection<'v> {
     }
 
     /// paths.
-    #[must_use]
-    pub fn paths(&self) -> BTreeMap<&'v str, ProfileApiprotectionPath<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn paths(&self) -> Result<BTreeMap<&'v str, ProfileApiprotectionPath<'v>>, Error> {
+        self.0.parts("paths")
     }
 
     /// per-request-policy.
@@ -225,23 +233,31 @@ impl<'v> ProfileApiprotection<'v> {
     }
 
     /// rate-limiting-configs.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn rate_limiting_configs(
         &self,
-    ) -> BTreeMap<&'v str, ProfileApiprotectionRateLimitingConfig<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, ProfileApiprotectionRateLimitingConfig<'v>>, Error> {
+        self.0.parts("rate-limiting-configs")
     }
 
     /// rate-limiting-keys.
-    #[must_use]
-    pub fn rate_limiting_keys(&self) -> BTreeMap<&'v str, ProfileApiprotectionRateLimitingKey<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rate_limiting_keys(
+        &self,
+    ) -> Result<BTreeMap<&'v str, ProfileApiprotectionRateLimitingKey<'v>>, Error> {
+        self.0.parts("rate-limiting-keys")
     }
 
     /// responses.
-    #[must_use]
-    pub fn responses(&self) -> BTreeMap<&'v str, ProfileApiprotectionResponse<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn responses(&self) -> Result<BTreeMap<&'v str, ProfileApiprotectionResponse<'v>>, Error> {
+        self.0.parts("responses")
     }
 
     /// security-policy-created.
@@ -253,9 +269,11 @@ impl<'v> ProfileApiprotection<'v> {
     }
 
     /// servers.
-    #[must_use]
-    pub fn servers(&self) -> BTreeMap<&'v str, ProfileApiprotectionServer<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn servers(&self) -> Result<BTreeMap<&'v str, ProfileApiprotectionServer<'v>>, Error> {
+        self.0.parts("servers")
     }
 
     /// use-pool.
@@ -464,9 +482,11 @@ impl<'v> RateLimitingConfig<'v> {
     }
 
     /// keys.
-    #[must_use]
-    pub fn keys(&self) -> BTreeMap<&'v str, RateLimitingConfigKey<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn keys(&self) -> Result<BTreeMap<&'v str, RateLimitingConfigKey<'v>>, Error> {
+        self.0.parts("keys")
     }
 
     /// max-quota-requests.
@@ -603,9 +623,11 @@ impl<'v> Response<'v> {
     }
 
     /// headers.
-    #[must_use]
-    pub fn headers(&self) -> BTreeMap<&'v str, ResponseHeader<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn headers(&self) -> Result<BTreeMap<&'v str, ResponseHeader<'v>>, Error> {
+        self.0.parts("headers")
     }
 
     /// status-code.

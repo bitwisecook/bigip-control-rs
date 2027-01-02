@@ -22,6 +22,7 @@ use super::device::LoadOptions;
 use super::error::{
     ErrorHandle, ErrorOut, Outcome, borrowed, done, invalid, json_out, status, text,
 };
+use super::report::{self, CStagePreview, Report};
 use super::transaction::TransactionHandle;
 use super::value::{text_in, texts_in};
 use super::view::ViewHandle;
@@ -620,6 +621,28 @@ fn transaction_io<T: Send + 'static>(
     )
 }
 
+type StagePreview = (
+    blocking::EstateGuarantee,
+    blocking::EstatePreview,
+    Option<String>,
+);
+
+/// The guarantee, the previews and the digest of a scoped workload.
+fn stage_preview(
+    tx: Option<&EstateTransactionHandle>,
+    call: Option<&CallHandle>,
+) -> Outcome<StagePreview> {
+    transaction_io(tx, call, |tx, call| {
+        let guarantee = tx.guarantee();
+        let preview = tx.preview_with_sync(call)?;
+        let approval = tx
+            .has_workload_scope()
+            .then(|| tx.workload_approval(&preview.participants))
+            .transpose()?;
+        Ok((guarantee, preview, approval))
+    })
+}
+
 #[unsafe(no_mangle)]
 pub extern "C" fn bigip_estate_transaction_preview(
     tx: Option<&EstateTransactionHandle>,
@@ -628,37 +651,45 @@ pub extern "C" fn bigip_estate_transaction_preview(
     error: ErrorOut<'_>,
 ) -> u32 {
     json_out(out, error, || {
-        transaction_io(tx, call, |tx, call| {
-            let guarantee = match tx.guarantee() {
-                blocking::EstateGuarantee::MixedVersions { order } => {
-                    json!({"kind": "mixed-versions", "order": order})
-                }
-                blocking::EstateGuarantee::AtomicForTraffic { paths } => {
-                    json!({"kind": "atomic-for-traffic", "paths": paths})
-                }
-            };
-            let preview = tx.preview_with_sync(call)?;
-            let approval = if tx.has_workload_scope() {
-                Some(tx.workload_approval(&preview.participants)?)
-            } else {
-                None
-            };
-            let participants = preview
-                .participants
-                .into_iter()
-                .map(|(name, preview)| json!({"name": name, "preview": preview.to_json()}))
-                .collect::<Vec<_>>();
-            let mut result = json!({"guarantee": guarantee, "participants": participants});
-            if let Some(approval) = approval {
-                result["approval"] = json!(approval);
+        let (guarantee, preview, approval) = stage_preview(tx, call)?;
+        let guarantee = match guarantee {
+            blocking::EstateGuarantee::MixedVersions { order } => {
+                json!({"kind": "mixed-versions", "order": order})
             }
-            if !preview.config_sync.is_empty() {
-                let evidence: std::collections::BTreeMap<_, _> =
-                    preview.config_sync.into_iter().collect();
-                result["config_sync"] = json!(evidence);
+            blocking::EstateGuarantee::AtomicForTraffic { paths } => {
+                json!({"kind": "atomic-for-traffic", "paths": paths})
             }
-            Ok(result)
-        })
+        };
+        let participants = preview
+            .participants
+            .into_iter()
+            .map(|(name, preview)| json!({"name": name, "preview": preview.to_json()}))
+            .collect::<Vec<_>>();
+        let mut result = json!({"guarantee": guarantee, "participants": participants});
+        if let Some(approval) = approval {
+            result["approval"] = json!(approval);
+        }
+        if !preview.config_sync.is_empty() {
+            let evidence: std::collections::BTreeMap<_, _> =
+                preview.config_sync.into_iter().collect();
+            result["config_sync"] = json!(evidence);
+        }
+        Ok(result)
+    })
+}
+
+/// As `bigip_estate_transaction_preview`, as a struct with the preview of
+/// each device.
+#[unsafe(no_mangle)]
+pub extern "C" fn bigip_stage_preview_read(
+    tx: Option<&EstateTransactionHandle>,
+    call: Option<&CallHandle>,
+    out: Out<'_, Option<Box<Report<CStagePreview>>>>,
+    error: ErrorOut<'_>,
+) -> u32 {
+    status(out, error, || {
+        let (guarantee, preview, approval) = stage_preview(tx, call)?;
+        report::stage_preview(&guarantee, &preview, approval.as_deref())
     })
 }
 

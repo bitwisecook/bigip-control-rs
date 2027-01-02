@@ -2750,17 +2750,17 @@ class RouteDomain(Object):
     def throughput_capacity(self) -> int | None:
         """throughput-capacity."""
     @property
-    def fw_active(self) -> str | None:
-        """fw-active. The device sets it."""
+    def fw_active(self) -> Mapping[str, RouteDomainFwActive]:
+        """Active firewall rules. The device sets it."""
     @property
-    def fw_enforced_policy_rules(self) -> str | None:
-        """fw-enforced-policy-rules."""
+    def fw_enforced_policy_rules(self) -> Mapping[str, RouteDomainFwEnforcedPolicyRule]:
+        """Rules of the enforced firewall policy. The device sets it."""
     @property
-    def fw_staged_policy_rules(self) -> str | None:
-        """fw-staged-policy-rules."""
+    def fw_staged_policy_rules(self) -> Mapping[str, RouteDomainFwStagedPolicyRule]:
+        """Rules of the staged firewall policy. The device sets it."""
     @property
-    def security_nat_rules(self) -> str | None:
-        """security-nat-rules."""
+    def security_nat_rules(self) -> Mapping[str, RouteDomainSecurityNatRule]:
+        """Rules of the NAT policy. The device sets it."""
     @property
     def undefined(self) -> str | None:
         """undefined."""
@@ -6811,14 +6811,14 @@ class Self(Object):
     def vlan(self) -> TunnelsTunnel | Vlan | VlanGroup | None:
         """vlan."""
     @property
-    def fw_active(self) -> str | None:
-        """fw-active. The device sets it."""
+    def fw_active(self) -> Mapping[str, SelfFwActive]:
+        """Active firewall rules. The device sets it."""
     @property
-    def fw_enforced_policy_rules(self) -> str | None:
-        """fw-enforced-policy-rules."""
+    def fw_enforced_policy_rules(self) -> Mapping[str, SelfFwEnforcedPolicyRule]:
+        """Rules of the enforced firewall policy. The device sets it."""
     @property
-    def fw_staged_policy_rules(self) -> str | None:
-        """fw-staged-policy-rules."""
+    def fw_staged_policy_rules(self) -> Mapping[str, SelfFwStagedPolicyRule]:
+        """Rules of the staged firewall policy. The device sets it."""
     @property
     def undefined(self) -> str | None:
         """undefined."""

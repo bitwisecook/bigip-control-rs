@@ -511,7 +511,7 @@ let checkout: ltm::Pool = model::get(&view, &key)?;
 let mode = checkout.load_balancing_mode()?;
 
 // Read the ratio of one member. The key is the full path of the node and the port.
-let ratio = checkout.members()["/Common/web1:80"].ratio()?;
+let ratio = checkout.members()?["/Common/web1:80"].ratio()?;
 
 // Put two changes in one transaction. The device does not change yet.
 let mut tx = device.transaction(None);

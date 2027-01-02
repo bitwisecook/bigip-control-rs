@@ -138,7 +138,7 @@ impl Stub<'_> {
     fn read(&mut self, kind: &Kind, field: &Field) -> Option<String> {
         let interface = self.interface;
         let value = match field.shape() {
-            Shape::Text | Shape::Target => "str".into(),
+            Shape::Text => "str".into(),
             Shape::Integer => "int".into(),
             Shape::IntegerOrWord => "int | str".into(),
             Shape::Flag | Shape::Switch(..) => "bool".into(),
@@ -147,6 +147,7 @@ impl Stub<'_> {
             Shape::Address => "addresses.Address".into(),
             Shape::Endpoint => "addresses.Destination".into(),
             Shape::Network => "addresses.Network".into(),
+            Shape::Target => "addresses.ProbeTarget".into(),
             Shape::Monitors => "MonitorRule".into(),
             Shape::Link => self.target(field),
             Shape::LinkOrWord => format!("{} | str", self.target(field)),
@@ -213,6 +214,10 @@ impl Stub<'_> {
                 "addresses.Destination".into(),
             ),
             Shape::Network => ("addresses.Network | str".into(), "addresses.Network".into()),
+            Shape::Target => (
+                "addresses.ProbeTarget | str".into(),
+                "addresses.ProbeTarget".into(),
+            ),
             Shape::Link | Shape::LinkOrWord => {
                 let target = self.target(field);
                 (format!("{target} | Key[{target}] | str"), "str".into())
@@ -242,7 +247,6 @@ impl Stub<'_> {
                 "str".into(),
             ),
             Shape::Text
-            | Shape::Target
             | Shape::Attachments
             | Shape::Parts
             | Shape::Block

@@ -223,6 +223,7 @@ profiles. It shows the serial number, and compares the two.
 | An integer or a word, such as `indefinite` | `NumberOrWord`, a sealed interface |
 | Date and time | `Optional<Instant>` |
 | Address, address with port, network | `Address`, `Endpoint` and `Network`, each with its route domain |
+| Destination of a monitor, such as `*:80` | `ProbeTarget` |
 | Monitor rule | `MonitorRule` |
 
 An empty value means that the field is not set on the device. A value that the view does not

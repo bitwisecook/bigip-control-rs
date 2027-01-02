@@ -13,6 +13,7 @@ from bigip_control.model.addresses import (
     Network,
     PlainAddress,
     Port,
+    ProbeTarget,
     ScopedIPv4Address,
     ScopedIPv6Address,
     destination,
@@ -80,8 +81,23 @@ def read_network():
     print(f"Network: {source}, prefix {source.network}")
 
 
+def read_probe_targets():
+    # A monitor can use its own port and the address of each member. The address is then None.
+    own_port = ProbeTarget.parse("*:8080")
+    assert own_port == ProbeTarget(port=Port(8080))
+    assert own_port.address is None
+    # A monitor can also send its probes to one address. IPv6 has a full stop before the port.
+    one_host = ProbeTarget.parse("2001:db8::5.443")
+    assert one_host.address == parse_address("2001:db8::5") and one_host.port == 443
+    # A monitor of the type icmp has no port in its text.
+    every_host = ProbeTarget.parse("*")
+    assert every_host.bare and every_host.port is None
+    print(f"Probe targets: {own_port}, {one_host}, {every_host}")
+
+
 if __name__ == "__main__":
     read_endpoint()
     read_scoped_addresses()
     read_destinations()
     read_network()
+    read_probe_targets()

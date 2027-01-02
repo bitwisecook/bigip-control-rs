@@ -329,7 +329,7 @@ fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field)
         }
     };
     let (value, reader) = match field.shape() {
-        Shape::Text | Shape::Target => ("Swift.String".into(), "_text"),
+        Shape::Text => ("Swift.String".into(), "_text"),
         Shape::Integer => ("Swift.Int".into(), "_integer"),
         Shape::IntegerOrWord => ("BigipModel.NumberOrWord".into(), "_number"),
         Shape::Flag | Shape::Switch(..) => ("Swift.Bool".into(), "_flag"),
@@ -347,6 +347,7 @@ fn property(out: &mut String, interface: &Interface, kind: &Kind, field: &Field)
         Shape::Address => ("BigipModel.Address".into(), "_address"),
         Shape::Endpoint => ("BigipModel.Endpoint".into(), "_endpoint"),
         Shape::Network => ("BigipModel.IPNetwork".into(), "_network"),
+        Shape::Target => ("BigipModel.ProbeTarget".into(), "_probeTarget"),
         Shape::Monitors => ("BigipModel.MonitorRule".into(), "_monitors"),
         Shape::LinkOrWord => (
             format!("BigipModel.LinkOrWord<{}>", to.unwrap_or_else(any)),
@@ -442,7 +443,6 @@ fn setting(interface: &Interface, kind: &Kind, field: &Field) -> (String, String
     };
     match field.shape() {
         Shape::Text
-        | Shape::Target
         | Shape::Parts
         | Shape::Attachments
         | Shape::Block
@@ -479,6 +479,7 @@ fn setting(interface: &Interface, kind: &Kind, field: &Field) -> (String, String
         Shape::Address => plain("BigipModel.Address"),
         Shape::Endpoint => plain("BigipModel.Endpoint"),
         Shape::Network => plain("BigipModel.IPNetwork"),
+        Shape::Target => plain("BigipModel.ProbeTarget"),
         Shape::Monitors => plain("BigipModel.MonitorRule"),
         Shape::LinkOrWord if to.is_some() => plain(&format!(
             "BigipModel.NamedOrWord<{}>",

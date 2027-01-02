@@ -26,7 +26,8 @@ int main(int, char **argv) {
     bigip::Drivers drivers;
     drivers.add("backup", bigip::Driver::archive(bigip::transport::Connection::file(argv[1]), options));
     const auto device = bigip::Adaptor::open(drivers).device("backup");
-    const auto view = device.load<ltm::ProfileHttp, ltm::ProfileHttp2, Session, sys::Sshd>();
+    const auto view = device.load<ltm::ProfileHttp, ltm::ProfileHttp2, Session, sys::Sshd,
+                                  ltm::MonitorTcp, ltm::MonitorIcmp, ltm::MonitorHttps>();
 
     using Words = std::vector<std::string>;
     for (const auto &[name, words] : {std::pair<const char *, Words>{"/Common/two-words", {"session", "basket"}},
@@ -46,6 +47,23 @@ int main(int, char **argv) {
     }
     assert(bigip::parse_network("10.0.0.1") != bigip::parse_network("10.0.0.1/32"));
     assert(std::get<std::string>(allow[2]) == "ALL");
+
+    const auto own = view.at<ltm::MonitorTcp>("/Common/own-port").destination().value();
+    assert((own == bigip::ProbeTarget{std::nullopt, std::uint16_t{8080}}));
+    const auto six = view.at<ltm::MonitorHttps>("/Common/six").destination().value();
+    assert(six.port == 443 && to_string(six.address.value()) == "2001:db8::5");
+    const auto one = view.at<ltm::MonitorIcmp>("/Common/one-host").destination().value();
+    assert(one.bare && !one.port && to_string(one) == "192.0.2.5");
+    for (const char *text : {"*:*", "*:80", "*", "192.0.2.5%2:*", "2001:db8::5.*", "2001:db8::5"}) {
+        assert(to_string(bigip::parse_probe_target(text)) == text);
+    }
+    for (const char *text : {"", "web", "*:http", "192.0.2.5:70000"}) {
+        try {
+            bigip::parse_probe_target(text);
+            assert(false);
+        } catch (const std::invalid_argument &) {
+        }
+    }
 
     auto tx = device.transaction("lists-1");
     tx.edit<ltm::ProfileHttp2>("/Common/modes").activation_modes({Modes::npn, Mode("h3")});

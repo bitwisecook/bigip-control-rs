@@ -4527,12 +4527,12 @@
         urldb_feed_policy {urldb-feed-policy text 1 {} {} 0 {}}
         vlans_disabled {vlans-disabled flag 1 {} {} 0 {}}
         vs_index {vs-index integer 1 {} {} 0 {}}
-        fw_active {fw-active text 0 {} {} 0 {}}
-        fw_enforced_policy_rules {fw-enforced-policy-rules text 1 {} {} 0 {}}
-        fw_staged_policy_rules {fw-staged-policy-rules text 1 {} {} 0 {}}
+        fw_active {fw-active parts 0 ltm/virtual/fw-active {} 0 {}}
+        fw_enforced_policy_rules {fw-enforced-policy-rules parts 0 ltm/virtual/fw-enforced-policy-rules {} 0 {}}
+        fw_staged_policy_rules {fw-staged-policy-rules parts 0 ltm/virtual/fw-staged-policy-rules {} 0 {}}
         policies {policies parts 1 ltm/virtual/policies {} 0 {}}
         profiles {profiles attachments 1 ltm/virtual/profiles {} 0 profile}
-        security_nat_rules {security-nat-rules text 1 {} {} 0 {}}
+        security_nat_rules {security-nat-rules parts 0 ltm/virtual/security-nat-rules {} 0 {}}
         auth {auth links 1 ltm/auth/profile {} 0 {}}
         related_rules {related-rules links 1 ltm/rule {} 0 {}}
         security_log_profiles {security-log-profiles links 1 security/log/profile {} 0 {}}

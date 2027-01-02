@@ -723,11 +723,11 @@ class PolicyNodes(Object):
     def matching(self) -> Mapping[str, PolicyNodesMatching]:
         """matching."""
     @property
-    def proxy(self) -> str | None:
-        """proxy."""
+    def proxy(self) -> Mapping[str, PolicyNodesProxy]:
+        """Proxy settings."""
     @property
-    def proxy_override(self) -> str | None:
-        """proxy-override."""
+    def proxy_override(self) -> Mapping[str, PolicyNodesProxyOverride]:
+        """Overrides of the proxy settings."""
     @property
     def substitutions(self) -> Mapping[str, PolicyNodesSubstitutions]:
         """substitutions."""
@@ -1058,8 +1058,8 @@ class PolicyNodesInvalidations(Object):
     def cache_content(self) -> Mapping[str, PolicyNodesInvalidationsCacheContent]:
         """cache-content."""
     @property
-    def request(self) -> str | None:
-        """request."""
+    def request(self) -> Mapping[str, PolicyNodesInvalidationsRequest]:
+        """Requests that the trigger selects."""
 
 class PolicyNodesInvalidationsCacheContentArgDirection(Word):
     """The words of ``PolicyNodesInvalidationsCacheContent.arg_direction``."""

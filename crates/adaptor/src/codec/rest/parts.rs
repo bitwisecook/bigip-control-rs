@@ -5,11 +5,14 @@
 //! each entry, so the other entries do not change. A wide IP has its pools in
 //! the object, and a data group its records, so a change writes the whole list.
 
-use std::collections::BTreeMap;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::LazyLock,
+};
 
 use bigip_call::{Problem, secret::is_secret};
 use bigip_driver_rest::rest_name;
-use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value};
+use bigip_object::{FieldState, Kind, ObjectRef, Observation, Presence, Value, catalogue::Part};
 use bigip_planner::{
     Change, Operation,
     parts::{by_place, is_reported, order_field},
@@ -36,8 +39,19 @@ enum Place {
 /// the reference to it, also when it is empty.
 #[must_use]
 pub fn is_subcollection(kind: &Kind) -> bool {
+    static ROUTES: LazyLock<BTreeSet<&str>> = LazyLock::new(|| {
+        let routes = crate::catalogue().records_of(Part::Rest, "route");
+        routes
+            .filter_map(|route| route.id.strip_prefix("/mgmt/tm/"))
+            .collect()
+    });
     let owner = ObjectRef::new(kind.clone(), "");
-    matches!(place(&owner, kind), Ok(Place::Subcollection(..)))
+    match place(&owner, kind) {
+        Ok(place) => matches!(place, Place::Subcollection(..)),
+        // No change goes to these entries, such as the firewall rules that the
+        // device makes for a self IP.
+        Err(_) => ROUTES.contains(kind.path().as_str()),
+    }
 }
 
 fn place(owner: &ObjectRef, kind: &Kind) -> Result<Place, Problem> {

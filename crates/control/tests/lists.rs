@@ -34,6 +34,25 @@ fn an_empty_list_is_not_a_field_that_is_not_set() -> Result<(), Error> {
 }
 
 #[test]
+fn a_monitor_has_the_address_and_the_port_of_its_probes() -> Result<(), Error> {
+    let view = loaded(ltm::MonitorTcp::KIND)?;
+    let own = model::all::<ltm::MonitorTcp>(&view)?["/Common/own-port"].destination()?;
+    assert_eq!(own, Some(model::ProbeTarget::new(None, Some(8080))));
+    let view = loaded(ltm::MonitorHttps::KIND)?;
+    let six = model::all::<ltm::MonitorHttps>(&view)?["/Common/six"].destination()?;
+    let six = six.expect("a destination");
+    assert_eq!(
+        (six.port, &*six.to_string()),
+        (Some(443), "2001:db8::5.443")
+    );
+    let view = loaded(ltm::MonitorIcmp::KIND)?;
+    let one = model::all::<ltm::MonitorIcmp>(&view)?["/Common/one-host"].destination()?;
+    let host = "192.0.2.5".parse().expect("an address");
+    assert_eq!(one, Some(model::ProbeTarget::host(Some(host))));
+    Ok(())
+}
+
+#[test]
 fn an_item_has_its_type_or_stays_text() -> Result<(), Error> {
     let view = loaded(ltm::ProfileHttp2::KIND)?;
     let profile = model::all::<ltm::ProfileHttp2>(&view)?["/Common/modes"];

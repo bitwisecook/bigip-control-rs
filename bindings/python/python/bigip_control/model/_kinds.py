@@ -155,6 +155,7 @@ _READ: dict[str, Callable[[object], object]] = {
     "address": lambda value: addresses.parse_address(_text(value)),
     "endpoint": _endpoint,
     "network": lambda value: addresses.Network.parse(_text(value)),
+    "target": lambda value: addresses.ProbeTarget.parse(_text(value)),
 }
 """The conversion of each shape that is not text."""
 

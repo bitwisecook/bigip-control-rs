@@ -820,7 +820,7 @@ export class MonitorBigip extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -854,7 +854,7 @@ export class MonitorBigipLink extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -890,7 +890,7 @@ export class MonitorExternal extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -952,7 +952,7 @@ export class MonitorFirepass extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1000,7 +1000,7 @@ export class MonitorFtp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** filename. */
   get filename(): string | null;
   /** ignore-down-response. */
@@ -1048,7 +1048,7 @@ export class MonitorGatewayIcmp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1090,7 +1090,7 @@ export class MonitorGtp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1132,7 +1132,7 @@ export class MonitorHttp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1194,7 +1194,7 @@ export class MonitorHttps extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1256,7 +1256,7 @@ export class MonitorImap extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** folder. */
   get folder(): string | null;
   /** ignore-down-response. */
@@ -1310,7 +1310,7 @@ export class MonitorLdap extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** filter. */
   get filter(): string | null;
   /** ignore-down-response. */
@@ -1366,7 +1366,7 @@ export class MonitorMssql extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1424,7 +1424,7 @@ export class MonitorMysql extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1478,7 +1478,7 @@ export class MonitorNntp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1522,7 +1522,7 @@ export class MonitorNone extends $kinds.KindObject<
   /** The full path that `defaultsFrom` gives, also if the load did not read the object. */
   get defaultsFromName(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): $kinds.Word<"enabled" | "disabled"> | null;
   /** interval. */
@@ -1568,7 +1568,7 @@ export class MonitorOracle extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1622,7 +1622,7 @@ export class MonitorPop3 extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1672,7 +1672,7 @@ export class MonitorPostgresql extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1726,7 +1726,7 @@ export class MonitorRadius extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1780,7 +1780,7 @@ export class MonitorRadiusAccounting extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): string | null;
   /** interval. */
@@ -1836,7 +1836,7 @@ export class MonitorRealServer extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -1878,7 +1878,7 @@ export class MonitorScripted extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** filename. */
   get filename(): string | null;
   /** ignore-down-response. */
@@ -1926,7 +1926,7 @@ export class MonitorSip extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** filter. */
   get filter(): $kinds.Word<"any" | "none" | "status"> | null;
   /** filter-neg. */
@@ -1980,7 +1980,7 @@ export class MonitorSmtp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** domain. */
   get domain(): string | null;
   /** ignore-down-response. */
@@ -2024,7 +2024,7 @@ export class MonitorSnmp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -2076,7 +2076,7 @@ export class MonitorSnmpLink extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -2124,7 +2124,7 @@ export class MonitorSoap extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** expect-fault. */
   get expectFault(): boolean | null;
   /** ignore-down-response. */
@@ -2192,7 +2192,7 @@ export class MonitorTcp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -2236,7 +2236,7 @@ export class MonitorTcpHalfOpen extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -2280,7 +2280,7 @@ export class MonitorUdp extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */
@@ -2336,7 +2336,7 @@ export class MonitorWap extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** framed-address. */
   get framedAddress(): string | null;
   /** ignore-down-response. */
@@ -2394,7 +2394,7 @@ export class MonitorWmi extends $kinds.KindObject<
   /** description. */
   get description(): string | null;
   /** destination. */
-  get destination(): string | null;
+  get destination(): $kinds.ProbeTarget | null;
   /** ignore-down-response. */
   get ignoreDownResponse(): boolean | null;
   /** interval. */

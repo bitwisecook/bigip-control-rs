@@ -11,6 +11,7 @@
 #include "bigip/http_probe.h"
 #include "bigip/driver.h"
 #include "bigip/control.h"
+#include "bigip/report.h"
 #include "bigip/as3.h"
 #include "bigip/logs.h"
 #include "bigip/tls.h"

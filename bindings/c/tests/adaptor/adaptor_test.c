@@ -160,6 +160,93 @@ static void a_load_gives_a_typed_view(void) {
     bigip_fixture_device_free(lab);
 }
 
+static void the_state_of_a_device_is_a_struct(void) {
+    bigip_first_contact *contact = NULL;
+    assert(bigip_first_contact_parse("{\"state\":\"expired\",\"http_status\":401}", &contact, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(contact->state, "expired") == 0 && contact->http_status == 401);
+    bigip_first_contact_free(contact);
+
+    bigip_baseline_readiness *ready = NULL;
+    assert(bigip_baseline_readiness_parse("{\"mcp_phase\":null,\"config\":true,\"license\":false,"
+        "\"provision\":null,\"configuration_ready\":false}", &ready, NULL) == BIGIP_SUCCEEDED);
+    assert(ready->mcp_phase == NULL && ready->has_config && ready->config && ready->has_license && !ready->license);
+    assert(!ready->has_provision && !ready->configuration_ready);
+    bigip_baseline_readiness_free(ready);
+
+    bigip_license_status *licence = NULL;
+    assert(bigip_license_status_parse("{\"licensed_version\":\"21.1.0\",\"platform_id\":null,"
+        "\"license_end_date\":null,\"service_check_date\":null}", &licence, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(licence->licensed_version, "21.1.0") == 0 && licence->platform_id == NULL);
+    bigip_license_status_free(licence);
+
+    bigip_run_closure *closure = NULL;
+    assert(bigip_run_closure_parse("{\"actor\":\"dana\",\"reason\":\"seen\",\"at\":1700000000,\"digest\":\"d1\"}",
+                                   &closure, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(closure->actor, "dana") == 0 && closure->at == 1700000000);
+    bigip_run_closure_free(closure);
+
+    bigip_error *error = NULL;
+    assert(bigip_license_status_parse("{\"registration\":\"hidden\"}", &licence, &error) == BIGIP_FAILED);
+    assert(strstr(bigip_error_message(error), "hidden") == NULL);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_first_contact_parse("{\"state\":\"active\",\"http_status\":70000}", &contact, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.c.argument");
+}
+
+static void network_lists_go_to_json_and_come_back(void) {
+    const char *const servers[] = {"192.0.2.1", "192.0.2.2"};
+    bigip_network_settings dns = {.service = "dns", .has_name_servers = true, .name_servers = servers,
+                                  .name_server_count = 2};
+    char *json = NULL;
+    assert(bigip_network_settings_json(&dns, &json, NULL) == BIGIP_SUCCEEDED);
+    bigip_network_settings *read = NULL;
+    assert(bigip_network_settings_parse(json, &read, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(read->service, "dns") == 0 && read->name_server_count == 2 && !read->has_search);
+    assert(strcmp(read->name_servers[1], "192.0.2.2") == 0 && !read->has_servers);
+    bigip_network_settings_free(read);
+    bigip_text_free(json);
+
+    bigip_error *error = NULL;
+    dns.service = "ntp";
+    assert(bigip_network_settings_json(&dns, &json, &error) == BIGIP_FAILED && json == NULL);
+    expect_code(error, "bigip.c.argument");
+}
+
+static void a_push_goes_to_json_and_comes_back(void) {
+    const bigip_config_sync_peer peers[] = {{"a", "/Common/a"}, {"b", "/Common/b"}};
+    const bigip_config_sync_peer twice[] = {{"a", "/Common/a"}, {"a", "/Common/b"}};
+    /* A double cannot hold this time stamp. */
+    const bigip_config_sync_revision before = {"/Common/a", 8, 7, 7721504115610505323u};
+    bigip_config_sync_intent intent = {
+        .writer = "a", .previous = before,
+        .target = {.group = "/Common/pair", .peers = peers, .peer_count = 2, .expected = before},
+    };
+    intent.target.expected.id = 9;
+    char *json = NULL;
+    assert(bigip_config_sync_intent_json(&intent, &json, NULL) == BIGIP_SUCCEEDED);
+    char record[1024];
+    snprintf(record, sizeof record,
+             "{\"id\":\"sync-1\",\"intent\":%s,\"state\":\"attempted\",\"acknowledged\":false,\"evidence\":null}", json);
+    bigip_text_free(json);
+
+    bigip_config_sync_record *read = NULL;
+    assert(bigip_config_sync_record_parse(record, &read, NULL) == BIGIP_SUCCEEDED);
+    assert(strcmp(read->state, "attempted") == 0 && read->evidence == NULL);
+    assert(read->intent.previous.timestamp == before.timestamp && read->intent.target.expected.id == 9);
+    assert(read->intent.target.peer_count == 2 && strcmp(read->intent.target.peers[1].device, "/Common/b") == 0);
+    bigip_config_sync_record_free(read);
+    assert(bigip_config_sync_record_parse("null", &read, NULL) == BIGIP_SUCCEEDED && read == NULL);
+
+    bigip_error *error = NULL;
+    intent.target.peers = twice;
+    assert(bigip_config_sync_target_json(&intent.target, &json, &error) == BIGIP_FAILED && json == NULL);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_config_sync_target_json(NULL, &json, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.c.argument");
+    assert(bigip_stages_parse(NULL, &(bigip_stages *){NULL}, &error) == BIGIP_FAILED);
+    expect_code(error, "bigip.c.argument");
+}
+
 static void a_workload_status_names_the_unknown_and_the_absent(void) {
     const char *document = "{\"version\":1,\"application\":\"checkout\",\"owner\":\"payments\",\"components\":{"
         "\"a\":{\"kind\":\"ltm/pool\",\"role\":\"edge\",\"name\":\"/P/checkout\","
@@ -172,9 +259,17 @@ static void a_workload_status_names_the_unknown_and_the_absent(void) {
     char *json = NULL;
     bigip_error *error = NULL;
     assert(bigip_device_workload_status(device, document, "{\"edge\":\"east-a\"}", NULL, &json, NULL) == BIGIP_SUCCEEDED);
-    assert(strstr(json, "\"no_status\":\"not-reported\"") != NULL);
-    assert(strstr(json, "\"state\":\"absent\"") != NULL);
+    bigip_workload_status *status = NULL;
+    assert(bigip_workload_status_parse(json, &status, NULL) == BIGIP_SUCCEEDED);
     bigip_text_free(json);
+    assert(status->object_count == 2);
+    for (size_t i = 0; i < status->object_count; ++i) {
+        const bigip_workload_object *object = &status->objects[i];
+        const bool absent = strcmp(bigip_key_name(object->key), "/P/new") == 0;
+        assert(strcmp(object->state, absent ? "absent" : "unknown") == 0);
+        assert(absent ? object->no_status == NULL : strcmp(object->no_status, "not-reported") == 0);
+    }
+    bigip_workload_status_free(status);
     json = NULL;
     assert(bigip_device_workload_status(device, document, "{\"edge\":\"other\"}", NULL, &json, &error) == BIGIP_FAILED);
     assert(json == NULL);
@@ -1369,8 +1464,13 @@ static void a_person_ends_a_stage_that_stays_decided(void) {
     expect_code(error, "bigip.c.argument");
     assert(bigip_estate_close(estate, id, "dana", "keep 6", NULL, &json, NULL) == BIGIP_SUCCEEDED);
     assert(strstr(json, "\"state\":\"partial\"") && strstr(json, "\"closed\":{"));
-    assert(strstr(json, "\"actor\":\"dana\"") && strstr(json, "\"reason\":\"keep 6\""));
+    bigip_stages *found = NULL;
+    assert(bigip_stages_parse(json, &found, NULL) == BIGIP_SUCCEEDED && found->stage_count == 1);
     bigip_text_free(json);
+    assert(strcmp(found->stages[0].id, id) == 0 && found->stages[0].decided);
+    assert(strcmp(found->stages[0].closed->actor, "dana") == 0 && found->stages[0].closed->at > 0);
+    assert(strcmp(found->stages[0].closed->reason, "keep 6") == 0);
+    bigip_stages_free(found);
     assert(ratio(a, WEB1) == 6 && ratio(b, WEB1) == 2);
 
     bigip_prepared_estate_free(prepared);
@@ -1423,10 +1523,24 @@ static void an_estate_stage_prepares_and_recovers_a_lost_switch(void) {
         assert(bigip_estate_transaction_preview(tx, NULL, &json, NULL) == BIGIP_SUCCEEDED);
         assert(strstr(json, "atomic-for-traffic") && strstr(json, "east-a") && strstr(json, "east-b"));
         bigip_text_free(json);
+        bigip_stage_preview *preview = NULL;
+        assert(bigip_stage_preview_read(tx, NULL, &preview, NULL) == BIGIP_SUCCEEDED);
+        assert(strcmp(preview->guarantee, "atomic-for-traffic") == 0 && preview->name_count == 1);
+        assert(strcmp(preview->names[0], "shop") == 0 && preview->participant_count == 2);
+        assert(strcmp(preview->participants[1].name, "east-b") == 0);
+        assert(bigip_preview_ready(preview->participants[1].preview));
+        assert(bigip_preview_change_count(preview->participants[1].preview) == 1);
+        assert(preview->approval == NULL && preview->writers == NULL && preview->writer_count == 0);
+        bigip_stage_preview_free(preview);
         assert(bigip_estate_transaction_cohorts(tx, NULL, &json, NULL) == BIGIP_SUCCEEDED);
-        const char *live = strstr(json, "\"live\":");
-        assert(live && strstr(live, stop ? green : blue));
+        bigip_stage_paths *paths = NULL;
+        assert(bigip_stage_paths_parse(json, &paths, NULL) == BIGIP_SUCCEEDED && paths->path_count == 1);
         bigip_text_free(json);
+        assert(strcmp(paths->paths[0].dns, "east-b") == 0);
+        assert(strcmp(paths->paths[0].live.pool, stop ? green : blue) == 0);
+        assert(strcmp(paths->paths[0].idle.pool, stop ? blue : green) == 0);
+        assert(strcmp(paths->paths[0].live.listeners[1].authority, "east-b") == 0);
+        bigip_stage_paths_free(paths);
 
         bigip_prepared_estate *prepared = NULL;
         assert(bigip_estate_transaction_prepare(tx, NULL, &prepared, NULL) == BIGIP_SUCCEEDED);
@@ -1473,10 +1587,15 @@ static void an_estate_stage_prepares_and_recovers_a_lost_switch(void) {
     }
     char *json = NULL;
     assert(bigip_estate_transaction_commit(tx, NULL, &json, NULL) == BIGIP_SUCCEEDED);
-    const char *first = strstr(json, "\"name\":\"east-a\"");
-    const char *second = first ? strstr(first, "\"name\":\"east-b\"") : NULL;
-    assert(second && strstr(second, "\"name\":\"traffic:shop\""));
+    bigip_stage_outcomes *outcomes = NULL;
+    assert(bigip_stage_outcomes_parse(json, &outcomes, NULL) == BIGIP_SUCCEEDED);
     bigip_text_free(json);
+    const char *switched[] = {"east-a", "east-b", "traffic:shop"};
+    assert(outcomes->outcome_count == 3);
+    for (size_t i = 0; i < 3; ++i) {
+        assert(strcmp(outcomes->outcomes[i].name, switched[i]) == 0 && outcomes->outcomes[i].committed);
+    }
+    bigip_stage_outcomes_free(outcomes);
     assert(ratio(a, WEB1) == 10 && ratio(b, WEB1) == 10);
     bigip_estate_transaction_free(tx);
     bigip_estate_free(estate);
@@ -1638,7 +1757,19 @@ static void the_statistics_facet_preserves_counts_and_diagnostics(void) {
     assert(strstr(json, "\"time_unix_ns\":null") && strstr(json, "\"epoch\":null"));
     assert(strstr(json, "\"unjoined\":") && strstr(json, "/P/unseen"));
     assert(strstr(json, "\"text\":\"bad\"") && shell_calls == 1);
+    bigip_statistics *statistics = NULL;
+    assert(bigip_statistics_parse(json, &statistics, NULL) == BIGIP_SUCCEEDED);
     bigip_text_free(json);
+    const bigip_statistics_sample *sample = &statistics->samples[0];
+    assert(strcmp(sample->source, "tmctl") == 0 && !sample->has_time && sample->epoch == NULL);
+    bool exact = false;
+    for (size_t i = 0; i < sample->value_count; ++i) {
+        const bigip_data *value = &sample->values[i].value;
+        exact = exact || (value->type == BIGIP_DATA_INTEGER && value->integer == 9007199254740993);
+    }
+    assert(exact && statistics->unjoined_count > 0 && statistics->unjoined[0].match_count == 0);
+    assert(strcmp(statistics->refused[0].text, "bad") == 0);
+    bigip_statistics_free(statistics);
 
     bigip_view_free(view);
     bigip_key_free(key);
@@ -2458,6 +2589,9 @@ int main(void) {
     an_estate_load_has_a_result_for_each_device();
     links_go_from_a_virtual_server_to_a_certificate_and_back();
     a_database_variable_has_its_own_type();
+    the_state_of_a_device_is_a_struct();
+    network_lists_go_to_json_and_come_back();
+    a_push_goes_to_json_and_comes_back();
     a_workload_status_names_the_unknown_and_the_absent();
     an_onboarding_error_gives_no_report_and_shows_no_document();
     onboarding_results_lend_fields_and_keep_json_available();

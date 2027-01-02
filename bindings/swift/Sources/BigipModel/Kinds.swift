@@ -268,6 +268,8 @@ extension TypedObject {
 
     func _network(_ field: String) throws(BigipError) -> IPNetwork? { try read(field) { IPNetwork($0) } }
 
+    func _probeTarget(_ field: String) throws(BigipError) -> ProbeTarget? { try read(field) { ProbeTarget($0) } }
+
     func _link<T: Sendable>(_ field: String) throws(BigipError) -> Link<T>? {
         try view.links(of: ref, field: field).first.map { Link(view: view, entry: $0) }
     }

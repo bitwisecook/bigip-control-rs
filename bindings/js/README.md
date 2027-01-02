@@ -112,6 +112,7 @@ console.log(pool.monitor?.policy.mode, pool.monitor?.monitors.names);
 | A switch or a flag | `boolean` |
 | A time | `Date` |
 | An address with a port | `Endpoint` |
+| The destination of a monitor, such as `*:80` | `ProbeTarget` |
 | A link to one object | That object, such as `server.defaultPool`. `server.defaultPoolName` has its full path. |
 | A link to many objects | `Links`: iterate over it, or use `names`, `of(Class)` and `settled()` |
 | A monitor rule | `MonitorRule` with `monitors` and `policy` |

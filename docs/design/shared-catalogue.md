@@ -199,7 +199,7 @@ pool = vs.links.default_pool.optional()    # ltm.Pool or None
 | TypeScript | `vs.defaultPool.members.at(name).destination.ip` |
 | C++ | `vs.default_pool().members().at(name).destination().ip()` |
 | Go | `pool, err := vs.DefaultPool()`, then `member, err := pool.Member(name)` |
-| Rust | `vs.default_pool()?.members().at(name)?.destination().ip()?` |
+| Rust | `vs.default_pool()?.members()?[name].destination().ip()?` |
 | C | `bigip_ltm_virtual_default_pool(vs, &pool)` |
 
 When a link fails, every language gives one of two errors of the [taxonomy](errors.md#one-taxonomy), in its [native form](errors.md#built-in-base-types): `NotLoadedError` when the view did not load the link, and `NotFoundError`, with the reason of `Target::Missing`, when its target is absent. Go returns them from each step, Rust as a `Result`, and C as a status.

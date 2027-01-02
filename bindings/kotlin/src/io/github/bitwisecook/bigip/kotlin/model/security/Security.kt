@@ -3877,9 +3877,9 @@ val DeviceDeviceContext.natPolicy: NatPolicy?
 val DeviceDeviceContext.natPolicyLink: Link<NatPolicy>?
     get() = natPolicyLink().orElse(null)
 
-/** nat-rules. */
-val DeviceDeviceContext.natRules: String?
-    get() = natRules().orElse(null)
+/** Rules of the NAT policy. The device sets it. */
+val DeviceDeviceContext.natRules: Map<String, DeviceDeviceContextNatRules>
+    get() = natRules()
 
 /** app-service. */
 val DeviceDeviceContextNatRules.appService:
@@ -6158,17 +6158,17 @@ val FirewallGlobalRules.stagedPolicy: FirewallPolicy?
 val FirewallGlobalRules.stagedPolicyLink: Link<FirewallPolicy>?
     get() = stagedPolicyLink().orElse(null)
 
-/** active. The device sets it. */
-val FirewallGlobalRules.active: String?
-    get() = active().orElse(null)
+/** Active firewall rules. The device sets it. */
+val FirewallGlobalRules.active: Map<String, FirewallGlobalRulesActive>
+    get() = active()
 
-/** enforced-policy-rules. */
-val FirewallGlobalRules.enforcedPolicyRules: String?
-    get() = enforcedPolicyRules().orElse(null)
+/** Rules of the enforced firewall policy. The device sets it. */
+val FirewallGlobalRules.enforcedPolicyRules: Map<String, FirewallGlobalRulesEnforcedPolicyRules>
+    get() = enforcedPolicyRules()
 
-/** staged-policy-rules. */
-val FirewallGlobalRules.stagedPolicyRules: String?
-    get() = stagedPolicyRules().orElse(null)
+/** Rules of the staged firewall policy. The device sets it. */
+val FirewallGlobalRules.stagedPolicyRules: Map<String, FirewallGlobalRulesStagedPolicyRules>
+    get() = stagedPolicyRules()
 
 /** app-service. */
 val FirewallGlobalRulesActive.appService: io.github.bitwisecook.bigip.model.sys.ApplicationService?

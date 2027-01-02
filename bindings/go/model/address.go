@@ -6,6 +6,7 @@ package model
 import (
 	"cmp"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/netip"
 	"strconv"
@@ -233,6 +234,79 @@ func (destination *Destination) UnmarshalText(text []byte) error {
 // UnmarshalBinary reads the form that String writes.
 func (destination *Destination) UnmarshalBinary(text []byte) error {
 	return destination.UnmarshalText(text)
+}
+
+// ProbeTarget is where a monitor sends its probes, such as *:80 or 192.0.2.5:*.
+// Compare two targets with ==.
+type ProbeTarget struct {
+	// Address is not valid if the target has the address of the member or the
+	// node that uses the monitor.
+	Address Address
+	// Port is valid only if HasPort is true. Without it, the target has the port
+	// of the member.
+	Port    uint16
+	HasPort bool
+	// Bare tells that the text has no port, such as * for a monitor of the type
+	// icmp.
+	Bare bool
+}
+
+// ParseProbeTarget reads the text of a target.
+func ParseProbeTarget(text string) (ProbeTarget, error) {
+	bad := func(err error) (ProbeTarget, error) {
+		return ProbeTarget{}, fmt.Errorf("%q is not the destination of a monitor: %w", text, err)
+	}
+	leaf := text[strings.LastIndexByte(text, '/')+1:]
+	var target ProbeTarget
+	if leaf == "*" {
+		target.Bare = true
+		return target, nil
+	}
+	if address, err := ParseAddress(leaf); err == nil {
+		return ProbeTarget{Address: address, Bare: true}, nil
+	}
+	separator := byte(':')
+	if strings.HasPrefix(leaf, "*.") || strings.Count(leaf, ":") > 1 {
+		separator = '.'
+	}
+	index := strings.LastIndexByte(leaf, separator)
+	if index < 0 {
+		return bad(errors.New("it has no port"))
+	}
+	host, port := leaf[:index], leaf[index+1:]
+	if host != "*" {
+		address, err := ParseAddress(host)
+		if err != nil {
+			return bad(err)
+		}
+		target.Address = address
+	}
+	if port != "*" {
+		number, err := strconv.ParseUint(port, 10, 16)
+		if err != nil {
+			return bad(err)
+		}
+		target.Port, target.HasPort = uint16(number), true
+	}
+	return target, nil
+}
+
+// String returns the text of BIG-IP.
+func (target ProbeTarget) String() string {
+	host, separator, port := "*", ":", "*"
+	if target.Address.IsValid() {
+		host = target.Address.String()
+		if target.Address.Is6() {
+			separator = "."
+		}
+	}
+	if target.Bare {
+		return host
+	}
+	if target.HasPort {
+		port = strconv.Itoa(int(target.Port))
+	}
+	return host + separator + port
 }
 
 // Network is an address and the number of its fixed bits, such as

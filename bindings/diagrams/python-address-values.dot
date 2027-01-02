@@ -16,9 +16,12 @@ digraph python_address_values {
     d4 [label="IPv4 destination"];
     d6 [label="IPv6 destination"];
     network [label="Network keeps host bits and prefix"];
+    probe [label="Probe target of a monitor"];
     input -> endpoint;
     input -> parse;
     input -> network;
+    input -> probe;
+    port -> probe;
     plain -> scoped [label="Attach the domain"];
     parse -> scoped;
     scoped -> v4;

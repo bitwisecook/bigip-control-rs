@@ -16219,11 +16219,22 @@ static inline bigip_got bigip_security_device_device_context_get_nat_policy_name
     bigip_security_device_device_context object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "nat-policy", value, error);
 }
-/** nat-rules. */
-static inline bigip_got
-bigip_security_device_device_context_get_nat_rules(bigip_security_device_device_context object,
-                                                   const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "nat-rules", value, error);
+/** Rules of the NAT policy. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY
+ * if there is none. */
+static inline bigip_got bigip_security_device_device_context_get_nat_rules(
+    bigip_security_device_device_context object, const char *name,
+    bigip_security_device_device_context_nat_rules *part, bigip_error **error) {
+    return bigip_model_part(object.object, "nat-rules", "security/device/device-context/nat-rules",
+                            name, &part->object, error);
+}
+/** The next part of `nat-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last.
+ */
+static inline bigip_got bigip_security_device_device_context_next_nat_rules(
+    bigip_security_device_device_context object, size_t *cursor,
+    bigip_security_device_device_context_nat_rules *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "nat-rules",
+                                 "security/device/device-context/nat-rules", cursor, &part->object,
+                                 error);
 }
 
 // security/device/device-context/nat-rules
@@ -22144,21 +22155,56 @@ static inline bigip_got bigip_security_firewall_global_rules_get_staged_policy_n
     bigip_security_firewall_global_rules object, const char **value, bigip_error **error) {
     return bigip_model_link_name(object.object, "staged-policy", value, error);
 }
-/** active. The device sets it. */
-static inline bigip_got
-bigip_security_firewall_global_rules_get_active(bigip_security_firewall_global_rules object,
-                                                const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "active", value, error);
+/** Active firewall rules. The device sets it. This gives the part of a name, or BIGIP_GOT_EMPTY if
+ * there is none. */
+static inline bigip_got bigip_security_firewall_global_rules_get_active(
+    bigip_security_firewall_global_rules object, const char *name,
+    bigip_security_firewall_global_rules_active *part, bigip_error **error) {
+    return bigip_model_part(object.object, "active", "security/firewall/global-rules/active", name,
+                            &part->object, error);
 }
-/** enforced-policy-rules. */
+/** The next part of `active`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after the last. */
+static inline bigip_got bigip_security_firewall_global_rules_next_active(
+    bigip_security_firewall_global_rules object, size_t *cursor,
+    bigip_security_firewall_global_rules_active *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "active", "security/firewall/global-rules/active",
+                                 cursor, &part->object, error);
+}
+/** Rules of the enforced firewall policy. The device sets it. This gives the part of a name, or
+ * BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_firewall_global_rules_get_enforced_policy_rules(
-    bigip_security_firewall_global_rules object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "enforced-policy-rules", value, error);
+    bigip_security_firewall_global_rules object, const char *name,
+    bigip_security_firewall_global_rules_enforced_policy_rules *part, bigip_error **error) {
+    return bigip_model_part(object.object, "enforced-policy-rules",
+                            "security/firewall/global-rules/enforced-policy-rules", name,
+                            &part->object, error);
 }
-/** staged-policy-rules. */
+/** The next part of `enforced-policy-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY
+ * after the last. */
+static inline bigip_got bigip_security_firewall_global_rules_next_enforced_policy_rules(
+    bigip_security_firewall_global_rules object, size_t *cursor,
+    bigip_security_firewall_global_rules_enforced_policy_rules *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "enforced-policy-rules",
+                                 "security/firewall/global-rules/enforced-policy-rules", cursor,
+                                 &part->object, error);
+}
+/** Rules of the staged firewall policy. The device sets it. This gives the part of a name, or
+ * BIGIP_GOT_EMPTY if there is none. */
 static inline bigip_got bigip_security_firewall_global_rules_get_staged_policy_rules(
-    bigip_security_firewall_global_rules object, const char **value, bigip_error **error) {
-    return bigip_model_text(object.object, "staged-policy-rules", value, error);
+    bigip_security_firewall_global_rules object, const char *name,
+    bigip_security_firewall_global_rules_staged_policy_rules *part, bigip_error **error) {
+    return bigip_model_part(object.object, "staged-policy-rules",
+                            "security/firewall/global-rules/staged-policy-rules", name,
+                            &part->object, error);
+}
+/** The next part of `staged-policy-rules`, from a cursor that starts at 0, or BIGIP_GOT_EMPTY after
+ * the last. */
+static inline bigip_got bigip_security_firewall_global_rules_next_staged_policy_rules(
+    bigip_security_firewall_global_rules object, size_t *cursor,
+    bigip_security_firewall_global_rules_staged_policy_rules *part, bigip_error **error) {
+    return bigip_model_next_part(object.object, "staged-policy-rules",
+                                 "security/firewall/global-rules/staged-policy-rules", cursor,
+                                 &part->object, error);
 }
 
 // security/firewall/global-rules/active

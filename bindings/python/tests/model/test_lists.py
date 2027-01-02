@@ -45,6 +45,22 @@ class ListTest(unittest.TestCase):
         self.assertNotEqual(network("10.0.0.1"), network("10.0.0.1/32"))
         self.assertEqual(sshd.allow, (network("10.0.0.0/8"), network("192.0.2.5"), "ALL"))
 
+    def test_a_monitor_has_the_address_and_the_port_of_its_probes(self) -> None:
+        target = addresses.ProbeTarget
+        [own] = self.device.load(ltm.MonitorTcp).all(ltm.MonitorTcp).values()
+        self.assertEqual(own.destination, target(port=addresses.Port(8080)))
+        [monitor] = self.device.load(ltm.MonitorHttps).all(ltm.MonitorHttps).values()
+        six = monitor.destination
+        assert six is not None and six.address is not None
+        self.assertEqual((str(six.address), six.port), ("2001:db8::5", 443))
+        [one] = self.device.load(ltm.MonitorIcmp).all(ltm.MonitorIcmp).values()
+        self.assertEqual(one.destination, target(addresses.parse_address("192.0.2.5"), bare=True))
+        for text in ("*:*", "*:80", "*", "192.0.2.5%2:*", "2001:db8::5.*", "2001:db8::5"):
+            self.assertEqual(str(target.parse(text)), text)
+        for text in ("", "web", "*:http", "192.0.2.5:70000"):
+            with self.assertRaises(ValueError, msg=text):
+                target.parse(text)
+
     def test_an_edit_takes_the_items(self) -> None:
         tx = self.device.transaction()
         profile = tx.edit(self.device.key(ltm.ProfileHttp2, "/Common/modes"))

@@ -373,6 +373,7 @@ impl Types<'_> {
             }
             Form::Monitors => format!("$kinds.MonitorRule<{}>", self.target(kind, field)),
             Form::Endpoint => "$kinds.Endpoint".into(),
+            Form::Target => "$kinds.ProbeTarget".into(),
             _ => open_words(field),
         };
         format!("{value} | null")
@@ -413,6 +414,7 @@ impl Types<'_> {
             Form::List => list(field, &open_words(field)),
             Form::Monitors => "$kinds.MonitorRule | string".into(),
             Form::Endpoint => "$kinds.Endpoint | string".into(),
+            Form::Target => "$kinds.ProbeTarget | string".into(),
             _ if field.words.closed => words(field).unwrap_or_else(|| "string".into()),
             _ => open_words(field),
         }

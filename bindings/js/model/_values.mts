@@ -131,6 +131,52 @@ export class Endpoint {
   toJSON(): string { return this.source; }
 }
 
+/** Where a monitor sends its probes, such as `*:80` or `192.0.2.5:*`. */
+export class ProbeTarget {
+  readonly source: string;
+  /** The IP address, or null for the address of the member or the node that uses the monitor. */
+  readonly address: string | null;
+  readonly routeDomain: number | null;
+  /** The port, or null for the port of the member. */
+  readonly port: number | null;
+  /** True if the text has no port, such as `*` for a monitor of the type `icmp`. */
+  readonly bare: boolean;
+
+  /**
+   * Parses the destination of a monitor. No I/O.
+   * @throws `BigipError` if the address is not valid, and `RangeError` if the port is not valid.
+   */
+  static parse(source: string): ProbeTarget { return new ProbeTarget(made, source); }
+
+  private constructor(token: typeof made, source: string) {
+    onlyLibrary(token, "use ProbeTarget.parse(source)");
+    const leaf = source.slice(source.lastIndexOf("/") + 1);
+    const six = leaf.startsWith("*.") || leaf.indexOf(":") !== leaf.lastIndexOf(":");
+    const split = leaf.lastIndexOf(six ? "." : ":");
+    const host = split < 0 ? leaf : leaf.slice(0, split);
+    const port = split < 0 ? "*" : leaf.slice(split + 1);
+    const endpoint = host === "*" ? null : Endpoint.parse(host);
+    if (endpoint !== null && endpoint.ip === null || port !== "*" && !(/^\d+$/.test(port) && Number(port) <= 65535)) {
+      throw new RangeError(`${source} is not the destination of a monitor`);
+    }
+    this.source = source;
+    this.address = endpoint?.address ?? null;
+    this.routeDomain = endpoint?.routeDomain ?? null;
+    this.port = port === "*" ? null : Number(port);
+    this.bare = split < 0;
+    Object.freeze(this);
+  }
+
+  /** True if the address, the route domain and the port are equal. */
+  equals(other: unknown): boolean {
+    return other instanceof ProbeTarget && other.address === this.address && other.routeDomain === this.routeDomain
+      && other.port === this.port && other.bare === this.bare;
+  }
+
+  toString(): string { return this.source; }
+  toJSON(): string { return this.source; }
+}
+
 /** Monitor policy of a pool. `minimum` is null unless `mode` is `at_least`. */
 export class MonitorPolicy {
   readonly mode: "inherit" | "disabled" | "all_of" | "at_least";

@@ -321,7 +321,7 @@ fn variable(out: &mut String, class: &str) {
 /// The function of `kinds.h` that reads a shape, and the C type of its value.
 fn reader(shape: Shape) -> Option<(&'static str, &'static str)> {
     Some(match shape {
-        Shape::Text | Shape::Target => ("text", "const char **"),
+        Shape::Text => ("text", "const char **"),
         Shape::Integer => ("integer", "int64_t *"),
         Shape::IntegerOrWord => ("integer_or_word", "bigip_number_or_word *"),
         Shape::Flag | Shape::Switch(..) => ("flag", "bool *"),
@@ -329,6 +329,7 @@ fn reader(shape: Shape) -> Option<(&'static str, &'static str)> {
         Shape::Address => ("address", "const bigip_endpoint **"),
         Shape::Endpoint => ("endpoint", "const bigip_endpoint **"),
         Shape::Network => ("network", "const bigip_network **"),
+        Shape::Target => ("probe_target", "const bigip_probe_target **"),
         Shape::Monitors => ("monitors", "const bigip_monitor_policy **"),
         Shape::List(Item::Text) => ("texts", "bigip_texts *"),
         Shape::List(Item::Integer) => ("numbers", "bigip_numbers *"),

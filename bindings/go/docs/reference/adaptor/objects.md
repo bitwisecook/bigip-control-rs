@@ -37,6 +37,7 @@ name.
 | An integer or a word, such as `indefinite` | `objects.Number` |
 | Date and time | `time.Time` in UTC |
 | Address, address with port, network | `model.Address`, `model.Destination`, `model.Network`, each with its route domain |
+| Destination of a monitor, such as `*:80` | `model.ProbeTarget` |
 | Monitor rule | `objects.MonitorRule` |
 
 Each method returns the value and an error:

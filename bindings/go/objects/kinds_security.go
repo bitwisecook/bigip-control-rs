@@ -7895,8 +7895,10 @@ func (o SecurityDeviceDeviceContext) NATPolicy() (SecurityNATPolicy, error) {
 	return o.NATPolicyLink().Get()
 }
 
-// NATRules returns nat-rules. nat-rules.
-func (o SecurityDeviceDeviceContext) NATRules() (string, error) { return text(o.node, "nat-rules") }
+// NATRules returns the parts nat-rules. Rules of the NAT policy. The device sets it.
+func (o SecurityDeviceDeviceContext) NATRules() (Parts[SecurityDeviceDeviceContextNATRules], error) {
+	return partsOf[SecurityDeviceDeviceContextNATRules](o.node, "nat-rules")
+}
 
 // SecurityDeviceDeviceContextNATRules is an object of the kind security/device/device-context/nat-rules.
 //
@@ -13450,17 +13452,19 @@ func (o SecurityFirewallGlobalRules) StagedPolicy() (SecurityFirewallPolicy, err
 	return o.StagedPolicyLink().Get()
 }
 
-// Active returns active. active. The device sets it.
-func (o SecurityFirewallGlobalRules) Active() (string, error) { return text(o.node, "active") }
-
-// EnforcedPolicyRules returns enforced-policy-rules. enforced-policy-rules.
-func (o SecurityFirewallGlobalRules) EnforcedPolicyRules() (string, error) {
-	return text(o.node, "enforced-policy-rules")
+// Active returns the parts active. Active firewall rules. The device sets it.
+func (o SecurityFirewallGlobalRules) Active() (Parts[SecurityFirewallGlobalRulesActive], error) {
+	return partsOf[SecurityFirewallGlobalRulesActive](o.node, "active")
 }
 
-// StagedPolicyRules returns staged-policy-rules. staged-policy-rules.
-func (o SecurityFirewallGlobalRules) StagedPolicyRules() (string, error) {
-	return text(o.node, "staged-policy-rules")
+// EnforcedPolicyRules returns the parts enforced-policy-rules. Rules of the enforced firewall policy. The device sets it.
+func (o SecurityFirewallGlobalRules) EnforcedPolicyRules() (Parts[SecurityFirewallGlobalRulesEnforcedPolicyRules], error) {
+	return partsOf[SecurityFirewallGlobalRulesEnforcedPolicyRules](o.node, "enforced-policy-rules")
+}
+
+// StagedPolicyRules returns the parts staged-policy-rules. Rules of the staged firewall policy. The device sets it.
+func (o SecurityFirewallGlobalRules) StagedPolicyRules() (Parts[SecurityFirewallGlobalRulesStagedPolicyRules], error) {
+	return partsOf[SecurityFirewallGlobalRulesStagedPolicyRules](o.node, "staged-policy-rules")
 }
 
 // SecurityFirewallGlobalRulesActive is an object of the kind security/firewall/global-rules/active.

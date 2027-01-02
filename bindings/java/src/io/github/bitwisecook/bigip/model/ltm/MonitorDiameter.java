@@ -12,6 +12,7 @@ import io.github.bitwisecook.bigip.model.Address;
 import io.github.bitwisecook.bigip.model.Link;
 import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.NumberOrWord;
+import io.github.bitwisecook.bigip.model.ProbeTarget;
 import io.github.bitwisecook.bigip.model.TypedObject;
 import io.github.bitwisecook.bigip.model.Word;
 
@@ -127,8 +128,8 @@ public final class MonitorDiameter extends TypedObject implements Named<MonitorD
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> destination() {
-        return readText("destination");
+    public Optional<ProbeTarget> destination() {
+        return readProbeTarget("destination");
     }
 
     /**

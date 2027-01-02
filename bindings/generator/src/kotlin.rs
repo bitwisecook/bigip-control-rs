@@ -295,12 +295,13 @@ impl Scope<'_> {
                     format!("{}<{to}>", self.model("LinkOrWord"))
                 }
                 Shape::Words | Shape::List(_) => self.words_or_list(kind, &read, field),
-                Shape::Text | Shape::Target => "String".into(),
+                Shape::Text => "String".into(),
                 Shape::Flag | Shape::Switch(..) => "Boolean".into(),
                 Shape::IntegerOrWord => self.model("NumberOrWord"),
                 Shape::Address => self.model("Address"),
                 Shape::Endpoint => self.model("Endpoint"),
                 Shape::Network => self.model("Network"),
+                Shape::Target => self.model("ProbeTarget"),
                 Shape::Monitors => self.model("MonitorRule"),
             };
             let value = format!("{method}().orElse(null)");
@@ -405,7 +406,6 @@ impl Scope<'_> {
             } else {
                 match shape {
                     Shape::Text
-                    | Shape::Target
                     | Shape::Parts
                     | Shape::Attachments
                     | Shape::Block
@@ -423,6 +423,7 @@ impl Scope<'_> {
                     Shape::Address => self.model("Address"),
                     Shape::Endpoint => self.model("Endpoint"),
                     Shape::Network => self.model("Network"),
+                    Shape::Target => self.model("ProbeTarget"),
                     Shape::Monitors => self.model("MonitorRule"),
                     Shape::Link | Shape::LinkOrWord | Shape::Links => {
                         let to =

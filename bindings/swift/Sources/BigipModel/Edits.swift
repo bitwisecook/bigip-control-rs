@@ -159,6 +159,8 @@ extension ModelEdit {
     func _set(_ field: String, _ value: Address?) { set(field, value) { .address($0.description) } }
     func _set(_ field: String, _ value: Endpoint?) { set(field, value) { .endpoint($0.description) } }
     func _set(_ field: String, _ value: IPNetwork?) { set(field, value) { .text($0.description) } }
+
+    func _set(_ field: String, _ value: ProbeTarget?) { set(field, value) { .text($0.description) } }
     func _set(_ field: String, _ value: MonitorRule?) { set(field, value) { .text($0.description) } }
 
     func _set(_ field: String, word value: (some Word)?) {

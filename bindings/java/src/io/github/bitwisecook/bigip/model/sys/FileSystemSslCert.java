@@ -13,6 +13,7 @@ import io.github.bitwisecook.bigip.model.Named;
 import io.github.bitwisecook.bigip.model.TypedObject;
 
 import java.time.Instant;
+import java.util.Map;
 import java.util.Optional;
 import java.util.OptionalLong;
 
@@ -381,13 +382,13 @@ public final class FileSystemSslCert extends TypedObject implements Named<FileSy
     }
 
     /**
-     * bundle-certificates. The device sets it.
+     * Certificates of the file. The device sets it.
      *
-     * @return the value, or empty when it is not set
+     * @return each part by its name, in order
      * @throws io.github.bitwisecook.bigip.errors.BigipException if the view does not have the
      *     value, such as a field that the load did not read
      */
-    public Optional<String> bundleCertificates() {
-        return readText("bundle-certificates");
+    public Map<String, FileSystemSslCertBundleCertificate> bundleCertificates() {
+        return readParts("bundle-certificates", FileSystemSslCertBundleCertificate.class);
     }
 }

@@ -232,6 +232,7 @@ fn read_type(interface: &Interface, field: &Field) -> Option<String> {
         Shape::Address => "::BigIP::Address?".into(),
         Shape::Endpoint => "::BigIP::Endpoint?".into(),
         Shape::Network => "::BigIP::Network?".into(),
+        Shape::Target => "::BigIP::ProbeTarget?".into(),
         Shape::Link => format!("({})?", target(interface, field)),
         Shape::LinkOrWord => {
             let target = target(interface, field);
@@ -247,7 +248,7 @@ fn read_type(interface: &Interface, field: &Field) -> Option<String> {
         Shape::Block => format!("{}?", reference(part(interface, field)?, "")),
         Shape::List(item) => format!("Array[{}]?", item_type(field, item)),
         Shape::Monitors => "::BigIP::Model::MonitorRule?".into(),
-        Shape::Text | Shape::Target => "String?".into(),
+        Shape::Text => "String?".into(),
     })
 }
 
@@ -268,6 +269,7 @@ fn edit_type(interface: &Interface, field: &Field) -> String {
         Shape::Address => "::BigIP::Address | String".into(),
         Shape::Endpoint => "::BigIP::Endpoint | String".into(),
         Shape::Network => "::BigIP::Network | String".into(),
+        Shape::Target => "::BigIP::ProbeTarget | String".into(),
         Shape::Link => object(),
         Shape::LinkOrWord => format!("{} | {}", object(), symbols(field)),
         Shape::Links => format!("Array[{}]", object()),
@@ -276,7 +278,6 @@ fn edit_type(interface: &Interface, field: &Field) -> String {
                 .into()
         }
         Shape::Text
-        | Shape::Target
         | Shape::Parts
         | Shape::Attachments
         | Shape::Block

@@ -1549,6 +1549,7 @@ Inspect IP addresses and route domains
    bigip_control.model.addresses.ScopedIPv6Address
    bigip_control.model.addresses.Port
    bigip_control.model.addresses.Network
+   bigip_control.model.addresses.ProbeTarget
    bigip_control.model.addresses.parse_address
    bigip_control.model.addresses.scoped_address
    bigip_control.model.addresses.destination

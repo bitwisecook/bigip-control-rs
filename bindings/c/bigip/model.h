@@ -115,6 +115,17 @@ static inline bool bigip_network_contains(const bigip_network *network, const bi
     return bits == 0 || ((network->ip_bytes[bytes] ^ address->ip_bytes[bytes]) >> (8 - bits)) == 0;
 }
 
+/** Where a monitor sends its probes, such as `*:80` or `192.0.2.5:*`. */
+typedef struct {
+    const char *text; /**< The text as it was read. */
+    /** The address. NULL for the address of the member or the node that uses the monitor. */
+    const bigip_endpoint *address;
+    uint16_t port; /**< Valid if has_port is true. */
+    bool has_port; /**< False for the port of the member, and for a monitor without ports. */
+    /** True if the text has no port, such as `*` for a monitor of the type `icmp`. */
+    bool bare;
+} bigip_probe_target;
+
 /** How a monitor policy uses its monitors. */
 typedef uint32_t bigip_monitor_mode;
 enum { BIGIP_MONITOR_INHERIT = 1, BIGIP_MONITOR_DISABLED,

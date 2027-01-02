@@ -16,7 +16,9 @@ use bigip_call::Error;
 use bigip_object::Value;
 
 use super::runtime::{edit_kind, items, link, links, number_or_word, read_kind, words};
-use super::{Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit};
+use super::{
+    Address, Any, Endpoint, Links, MonitorRule, Network, OrKeyword, PartsEdit, ProbeTarget,
+};
 
 read_kind! {
     /// security.
@@ -738,9 +740,11 @@ impl<'v> AntiFraudProfile<'v> {
     }
 
     /// users.
-    #[must_use]
-    pub fn users(&self) -> BTreeMap<&'v str, AntiFraudProfileUser<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn users(&self) -> Result<BTreeMap<&'v str, AntiFraudProfileUser<'v>>, Error> {
+        self.0.parts("users")
     }
 
     /// dummy-alert-html-maximum-length.
@@ -4856,9 +4860,11 @@ read_kind! {
 
 impl<'v> AntiFraudProfileUser<'v> {
     /// modes.
-    #[must_use]
-    pub fn modes(&self) -> BTreeMap<&'v str, AntiFraudProfileUserMode<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn modes(&self) -> Result<BTreeMap<&'v str, AntiFraudProfileUserMode<'v>>, Error> {
+        self.0.parts("modes")
     }
 }
 
@@ -5615,9 +5621,11 @@ impl<'v> BotDefenseClass<'v> {
     }
 
     /// templates.
-    #[must_use]
-    pub fn templates(&self) -> BTreeMap<&'v str, BotDefenseClassTemplate<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn templates(&self) -> Result<BTreeMap<&'v str, BotDefenseClassTemplate<'v>>, Error> {
+        self.0.parts("templates")
     }
 
     /// type.
@@ -5730,9 +5738,11 @@ impl<'v> BotDefenseMicroService<'v> {
     }
 
     /// classes.
-    #[must_use]
-    pub fn classes(&self) -> BTreeMap<&'v str, BotDefenseMicroServiceClass<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn classes(&self) -> Result<BTreeMap<&'v str, BotDefenseMicroServiceClass<'v>>, Error> {
+        self.0.parts("classes")
     }
 
     /// description.
@@ -5870,17 +5880,23 @@ impl<'v> BotDefenseProfile<'v> {
     }
 
     /// anomaly-category-overrides.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn anomaly_category_overrides(
         &self,
-    ) -> BTreeMap<&'v str, BotDefenseProfileAnomalyCategoryOverride<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileAnomalyCategoryOverride<'v>>, Error> {
+        self.0.parts("anomaly-category-overrides")
     }
 
     /// anomaly-overrides.
-    #[must_use]
-    pub fn anomaly_overrides(&self) -> BTreeMap<&'v str, BotDefenseProfileAnomalyOverride<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn anomaly_overrides(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileAnomalyOverride<'v>>, Error> {
+        self.0.parts("anomaly-overrides")
     }
 
     /// api-access-strict-mitigation.
@@ -5920,9 +5936,13 @@ impl<'v> BotDefenseProfile<'v> {
     }
 
     /// class-overrides.
-    #[must_use]
-    pub fn class_overrides(&self) -> BTreeMap<&'v str, BotDefenseProfileClassOverride<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn class_overrides(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileClassOverride<'v>>, Error> {
+        self.0.parts("class-overrides")
     }
 
     /// cross-domain-requests.
@@ -5993,9 +6013,13 @@ impl<'v> BotDefenseProfile<'v> {
     }
 
     /// external-domains.
-    #[must_use]
-    pub fn external_domains(&self) -> BTreeMap<&'v str, BotDefenseProfileExternalDomain<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn external_domains(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileExternalDomain<'v>>, Error> {
+        self.0.parts("external-domains")
     }
 
     /// grace-period.
@@ -6007,9 +6031,13 @@ impl<'v> BotDefenseProfile<'v> {
     }
 
     /// micro-services.
-    #[must_use]
-    pub fn micro_services(&self) -> BTreeMap<&'v str, BotDefenseProfileMicroService<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn micro_services(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileMicroService<'v>>, Error> {
+        self.0.parts("micro-services")
     }
 
     /// perform-challenge-in-transparent.
@@ -6039,17 +6067,23 @@ impl<'v> BotDefenseProfile<'v> {
     }
 
     /// signature-category-overrides.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn signature_category_overrides(
         &self,
-    ) -> BTreeMap<&'v str, BotDefenseProfileSignatureCategoryOverride<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileSignatureCategoryOverride<'v>>, Error> {
+        self.0.parts("signature-category-overrides")
     }
 
     /// signature-overrides.
-    #[must_use]
-    pub fn signature_overrides(&self) -> BTreeMap<&'v str, BotDefenseProfileSignatureOverride<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn signature_overrides(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileSignatureOverride<'v>>, Error> {
+        self.0.parts("signature-overrides")
     }
 
     /// signature-staging-upon-update.
@@ -6069,15 +6103,23 @@ impl<'v> BotDefenseProfile<'v> {
     }
 
     /// site-domains.
-    #[must_use]
-    pub fn site_domains(&self) -> BTreeMap<&'v str, BotDefenseProfileSiteDomain<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn site_domains(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileSiteDomain<'v>>, Error> {
+        self.0.parts("site-domains")
     }
 
     /// staged-signatures.
-    #[must_use]
-    pub fn staged_signatures(&self) -> BTreeMap<&'v str, BotDefenseProfileStagedSignature<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn staged_signatures(
+        &self,
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileStagedSignature<'v>>, Error> {
+        self.0.parts("staged-signatures")
     }
 
     /// template.
@@ -6089,9 +6131,11 @@ impl<'v> BotDefenseProfile<'v> {
     }
 
     /// whitelist.
-    #[must_use]
-    pub fn whitelist(&self) -> BTreeMap<&'v str, BotDefenseProfileWhitelist<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn whitelist(&self) -> Result<BTreeMap<&'v str, BotDefenseProfileWhitelist<'v>>, Error> {
+        self.0.parts("whitelist")
     }
 
     /// blocking-page.
@@ -6615,11 +6659,13 @@ impl<'v> BotDefenseProfileMicroService<'v> {
     }
 
     /// class-overrides.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn class_overrides(
         &self,
-    ) -> BTreeMap<&'v str, BotDefenseProfileMicroServiceClassOverride<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, BotDefenseProfileMicroServiceClassOverride<'v>>, Error> {
+        self.0.parts("class-overrides")
     }
 
     /// description.
@@ -6698,9 +6744,11 @@ impl<'v> BotDefenseProfileMicroService<'v> {
     }
 
     /// urls.
-    #[must_use]
-    pub fn urls(&self) -> BTreeMap<&'v str, BotDefenseProfileMicroServiceUrl<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn urls(&self) -> Result<BTreeMap<&'v str, BotDefenseProfileMicroServiceUrl<'v>>, Error> {
+        self.0.parts("urls")
     }
 }
 
@@ -7433,9 +7481,13 @@ impl<'v> CloudServicesApplication<'v> {
     }
 
     /// parameters.
-    #[must_use]
-    pub fn parameters(&self) -> BTreeMap<&'v str, CloudServicesApplicationParameter<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn parameters(
+        &self,
+    ) -> Result<BTreeMap<&'v str, CloudServicesApplicationParameter<'v>>, Error> {
+        self.0.parts("parameters")
     }
 
     /// service-class.
@@ -7653,9 +7705,11 @@ read_kind! {
 
 impl<'v> CloudServicesEndpoint<'v> {
     /// api.
-    #[must_use]
-    pub fn api(&self) -> BTreeMap<&'v str, CloudServicesEndpointApi<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn api(&self) -> Result<BTreeMap<&'v str, CloudServicesEndpointApi<'v>>, Error> {
+        self.0.parts("api")
     }
 
     /// app-service.
@@ -8671,12 +8725,12 @@ impl<'v> DeviceDeviceContext<'v> {
         self.0.text("nat-policy")
     }
 
-    /// nat-rules.
+    /// Rules of the NAT policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn nat_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("nat-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn nat_rules(&self) -> Result<BTreeMap<&'v str, DeviceDeviceContextNatRules<'v>>, Error> {
+        self.0.parts("nat-rules")
     }
 }
 
@@ -10870,27 +10924,35 @@ impl<'v> DosProfile<'v> {
     }
 
     /// application.
-    #[must_use]
-    pub fn application(&self) -> BTreeMap<&'v str, DosProfileApplication<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn application(&self) -> Result<BTreeMap<&'v str, DosProfileApplication<'v>>, Error> {
+        self.0.parts("application")
     }
 
     /// dos-network.
-    #[must_use]
-    pub fn dos_network(&self) -> BTreeMap<&'v str, DosProfileDosNetwork<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn dos_network(&self) -> Result<BTreeMap<&'v str, DosProfileDosNetwork<'v>>, Error> {
+        self.0.parts("dos-network")
     }
 
     /// protocol-dns.
-    #[must_use]
-    pub fn protocol_dns(&self) -> BTreeMap<&'v str, DosProfileProtocolDns<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn protocol_dns(&self) -> Result<BTreeMap<&'v str, DosProfileProtocolDns<'v>>, Error> {
+        self.0.parts("protocol-dns")
     }
 
     /// protocol-sip.
-    #[must_use]
-    pub fn protocol_sip(&self) -> BTreeMap<&'v str, DosProfileProtocolSip<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn protocol_sip(&self) -> Result<BTreeMap<&'v str, DosProfileProtocolSip<'v>>, Error> {
+        self.0.parts("protocol-sip")
     }
 
     /// creation-time.
@@ -10920,9 +10982,13 @@ impl<'v> DosProfile<'v> {
     }
 
     /// custom-signatures.
-    #[must_use]
-    pub fn custom_signatures(&self) -> BTreeMap<&'v str, DosProfileCustomSignature<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn custom_signatures(
+        &self,
+    ) -> Result<BTreeMap<&'v str, DosProfileCustomSignature<'v>>, Error> {
+        self.0.parts("custom-signatures")
     }
 
     /// last-modified-time.
@@ -14659,28 +14725,32 @@ impl<'v> FirewallGlobalRules<'v> {
         self.0.text("staged-policy")
     }
 
-    /// active. The device sets it.
+    /// Active firewall rules. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn active(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("active")
+    /// The source does not give the list, or the load did not read it.
+    pub fn active(&self) -> Result<BTreeMap<&'v str, FirewallGlobalRulesActive<'v>>, Error> {
+        self.0.parts("active")
     }
 
-    /// enforced-policy-rules.
+    /// Rules of the enforced firewall policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn enforced_policy_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("enforced-policy-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn enforced_policy_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, FirewallGlobalRulesEnforcedPolicyRules<'v>>, Error> {
+        self.0.parts("enforced-policy-rules")
     }
 
-    /// staged-policy-rules.
+    /// Rules of the staged firewall policy. The device sets it.
     ///
     /// # Errors
-    /// The source does not give it, or the load did not read it.
-    pub fn staged_policy_rules(&self) -> Result<Option<Cow<'v, str>>, Error> {
-        self.0.text("staged-policy-rules")
+    /// The source does not give the list, or the load did not read it.
+    pub fn staged_policy_rules(
+        &self,
+    ) -> Result<BTreeMap<&'v str, FirewallGlobalRulesStagedPolicyRules<'v>>, Error> {
+        self.0.parts("staged-policy-rules")
     }
 }
 
@@ -14797,9 +14867,11 @@ impl<'v> FirewallManagementIpRules<'v> {
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, FirewallManagementIpRulesRules<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, FirewallManagementIpRulesRules<'v>>, Error> {
+        self.0.parts("rules")
     }
 }
 
@@ -15401,9 +15473,11 @@ impl<'v> FirewallPolicy<'v> {
     }
 
     /// Rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, FirewallPolicyRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, FirewallPolicyRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 
     /// app-service.
@@ -16961,9 +17035,11 @@ impl<'v> FirewallRuleList<'v> {
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, FirewallRuleListRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, FirewallRuleListRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 }
 
@@ -18357,9 +18433,13 @@ impl<'v> FlowspecRouteInjectorProfile<'v> {
     }
 
     /// neighbor.
-    #[must_use]
-    pub fn neighbor(&self) -> BTreeMap<&'v str, FlowspecRouteInjectorProfileNeighbor<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn neighbor(
+        &self,
+    ) -> Result<BTreeMap<&'v str, FlowspecRouteInjectorProfileNeighbor<'v>>, Error> {
+        self.0.parts("neighbor")
     }
 
     /// route-domain.
@@ -18381,9 +18461,11 @@ impl<'v> FlowspecRouteInjectorProfile<'v> {
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, FlowspecRouteInjectorProfileRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, FlowspecRouteInjectorProfileRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 
     /// security-log-profile.
@@ -20029,33 +20111,43 @@ impl<'v> LogProfile<'v> {
     }
 
     /// application.
-    #[must_use]
-    pub fn application(&self) -> BTreeMap<&'v str, LogProfileApplication<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn application(&self) -> Result<BTreeMap<&'v str, LogProfileApplication<'v>>, Error> {
+        self.0.parts("application")
     }
 
     /// network.
-    #[must_use]
-    pub fn network(&self) -> BTreeMap<&'v str, LogProfileNetwork<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn network(&self) -> Result<BTreeMap<&'v str, LogProfileNetwork<'v>>, Error> {
+        self.0.parts("network")
     }
 
     /// protocol-dns.
-    #[must_use]
-    pub fn protocol_dns(&self) -> BTreeMap<&'v str, LogProfileProtocolDns<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn protocol_dns(&self) -> Result<BTreeMap<&'v str, LogProfileProtocolDns<'v>>, Error> {
+        self.0.parts("protocol-dns")
     }
 
     /// protocol-sip.
-    #[must_use]
-    pub fn protocol_sip(&self) -> BTreeMap<&'v str, LogProfileProtocolSip<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn protocol_sip(&self) -> Result<BTreeMap<&'v str, LogProfileProtocolSip<'v>>, Error> {
+        self.0.parts("protocol-sip")
     }
 
     /// antifraud.
-    #[must_use]
-    pub fn antifraud(&self) -> BTreeMap<&'v str, LogProfileAntifraud<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn antifraud(&self) -> Result<BTreeMap<&'v str, LogProfileAntifraud<'v>>, Error> {
+        self.0.parts("antifraud")
     }
 
     /// hidden.
@@ -20200,9 +20292,11 @@ impl<'v> LogProfileAntifraud<'v> {
     }
 
     /// events.
-    #[must_use]
-    pub fn events(&self) -> BTreeMap<&'v str, LogProfileAntifraudEvent<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn events(&self) -> Result<BTreeMap<&'v str, LogProfileAntifraudEvent<'v>>, Error> {
+        self.0.parts("events")
     }
 
     /// rate-limit-template.
@@ -23432,9 +23526,11 @@ impl<'v> NatPolicy<'v> {
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, NatPolicyRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, NatPolicyRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 }
 
@@ -24470,9 +24566,11 @@ impl<'v> PacketFilterPolicy<'v> {
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, PacketFilterPolicyRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, PacketFilterPolicyRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 }
 
@@ -26560,11 +26658,13 @@ impl<'v> ScrubberProfile<'v> {
     }
 
     /// scrubber-netflow-protected-server.
-    #[must_use]
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
     pub fn scrubber_netflow_protected_server(
         &self,
-    ) -> BTreeMap<&'v str, ScrubberProfileScrubberNetflowProtectedServer<'v>> {
-        self.0.parts()
+    ) -> Result<BTreeMap<&'v str, ScrubberProfileScrubberNetflowProtectedServer<'v>>, Error> {
+        self.0.parts("scrubber-netflow-protected-server")
     }
 
     /// value.
@@ -27565,15 +27665,19 @@ impl<'v> SshProfile<'v> {
     }
 
     /// auth-info.
-    #[must_use]
-    pub fn auth_info(&self) -> BTreeMap<&'v str, SshProfileAuthInfo<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn auth_info(&self) -> Result<BTreeMap<&'v str, SshProfileAuthInfo<'v>>, Error> {
+        self.0.parts("auth-info")
     }
 
     /// rules.
-    #[must_use]
-    pub fn rules(&self) -> BTreeMap<&'v str, SshProfileRule<'v>> {
-        self.0.parts()
+    ///
+    /// # Errors
+    /// The source does not give the list, or the load did not read it.
+    pub fn rules(&self) -> Result<BTreeMap<&'v str, SshProfileRule<'v>>, Error> {
+        self.0.parts("rules")
     }
 
     /// lang-env-tolerance.
