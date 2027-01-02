@@ -634,3 +634,108 @@ mod continuity;
 
 #[path = "estate_graph/engine.rs"]
 mod engine;
+
+#[test]
+fn a_later_native_writer_consumes_the_converged_revision_before_revising_an_object() {
+    struct TransitionPack;
+    impl Pack for TransitionPack {
+        fn pin(&self) -> &'static str {
+            "native-transition-test@1"
+        }
+
+        fn footprint(
+            &self,
+            declaration: &Declaration,
+            authority: Option<&AuthorityStamp>,
+        ) -> Result<Footprint, Unsupported> {
+            let mut footprint = FixturePack.footprint(declaration, authority)?;
+            let object = ObjectId::new("east-web", "ltm/virtual", "/Commerce/shop");
+            if declaration.class == Class::Stage {
+                footprint.changes = [object].into();
+            } else if declaration.class == Class::Converge {
+                footprint.changes = [ObjectId::new(
+                    "east-web",
+                    "cm/device-group",
+                    "/Common/proof",
+                )]
+                .into();
+                footprint.references.insert(object);
+            } else if declaration.name == "consumer" {
+                footprint.references.insert(object);
+            }
+            Ok(footprint)
+        }
+    }
+
+    let output = || Output {
+        kind: ValueType::Text,
+        required: true,
+    };
+    let mut prepare = unit("prepare", Class::Stage, native("web"));
+    prepare.outputs.insert("pending".into(), output());
+    let mut activate = unit("activate", Class::Stage, native("web"));
+    activate.outputs.insert("pending".into(), output());
+    activate
+        .inputs
+        .insert("predecessor".into(), ValueType::Text);
+    activate.dependencies.push((
+        Dependency::Consumes {
+            producer: "sync-prepared".into(),
+            output: "converged".into(),
+            field: "predecessor".into(),
+        },
+        source("/activate/predecessor"),
+    ));
+    let convergence = |name, producer: &str| {
+        let mut step = unit(name, Class::Converge, native("web"));
+        step.inputs.insert("pending".into(), ValueType::Text);
+        step.outputs.insert("converged".into(), output());
+        step.dependencies.push((
+            Dependency::Consumes {
+                producer: producer.into(),
+                output: "pending".into(),
+                field: "pending".into(),
+            },
+            source("/sync/pending"),
+        ));
+        step
+    };
+    let mut program = fixture();
+    program.relationships.clear();
+    program.joins.clear();
+    program.facts.clear();
+    program.declarations = vec![
+        unit("consumer", Class::Service, native("web")),
+        convergence("sync-active", "activate"),
+        activate,
+        convergence("sync-prepared", "prepare"),
+        prepare,
+    ];
+    let placement = placement("edge", "service");
+    let graph = Graph::compile(&program, &placement, Some(&TransitionPack)).unwrap();
+    assert_eq!(
+        graph.order(),
+        [
+            "prepare",
+            "sync-prepared",
+            "activate",
+            "sync-active",
+            "consumer"
+        ]
+    );
+    assert!(
+        graph.units()["consumer"]
+            .dependencies
+            .contains_key(&success("sync-active"))
+    );
+
+    let activation = &mut program.declarations[2];
+    activation.inputs.clear();
+    activation.dependencies = vec![(success("sync-prepared"), source("/activate/predecessor"))];
+    let error = Graph::compile(&program, &placement, Some(&TransitionPack)).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("multiple units write the same native object")
+    );
+}

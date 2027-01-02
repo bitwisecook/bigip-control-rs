@@ -277,21 +277,9 @@ impl Graph {
             .filter(|pack| !pack.pin().is_empty())
             .ok_or_else(|| unresolved(&program.source, "device pack is not registered"))?;
         let mut units = BTreeMap::new();
-        let mut written = BTreeSet::new();
         let mut unit_keys = BTreeSet::new();
         for declaration in &program.declarations {
             let unit = lower(declaration, program, placement, pack)?;
-            if unit
-                .footprint
-                .changes
-                .iter()
-                .any(|object| !written.insert(object.clone()))
-            {
-                return Err(unresolved(
-                    &declaration.source,
-                    "multiple units write the same native object",
-                ));
-            }
             if !unit_keys.insert(unit.key.clone())
                 || units.insert(declaration.name.clone(), unit).is_some()
             {
@@ -554,15 +542,11 @@ fn add_footprint_dependencies(
     units: &mut BTreeMap<String, Unit>,
     convergences: &BTreeMap<String, String>,
 ) -> Result<(), GraphError> {
-    let producers: BTreeMap<_, _> = units
+    let stages: BTreeMap<_, _> = convergences
         .iter()
-        .flat_map(|(name, unit)| {
-            unit.footprint
-                .changes
-                .iter()
-                .map(move |object| (object.clone(), name.clone()))
-        })
+        .map(|(stage, sync)| (sync.as_str(), stage.as_str()))
         .collect();
+    let producers = native_producers(units, &stages)?;
     let mut facts = BTreeMap::new();
     for (name, fact) in &program.facts {
         if let Some(object) = &fact.object
@@ -574,13 +558,22 @@ fn add_footprint_dependencies(
             ));
         }
     }
-    for (name, unit) in units {
+    let mut dependencies = Vec::new();
+    for (name, unit) in units.iter() {
         for reference in &unit.footprint.references {
-            let dependency = match producers.get(reference) {
+            if unit.footprint.changes.contains(reference) {
+                continue;
+            }
+            let paired_stage = stages
+                .get(name.as_str())
+                .copied()
+                .filter(|stage| units[*stage].footprint.changes.contains(reference));
+            let producer = paired_stage.or_else(|| producers.get(reference).map(String::as_str));
+            let dependency = match producer {
                 Some(writer) if writer == name => continue,
                 Some(writer) => {
                     let producer = match convergences.get(writer) {
-                        Some(convergence) if convergence != name => convergence,
+                        Some(convergence) if convergence != name => convergence.as_str(),
                         _ => writer,
                     };
                     success(producer)
@@ -597,12 +590,100 @@ fn add_footprint_dependencies(
                     }
                 }
             };
-            unit.dependencies
-                .entry(dependency)
-                .or_insert_with(|| unit.source.clone());
+            dependencies.push((name.clone(), dependency));
         }
     }
+    for (name, dependency) in dependencies {
+        let unit = units
+            .get_mut(&name)
+            .expect("the unit supplied the dependency");
+        unit.dependencies
+            .entry(dependency)
+            .or_insert_with(|| unit.source.clone());
+    }
     Ok(())
+}
+
+/// Revisions of the same native object or group must form a single chain of
+/// staged writers. Each later writer consumes a required output from its
+/// predecessor's convergence. A dependency on completion alone cannot order
+/// two candidates that were independently reviewed against the same revision.
+fn native_producers(
+    units: &BTreeMap<String, Unit>,
+    stages: &BTreeMap<&str, &str>,
+) -> Result<BTreeMap<ObjectId, String>, GraphError> {
+    let mut owners: BTreeMap<_, Vec<_>> = BTreeMap::new();
+    for (name, unit) in units {
+        for object in &unit.footprint.changes {
+            owners.entry(object).or_default().push(name.as_str());
+        }
+    }
+    owners
+        .into_iter()
+        .map(|(object, writers)| {
+            let producer = match writers.as_slice() {
+                [writer] => *writer,
+                _ => terminal_writer(&writers, units, stages).ok_or_else(|| {
+                    unresolved(
+                        &units[writers[0]].source,
+                        "multiple units write the same native object",
+                    )
+                })?,
+            };
+            Ok((object.clone(), producer.to_owned()))
+        })
+        .collect()
+}
+
+fn terminal_writer<'a>(
+    writers: &[&'a str],
+    units: &BTreeMap<String, Unit>,
+    stages: &BTreeMap<&str, &'a str>,
+) -> Option<&'a str> {
+    let mut sequence = BTreeMap::new();
+    for writer in writers {
+        let stage = match units[*writer].class {
+            Class::Stage => *writer,
+            Class::Converge => *stages.get(writer)?,
+            _ => return None,
+        };
+        if sequence.insert(stage, *writer).is_some() {
+            return None;
+        }
+    }
+
+    let mut predecessors = BTreeSet::new();
+    let mut first = None;
+    for stage in sequence.keys().copied() {
+        let step = &units[stage];
+        let mut previous = step.dependencies.keys().filter_map(|edge| {
+            let Dependency::Consumes {
+                producer, output, ..
+            } = edge
+            else {
+                return None;
+            };
+            let previous = *stages.get(producer.as_str())?;
+            (sequence.contains_key(previous)
+                && units[producer]
+                    .outputs
+                    .get(output)
+                    .is_some_and(|field| field.required)
+                && step.key.owner == units[previous].key.owner
+                && step.authority == units[previous].authority)
+                .then_some(previous)
+        });
+        match previous.next() {
+            None if first.replace(stage).is_none() => {}
+            Some(prior)
+                if prior != stage && previous.next().is_none() && predecessors.insert(prior) => {}
+            _ => return None,
+        }
+    }
+    let terminal = sequence
+        .iter()
+        .find(|(stage, _)| !predecessors.contains(*stage))?;
+    (predecessors.len() + 1 == sequence.len()).then_some(*terminal.1)
 }
 
 fn staged_convergences(
