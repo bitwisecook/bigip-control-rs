@@ -1256,6 +1256,17 @@ temporary SCF on each member. The live rehearsals used an explicit partition sav
 independent scoped readback. The graph preview still requires a provider
 that can read the entire persistence scope without a device mutation.
 The graph save tests use independently authored whole-scope fixtures.
+
+A separate comparison on the same pair accounted for all 42 partition
+identities in each native export. It needed explicit reads for virtual
+addresses, the partition root and APM client packaging. The independent
+saved read needed both `bigip.conf` and `bigip_base.conf` from the named
+partition. Its parsed field maps matched all 42 exported objects. The
+read-only running views matched one exported field map directly and left
+41 requiring a qualified normalization of defaults, references or file
+metadata. The export preserved the saved files and HA revision. The stock
+preview remains gated on a proven running projection. The offsite index
+includes `estate-scope-readback-comparison-proof.json`.
 [F5 BIG-IP 21.1 list command reference](https://docs.f5.com/cli/tmsh-reference/21.1.0/commands/list/)
 [F5 BIG-IP sys config reference](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/sys/sys_config/)
 
