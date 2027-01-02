@@ -3710,6 +3710,93 @@ fn a_created_client_ssl_profile_has_one_complete_change() {
 
 #[cfg(test)]
 #[test]
+fn the_client_ssl_conditional_create_requires_receiver_absence() {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    use bigip_transport::TmshReply;
+    use serde_json::json;
+
+    use crate::baseline::ha::{DeltaEntry, GroupWriter};
+
+    struct Observed {
+        group: serde_json::Value,
+        delta: serde_json::Value,
+    }
+
+    impl TmshCarrier for Observed {
+        fn protects_replies(&self) -> bool {
+            true
+        }
+
+        fn run(&self, _: &Call, request: &TmshRequest) -> Result<TmshReply, Problem> {
+            let command = request.command.as_deref().unwrap();
+            let stdout = if command == "show sys version" {
+                "Sys::Version\nMain Package\n  Version  21.1.0.4\n  Build    0.0.3\n".into()
+            } else {
+                let script = command
+                    .strip_prefix("run util bash -c 'bash <(echo ")
+                    .unwrap()
+                    .split_once(" |")
+                    .unwrap()
+                    .0;
+                let script = String::from_utf8(STANDARD.decode(script).unwrap()).unwrap();
+                let reply = if script.contains("/usr/bin/python3 -Es -") {
+                    &self.delta
+                } else {
+                    assert!(script.contains("/usr/bin/python -Es -"));
+                    &self.group
+                };
+                format!("{reply}\n__bigip_shell_status=0\n")
+            };
+            Ok(TmshReply {
+                stdout,
+                exit: Some(0),
+                ..TmshReply::default()
+            })
+        }
+    }
+
+    let intent = pending_create_intent();
+    let profile = DeltaEntry::client_ssl_profile_created(
+        "/Test/new_profile",
+        "/Common/f5-default",
+        "estate",
+        "/Common/default.crt",
+        "/Common/default.key",
+    );
+    let codec = TmshCodec::new(Observed {
+        group: json!({
+            "groups": "cm device-group /Common/proof {\n auto-sync disabled\n full-load-on-sync false\n type sync-only\n devices {\n /Common/writer { }\n /Common/receiver { }\n }\n}",
+            "devices": "cm device /Common/writer {\n self-device true\n}\ncm device /Common/receiver {\n self-device false\n}\n",
+            "rows": [
+                {"group": "/Common/proof", "device": "/Common/writer", "revision": intent.target.expected},
+                {"group": "/Common/proof", "device": "/Common/receiver", "revision": intent.previous},
+            ]
+        }),
+        delta: json!([{
+            "kind": "client-ssl",
+            "object": profile.object,
+            "changes": [{"field": "client-ssl-profile", "before": null, "after": profile.after}]
+        }]),
+    });
+    let call = Call::new();
+    assert!(codec.pending_delta(&call, &intent).is_err());
+    let mut observed = None;
+    let pending = codec
+        .pending_delta_with_predecessor(&call, &intent, &mut |object| {
+            assert!(observed.replace(object.clone()).is_none());
+            Ok(true)
+        })
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        observed,
+        Some(ObjectRef::new("ltm/profile/client-ssl", &profile.object))
+    );
+    assert_eq!(pending.entries, [profile].into());
+}
+
+#[cfg(test)]
+#[test]
 fn a_created_pool_cannot_hide_its_generated_node() {
     use crate::baseline::ha::{DeltaEntry, ReviewedPoolBalancing as Balancing};
     use serde_json::json;

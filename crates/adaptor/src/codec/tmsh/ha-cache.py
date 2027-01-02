@@ -529,12 +529,19 @@ proc ssl_profile_create {count} {
         if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $name]} { exit 1 }
     }
     if {![regexp {^[A-Za-z0-9_-]+$} $label]} { exit 1 }
-    checked_fields $profile {
+    set profile_fixed {
         profile_clientssl_default_name /Common/clientssl profile_clientssl_app_id {}
         profile_clientssl_strict_app_updates 0 profile_clientssl_inherit_ca_certkeychain 1
         profile_clientssl_inherit_certkeychain 0 profile_clientssl_peer_cert_mode 0
         profile_clientssl_options 42031360 profile_clientssl_ciphers {} profile_clientssl_config_source 0
-    } {profile_clientssl_name profile_clientssl_cipher_group}
+    }
+    # The REST transaction repeats both identity references on the parent.
+    # An unreviewed alternate certificate or key must never be overlooked.
+    if {[info exists roots(value_list)]} {
+        dict set profile_fixed profile_clientssl_cert $cert
+        dict set profile_fixed profile_clientssl_key $key
+    }
+    checked_fields $profile $profile_fixed {profile_clientssl_name profile_clientssl_cipher_group}
     set fixed {
         clientssl_certkeychain_strict_app_updates 0 clientssl_certkeychain_app_id {}
         clientssl_certkeychain_ocsp_stpl_params {} clientssl_certkeychain_chain {}

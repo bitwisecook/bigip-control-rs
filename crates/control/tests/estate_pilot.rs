@@ -473,6 +473,13 @@ fn assert_shop_footprint(
         Edit::Converge { key, desired, .. } if key.kind.path() == "ltm/virtual"
             && desired.get("enabled") == Some(&bigip_planner::Desired::Value(bigip_control::Value::Flag(false)))
     )));
+    assert!(stage.workload().edits().iter().any(|edit| matches!(
+        edit,
+        Edit::Converge { key, desired, .. } if key.kind.path() == "ltm/profile/client-ssl"
+            && desired.get("options") == Some(&bigip_planner::Desired::Value(
+                bigip_control::Value::from("{ no-tlsv1 no-tlsv1.1 }")
+            ))
+    )));
     let edits = stage.workload().edits();
     let policy = edits
         .iter()

@@ -955,3 +955,23 @@ a disabled virtual server. The compiler fixture covers the policy ownership,
 rule ordering and disabled listener for the combined Shop projection and
 its staged lowering. Publishing and activating the listener on a pair
 remain separate qualification steps.
+
+The stock Rust TLS stage qualified the built-in parent, cipher group and
+borrowed certificate and key on the same pair. A timed-out qualification
+was reconciled with zero device attempts before its execution exclusion
+was released. The plain and braced REST option strings were both refused,
+and both appliances retained the original revision. The reviewed REST
+array then committed the profile and fence together. The protected reader
+accounted for all four messages, including the two identity references
+repeated on the parent. Changing either of those references independently
+withheld the delta. [F5 DevCentral discussion of the REST array representation](https://community.f5.com/t/edit-ssl-profile-fails-with-apierror-26214401/46446/3)
+
+A fresh read-only process recovered the original stock TLS receipt
+`f8e411afc8f574749ced00dc24927adcebbfcaf5e53d639acff8c0f49d524e69`.
+A separately approved push converged on both devices. An explicit writer
+save scoped to the proof partition was issued separately from the graph.
+Independent running and saved reads verified the profile, fence,
+certificate and key references, absence of a chain passphrase, and
+absence of attachments on each peer. The session accepted eight
+obligations in report
+`943aadf9161901cfb786746e61e854e470741b9518c1cedf786e10416fe4e91a`.

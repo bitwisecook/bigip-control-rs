@@ -358,7 +358,7 @@ fn direct_https_material(
         .as_u64()
         .filter(|status| (200..300).contains(status))
         .ok_or_else(|| unsupported("the HTTP monitor needs an explicit successful status"))?;
-    if !path.starts_with('/') || bindings.tls_options.is_empty() {
+    if !path.starts_with('/') || bindings.tls_options.trim().is_empty() {
         return Err(unsupported(
             "the HTTP monitor or TLS options are incomplete",
         ));
@@ -521,8 +521,8 @@ fn direct_https_components(
             "tls": {
                 "role": bindings.role, "kind": "ltm/profile/client-ssl", "name": bindings.client_ssl_name,
                 "spec": {
-                    "defaults-from": bindings.tls_parent, "cipher-group": bindings.tls_cipher_group,
-                    "options": bindings.tls_options, "peer-cert-mode": "ignore"
+                    "defaults-from": bindings.tls_parent, "cipher-group": bindings.tls_cipher_group, "ciphers": "none",
+                    "options": tls_options(bindings.tls_options), "peer-cert-mode": "ignore"
                 },
                 "uses": {"cert": "certificate", "key": "private-key"}
             },
@@ -545,6 +545,15 @@ fn direct_https_components(
             }
         }
     })
+}
+
+fn tls_options(options: &str) -> String {
+    let options = options.trim();
+    if options == "none" || (options.starts_with('{') && options.ends_with('}')) {
+        options.into()
+    } else {
+        format!("{{ {options} }}")
+    }
 }
 
 fn unsupported(message: &str) -> Problem {

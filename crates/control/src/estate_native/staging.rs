@@ -384,6 +384,7 @@ fn single_create(unit: &Unit, object: &str) -> Result<DeltaEntry, Problem> {
         "ltm/pool" => empty_pool(object, fields),
         "ltm/monitor/http" => http_monitor(object, fields),
         "ltm/node" => static_node(object, fields),
+        "ltm/profile/client-ssl" => client_ssl_profile(object, fields),
         _ => Err(scope()),
     }
 }
@@ -451,6 +452,54 @@ fn static_node(object: &str, fields: &BTreeMap<Box<str>, Value>) -> Result<Delta
     Ok(DeltaEntry::static_ipv4_node_created(object, ip))
 }
 
+fn client_ssl_profile(
+    object: &str,
+    fields: &BTreeMap<Box<str>, Value>,
+) -> Result<DeltaEntry, Problem> {
+    let field = |name| match fields.get(name) {
+        Some(Value::Text(text)) => Ok(text.as_ref()),
+        _ => Err(scope()),
+    };
+    if fields.len() != 7
+        || field("defaults-from")? != "/Common/clientssl"
+        || field("ciphers")? != "none"
+        || field("peer-cert-mode")? != "ignore"
+        || field("options")? != "{ dont-insert-empty-fragments no-ssl no-tlsv1.1 no-tlsv1 }"
+    {
+        return Err(scope());
+    }
+    let cipher_group = field("cipher-group")?;
+    let certificate = field("cert")?;
+    let key = field("key")?;
+    if [cipher_group, certificate, key]
+        .into_iter()
+        .any(|name| !rooted_native_name(name))
+    {
+        return Err(scope());
+    }
+    Ok(DeltaEntry::client_ssl_profile_created(
+        object,
+        cipher_group,
+        "default",
+        certificate,
+        key,
+    ))
+}
+
+fn rooted_native_name(name: &str) -> bool {
+    name.strip_prefix('/')
+        .and_then(|path| path.split_once('/'))
+        .is_some_and(|(folder, rest)| {
+            std::iter::once(folder).chain(rest.split('/')).all(|part| {
+                !part.is_empty()
+                    && !matches!(part, "." | "..")
+                    && part.bytes().all(|byte| {
+                        byte.is_ascii_alphanumeric() || matches!(byte, b'_' | b'.' | b'-')
+                    })
+            })
+        })
+}
+
 fn revision_digest(
     authority: &AuthorityStamp,
     stage: &str,
@@ -490,7 +539,7 @@ fn scope() -> Problem {
     Problem::new(
         Class::Unsupported,
         "bigip.qualify.capability",
-        "the stock writer stage requires a fenced pool, HTTP monitor or static IPv4 node with qualified fields and references",
+        "the stock writer stage requires a fenced pool, HTTP monitor, static IPv4 node or client SSL profile with qualified fields and references",
     )
 }
 
@@ -585,4 +634,31 @@ fn a_static_node_stage_requires_only_an_unqualified_ipv4_address() {
         Value::from("additional configuration"),
     );
     assert!(static_node(node, &fields).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_client_ssl_stage_binds_both_identity_references_and_the_exact_policy() {
+    let path = "/P/web";
+    let mut fields = [
+        ("defaults-from".into(), Value::from("/Common/clientssl")),
+        ("ciphers".into(), Value::from("none")),
+        ("cipher-group".into(), Value::from("/Common/f5-default")),
+        ("peer-cert-mode".into(), Value::from("ignore")),
+        ("cert".into(), Value::from("/Common/web.crt")),
+        ("key".into(), Value::from("/Common/web.key")),
+        (
+            "options".into(),
+            Value::from("{ dont-insert-empty-fragments no-ssl no-tlsv1.1 no-tlsv1 }"),
+        ),
+    ]
+    .into();
+    let expected = client_ssl_profile(path, &fields).unwrap();
+    fields.insert("key".into(), Value::from("/Common/other.key"));
+    assert_ne!(client_ssl_profile(path, &fields).unwrap(), expected);
+    fields.insert("key".into(), Value::from("/Common/../web.key"));
+    assert!(client_ssl_profile(path, &fields).is_err());
+    fields.insert("key".into(), Value::from("/Common/web.key"));
+    fields.insert("options".into(), Value::from("no-tlsv1"));
+    assert!(client_ssl_profile(path, &fields).is_err());
 }
