@@ -1150,10 +1150,16 @@ of the equivalent generated folder effects.
 The graph can admit a reviewed partition save after verified convergence.
 Its reader must account for the entire persistence scope on each peer.
 The lab's module-level `list` omitted virtual addresses, which require an
-explicit component read. The live rehearsals above used an explicit
-partition save with independent scoped readback. The graph save tests use
-independently authored whole-scope fixtures.
+explicit component read. An authorized temporary SCF export on both peers
+included those addresses and left the selected saved files and HA revision
+unchanged. The export wrote an SCF and asset archive under `/var/tmp`.
+The attempts with `/dev/shm` and a private in-memory mount failed on both
+peers. The live rehearsals above used an explicit partition save with
+independent scoped readback. The graph preview still requires a provider
+that can read the entire persistence scope without a device mutation.
+The graph save tests use independently authored whole-scope fixtures.
 [F5 BIG-IP 21.1 list command reference](https://docs.f5.com/cli/tmsh-reference/21.1.0/commands/list/)
+[F5 BIG-IP sys config reference](https://docs.f5.com/cli/tmsh-reference/17.0.0/modules/sys/sys_config/)
 
 One direct invocation verified the existing enabled listener at
 `192.0.2.67` on both appliances after ASM policy restoration. Its exact

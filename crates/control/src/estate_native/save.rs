@@ -355,16 +355,21 @@ impl<E: NativeEvidence + PartitionSaveReader> Executor for PartitionSaveExecutor
         let device = self
             .adaptor
             .device(&review.selection.authority.layout.writer)?;
-        let result = device.save_partitions_if(call, &[&review.selection.partition], || {
-            let (current, _, _) = self.reader.current(call, &review.selection.authority)?;
-            if current != review.selection.authority {
-                return Err(scope().into());
-            }
-            let (convergence, observed) =
-                read_partition(&review.selection, &self.adaptor, call, &mut self.reader)?;
-            check_predecessor(work, &convergence)?;
-            Ok(review.state(&observed)? == SaveState::Ready)
-        });
+        let result = device.save_reviewed_partition(
+            call,
+            &review.selection.partition,
+            &review.selection.authority.layout.members,
+            || {
+                let (current, _, _) = self.reader.current(call, &review.selection.authority)?;
+                if current != review.selection.authority {
+                    return Err(scope().into());
+                }
+                let (convergence, observed) =
+                    read_partition(&review.selection, &self.adaptor, call, &mut self.reader)?;
+                check_predecessor(work, &convergence)?;
+                Ok(review.state(&observed)? == SaveState::Ready)
+            },
+        );
         if let Err(error) = &result
             && error.problem().delivery == Delivery::NotSent
         {

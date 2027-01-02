@@ -573,6 +573,40 @@ mod tests {
     }
 
     #[test]
+    fn a_reviewed_partition_save_protects_a_receivers_unsettled_native_run() -> Result<(), Error> {
+        let directory = Directory(
+            std::env::temp_dir().join(format!("bigip-reviewed-save-{}", std::process::id())),
+        );
+        let devices = [1, 2].map(|_| Fixture::with_pool(POOL, &[]).verified());
+        let estate = open(&directory, &devices)?;
+        let mut pending: bigip_execution::RunRecord = serde_json::from_value(serde_json::json!({
+            "id": "run-receiver", "request_id": "receiver", "authority": "b", "digest": "",
+            "edits": [], "units": [], "attempts": [], "state": "in-doubt",
+            "cause": null, "winner": null, "committed_at": null, "released": false,
+        }))
+        .unwrap();
+        estate.adaptor.0.store.put(&pending)?;
+        let writer = estate.adaptor.device("a")?;
+        let members = PEERS.map(|(name, _)| name.into()).into();
+        let refused = writer
+            .save_reviewed_partition(&Call::new(), "P", &members, || {
+                panic!("the receiver has an unresolved effect")
+            })
+            .unwrap_err();
+        assert_eq!(refused.problem().code, "bigip.lock.held");
+        pending.state = bigip_execution::RunState::NotCommitted;
+        estate.adaptor.0.store.put(&pending)?;
+        let mut read = false;
+        writer.save_reviewed_partition(&Call::new(), "P", &members, || {
+            read = true;
+            Ok(false)
+        })?;
+        assert!(read);
+        assert!(devices.iter().all(|member| member.state().log.is_empty()));
+        Ok(())
+    }
+
+    #[test]
     fn reviewed_group_push_uses_complete_delta_and_inspects_the_same_request() -> Result<(), Error>
     {
         let call = Call::new();

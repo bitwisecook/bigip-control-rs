@@ -841,15 +841,73 @@ impl Device {
     /// not cover, a call that forbids irreversible steps, a run that is not
     /// settled, or a problem of the driver.
     pub fn save_partitions(&self, call: &Call, partitions: &[&str]) -> Result<(), Error> {
-        self.save_partitions_if(call, partitions, || Ok(true))
+        Self::require_save_permission(call)?;
+        let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
+        let _local = gate.enter_exclusive(call)?;
+        let store = self.adaptor.0.store.as_ref();
+        let _shared = store.execution_lock(call, &self.authority, None)?;
+        bigip_execution::config_sync::check_pending(store, &self.authority)?;
+        bigip_execution::estate::check_reserved(store, &self.authority, None)?;
+        let partitions = partitions.iter().map(|name| (*name).into()).collect();
+        Ok(appliance.save_partitions(call, &partitions)?)
     }
 
-    pub(crate) fn save_partitions_if(
+    pub(crate) fn save_reviewed_partition(
         &self,
         call: &Call,
-        partitions: &[&str],
+        partition: &str,
+        members: &BTreeSet<String>,
         recheck: impl FnOnce() -> Result<bool, Error>,
     ) -> Result<(), Error> {
+        Self::require_save_permission(call)?;
+        let store = self.adaptor.0.store.as_ref();
+        let no_lock = || {
+            Problem::new(
+                Class::Unsupported,
+                "bigip.journal.estate",
+                "the journal cannot exclude writes across the reviewed save participants",
+            )
+        };
+        if !store.durable() || !members.contains(&self.authority) {
+            return Err(no_lock().into());
+        }
+        let peers = members
+            .iter()
+            .map(|authority| self.adaptor.appliance_and_gate(authority))
+            .collect::<Result<Vec<_>, _>>()?;
+        let _local = peers
+            .iter()
+            .map(|(_, gate)| gate.enter_exclusive(call))
+            .collect::<Result<Vec<_>, _>>()?;
+        let _shared = members
+            .iter()
+            .map(|authority| {
+                store
+                    .execution_lock(call, authority, None)?
+                    .ok_or_else(no_lock)
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        for authority in members {
+            bigip_execution::estate::check_reserved(store, authority, None)?;
+            if !bigip_execution::unsettled(store, authority)?.is_empty() {
+                return Err(Problem::new(
+                    Class::Conflict,
+                    "bigip.lock.held",
+                    "a reviewed save participant has an unresolved effect",
+                )
+                .operation("execution.gate")
+                .into());
+            }
+        }
+        if recheck()? {
+            self.adaptor
+                .appliance(&self.authority)?
+                .save_partitions(call, &[partition.into()].into())?;
+        }
+        Ok(())
+    }
+
+    fn require_save_permission(call: &Call) -> Result<(), Error> {
         if call.forbids_irreversible() {
             return Err(Problem::new(
                 Class::Invalid,
@@ -857,16 +915,6 @@ impl Device {
                 "a save of the configuration has no inverse",
             )
             .into());
-        }
-        let (appliance, gate) = self.adaptor.appliance_and_gate(&self.authority)?;
-        let _local = gate.enter_exclusive(call)?;
-        let store = self.adaptor.0.store.as_ref();
-        let _shared = store.execution_lock(call, &self.authority, None)?;
-        bigip_execution::config_sync::check_pending(store, &self.authority)?;
-        bigip_execution::estate::check_reserved(store, &self.authority, None)?;
-        if recheck()? {
-            let partitions = partitions.iter().map(|name| (*name).into()).collect();
-            appliance.save_partitions(call, &partitions)?;
         }
         Ok(())
     }
