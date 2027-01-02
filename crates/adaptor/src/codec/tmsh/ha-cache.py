@@ -270,7 +270,7 @@ proc fenced_pool_create {} {
     empty_pool_create $roots(pool) $object
     transaction_fence_create $object [dict get $roots(pool) pool_transaction_id] $roots(value_list) $roots(class_string_item)
 }
-proc default_http_monitor_create {monitor} {
+proc http_monitor_create {monitor} {
     set object [dict get $monitor monitor_name]
     if {![regexp {^/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)+$} $object]} { exit 1 }
     set folder [file dirname $object]
@@ -331,6 +331,7 @@ proc default_http_monitor_create {monitor} {
     }
     set fixed [dict create monitor_param_owner 1 monitor_param_strict_app_updates 0 monitor_param_app_id {}         monitor_param_mon_name $object monitor_param_folder_name $folder monitor_param_leaf_name $leaf         monitor_param_partition_id $partition monitor_param_transaction_id [dict get $monitor monitor_transaction_id]]
     set seen [dict create]
+    set custom [dict create]
     for {set index 0} {$index < [dict size $parameters]} {incr index} {
         lassign [native_fields create] kind fields
         if {$kind ne {monitor_param}} { exit 1 }
@@ -338,11 +339,23 @@ proc default_http_monitor_create {monitor} {
         native_identifiers monitor_param $fields
         set key [dict get $fields monitor_param_pkey]
         set actual [list [dict get $fields monitor_param_ptype] [dict get $fields monitor_param_pvalue]]
-        if {[dict exists $seen $key] || $actual ne [dict get $parameters $key]} { exit 1 }
+        if {[dict exists $seen $key] || ![dict exists $parameters $key]} { exit 1 }
+        set expected [dict get $parameters $key]
+        if {$actual ne $expected} {
+            if {$key ni {SEND= RECV_I=} || [lindex $actual 0] ne [lindex $expected 0]} { exit 1 }
+            set value [lindex $actual 1]
+            if {$value eq {} || [string length $value] > 640} { exit 1 }
+            binary scan [encoding convertto utf-8 $value] H* encoded
+            dict set custom $key $encoded
+        }
         dict set seen $key 1
     }
     puts "object monitor $object"
-    puts "create-monitor $interval $timeout"
+    if {[dict size $custom] == 0} {
+        puts "create-monitor $interval $timeout"
+    } elseif {[dict exists $custom SEND=] && [dict exists $custom RECV_I=]} {
+        puts "create-request-monitor $interval $timeout [dict get $custom SEND=] [dict get $custom RECV_I=]"
+    } else { exit 1 }
 }
 if {[gets stdin count] < 1 || $count ni {-9 -7 -3 -1 1 2}} { exit 1 }
 if {$count == -1} {
@@ -368,7 +381,7 @@ if {$count in {-9 -7}} {
         lassign [native_fields create] item_kind item
         if {$item_kind ne {class_string_item}} { exit 1 }
     }
-    default_http_monitor_create $monitor
+    http_monitor_create $monitor
     if {$count == -9} {
         transaction_fence_create [dict get $monitor monitor_name] [dict get $monitor monitor_transaction_id] $group $item
     }
@@ -391,6 +404,18 @@ foreach key $roots {
     if {$fields == 0} { exit 1 }
 }
 """
+
+
+def request_monitor_digest(interval, timeout, send, recv):
+    # Keep request contents inside the protected reader. Only the exact Shop
+    # GET form and a status matcher can become a reviewed creation.
+    if not re.fullmatch(
+        rb"GET /[A-Za-z0-9._~/%-]{0,255} HTTP/1\.1\\r\\nHost: [A-Za-z0-9.-]{1,253}"
+        rb"\\r\\nConnection: close\\r\\n\\r\\n", send
+    ) or not re.fullmatch(rb"\^HTTP/1\\\.\[01\] 2[0-9]{2} ", recv):
+        return None
+    sha = lambda value: hashlib.sha256(value).digest()
+    return list(sha(b"estate-reviewed-http-request-monitor-v1" + interval + timeout + sha(send) + sha(recv)))
 
 
 def native_fields(before, after):
@@ -440,6 +465,13 @@ def native_fields(before, after):
                 records[0]["changes"].append(dict(
                     field="default-http-monitor", before=None, after=list(hashlib.sha256(material).digest()),
                 ))
+            elif record[0] == "create-request-monitor" and len(record) == 5 and not before and len(records) == 1:
+                interval, timeout = (int(value).to_bytes(4, "big") for value in record[1:3])
+                send, recv = (bytes.fromhex(value) for value in record[3:])
+                fingerprint = request_monitor_digest(interval, timeout, send, recv)
+                if fingerprint is None:
+                    return None
+                records[0]["changes"].append(dict(field="http-request-monitor", before=None, after=fingerprint))
             elif record[0] == "create-fence" and len(record) == 3 and not before and len(after) in (3, 9) and len(records) == 2:
                 attempt, run = record[1:]
                 sha = lambda value: hashlib.sha256(value).digest()

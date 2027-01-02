@@ -866,3 +866,21 @@ Exact native reviews use fresh AS3 ownership evidence during preview,
 qualification, admission and the final pre-send check. A fixture primed the
 ordinary absence cache, then installed AS3 and deployed a tenant before
 the send. The native run recorded an ownership conflict with zero attempts.
+
+The guarded reader also qualifies the credential-free HTTP GET and status
+matcher emitted by the direct HTTPS lowering. The fingerprint includes the
+exact native request, response matcher, interval and timeout. On the isolated
+pair the decoder read all seven messages of a custom monitor creation. A
+review that changed only the expected status from 200 to 201 was refused
+while lab3 retained the predecessor. The exact reviewed revision converged
+on both peers. This rehearsal used an unattached monitor and the protected
+manual incremental carrier on BIG-IP 21.1.0.4 build 0.0.3.
+
+A separate stock Rust session qualified the built-in HTTP parent on both
+peers and committed the 5-second, 16-second monitor and exact fence once on
+lab2. A fresh process read the original receipt before the separately approved
+group push. The writer received an explicit scoped save. Independent reads
+of running and saved configuration on both devices matched the exact request,
+status matcher, timings, credential absence, attachment state and fence. The
+session accepted eight CARS obligations in report
+`374487a94f7778f7dbc5756424acad250c183f805185da39b54a889860e894ac`.

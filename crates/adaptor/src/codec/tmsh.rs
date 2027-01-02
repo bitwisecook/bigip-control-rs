@@ -995,6 +995,7 @@ enum NativeField {
     DefaultHttpMonitor,
     Description,
     EmptyPool,
+    HttpRequestMonitor,
     LoadBalancingMode,
     Timeout,
     TransactionFence,
@@ -1054,11 +1055,11 @@ fn decode_pending_native_delta(
                 (NativeKind::Monitor, NativeField::Timeout, Some(_)) => {
                     ("ltm/monitor/http", vec!["timeout".into()])
                 }
-                (NativeKind::Monitor, NativeField::DefaultHttpMonitor, None)
-                    if single_create || fenced_create =>
-                {
-                    ("ltm/monitor/http", Vec::new())
-                }
+                (
+                    NativeKind::Monitor,
+                    NativeField::DefaultHttpMonitor | NativeField::HttpRequestMonitor,
+                    None,
+                ) if single_create || fenced_create => ("ltm/monitor/http", Vec::new()),
                 (NativeKind::Pool, NativeField::EmptyPool, None)
                     if single_create || fenced_create =>
                 {
@@ -3578,7 +3579,23 @@ fn stock_created_pool_requires_one_whole_object_change() {
     }, fenced[1]]);
     assert_eq!(
         read(&fenced_monitor).unwrap().unwrap().entries,
-        [monitor, fence].into()
+        [monitor, fence.clone()].into()
+    );
+    let request = DeltaEntry::http_request_monitor_created(
+        "/Test/request",
+        5,
+        19,
+        r"GET /health HTTP/1.1\r\nHost: shop.estate.test\r\nConnection: close\r\n\r\n",
+        r"^HTTP/1\.[01] 200 ",
+    )
+    .unwrap();
+    let fenced_request = json!([{
+        "kind": "monitor", "object": request.object,
+        "changes": [{"field": "http-request-monitor", "before": null, "after": request.after}]
+    }, fenced[1]]);
+    assert_eq!(
+        read(&fenced_request).unwrap().unwrap().entries,
+        [request, fence].into()
     );
     fenced[1]["changes"][0]["before"] = json!(vec![0; 32]);
     assert!(read(&fenced).is_err());

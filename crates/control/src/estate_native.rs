@@ -469,6 +469,7 @@ fn direct_https_components(
             "monitor": {
                 "role": bindings.role, "kind": "ltm/monitor/http", "name": bindings.monitor_name,
                 "spec": {
+                    "defaults-from": "/Common/http", "interval": 5, "timeout": 16,
                     "send": format!("GET {path} HTTP/1.1\\r\\nHost: {host}\\r\\nConnection: close\\r\\n\\r\\n"),
                     "recv": format!("^HTTP/1\\.[01] {status} ")
                 }

@@ -158,6 +158,54 @@ impl DeltaEntry {
         }
     }
 
+    /// Review one new credential-free HTTP monitor with a fixed GET request
+    /// and a successful HTTP status matcher. Both native strings and timings
+    /// must match the pending revision.
+    #[must_use]
+    pub fn http_request_monitor_created(
+        object: impl Into<String>,
+        interval: u32,
+        timeout: u32,
+        send: &str,
+        recv: &str,
+    ) -> Option<Self> {
+        use sha2::{Digest, Sha256};
+
+        let request = send
+            .strip_prefix("GET ")?
+            .strip_suffix(r"\r\nConnection: close\r\n\r\n")?;
+        let (path, host) = request.split_once(r" HTTP/1.1\r\nHost: ")?;
+        let path = path.strip_prefix('/')?;
+        let status = recv.strip_prefix(r"^HTTP/1\.[01] 2")?.strip_suffix(' ')?;
+        let allowed = |text: &str, punctuation: &[u8]| {
+            text.bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || punctuation.contains(&byte))
+        };
+        if path.len() > 255
+            || !allowed(path, b"._~/%-")
+            || host.is_empty()
+            || host.len() > 253
+            || !allowed(host, b".-")
+            || status.len() != 2
+            || !status.bytes().all(|byte| byte.is_ascii_digit())
+        {
+            return None;
+        }
+        let mut material = Sha256::new();
+        material.update(b"estate-reviewed-http-request-monitor-v1");
+        material.update(interval.to_be_bytes());
+        material.update(timeout.to_be_bytes());
+        material.update(Sha256::digest(send.as_bytes()));
+        material.update(Sha256::digest(recv.as_bytes()));
+        Some(Self {
+            kind: "ltm/monitor/http".into(),
+            object: object.into(),
+            path: Vec::new(),
+            before: None,
+            after: Some(material.finalize().into()),
+        })
+    }
+
     /// The reviewed change between two explicitly set pool descriptions.
     /// Each value is the SHA-256 digest of its UTF-8 bytes.
     #[must_use]

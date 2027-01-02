@@ -152,7 +152,7 @@ impl GroupStage {
         }
         let change = match unit.key.kind.path().as_str() {
             "ltm/pool" => empty_pool(object, fields)?,
-            "ltm/monitor/http" => default_http_monitor(object, fields)?,
+            "ltm/monitor/http" => http_monitor(object, fields)?,
             _ => return Err(scope()),
         };
         Ok(Self {
@@ -338,10 +338,7 @@ fn empty_pool(object: &str, fields: &BTreeMap<Box<str>, Value>) -> Result<DeltaE
     ))
 }
 
-fn default_http_monitor(
-    object: &str,
-    fields: &BTreeMap<Box<str>, Value>,
-) -> Result<DeltaEntry, Problem> {
+fn http_monitor(object: &str, fields: &BTreeMap<Box<str>, Value>) -> Result<DeltaEntry, Problem> {
     let seconds = |name| match fields.get(name) {
         Some(Value::Integer(number)) if (1..=4_294_967).contains(number) => {
             u32::try_from(*number).map_err(|_| scope())
@@ -351,12 +348,21 @@ fn default_http_monitor(
     let interval = seconds("interval")?;
     let timeout = seconds("timeout")?;
     let standard_parent = fields.get("defaults-from") == Some(&Value::from("/Common/http"));
-    if fields.len() != 2 + usize::from(standard_parent) {
-        return Err(scope());
+    let standard_fields = 2 + usize::from(standard_parent);
+    if fields.len() == standard_fields {
+        return Ok(DeltaEntry::default_http_monitor_created(
+            object, interval, timeout,
+        ));
     }
-    Ok(DeltaEntry::default_http_monitor_created(
-        object, interval, timeout,
-    ))
+    match (fields.get("send"), fields.get("recv")) {
+        (Some(Value::Text(send)), Some(Value::Text(recv)))
+            if fields.len() == standard_fields + 2 =>
+        {
+            DeltaEntry::http_request_monitor_created(object, interval, timeout, send, recv)
+                .ok_or_else(scope)
+        }
+        _ => Err(scope()),
+    }
 }
 
 fn revision_digest(
@@ -398,7 +404,7 @@ fn scope() -> Problem {
     Problem::new(
         Class::Unsupported,
         "bigip.qualify.capability",
-        "the stock writer stage requires a reviewed, fenced empty pool or default HTTP monitor create",
+        "the stock writer stage requires a reviewed, fenced empty pool or qualified HTTP monitor create",
     )
 }
 
@@ -435,12 +441,40 @@ fn a_default_monitor_stage_checks_the_exact_parent_and_fields() {
     ]
     .into();
     assert_eq!(
-        default_http_monitor(path, &fields).unwrap(),
+        http_monitor(path, &fields).unwrap(),
         DeltaEntry::default_http_monitor_created(path, 5, 19)
     );
     fields.insert("recv".into(), Value::from("custom"));
-    assert!(default_http_monitor(path, &fields).is_err());
+    assert!(http_monitor(path, &fields).is_err());
     fields.remove("recv");
     fields.insert("defaults-from".into(), Value::from("/P/custom"));
-    assert!(default_http_monitor(path, &fields).is_err());
+    assert!(http_monitor(path, &fields).is_err());
+}
+
+#[cfg(test)]
+#[test]
+fn a_request_monitor_requires_the_complete_credential_free_shape() {
+    let path = "/P/probe";
+    let send = r"GET /health HTTP/1.1\r\nHost: shop.estate.test\r\nConnection: close\r\n\r\n";
+    let recv = r"^HTTP/1\.[01] 200 ";
+    let mut fields = [
+        ("interval".into(), Value::Integer(5)),
+        ("timeout".into(), Value::Integer(19)),
+        ("defaults-from".into(), Value::from("/Common/http")),
+        ("send".into(), Value::from(send)),
+        ("recv".into(), Value::from(recv)),
+    ]
+    .into();
+    let original = http_monitor(path, &fields).unwrap();
+    assert_eq!(
+        original,
+        DeltaEntry::http_request_monitor_created(path, 5, 19, send, recv).unwrap()
+    );
+    fields.insert("recv".into(), Value::from(r"^HTTP/1\.[01] 201 "));
+    assert_ne!(original, http_monitor(path, &fields).unwrap());
+    fields.insert("username".into(), Value::from("unexpected"));
+    assert!(http_monitor(path, &fields).is_err());
+    fields.remove("username");
+    fields.insert("send".into(), Value::from(r"GET /health HTTP/1.1\r\nHost: shop.estate.test\r\nAuthorization: opaque\r\nConnection: close\r\n\r\n"));
+    assert!(http_monitor(path, &fields).is_err());
 }
