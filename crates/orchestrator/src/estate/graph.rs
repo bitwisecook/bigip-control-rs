@@ -361,6 +361,23 @@ impl Graph {
         &self.facts
     }
 
+    /// Identify the exact operation effect for a named unit of this graph.
+    ///
+    /// # Errors
+    /// The graph's selected unit cannot be represented canonically.
+    pub fn effect(&self, name: &str) -> Result<Option<Digest>, GraphError> {
+        self.units
+            .get(name)
+            .map(|unit| {
+                Digest::of(
+                    "estate.operation-effect",
+                    &(self.digest, name, &unit.footprint),
+                )
+            })
+            .transpose()
+            .map_err(|_| GraphError::Encoding)
+    }
+
     #[must_use]
     pub const fn digest(&self) -> Digest {
         self.digest

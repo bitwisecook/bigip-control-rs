@@ -13,7 +13,10 @@ use bigip_control::{
         decision::{Limits, State},
         history::{Accept, ConditionalStore, History, HistoryError, StorageError},
         inventory::{Coverage, Time},
-        session::{Access, Approval, Authorizer, Comparison, DirectPlan, Session, SessionError},
+        session::{
+            Access, Approval, Authorizer, Comparison, DirectPlan, RoutedExecutor, Session,
+            SessionError,
+        },
     },
     transport::Connection,
 };
@@ -266,6 +269,9 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
     executor
         .register(compiled.graph(), "origin-pool", review)
         .unwrap();
+    let mut routes = RoutedExecutor::new(compiled.graph());
+    routes.bind(&["origin-pool"], &mut executor).unwrap();
+    routes.use_comparison("origin-pool").unwrap();
     let mut session = Session::open(
         "commerce".into(),
         Owner,
@@ -295,27 +301,21 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
         facts: BTreeSet::new(),
     };
     let first = session
-        .plan_and_deploy(&plan, limits.clone(), 2, &call, &mut executor, |_| {
+        .plan_and_deploy(&plan, limits.clone(), 2, &call, &mut routes, |_| {
             Approval::Deferred
         })
         .unwrap();
     assert_eq!(first.decision.state, State::NeedsApproval);
     assert!(!fixture.state().pools.contains_key("/P/shop"));
     assert_eq!(fixture.state().commits, 0);
-    let mismatched = session.plan_and_deploy(
-        &plan,
-        limits.clone(),
-        3,
-        &call,
-        &mut executor,
-        |candidate| {
+    let mismatched =
+        session.plan_and_deploy(&plan, limits.clone(), 3, &call, &mut routes, |candidate| {
             assert_eq!(Some(candidate), first.decision.candidate);
             Approval::Granted {
                 evidence: digest("pool-approval"),
                 valid_until: 110,
             }
-        },
-    );
+        });
     assert!(matches!(
         mismatched,
         Err(SessionError::History(HistoryError::Ineligible))
@@ -335,7 +335,7 @@ fn direct_session_uses_the_reviewed_native_path_only_after_approval() {
         .unwrap()
         .mode = "round-robin".into();
     let done = session
-        .plan_and_deploy(&plan, limits.clone(), 1, &call, &mut executor, |_| {
+        .plan_and_deploy(&plan, limits.clone(), 1, &call, &mut routes, |_| {
             panic!("the approved run already committed its effect");
         })
         .unwrap();

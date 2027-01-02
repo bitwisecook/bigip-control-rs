@@ -512,6 +512,14 @@ its observation and reopening the same request accepts a report without a
 second commit or approval. A completed run returns the recorded report even
 when its transition budget is exhausted. This fixture simulates peer state.
 
+The routed executor can bind native and provider workers to different units
+of the same graph. Qualification requires complete route coverage and
+checks the unit's effect, authority and fencing epochs before calling its
+worker. Inspection can use the original exact route while another worker is
+unavailable. The direct native fixture also checks that the independently
+selected comparison worker can settle the same run without a second commit.
+
+
 The blocking and async SDK expose the reviewed `ConfigSync` delta route.
 The SDK fixture rejected an extra field before a send, lost a reply to the
 exact reviewed push and inspected both peers with one send. Qualification

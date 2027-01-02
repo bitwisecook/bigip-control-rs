@@ -424,11 +424,10 @@ impl Candidate {
                 target_generation: unit.key.generation,
                 writer_epoch: unit.key.writer_epoch,
                 conflict_domains: unit.footprint.conflicts.clone(),
-                exact_effect: Digest::of(
-                    "estate.operation-effect",
-                    &(graph.digest(), name, &unit.footprint),
-                )
-                .map_err(|_| HistoryError::Image)?,
+                exact_effect: graph
+                    .effect(name)
+                    .map_err(|_| HistoryError::Image)?
+                    .ok_or(HistoryError::Image)?,
                 predecessors: BTreeSet::new(),
                 consumes: BTreeMap::new(),
                 approved_values: BTreeMap::new(),

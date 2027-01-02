@@ -619,7 +619,7 @@ impl<E> NativeExecutor<E> {
         unit: &str,
         reviewed: ReviewedNativeStage,
     ) -> Result<(), Problem> {
-        let selected = graph
+        graph
             .units()
             .get(unit)
             .filter(|selected| {
@@ -627,11 +627,10 @@ impl<E> NativeExecutor<E> {
                     && selected.authority.as_ref() == Some(&reviewed.stage.authority)
             })
             .ok_or_else(|| invalid("the native review does not match the admitted graph unit"))?;
-        let effect = Digest::of(
-            "estate.operation-effect",
-            &(graph.digest(), unit, &selected.footprint),
-        )
-        .map_err(|_| invalid("the native operation has no canonical encoding"))?;
+        let effect = graph
+            .effect(unit)
+            .map_err(|_| invalid("the native operation has no canonical encoding"))?
+            .ok_or_else(|| invalid("the native operation is absent from the graph"))?;
         if self.approved.contains_key(&effect) {
             return Err(invalid("the native operation already has a reviewed stage"));
         }

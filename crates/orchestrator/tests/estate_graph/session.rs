@@ -11,7 +11,8 @@ use bigip_orchestrator::estate::{
         Release, SettlementRequest, StorageError, Work,
     },
     session::{
-        Access, Authorizer, Cursor, DriverMode, Executor, Qualification, Session, SessionError,
+        Access, Authorizer, Cursor, DriverMode, Executor, Qualification, RoutedExecutor, Session,
+        SessionError,
     },
 };
 
@@ -252,6 +253,34 @@ fn submit_controlled(
     runner
         .dispatch(cursor, operation, "fixture-worker", call, appliance)
         .unwrap_err()
+}
+
+#[test]
+fn routed_work_requires_complete_routes_and_the_current_graph_fence() {
+    let (graph, contract) = owner_rules();
+    let mut runner = session(Memory::default(), "operator", 11);
+    let cursor = admit(&mut runner, DriverMode::Direct, &graph, &contract);
+    let view = runner.inspect(cursor.run).unwrap();
+    let work = &view.work.values().next().unwrap().work;
+    let call = Call::new();
+    let mut worker = FixtureExecutor::default();
+    let mut routes = RoutedExecutor::new(&graph);
+    assert_eq!(
+        routes.qualify(&call, work).unwrap_err().problem().code,
+        "bigip.qualify.capability"
+    );
+    routes.bind(&["waf"], &mut worker).unwrap();
+    let mut stale = work.clone();
+    stale.writer_epoch += 1;
+    assert_eq!(
+        routes.qualify(&call, &stale).unwrap_err().problem().code,
+        "bigip.preview.requirements"
+    );
+    assert_eq!(
+        routes.qualify(&call, work).unwrap().exact_effect,
+        work.exact_effect
+    );
+    assert_eq!(view.work.len(), 1);
 }
 
 #[test]

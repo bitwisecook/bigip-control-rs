@@ -20,7 +20,10 @@ use super::{
     },
 };
 
+mod routed;
+
 pub use super::history::DriverMode;
+pub use routed::RoutedExecutor;
 
 /// The exact scope the session asks its host to authorise on every call.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

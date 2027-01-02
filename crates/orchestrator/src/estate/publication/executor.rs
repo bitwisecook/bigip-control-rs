@@ -175,11 +175,10 @@ impl<P> DnsExecutor<P> {
                         .all(|name| name == AUTHORITATIVE_RRSET)
             })
             .ok_or_else(scope_problem)?;
-        let effect = Digest::of(
-            "estate.operation-effect",
-            &(graph.digest(), unit, &selected.footprint),
-        )
-        .map_err(|_| scope_problem())?;
+        let effect = graph
+            .effect(unit)
+            .map_err(|_| scope_problem())?
+            .ok_or_else(scope_problem)?;
         Ok(Self {
             provider,
             review,
