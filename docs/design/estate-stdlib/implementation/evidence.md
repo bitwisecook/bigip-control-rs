@@ -1038,5 +1038,8 @@ in running and saved configuration. The writer save was issued separately.
 
 Both devices independently reported the original ASM sync policy restored
 and the listener still enabled. Re-enabling ASM sync gave each device a
-new group revision with a different originator. The restoration check
-recorded both revisions and stopped before sending a further group push.
+new group revision with a different originator. Both revisions had the
+verified activation as their predecessor and contained the same configuration
+effect on the generated ASM synchronization folder. The lab's reported
+source sent one reconciliation, after which both peers independently
+observed the same revision, the restored ASM setting, and the enabled listener.
