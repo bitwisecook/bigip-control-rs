@@ -1066,3 +1066,20 @@ exact fence on both appliances. The first comparison used assertions from the
 node fixture and was refused. A fresh read-only comparison with listener
 assertions accepted eight obligations in report
 `f4de3de27c56d910ca341f1f3420dfc0b7580fe635b6c081ecccefe8d7991e09`.
+
+On the isolated Sync-Only group, the stock Rust WAF draft stage proved both
+policy names absent, the active ASM policy present, and the existing inherited
+`Drafts` folder on both peers. Its preview emitted one native draft create
+without a publish step. Lab2 committed once with the transaction fence. The
+protected reader verified five native messages and withheld copies with a
+changed action event or fence record. A fresh process recovered receipt
+`675aad12fc3d8019f279d725fe7951928f3eaad2a76a1f4c00a5008805b89fc6`
+while lab3 retained the predecessor.
+
+The separate group push converged. Independent running and saved reads on
+both devices confirmed the exact draft, WAF reference and fence, with the
+published policy absent and no listener attachment. The scoped writer save
+was issued separately. The comparison accepted eight obligations in report
+`35dd7ebaaf8877c0b45386f870f78c7eef7467fdbd0124959c820e6d8c9433bf`.
+The stock write used an existing `Drafts` folder. Native creation of the
+folder was qualified separately by the manual rehearsal above.
