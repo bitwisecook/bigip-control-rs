@@ -796,3 +796,23 @@ fresh process reopened the encrypted estate history, inspected the same
 attempt through a send-blocking carrier, and settled a comparison of the
 actual group revision separately read on each peer. The complete Shop 1
 deployment with all native stages and publication remains unqualified.
+
+An estate native review now binds the selected management writer and includes
+the exact transaction fence as part of its write footprint. A native
+partition with an absent AS3 declaration passed preview on lab2, where the
+partition read returned HTTP 200 and AS3 returned HTTP 404. The fixtures
+also changed AS3 ownership after preview and after admission. Each change
+blocked the native operation with zero send attempts. A changed fence epoch
+in a separately admitted fixture likewise produced zero writes.
+
+On BIG-IP 21.1.0.4 build 0.0.3, the stock REST carrier committed one empty
+pool and its one-record fence on the lab2 writer in one transaction. The
+isolated `estate-stdlib-delta-proof` cache showed three messages for that
+revision. The stock ConfigSync reader verified the pool, the internal string
+data group, and the exact durable run and attempt record as two reviewed
+roots. A different fence digest was refused and lab3 kept its prior revision.
+The exact push converged. Running and saved configuration on both lab2 and
+lab3 contained the expected pool and fence after the scoped writer save.
+This qualification covers the empty round-robin pool with standard defaults
+and its fence. The pair deployment that also configures members, TLS,
+policy attachment, and publication still requires evidence.
