@@ -25,6 +25,10 @@ pub enum Class {
     Prepare,
     Shared,
     Private,
+    /// One writer's staged configuration, before group convergence.
+    Stage,
+    /// The separate effect that converges a staged revision.
+    Converge,
     Service,
     Ingress,
     Publication,
@@ -34,7 +38,12 @@ impl Class {
     pub(super) fn needs_shared(self) -> bool {
         matches!(
             self,
-            Self::Private | Self::Service | Self::Ingress | Self::Publication
+            Self::Private
+                | Self::Stage
+                | Self::Converge
+                | Self::Service
+                | Self::Ingress
+                | Self::Publication
         )
     }
 }
@@ -297,8 +306,9 @@ impl Graph {
         }
         super::engine::check_overlaps(&units)?;
         add_declared_dependencies(program, placement, &mut units)?;
-        add_footprint_dependencies(program, &mut units)?;
-        validate_dependencies(program, &units)?;
+        let convergences = staged_convergences(&units)?;
+        add_footprint_dependencies(program, &mut units, &convergences)?;
+        validate_dependencies(program, &units, &convergences)?;
         let order = order(&units)?;
         let joins: BTreeSet<_> = program
             .joins
@@ -542,6 +552,7 @@ fn add_declared_dependencies(
 fn add_footprint_dependencies(
     program: &Program,
     units: &mut BTreeMap<String, Unit>,
+    convergences: &BTreeMap<String, String>,
 ) -> Result<(), GraphError> {
     let producers: BTreeMap<_, _> = units
         .iter()
@@ -567,7 +578,13 @@ fn add_footprint_dependencies(
         for reference in &unit.footprint.references {
             let dependency = match producers.get(reference) {
                 Some(writer) if writer == name => continue,
-                Some(writer) => success(writer),
+                Some(writer) => {
+                    let producer = match convergences.get(writer) {
+                        Some(convergence) if convergence != name => convergence,
+                        _ => writer,
+                    };
+                    success(producer)
+                }
                 None => {
                     let Some(fact) = facts.get(reference) else {
                         return Err(unresolved(
@@ -588,13 +605,74 @@ fn add_footprint_dependencies(
     Ok(())
 }
 
+fn staged_convergences(
+    units: &BTreeMap<String, Unit>,
+) -> Result<BTreeMap<String, String>, GraphError> {
+    let mut convergences = BTreeMap::new();
+    for (name, unit) in units
+        .iter()
+        .filter(|(_, unit)| unit.class == Class::Converge)
+    {
+        let mut stages = unit.dependencies.keys().filter_map(|edge| {
+            let Dependency::Consumes {
+                producer, output, ..
+            } = edge
+            else {
+                return None;
+            };
+            let stage = units.get(producer)?;
+            (stage.class == Class::Stage
+                && stage
+                    .outputs
+                    .get(output)
+                    .is_some_and(|field| field.required))
+            .then_some((producer, stage))
+        });
+        let (producer, stage) = stages
+            .next()
+            .ok_or_else(|| unresolved(&unit.source, "convergence requires the staged revision"))?;
+        if stages.next().is_some()
+            || stage.key.owner != unit.key.owner
+            || stage.authority.is_none()
+            || stage.authority != unit.authority
+            || convergences
+                .insert(producer.clone(), name.clone())
+                .is_some()
+        {
+            return Err(unresolved(
+                &unit.source,
+                "convergence does not match one staged writer and owner",
+            ));
+        }
+    }
+    Ok(convergences)
+}
+
 fn validate_dependencies(
     program: &Program,
     units: &BTreeMap<String, Unit>,
+    convergences: &BTreeMap<String, String>,
 ) -> Result<(), GraphError> {
-    for unit in units.values() {
+    for (name, unit) in units {
+        if unit.class == Class::Stage && !unit.outputs.values().any(|output| output.required) {
+            return Err(unresolved(
+                &unit.source,
+                "staged configuration must provide its exact revision",
+            ));
+        }
         let mut bound_fields = BTreeSet::new();
         for (edge, source) in &unit.dependencies {
+            if edge.producer().is_some_and(|producer| {
+                units
+                    .get(producer)
+                    .is_some_and(|stage| stage.class == Class::Stage)
+                    && convergences.get(producer) != Some(name)
+            }) {
+                return Err(unresolved(
+                    source,
+                    "staged configuration requires convergence before it can be used",
+                ));
+            }
             match edge {
                 Dependency::RequiresSuccess { producer } => {
                     if !units.contains_key(producer) {

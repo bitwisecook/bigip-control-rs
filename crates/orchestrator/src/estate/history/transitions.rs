@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use bigip_estate::definitions::Digest;
 use serde::{Deserialize, Serialize};
 
-use super::super::decision::dependencies;
+use super::super::{decision::dependencies, graph::Class};
 
 use super::{
     Attempt, ClaimedRight, Committed, ConditionalStore, Event, History, HistoryError, Image,
@@ -180,6 +180,7 @@ fn admit(
     if material != admission.candidate {
         return Err(HistoryError::Ineligible);
     }
+    check_staged_work(&admission.work)?;
     for (operation, work) in &admission.work {
         if work.name.is_empty()
             || work.authority.is_empty()
@@ -232,6 +233,38 @@ fn admit(
         });
     }
     Ok(admission.run)
+}
+
+fn check_staged_work(work: &BTreeMap<Digest, Work>) -> Result<(), HistoryError> {
+    let mut converging = BTreeSet::new();
+    for item in work.values() {
+        if item.class == Class::Stage && item.required_outputs.is_empty() {
+            return Err(HistoryError::Ineligible);
+        }
+        let mut stages = item.predecessors.iter().filter_map(|operation| {
+            let stage = work.get(operation)?;
+            (stage.class == Class::Stage).then_some((operation, stage))
+        });
+        match (item.class, stages.next()) {
+            (Class::Converge, Some((operation, stage))) => {
+                if stages.next().is_some()
+                    || stage.authority != item.authority
+                    || stage.target_generation != item.target_generation
+                    || stage.writer_epoch != item.writer_epoch
+                    || item
+                        .consumes
+                        .get(operation)
+                        .is_none_or(|outputs| outputs.is_disjoint(&stage.required_outputs))
+                    || !converging.insert(operation)
+                {
+                    return Err(HistoryError::Ineligible);
+                }
+            }
+            (Class::Converge, None) | (_, Some(_)) => return Err(HistoryError::Ineligible),
+            (_, None) => {}
+        }
+    }
+    Ok(())
 }
 
 fn retained_successes(

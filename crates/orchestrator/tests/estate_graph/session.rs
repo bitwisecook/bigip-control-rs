@@ -5,7 +5,7 @@ use std::sync::{Arc, Mutex};
 
 use bigip_call::{Call, Class as ProblemClass, Delivery, Error, Problem};
 use bigip_orchestrator::estate::{
-    decision::{Action, Candidate, Limits, State},
+    decision::{Action, Blocker, Candidate, Limits, State},
     history::{
         Accept, Attempt, Claim, Command, ConditionalStore, Event, History, HistoryError, Outcome,
         Release, SettlementRequest, StorageError, Work,
@@ -18,7 +18,7 @@ use bigip_orchestrator::estate::{
 
 use super::{
     BTreeMap, BTreeSet, Class, Contract, Coverage, Cut, Desired, Digest, Expectation, Facet,
-    FixturePack, Graph, Reading, Time, digest, fixture, json, placement, source,
+    FixturePack, Graph, Output, Reading, Time, ValueType, digest, fixture, json, placement, source,
 };
 
 #[derive(Clone, Default)]
@@ -115,7 +115,11 @@ fn verified(work: &Work, attempt: &Attempt) -> Event {
         outcome: Outcome::Verified,
         task: None,
         evidence: digest("qualified-policy-state"),
-        outputs: BTreeMap::new(),
+        outputs: work
+            .required_outputs
+            .iter()
+            .map(|name| (name.clone(), digest(name)))
+            .collect(),
     }
 }
 
@@ -420,6 +424,128 @@ fn a_successor_uses_a_fresh_approval_and_never_resends_completed_work() {
     assert_eq!(appliance.sends.len(), 2);
     assert_ne!(appliance.sends[0], appliance.sends[1]);
     assert_eq!(finished.decision.action, Some(Action::Settle));
+}
+
+fn staged_rules(converge: bool) -> (Graph, Contract) {
+    let mut program = fixture();
+    program.relationships.clear();
+    program.joins.clear();
+    let mut stage = super::unit("stage-pool", Class::Stage, super::native("web"));
+    stage.outputs.insert(
+        "revision".into(),
+        Output {
+            kind: ValueType::Text,
+            required: true,
+        },
+    );
+    program.declarations = vec![stage];
+    if converge {
+        let mut sync = super::unit("sync-pool", Class::Converge, super::native("web"));
+        sync.inputs.insert("bound-revision".into(), ValueType::Text);
+        sync.dependencies.push((
+            super::Dependency::Consumes {
+                producer: "stage-pool".into(),
+                output: "revision".into(),
+                field: "bound-revision".into(),
+            },
+            source("/contract/sync"),
+        ));
+        program.declarations.push(sync);
+    }
+    let selected = placement("public", "web");
+    let mut bypass = program.clone();
+    let mut listener = super::unit("published", Class::Service, super::native("web"));
+    listener
+        .dependencies
+        .push((super::success("stage-pool"), source("/contract/bypass")));
+    bypass.declarations.push(listener);
+    assert!(Graph::compile(&bypass, &selected, Some(&FixturePack)).is_err());
+    let graph = Graph::compile(&program, &selected, Some(&FixturePack)).unwrap();
+    let contract = Contract::freeze(
+        &graph,
+        graph.units().keys().map(|name| Expectation {
+            unit: name.clone(),
+            facet: Facet::Running,
+            name: "configuration".into(),
+            field: "/mode".into(),
+            wanted: Desired::Common(json!("blocking")),
+            source_instance: "fixture-peer".into(),
+            max_age_seconds: 10,
+            source: source("/contract/stage"),
+        }),
+        [],
+    )
+    .unwrap();
+    (graph, contract)
+}
+
+#[test]
+fn staged_configuration_requires_a_separately_approved_convergence() {
+    let (graph, contract) = staged_rules(false);
+    let (finished_graph, finished_contract) = staged_rules(true);
+    let memory = Memory::default();
+    let mut runner = session(memory.clone(), "operator", 11);
+    let cursor = admit(&mut runner, DriverMode::Direct, &graph, &contract);
+    let call = Call::new();
+    let mut appliance = FixtureExecutor::default();
+    let staged = runner
+        .continue_deployment(cursor, limits(), 2, &call, &mut appliance)
+        .unwrap();
+    let old = runner.inspect(cursor.run).unwrap();
+    let operation = *old.work.keys().next().unwrap();
+    assert_eq!(
+        staged.decision.state,
+        State::NeedsSuccessor(Blocker::StagedRevision(operation))
+    );
+    let mut runner = session(memory, "operator", 14);
+    let (cut, readings) = cut_and_readings(&contract);
+    let settlement = SettlementRequest {
+        run: cursor.run,
+        contract: &contract,
+        cut,
+        readings: &readings,
+        facts: &BTreeSet::new(),
+        now: Time(14),
+    };
+    assert!(matches!(
+        runner.settle(staged.cursor, &settlement),
+        Err(SessionError::History(HistoryError::Ineligible))
+    ));
+    let values = [(
+        "sync-pool".into(),
+        [(
+            "stage-pool".into(),
+            [("revision".into(), digest("revision"))].into(),
+        )]
+        .into(),
+    )]
+    .into();
+    let candidate = Candidate::from_successor(
+        &old,
+        &graph,
+        &finished_graph,
+        &finished_contract,
+        BTreeSet::new(),
+        &values,
+    )
+    .unwrap();
+    let exact = candidate.digest();
+    let cursor = runner
+        .admit_successor(
+            staged.cursor,
+            old.candidate.unwrap(),
+            candidate.admit(exact, digest("group-review"), 95).unwrap(),
+        )
+        .unwrap();
+    let ready = runner
+        .continue_deployment(cursor, limits(), 2, &call, &mut appliance)
+        .unwrap();
+    assert_eq!(ready.decision.action, Some(Action::Settle));
+    assert_eq!(appliance.sends.len(), 2);
+    assert_eq!(
+        runner.inspect(cursor.run).unwrap().work[&operation],
+        old.work[&operation]
+    );
 }
 
 #[test]

@@ -204,6 +204,7 @@ fn check_work(
         })
         .collect::<Result<BTreeMap<_, _>, HistoryError>>()?;
     if records.is_empty()
+        || decision::unpaired_stage(&records).is_some()
         || records
             .values()
             .any(|record| decision::dependencies(&record.work, &records, request.facts).is_err())

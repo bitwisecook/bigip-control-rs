@@ -823,3 +823,10 @@ work. The tests preserved the original producer and its receipt across
 restart, fenced the old consumer, and sent one newly approved effect. An
 outstanding producer and a successor that removed a successful producer
 were refused. This evidence uses deterministic fixtures.
+
+A staged writer revision has a separate convergence obligation in the graph and
+the history. The tests kept a staged revision in `NeedsSuccessor`, refused a
+direct consumer and refused settlement even with complete apparent peer
+readings. A successor that bound the staged revision and received fresh approval
+could dispatch convergence without repeating the writer operation. These tests
+do not certify a stock writer-to-convergence workflow on the lab pair.

@@ -12,7 +12,7 @@ use bigip_estate::definitions::Digest;
 
 use super::{
     consistency::Contract,
-    graph::{Dependency, Graph},
+    graph::{Class, Dependency, Graph},
     history::{Admission, Attempt, HistoryError, Progress, RunView, Work, WorkRecord},
 };
 
@@ -25,6 +25,7 @@ pub enum Blocker {
     SharedProtection,
     MissingOutput { operation: Digest, name: String },
     ChangedOutput { operation: Digest, name: String },
+    StagedRevision(Digest),
     ConflictingEvidence(Digest),
 }
 
@@ -212,6 +213,13 @@ fn select_ready(run: &RunView, limits: &Limits, ordered: Vec<(&Digest, &WorkReco
         }
     }
     if all_complete {
+        if let Some(stage) = unpaired_stage(&run.work) {
+            return choice(
+                State::NeedsSuccessor(Blocker::StagedRevision(stage)),
+                None,
+                eligible,
+            );
+        }
         return if run.shared_attached {
             choice(State::Proposed, Some(Action::Settle), eligible)
         } else {
@@ -241,6 +249,17 @@ fn select_ready(run: &RunView, limits: &Limits, ordered: Vec<(&Digest, &WorkReco
         None => State::WaitingForDispatch,
     };
     choice(state, None, eligible)
+}
+
+pub(super) fn unpaired_stage(work: &BTreeMap<Digest, WorkRecord>) -> Option<Digest> {
+    let converging = work
+        .values()
+        .filter(|record| record.work.class == Class::Converge)
+        .flat_map(|record| record.work.consumes.keys())
+        .collect::<BTreeSet<_>>();
+    work.iter().find_map(|(operation, record)| {
+        (record.work.class == Class::Stage && !converging.contains(operation)).then_some(*operation)
+    })
 }
 
 fn ordered(run: &RunView) -> Vec<(&Digest, &WorkRecord)> {
