@@ -324,7 +324,11 @@ pub fn direct_https_stages(
         ("monitor", &[][..], &[][..]),
         ("tls", &["certificate", "private-key"][..], &[][..]),
         ("pool", &[][..], pool_predecessors.as_slice()),
-        ("listener", &["http", "waf"][..], &["pool", "tls"][..]),
+        (
+            "listener",
+            &["http", "waf", "routing"][..],
+            &["pool", "tls"][..],
+        ),
     ] {
         stages.push(stage_source(component, component, imports, predecessors)?);
     }
@@ -522,9 +526,17 @@ fn direct_https_components(
                 },
                 "uses": {"cert": "certificate", "key": "private-key"}
             },
+            "routing": {
+                "role": bindings.role, "kind": "ltm/policy", "name": bindings.routing_policy_name,
+                "spec": {"strategy": "/Common/first-match"}
+            },
             "listener": {
                 "role": bindings.role, "kind": "ltm/virtual", "name": bindings.virtual_name,
-                "spec": {"destination": {"deferred": "listener-destination"}, "ip-protocol": "tcp"},
+                "spec": {
+                    "destination": {"deferred": "listener-destination"},
+                    "ip-protocol": "tcp",
+                    "enabled": false
+                },
                 "uses": {"default-pool": "pool", "profiles": ["http", "tls"]},
                 "bridges": [{
                     "to": "waf", "through": "ltm/policy/rules", "name": bindings.routing_policy_name,

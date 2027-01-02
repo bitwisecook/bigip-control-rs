@@ -947,3 +947,11 @@ push while lab3 retained that predecessor. The exact reviewed revision
 converged and a fresh process recovered its group receipt. Independent reads
 on both peers confirmed the options, cipher group, certificate and key
 references. The protected evidence contains names and digests only.
+
+The direct Shop compiler now declares the owned LTM routing policy before
+its WAF bridge rule. This makes the policy part of the reviewed footprint
+when starting from an empty partition. The listener preparation specifies
+a disabled virtual server. The compiler fixture covers the policy ownership,
+rule ordering and disabled listener for the combined Shop projection and
+its staged lowering. Publishing and activating the listener on a pair
+remain separate qualification steps.

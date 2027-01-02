@@ -416,6 +416,7 @@ fn assert_shop_footprint(
         ("ltm/monitor/http", bindings.monitor_name),
         ("ltm/pool", bindings.pool_name),
         ("ltm/profile/client-ssl", bindings.client_ssl_name),
+        ("ltm/policy", bindings.routing_policy_name),
         ("ltm/virtual", bindings.virtual_name),
     ] {
         assert!(
@@ -467,6 +468,26 @@ fn assert_shop_footprint(
             .required_facets
             .contains(&(Facet::Active, "effective-attachment".into()))
     );
+    assert!(stage.workload().edits().iter().any(|edit| matches!(
+        edit,
+        Edit::Converge { key, desired, .. } if key.kind.path() == "ltm/virtual"
+            && desired.get("enabled") == Some(&bigip_planner::Desired::Value(bigip_control::Value::Flag(false)))
+    )));
+    let edits = stage.workload().edits();
+    let policy = edits
+        .iter()
+        .position(|edit| {
+            matches!(
+                edit,
+                Edit::Converge { key, .. } if key.kind.path() == "ltm/policy"
+            )
+        })
+        .unwrap();
+    let rule = edits
+        .iter()
+        .position(|edit| edit.key().kind.path() == "ltm/policy/rules")
+        .unwrap();
+    assert!(policy < rule);
     assert!(stage.workload().edits().iter().any(|edit| matches!(
         edit,
         Edit::Ensure { key, fields } if key.kind.path() == "ltm/policy/rules"
